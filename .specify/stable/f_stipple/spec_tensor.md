@@ -1,6 +1,6 @@
 # Spec: f_stipple tensor inlet (grain that follows a picture's lines; an addition to the built module)
 
-_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Nothing built or run in Max. Phase 0 stills and numbers done offline the same day (`tasks_tensor.md`); Matt the same day: "Build it" (T004). Built and benched in Max; Matt's look and the helpfile remain (T009, T010).**_
+_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Nothing built or run in Max. Phase 0 stills and numbers done offline the same day (`tasks_tensor.md`); Matt the same day: "Build it" (T004). Built and benched in Max; Matt's look passes; his look at the helpfile and closing remain (T011).**_
 _Hub: `ideas/f_tensorfield.md`, Q13. Module spec: `spec.md` (this folder). Reference: `docs/f-reference/f_stipple.md`._
 
 Today Stipple's grain leans one way across the whole frame, set by Angle, and Aniso. sets how line-like it is. With a tensor

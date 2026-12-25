@@ -73,7 +73,7 @@ These are the cases a reader would most want to know about: the module follows a
 
 ## Third-party code
 
-- **`f_cgl`, `f_gs`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
+- **`f_cgl`, `f_gs`, `f_ks`, `f_nematic`, `f_stipple`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
 
 ## Published sources, by module
 
@@ -106,7 +106,7 @@ Techniques follow these works; no code taken unless stated above.
 
 ## Developed in this project (no outside source or code recorded)
 
-`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
 
 ## No source recorded either way
 

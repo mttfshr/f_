@@ -97,11 +97,18 @@ On the GPU at 640 x 360: at most 5.6 degrees off the tensor, 2.8 on average; und
 
 ## References
 
-The per-pixel random numbers use Hoskins' hash without sine, as in `f_tf_hatch`. Hash-field stippling is an original construction: two orthogonal hash fields (a sin-based directional hash and an arithmetic isotropic hash) blended by `anisotropy`. No external source was consulted. The dual-mode auto-detection (source vs processor via `vs_inState`) follows the `f_grain` convention.
+Per-pixel random numbers for the followed grain: Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), MIT. For the grain itself no source is recorded: two orthogonal hash fields (a sin-based directional hash and an arithmetic isotropic hash) blended by `anisotropy`. The dual-mode auto-detection (source vs processor via `vs_inState`) follows the `f_grain` convention.
 
 The hash constants (large prime multipliers, `coarseness` scaling) were tuned during development; the displacement mode's `input_luma * threshold` warp is this module's own. The removed `proc_mode` header toggle (displacement is always available on out3 since the 2026-10-05 rewrite) is documented in the Loose Threads above.
 
 See `docs/f-reference/f_stipple.md` (this file) for the full dual-mode algorithm and the source/processor auto-detection.
+
+## Provenance
+
+- **Used:** Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the per-pixel random numbers of the followed grain, code taken by way of `f_tf_hatch`.
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** the two blended hash fields, the displaced outlet, and following a tensor by picking a hash per pixel. No source recorded for the hash fields.
+- **How known:** the hash was recorded at the time (2026-12-24). Picking one pattern at random instead of averaging: from model memory, not checked. The rest: nothing found in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).
 
 ## Source File
 

@@ -69,10 +69,9 @@
                         270.0,
                         40.0
                     ],
-                    "text": "Hash-field stipple: halftones a texture by its red channel, or makes stipple alone",
+                    "text": "Grain that draws a picture in dots, or makes texture alone; a tensor makes it follow the picture's lines",
                     "fontsize": 14.0,
                     "varname": "autohelp_top_digest[3]",
-                    "linecount": 2,
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -98,10 +97,9 @@
                         15.0,
                         150.0,
                         270.0,
-                        198.25
+                        215.0
                     ],
-                    "text": "External Control Messages\n\nfreq [0.0 \u2013 20.0]\ncoarseness [1.0 \u2013 100.0]\nanisotropy [0.0 \u2013 4.0]\nangle [-360.0 \u2013 360.0]\nzoom [0.1 \u2013 4.0]\nthreshold [0.0 \u2013 2.0]\ncolorize [0.0 \u2013 1.0]\nalong_phase [-1.0 \u2013 1.0]\nacross_phase [-1.0 \u2013 1.0]\nsoftness [0.0 \u2013 2.0]",
-                    "linecount": 12,
+                    "text": "External Control Messages\n\nfreq [0.0 \u2013 20.0]\ncoarseness [1.0 \u2013 100.0]\nanisotropy [0.0 \u2013 4.0]\nangle [-360.0 \u2013 360.0]\nzoom [0.1 \u2013 4.0]\nthreshold [0.0 \u2013 2.0]\ncolorize [0.0 \u2013 1.0]\nalong_phase [-1.0 \u2013 1.0]\nacross_phase [-1.0 \u2013 1.0]\nsoftness [0.0 \u2013 2.0]\nfollow [0.0 \u2013 1.0]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -125,13 +123,12 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        388.25,
+                        405.0,
                         270.0,
-                        120.0
+                        200.0
                     ],
-                    "text": "References\n\nAn original construction, no external source.\nSee docs/f-reference/f_stipple.md for the dual-mode\nalgorithm (source or processor, picked by what is\nconnected) and the three outlets.",
+                    "text": "References\n\nPer-pixel random numbers: Dave Hoskins,\n\"Hash without Sine\" (MIT).\nNo source recorded for the rest.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_stipple.md",
                     "fontsize": 12.0,
-                    "linecount": 6,
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -195,7 +192,7 @@
                     "lockedsize": 0,
                     "maxclass": "bpatcher",
                     "name": "f_stipple.maxpat",
-                    "numinlets": 1,
+                    "numinlets": 2,
                     "numoutlets": 3,
                     "offset": [
                         0.0,
@@ -208,7 +205,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        190.0,
+                        294.0,
                         196.0,
                         160.0
                     ],
@@ -239,7 +236,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        370.0,
+                        474.0,
                         236.0,
                         249.0
                     ],
@@ -262,14 +259,69 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         550.0,
-                        190.0,
+                        294.0,
                         225.0,
-                        150.0
+                        160.0
                     ],
-                    "text": "With a source wired in, the first\noutlet is the source's red channel\ndithered black and white by the hash\nfield; Colorize 1 keeps its color.\nThe second outlet is that mask, the\nthird the source displaced by Thresh.\nOnly the first is previewed. With\nnothing patched in, the dials alone\nmake the stipple.",
+                    "text": "In 0: a picture. Its red channel sets\nhow dense the dots are. With nothing\nhere, the dials alone make the grain.\nIn 1 (optional): raw tensor, Tensor Map\noutlet 0. The grain runs along its\nlines; Follow sets how much. Angle\nturns it, Aniso. sets how line-like it\ngets. Unpatch it for one lean overall.",
                     "fontsize": 12.0,
-                    "linecount": 9,
                     "bubble": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "d-11",
+                    "maxclass": "bpatcher",
+                    "name": "f_tf_tensormap.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "jit_gl_texture",
+                        "jit_gl_texture"
+                    ],
+                    "patching_rect": [
+                        338.0,
+                        190.0,
+                        154.0,
+                        84.0
+                    ],
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "offset": [
+                        0.0,
+                        0.0
+                    ],
+                    "viewvisibility": 1,
+                    "varname": "f_tf_tensormap"
+                }
+            },
+            {
+                "box": {
+                    "bgcolor": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "fontface": 0,
+                    "fontname": "Ableton Sans Light",
+                    "id": "d-10",
+                    "maxclass": "comment",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        590.0,
+                        474.0,
+                        185.0,
+                        130.0
+                    ],
+                    "text": "Out 0: dots; Colorize 1 keeps\nthe picture's color. Out 1: the\ndots alone. Out 2: the picture\ndisplaced by Thresh.\nOn moving pictures, f_tf_smooth\nbefore In 1 calms the grain.",
+                    "fontsize": 12.0
                 }
             }
         ],
@@ -295,6 +347,30 @@
                     "source": [
                         "d-4",
                         0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "d-3",
+                        0
+                    ],
+                    "destination": [
+                        "d-11",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "d-11",
+                        0
+                    ],
+                    "destination": [
+                        "d-4",
+                        1
                     ]
                 }
             }

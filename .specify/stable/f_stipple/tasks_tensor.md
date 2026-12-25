@@ -44,6 +44,7 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
   patcher box by box: only these, and layout shifts from the new column. The render trigger is as it was.
 - [x] T008b Module bench in Max, 2026-12-24 (Claude): 2/2, `tests/logs/20261224-195932-bench.log`. It loads the shipped patcher and tests bypass; it does not
   patch a tensor into inlet 1, so that cord in the real module is first tried in T009.
-- [ ] T009 Matt's look: a face, live video, Angle with a tensor connected.
-- [ ] T010 Helpfile (inlet 1, Follow, a web link to the reference doc); a `## Provenance` section in the reference doc (the two make up the preflight RED, and
-  neither came from this change); preflight; close. Done with T008: reference doc, inventory, tensor doc, README row, generated pages.
+- [x] T009 Matt, live, 2026-12-24: "it works great -- follow is good". Follow stays at 1 by default. He did not list what he tried.
+- [x] T010 Helpfile (opens with a Tensor Map on inlet 1; Follow, the outlets, the doc link), Provenance section, credit and level row for Hoskins' hash (Stipple goes
+  from Green to Yellow). Reference doc, inventory, tensor doc, README row and generated pages were done with T008. Preflight 2026-12-24: 11 ok, 0 RED, 2 owed.
+- [ ] T011 Matt opens the helpfile in Max (nothing clipped, no new console lines), then closes this on his go.

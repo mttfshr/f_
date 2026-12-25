@@ -159,7 +159,7 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_fn` as Green (2026-12-18; not in the counts).
+Red 0, orange 5, yellow 22, green 40, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_fn` as Green (2026-12-18; not in the counts). `f_stipple` went from Green to Yellow 2026-12-24 (counts updated).
 
 | Module | Level | Why |
 |---|---|---|
@@ -226,7 +226,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_poincare` | Green | Published method, cited. |
 | `f_singularities` | Green | Winding-number test, credited; no record the source was consulted. |
 | `f_stereo` | Green | Nothing found. |
-| `f_stipple` | Green | Nothing found. |
+| `f_stipple` | Yellow | Hoskins' hash since 2026-12-24 (tensor inlet), MIT notice included; nothing found for the rest. |
 | `f_texrouter` | Green | Nothing found. |
 | `f_tf_aniso_blur` | Green | Standard method or precedent, cited. |
 | `f_tf_axisflow` | Green | Nothing found. |

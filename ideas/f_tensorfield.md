@@ -181,7 +181,7 @@ in `.specify/stable/f_vf_glow/tasks.md` are all unticked. Design, grounded in `c
 match in the library (they already mean what the tensor's anisotropy and axis mean, just as global
 dials), but it has no mod-inlet machinery for them, so wiring means new base+depth dials: it
 inherits the UI-density blocker. Needs two inlets or one packed one, and its own design pass.
-**2026-12-24:** draft spec `.specify/stable/f_stipple/spec_tensor.md` (one raw tensor inlet, one control). Wiring a per-pixel
+**Built 2026-12-24** (`.specify/stable/f_stipple/tasks_tensor.md`), after a draft spec, `.specify/stable/f_stipple/spec_tensor.md` (one raw tensor inlet, one control). Wiring a per-pixel
 angle into today's formula does not work: the lines miss the angle asked for, and there is a seam.
 
 **Q14. `f_grain`'s `jitter` / `size_var` as tensor-driven sites.** `f_grain.md` says grains are
