@@ -3,11 +3,11 @@
 _Written 2026-12-25 (Claude, offline) from each `tasks.md`, `gates.md` and a static `build/preflight.py` run per module. Nothing was opened in Max. Tick a line here and in the module's `tasks.md`; when a module's lines are all ticked, move it._
 
 Rule (Matt, 2026-12-25): a module that waits only on a helpfile check moves now. Moved that day: `f_bitfield`, `f_ca`, `f_cgl`, `f_gs`, `f_particles`, `f_rulerow`, `f_vf_stamp`, `f_vf_vorticity`, `f_wave_field`, `f_weave`.
-Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt). Then `f_engrave`, once its Plate mode passed Matt's look. Then `f_chladni`, `f_luma_processor` and `f_channel_grader`, after Claude's offline fixes (Matt's go). Then `f_hue_processor`, once its band fix passed Matt's look.
+Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt). Then `f_engrave`, once its Plate mode passed Matt's look. Then `f_chladni`, `f_luma_processor` and `f_channel_grader`, after Claude's offline fixes (Matt's go). Then `f_hue_processor`, once its band fix passed Matt's look. Then `f_ks`, once its helpfile was written and Matt's render-size check passed.
 
 ## A. A decision from Matt
 
-- [ ] **`f_ks`**: helpfile written 2026-12-25. Matt: does the output follow the render size (T041, `scratch/ks_size_look.maxpat`).
+None open.
 
 ## B. Claude's work first
 
@@ -25,7 +25,7 @@ Then, on Matt's "move all the quick look modules to stable, the defaults are fin
 
 These do not hold anything.
 
-- [ ] Helpfile looks (Matt): `f_bitfield`, `f_chladni`, `f_hue_processor`, `f_luma_processor`, `f_channel_grader`, `f_substitution`, `f_vf_stamp` (also its button outline and drawing), `f_vf_vorticity`, `f_weave`, and the four `f_tf_*`.
+- [ ] Helpfile looks (Matt): `f_bitfield`, `f_chladni`, `f_hue_processor`, `f_ks`, `f_luma_processor`, `f_channel_grader`, `f_substitution`, `f_vf_stamp` (also its button outline and drawing), `f_vf_vorticity`, `f_weave`, and the four `f_tf_*`.
 - [ ] `f_luma_processor`: the strip ignores the high number box (T004). Left as is for now (Matt, 2026-12-25).
 - [ ] README "⚠ Unverified" on the four `f_tf_*` rows: Matt's word to clear it.
 - [ ] `f_nematic`: bench the dial extremes for bad values (T071; Claude, needs Max).

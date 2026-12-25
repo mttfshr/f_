@@ -1,6 +1,6 @@
 # Tasks: f_ks
 
-**Spec**: `.specify/f_ks/spec.md`
+**Spec**: `.specify/stable/f_ks/spec.md`
 **Plan**: none yet (written after Phase 0)
 **Build order**: Sequential. Phase 0 is the gate; nothing in Phase 1 starts until its decision gates are closed.
 **Commits**: After each phase checkpoint.
@@ -49,6 +49,6 @@ Created 2026-10-20 from the spec's "Open Experiments". Each task says whether th
 
 - 2026-10-20: tasks file created; omp run `ks-lbm-1` prepared (wave 1: mirrors; wave 2: measurements). The run tooling is `f_omp_runs/ks-lbm-1/`.
 
-- [x] T022 (2026-10-21, Matt's request) `scale` dial (L 25-100) and `sharp` dial (enc crisp blend); dt-ceiling-vs-L spike; output follows render size via `r dim` + @adapt 0 (needs a live check in Vsynth).
+- [x] T022 (2026-10-21, Matt's request) `scale` dial (L 25-100) and `sharp` dial (enc crisp blend); dt-ceiling-vs-L spike; output follows render size via `r dim` + @adapt 0 (live check: T041).
 - 2026-12-25 (Claude, offline): T040 was ticked without a helpfile; `package/help/f_ks.maxhelp` written now, not yet opened in Max. Reference doc brought up to the decisions already recorded above (T005, T010, T012, T030).
-- [ ] T041 Matt's live check of T022: does the output follow the render size (`scratch/ks_size_look.maxpat`, local). Then move to `stable/`. T006 (cost in a real patch) does not hold it unless Matt says so.
+- [x] T041 Matt's live check of T022, 2026-12-25: "It matches" (the output size followed 640 x 360, 1280 x 720 and 720 x 1280; `scratch/ks_size_look.maxpat`, local). Moved to `stable/`. T006 (cost in a real patch) stays open and holds nothing.

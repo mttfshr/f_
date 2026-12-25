@@ -3,7 +3,7 @@ f_ks -- definition.py
 
 2D Kuramoto-Sivashinsky generator on the GPU: a self-sustaining chaotic pattern (cells, ridges,
 spiral-ish defects) that never settles. A generator: no texture inlet, one luma outlet.
-See .specify/f_ks/{spec,plan,tasks}.md.
+See .specify/stable/f_ks/{spec,plan,tasks}.md.
 
 Stage chain (the f_vf_fluid ADR-1 pattern), solver stages at a fixed 256x256 float32:
     hold -> pass (in 1) ; seed -> pass (in 2)

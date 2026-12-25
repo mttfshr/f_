@@ -278,7 +278,7 @@ Three real threads opened, one answered:
    module — **stability scratch test run 2026-10-12: spectral
    pix-chain shape is real-time-stable, one step per frame, no adaptive
    stepping** (see finding #3 above, incl. the mandatory k=0 zeroing).
-   **Specced 2026-10-13 as `f_ks`** (working name, `.specify/f_ks/spec.md`),
+   **Specced 2026-10-13 as `f_ks`** (working name, `.specify/stable/f_ks/spec.md`),
    per Matt's "spec it". Phase 0 (spectral step on the GPU bench) not
    started.
 
@@ -504,5 +504,5 @@ resolutions) recorded; remaining question is value vs `f_vf_repulse`, not
 architecture. Kuramoto-Sivashinsky: real-space FD dead (~2000 substeps/
 frame), but the spectral `f_vf_fluid`-shape is stable one-step-per-frame
 (dt ~ 0.076) with a mandatory k=0 mean-zeroing — cleared to spec whenever
-wanted.** **Both then fully specced 2026-10-13** (`.specify/f_ks/spec.md`,
+wanted.** **Both then fully specced 2026-10-13** (`.specify/stable/f_ks/spec.md`,
 `.specify/stable/f_vf_lbm/spec.md`); Phase 0 GPU bench not started for either.

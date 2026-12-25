@@ -2,7 +2,7 @@
 
 _2026-12-11. Claude, offline, at Matt's request ("how we arrived at the techniques we used"). Status: 🔵 pilot; nothing was run or opened in Max. Format is for Matt to react to before the pass is scaled to the other ~75 modules._
 
-**What was read, in full:** for `f_ks`: `docs/f-reference/f_ks.md`, `.specify/f_ks/{spec,tasks}.md`, `ideas/ceyron_simulation_scripts_notes.md` section 3, the `nl`, `spec` and `pass` codeboxes, the header of `tests/records/spike_ks_ceiling_vs_L.py`. `f_ks` has no helpfile. For `f_halftone`: `docs/f-reference/f_halftone.md`, its helpfile text, and the gate and measurement lines of `.specify/stable/f_halftone/tasks.md`. For `f_vf_fieldmap`: `docs/f-reference/f_vf_fieldmap.md`, its helpfile text, and the decisions in its spec and plan. **Not read:** the test code itself, the other codeboxes, the rest of the three tasks files.
+**What was read, in full:** for `f_ks`: `docs/f-reference/f_ks.md`, `.specify/stable/f_ks/{spec,tasks}.md`, `ideas/ceyron_simulation_scripts_notes.md` section 3, the `nl`, `spec` and `pass` codeboxes, the header of `tests/records/spike_ks_ceiling_vs_L.py`. `f_ks` has no helpfile. For `f_halftone`: `docs/f-reference/f_halftone.md`, its helpfile text, and the gate and measurement lines of `.specify/stable/f_halftone/tasks.md`. For `f_vf_fieldmap`: `docs/f-reference/f_vf_fieldmap.md`, its helpfile text, and the decisions in its spec and plan. **Not read:** the test code itself, the other codeboxes, the rest of the three tasks files.
 
 The lens: for each claim, where did it come from, what shows it is true, and what would a curious person still ask.
 

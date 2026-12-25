@@ -1,5 +1,5 @@
 """ks_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_ks module
-(spec: .specify/f_ks/spec.md; reference experiment: tests/records/spike_ks_stability.py,
+(spec: .specify/stable/f_ks/spec.md; reference experiment: tests/records/spike_ks_stability.py,
 copied to inputs/f_ks/. The experiment is prior art, not ground truth: it runs float64
 with np.fft and np.roll; this mirror is float32, stage by stage, the way a pix chain
 would compute it).

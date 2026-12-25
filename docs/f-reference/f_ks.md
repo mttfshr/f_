@@ -1,9 +1,9 @@
 # f_ks
 
 **Type:** Generator (no texture inlet, luma out) — **temporal / has memory**
-**Status:** Built and benched; dials, output mapping and defaults passed Matt's live look (2026-10-31), name settled 2026-11-06. README lists it with no ⚠.
+**Status:** Built and benched; dials, output mapping and defaults passed Matt's live look (2026-10-31), name settled 2026-11-06, in stable since 2026-12-25. README lists it with no ⚠.
 
-_Reference written 2026-10-22 from `src/f_ks/` (definition + codeboxes), `.specify/f_ks/{spec,tasks}.md` and the module's tests. Where the spec and the shipped module differ, this doc follows the shipped module._
+_Reference written 2026-10-22 from `src/f_ks/` (definition + codeboxes), `.specify/stable/f_ks/{spec,tasks}.md` and the module's tests. Where the spec and the shipped module differ, this doc follows the shipped module._
 
 ---
 
@@ -85,9 +85,9 @@ The mean-zeroing is mandatory, not a toggle: the nonlinearity integrates domain-
 
 ## Known issues / open
 
-- **Render-size following needs a live look:** the output size follows the render size via `r dim`, which still needs a check in Vsynth (T022).
+- **Render-size following** checked live by Matt, 2026-12-25 (T041): the output matched 640 x 360, 1280 x 720 and 720 x 1280. The solver grid is square, so cells stretch on a wide or tall frame.
 - **Cost in a real patch**, 256² against 128² (T006), has not been measured.
-- **Spec drift:** `.specify/f_ks/spec.md` describes a `rate` multiplier with an internal clamp (the shipped `rate` is `dt` itself) and a 128² fallback. This doc and `tasks.md` are the live record.
+- **Spec drift:** `.specify/stable/f_ks/spec.md` describes a `rate` multiplier with an internal clamp (the shipped `rate` is `dt` itself) and a 128² fallback. This doc and `tasks.md` are the live record.
 
 ## Verification
 
@@ -112,7 +112,7 @@ _Influences added 2026-12-11 (Claude, offline, from the sources named; first pas
 
 ## Source Files
 
-`src/f_ks/definition.py`, `src/f_ks/codebox_{seed,pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,nl,enc}.gen`, `package/patchers/f_ks.maxpat`, `.specify/f_ks/{spec,tasks}.md`.
+`src/f_ks/definition.py`, `src/f_ks/codebox_{seed,pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,nl,enc}.gen`, `package/patchers/f_ks.maxpat`, `.specify/stable/f_ks/{spec,tasks}.md`.
 
 ## Provenance
 
