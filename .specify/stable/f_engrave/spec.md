@@ -1,7 +1,7 @@
 # Spec: f_engrave
 
 _Created: 2026-11-08_
-_Status: Revision 2 built (2026-12-07) and seen live by Matt (2026-12-09); the Parameters table below is the provisional one, and the shipped parameters are in `docs/f-reference/f_engrave.md`._
+_Status: In stable since 2026-12-25. Revision 2 built (2026-12-07) and seen live by Matt (2026-12-09), Picture / Plate added and passed live 2026-12-25; the Parameters table below is the provisional one, and the shipped parameters are in `docs/f-reference/f_engrave.md`._
 _Origin: `ideas/f_print_styles.md` (stage 2, the form-following line module for intaglio and engraving looks). Name `f_engrave` is a placeholder (plain `f_`, no family prefix: Matt, 2026-11-07)._
 
 ---

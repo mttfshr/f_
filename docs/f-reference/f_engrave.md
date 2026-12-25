@@ -1,9 +1,9 @@
 # f_engrave
 
 **Type:** Processor: a picture in, an engraving out (print and ink mask). Optional vecfield inlet. Keeps one small state texture (the line phases), fed back one sweep per frame.
-**Status:** Built 2026-12-07 and revised the same day to the area-defined design below. Live look passed (Matt, 2026-12-09: "it looks really good", with the vecfield, Spacing, Length and Areas). Later live looks (Matt, 2026-12-09) covered Lattice, stacked tone ranges, Angle Spread and the regrouped panel ("panel is good"). The shaders match the Python model on the GPU: codebox bench `bench_engrave.py` 12/12 (`tests/logs/20261209-101150-bench.log`, T044), and the module contract bench passes (`tests/logs/20261209-100147-bench.log`). The model, `tests/modules/engrave/test_engrave.py`, is 20/20 offline.
+**Status:** In stable since 2026-12-25. Plate mode and its Input menu passed Matt's live look that day ("it looks great"). Built 2026-12-07 and revised the same day to the area-defined design below. Live look passed (Matt, 2026-12-09: "it looks really good", with the vecfield, Spacing, Length and Areas). Later live looks (Matt, 2026-12-09) covered Lattice, stacked tone ranges, Angle Spread and the regrouped panel ("panel is good"). The shaders match the Python model on the GPU: codebox bench `bench_engrave.py` 12/12 (`tests/logs/20261209-101150-bench.log`, T044), and the module contract bench passes (`tests/logs/20261209-100147-bench.log`). The model, `tests/modules/engrave/test_engrave.py`, is 20/20 offline.
 
-_Reference written 2026-12-09 from `src/f_engrave/` (definition and shaders), `.specify/f_engrave/{spec,tasks}.md` (Revision 2 and the Record) and `tests/modules/engrave/engrave_mirror.py`._
+_Reference written 2026-12-09 from `src/f_engrave/` (definition and shaders), `.specify/stable/f_engrave/{spec,tasks}.md` (Revision 2 and the Record) and `tests/modules/engrave/engrave_mirror.py`._
 
 ---
 
@@ -105,7 +105,7 @@ For a color engraving: `f_separate`, one `f_engrave` in Plate mode per plate, th
 - **Tone Lo** and **Tone Hi** act on that tone, so faint ink is near 1: lowering Tone Hi removes the faintest marks.
 - The print comes out darker than `f_separate`'s composite (0.74 and 0.68 of its mean in two offline stills). `f_separate`'s Gain lifts it.
 
-Checked offline: the model by `test_engrave.py`, and the shader text of the three changed stages against the model. On the GPU: `bench_engrave.py` 12/12 (`tests/logs/20261225-085156-bench.log`), Plate included; Picture matches the shaders before Plate within 1.2e-7 (one-off comparison, 2026-12-25). Not yet looked at live in a patch.
+Checked offline: the model by `test_engrave.py`, and the shader text of the three changed stages against the model. On the GPU: `bench_engrave.py` 12/12 (`tests/logs/20261225-085156-bench.log`), Plate included; Picture matches the shaders before Plate within 1.2e-7 (one-off comparison, 2026-12-25). Passed live (Matt, 2026-12-25). Its cost has not been measured.
 
 ### Giving tone bands their own looks
 
@@ -156,7 +156,7 @@ Original design, built from published ideas:
 - The aligned-kernel update (each kernel pulled toward its neighbors' waves, one sweep per frame, with an area gate) is original to this module and was developed in the spike.
 - The hash is the mod-289 permutation hash from Ashima Arts' and Stefan Gustavson's webgl-noise (MIT, `package/licenses/permutation-hash-MIT.txt`), in a float32-exact variant checked in the mirror.
 
-See also `.specify/f_engrave/spec.md` (Revision 2) and `tests/modules/engrave/spike/spike_report.md`.
+See also `.specify/stable/f_engrave/spec.md` (Revision 2) and `tests/modules/engrave/spike/spike_report.md`.
 
 ## Provenance
 

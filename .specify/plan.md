@@ -29,7 +29,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Owed to Matt
 
-- **Modules on the way to stable:** `.specify/stable_punchlist.md` (2026-12-25; 18 moved that day, the rest listed by what holds them). Helpfile looks owed, holding nothing: `f_bitfield`, `f_substitution`, `f_vf_stamp`, `f_vf_vorticity`, `f_weave`, `f_tf_smooth`, `f_tf_sharpen`, `f_tf_glyph`, `f_tf_aniso_blur`. Whether the last four lose their README "⚠ Unverified" is Matt's word.
+- **Modules on the way to stable:** `.specify/stable_punchlist.md` (2026-12-25; 19 moved that day, the rest listed by what holds them). Helpfile looks owed, holding nothing: `f_bitfield`, `f_substitution`, `f_vf_stamp`, `f_vf_vorticity`, `f_weave`, `f_tf_smooth`, `f_tf_sharpen`, `f_tf_glyph`, `f_tf_aniso_blur`. Whether the last four lose their README "⚠ Unverified" is Matt's word.
 - **Five live demos** (`soap`, `faraday`, `tf_strain`, `tf_author`, `tf_blend`): a look on the site (`web_notebook` T060, published 2026-12-25).
 - **`f_crack` (moved to stable 2026-12-23, on Matt's go):** play the finished module, with Reach, Fade and the new panel, and set defaults (`.specify/stable/f_crack/tasks.md` T014, T015); two copies in one patch and the frame rate (T016); open its helpfile (T019).
 - **Class first modules (2026-12-11, reframed 2026-12-15):** the class teaches core Vsynth first and `f_` second, a continuation. Which one or two `f_` modules open the second half; Matt is still thinking (not decided; `ideas/territory_map.md` section 9).

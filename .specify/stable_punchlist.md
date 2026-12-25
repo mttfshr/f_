@@ -3,11 +3,11 @@
 _Written 2026-12-25 (Claude, offline) from each `tasks.md`, `gates.md` and a static `build/preflight.py` run per module. Nothing was opened in Max. Tick a line here and in the module's `tasks.md`; when a module's lines are all ticked, move it._
 
 Rule (Matt, 2026-12-25): a module that waits only on a helpfile check moves now. Moved that day: `f_bitfield`, `f_ca`, `f_cgl`, `f_gs`, `f_particles`, `f_rulerow`, `f_vf_stamp`, `f_vf_vorticity`, `f_wave_field`, `f_weave`.
-Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt).
+Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt). Then `f_engrave`, once its Plate mode passed Matt's look.
 
 ## A. A decision from Matt
 
-- [ ] **`f_engrave`**: looks and helpfile passed. Matt wants the plate toggle before stable (2026-12-25), but Revision 2 removed the channel plates it was written for. Built offline as Picture / Plate the same day (T033a). Shaders and Input menu built the same day (T033b). Benched the same day, 12/12. Next: Matt's live look. The preliminary gates (`G-print-prelim`) did not hold `f_halftone`.
+None open (both settled 2026-12-25).
 
 ## B. Claude's work first
 

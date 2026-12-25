@@ -1,7 +1,7 @@
 # Implementation Plan: f_engrave
 
 **Date**: 2026-11-08
-**Spec**: .specify/f_engrave/spec.md
+**Spec**: .specify/stable/f_engrave/spec.md
 
 This plan is **a plan for a spike first**. The line-field method (spec G2) is unsolved, so the architecture below is conditional on which candidate passes. All gate decisions are **preliminary** (Claude's recommendations, accepted in place on Matt's instruction, 2026-11-08; Matt has not confirmed them). Everything about the candidates is **inferred or from memory of the literature and not checked**; nothing has been run.
 

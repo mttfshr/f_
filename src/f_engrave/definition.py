@@ -1,6 +1,6 @@
 # f_engrave patcher definition: area-defined engraving (aligned phasor kernels), revision 2
 # Input to build/build_patcher.py
-# Spec, plan, tasks: .specify/f_engrave/   Mirror: tests/modules/engrave/engrave_mirror.py   Created: 2026-12-07
+# Spec, plan, tasks: .specify/stable/f_engrave/   Mirror: tests/modules/engrave/engrave_mirror.py   Created: 2026-12-07
 #
 # CHAIN:  pre_h -> pre_v -> mask_h -> mask_v -> field -> align -> hold -> phase -> draw
 #   pre    blurred luminance, 640 x 360 (cuts the tone levels; also the tone)

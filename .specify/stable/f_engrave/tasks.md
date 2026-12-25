@@ -37,12 +37,12 @@ package/patchers/f_engrave.maxpat    docs/f-reference/f_engrave.md    package/he
 ## Decision gate
 
 - [x] T030 [GATE G2] DECIDED (Matt, 2026-12-07): candidate E ("Take E forward"), and the proposed limits ("Yes, accept them"), written into spec SC-001 to SC-005. Stop rule passed: E's spike figures are inside SC-001 to SC-003 and SC-005 (offline).
-- [ ] T031 [GATE G5] Record the singularity policy chosen from the F5 numbers (converge, fade, or leave a gap).
-- [ ] T032 [GATE G6] Choose the fallback blend and `coh_floor` default from the seam visible in the numbers.
-- [ ] T033 [GATE G9/G10] Record `sample()` behaviour and the cost estimate for the winner; decide whether it fits (spec NF-001, NF-002).
+- [x] T031 (closed 2026-12-25: lapsed, belongs to the flow-field design that Revision 2 replaced) [GATE G5] Record the singularity policy chosen from the F5 numbers (converge, fade, or leave a gap).
+- [x] T032 (closed 2026-12-25: lapsed, belongs to the flow-field design that Revision 2 replaced) [GATE G6] Choose the fallback blend and `coh_floor` default from the seam visible in the numbers.
+- [x] T033 (closed 2026-12-25: the flow-field winner was replaced; cost measured 2026-12-09, reference doc Notes) [GATE G9/G10] Record `sample()` behaviour and the cost estimate for the winner; decide whether it fits (spec NF-001, NF-002).
 
 - [x] T033a (done 2026-12-25 as Picture / Plate, Matt: "Build Picture / Plate"; offline only, see the Record) [GATE G-plate] Plate toggle Channels / Single (Matt, 2026-11-08; spec "Plates from `f_separate`"). Phase 0: add Single to the NumPy mirror (tone `max(r,g,b)`, colour `rgb/t`, black stays black, one angle) and test: a teal plate gets one set of marks with equal channels' pattern; Channels mode unchanged. Settle which angle param Single reads and the default (PRELIMINARY: `offset_r`).
-- [ ] T033b (now Picture / Plate; shaders and menu built and benched 2026-12-25, Matt's live look owed) Phase 1: `plate` Param in the codebox and `definition.py`; bench Single against the mirror (read `skills/bench-test-authoring` first).
+- [x] T033b (as Picture / Plate; built, benched and passed live by Matt 2026-12-25) Phase 1: `plate` Param in the codebox and `definition.py`; bench Single against the mirror (read `skills/bench-test-authoring` first).
 
 ## Phase 1: build E (rewritten 2026-12-07 for aligned phasor kernels)
 
@@ -53,7 +53,7 @@ Shape (inferred until built): an **align** stage on a small phase grid (one texe
 - [x] T042 `src/f_engrave/codebox_align.gen` and `codebox_draw.gen`. Follow the `jit-gen-codebox` skill; temporal feedback per `docs/max-reference/temporal_synthesis_architecture.md`.
 - [x] T043 `src/f_engrave/definition.py` (stages, `render_dim`, Params, `bypass_gate`), build, drift check, JSON validate, `tests/contracts/test_module_contracts.py` (offline only).
 - [x] T044 `bench_engrave.py` and `bench_engrave_module.py`, including a temporal case (`bench-test-authoring` skill). Run only with Matt's go, `-q`. Record cost (NF-001).
-- [ ] T045 [US5] Fallback direction and `coh_floor`; [US6] `softness`, `min_width`; width by tone read at the line (T006).
+- [x] T045 (closed 2026-12-25: lapsed, belongs to the flow-field design that Revision 2 replaced) [US5] Fallback direction and `coh_floor`; [US6] `softness`, `min_width`; width by tone read at the line (T006).
 
 ## Phase: panel glyphs and re-layout (2026-12-16)
 
@@ -117,3 +117,7 @@ T007 to T009 (fields and metrics) block all candidate tasks; T010 to T014 are pa
 - 2026-12-25 (offline, Claude; Matt: "Build the shaders ... marks starting at 3%; Picture mode stays as it is"): T033b built. `plate_mode` menu (panel label Input: Picture, Plate) on a new top row, panel 190 x 309; changed shaders `pre_h`, `pre_v`, `draw`. Checked by running the shader text in NumPy (`tests/lib/codebox_np.py`, extended), NOT on the GPU: print and mask match the mirror within 1e-4 in both modes, five looks each, cross set off (new test in `test_engrave.py`); Picture against the previous shaders: blur stages identical, draw within 3e-6 (runner rounding, inferred). Engrave, contracts, drift, refpages and menu tests pass (`tests/logs/20261225-084806-offline.log`); preflight 11 ok, 0 RED, 2 owed. `bench_engrave.py` has a new Plate test, not yet run. Owed: the bench (also the first compile in Max), Matt's live look at the menu and Plate.
 - 2026-12-25 (bench, Claude; Matt's go): `bench_engrave.py` 12/12, slow cost test skipped (`tests/logs/20261225-085156-bench.log`). The new shaders compile in Max; Plate draw differs from the mirror on 0.002% of texels; faint ink (5 to 20% coverage) area .132 against coverage .126. One-off GPU comparison with the shaders before c9c230c9, Picture mode: blur identical, draw within 1.2e-7 over six looks, bypass identical. Not run: cost with Plate, the module contract bench (the built module in `vs_render`). Owed: Matt's live look.
 - 2026-12-25 (Claude, run in Max unattended): look patch `scratch/engrave_looks.maxpat` (local, made by `scratch/build_engrave_looks.py`), five numbered looks: Input menu and panel, Picture against the old module, one `f_separate` plate, three plates added with `vs_blendmode_mixer`, outline. A self-checking copy ran it on `sunset.jpg` and `chilis.jpg` at 960 x 720: all six views draw; Picture is pixel-identical to the module before c9c230c9 (8-bit capture); only console lines are six `getattr` (`P-console`). The built module loads and its Input menu takes messages. Panel layout not seen by Claude. Owed: Matt's look.
+
+## 2026-12-25: moved to stable/ (Matt's look passed)
+
+Live, Matt: "it looks great -no changes", on all five looks of `scratch/engrave_looks.maxpat` (Input menu and panel, Picture against the old module, one plate, three plates added, outline). Defaults stay: Plate marks from 3% coverage, Outline 0.9. T003, T004 and T006 stay open under `G-print-prelim`, as `f_halftone`'s do. Not measured: cost with Plate.
