@@ -159,15 +159,15 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 22, green 40, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_fn` as Green (2026-12-18; not in the counts). `f_stipple` went from Green to Yellow 2026-12-24 (counts updated).
+Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_fn` as Green (2026-12-18; not in the counts). `f_stipple` went from Green to Yellow 2026-12-24 (counts updated). `f_sirds` went from Orange to Yellow 2026-12-25 (Matt).
 
 | Module | Level | Why |
 |---|---|---|
 | `f_a_ripple` | Orange | Reproduces choices in a MATLAB deposit that states two different licenses; the MATLAB was not compared. |
 | `f_cmap` | Orange | Keeps the webgpgpu example's constants; GPLv3 source, effect undecided. Paused, but its patcher ships. |
 | `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. |
-| `f_sirds` | Orange | Two formulas match a GPU Gems shader; no copied code found in a comparison (2026-12-25). Published terms read the same day, their effect not judged. Matt chose to keep it (2026-12-11). |
 | `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `tp.warp`; Cycling '74's reuse terms not checked. |
+| `f_sirds` | Yellow | Follows a GPU Gems chapter, credited; two formulas match, no copied code found (2026-12-25). Matt: NVIDIA's terms don't matter here, we are fine (2026-12-25). |
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
 | `f_a_purr` | Yellow | Clustered tempo runs follow Purrli, credited; no code taken, run length our own. |
 | `f_blend` | Yellow | Ports W3C formulas, with the W3C notice included. |

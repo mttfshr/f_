@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Source terms hold only a release (`G-packaging`). Committed, not pushed; pushed up to `0e708a17`. mattfisher.io is pushed (`875bcb3`).
+**`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Committed, not pushed; pushed up to `0e708a17`. mattfisher.io is pushed (`875bcb3`).
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
