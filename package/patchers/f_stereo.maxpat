@@ -933,7 +933,7 @@
 							"expression": ""
 						},
 						"bordercolor": {
-							"expression": "themecolor.live_arranger_grid_tiles"
+							"expression": ""
 						},
 						"valueof": {
 							"parameter_enum": [

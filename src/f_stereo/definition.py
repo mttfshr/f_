@@ -36,8 +36,8 @@ patcher = {
     "codebox": (Path(__file__).parent / "codebox_v1.gen").read_text(),
 
     # Max-saved state of the oldest hand-built widgets (build_cleanup T014/Phase 3, 2026-10-05):
-    # the circ toggle has no param_connect and a different saved block (enum val1/val2, a
-    # bordercolor expression, no bgoncolor), and the bypass jsui carries an inert saved block.
+    # the circ toggle has no param_connect and a different saved block (enum val1/val2, no
+    # bgoncolor), and the bypass jsui carries an inert saved block.
     "legacy": {
         "control_box": {
             "circ": {
@@ -47,7 +47,8 @@ patcher = {
                     "activebgoncolor":   {"expression": ""},
                     "activetextcolor":   {"expression": ""},
                     "activetextoncolor": {"expression": ""},
-                    "bordercolor":       {"expression": "themecolor.live_arranger_grid_tiles"},
+                    # fixed since 2026-12-24: Max 9.2.2 draws the theme color it followed at 7% opacity
+                    "bordercolor":       {"expression": ""},
                     "valueof": {
                         "parameter_enum": ["val1", "val2"],
                         "parameter_initial": [1.0],
