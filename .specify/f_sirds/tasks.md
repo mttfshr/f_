@@ -7,9 +7,9 @@ are per directory: `f_sirds/T001`.
 
 ---
 
-- [ ] **T001 — 13 stages in step, and cost.** Both measured 2026-12-25
-  (Claude, live bench, Max 9.2.2); **open for Matt's call on the cost**
-  (gate `G-sirds-cost`).
+- [x] **T001 — 13 stages in step, and cost.** Both measured 2026-12-25
+  (Claude, live bench, Max 9.2.2). Cost accepted by Matt 2026-12-25 (gate
+  `P-cost-over`).
   - **In step:** `tests/modules/sirds/bench_sirds_module.py`, shipped patcher,
     4/4 (`tests/logs/20261225-133428-bench.log`). A new pattern shows in all
     13 strips on the first frame; a new depth map does too, with no mixed
@@ -32,6 +32,11 @@ are per directory: `f_sirds/T001`.
   needed: `build/drift.py f_sirds` rebuilds from `build_sirds.py`,
   `[script] ok`. The toggle is Max's own `@bypass` on all 13 pix, not the
   stage codebox's `Param` (`G-bypass-native`).
+
+- [ ] **T004 — live look.** The helpfile had no cords into the module, so it
+  showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving
+  noise source, a disc depth map, `depth_factor 0.15` on load and
+  `vs_output`. Matt: `scratch/sirds_looks.maxpat` (local), looks 1 to 7.
 
 - [x] **T003 (fixed 2026-11-22, Claude: the paths in `docs/f-reference/f_sirds.md`, `build_sirds.py` and `definition.py` now say `src/f_sirds/`) — convention/docs: `docs/f-reference/f_sirds.md`'s Build section
   points at a path that doesn't exist.** It documents the source of truth

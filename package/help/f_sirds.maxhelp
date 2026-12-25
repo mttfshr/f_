@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\ndepth_factor [-0.3 \u2013 0.3]",
+					"text": "External Control Messages\n\ndepth_factor [-0.3 – 0.3]",
 					"fontsize": 12.0,
 					"linecount": 3
 				}
@@ -166,7 +166,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						24.0,
+						250.0,
 						207.5,
 						140.0
 					],
@@ -197,7 +197,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						184.0,
+						405.0,
 						236.0,
 						249.0
 					],
@@ -222,10 +222,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						500.0,
-						449.0,
-						210.0,
-						51.0
+						590.0,
+						250.0,
+						230.0,
+						100.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -236,9 +236,360 @@
 						0.0
 					],
 					"bubble": 1,
-					"text": "Feed a luma depth texture into in1;\ndefocus your eyes to fuse the image.",
+					"text": "Noise into in0, a luma depth map into in1. Raise depth, then look past the screen to fuse the strips. The preview is too small for that: view it large with vs_output.",
 					"fontsize": 12.0,
-					"linecount": 2
+					"linecount": 5
+				}
+			},
+			{
+				"box": {
+					"id": "g-draw",
+					"maxclass": "newobj",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"patching_rect": [
+						338.0,
+						24.0,
+						50.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "r draw"
+				}
+			},
+			{
+				"box": {
+					"id": "g-tbb",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						338.0,
+						50.0,
+						45.0,
+						22.0
+					],
+					"outlettype": [
+						"",
+						""
+					],
+					"text": "t b b"
+				}
+			},
+			{
+				"box": {
+					"id": "g-count",
+					"maxclass": "newobj",
+					"numinlets": 5,
+					"numoutlets": 4,
+					"patching_rect": [
+						398.0,
+						76.0,
+						90.0,
+						22.0
+					],
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"text": "counter 0 999"
+				}
+			},
+			{
+				"box": {
+					"id": "g-seed",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						398.0,
+						102.0,
+						85.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend seed"
+				}
+			},
+			{
+				"box": {
+					"id": "pat",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						338.0,
+						134.0,
+						235.0,
+						22.0
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							560.0,
+							320.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "c",
+									"maxclass": "codebox",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"patching_rect": [
+										20.0,
+										20.0,
+										500.0,
+										180.0
+									],
+									"code": "Param seed(0.0);\nblk = floor(norm * vec(16.0, 213.0));\nh = fract(sin(dot(blk + vec(seed * 0.37, seed * 0.11), vec(12.9898, 78.233))) * 43758.5453);\nv = step(0.5, h);\nout1 = vec(v, v, v, 1.0);\n",
+									"outlettype": [
+										""
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "o",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										220.0,
+										40.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"source": [
+										"c",
+										0
+									],
+									"destination": [
+										"o",
+										0
+									]
+								}
+							}
+						]
+					},
+					"outlettype": [
+						"",
+						""
+					],
+					"text": "jit.gl.pix vsynth @adapt 0 @dim 640 640"
+				}
+			},
+			{
+				"box": {
+					"id": "dep",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						583.0,
+						134.0,
+						235.0,
+						22.0
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							560.0,
+							320.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "c",
+									"maxclass": "codebox",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"patching_rect": [
+										20.0,
+										20.0,
+										500.0,
+										180.0
+									],
+									"code": "r = length(norm - vec(0.5, 0.5));\nv = step(r, 0.25);\nout1 = vec(v, v, v, 1.0);\n",
+									"outlettype": [
+										""
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "o",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										220.0,
+										40.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"source": [
+										"c",
+										0
+									],
+									"destination": [
+										"o",
+										0
+									]
+								}
+							}
+						]
+					},
+					"outlettype": [
+						"",
+						""
+					],
+					"text": "jit.gl.pix vsynth @adapt 0 @dim 640 640"
+				}
+			},
+			{
+				"box": {
+					"id": "c-pat",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						338.0,
+						162.0,
+						230.0,
+						20.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 12.0,
+					"linecount": 1,
+					"text": "pattern: moving noise"
+				}
+			},
+			{
+				"box": {
+					"id": "c-dep",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						583.0,
+						162.0,
+						200.0,
+						20.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 12.0,
+					"linecount": 1,
+					"text": "depth: a disc"
+				}
+			},
+			{
+				"box": {
+					"id": "h-load",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						590.0,
+						190.0,
+						60.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "loadbang"
+				}
+			},
+			{
+				"box": {
+					"id": "h-del",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						590.0,
+						216.0,
+						70.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "delay 500"
+				}
+			},
+			{
+				"box": {
+					"id": "h-df",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						665.0,
+						216.0,
+						115.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "depth_factor 0.15"
+				}
+			},
+			{
+				"box": {
+					"id": "h-out",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						338.0,
+						670.0,
+						157.0,
+						22.0
+					],
+					"name": "vs_output.maxpat"
 				}
 			}
 		],
@@ -251,6 +602,150 @@
 					],
 					"source": [
 						"d-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-draw",
+						0
+					],
+					"destination": [
+						"g-tbb",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-draw",
+						0
+					],
+					"destination": [
+						"dep",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-tbb",
+						0
+					],
+					"destination": [
+						"pat",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-count",
+						0
+					],
+					"destination": [
+						"g-seed",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-seed",
+						0
+					],
+					"destination": [
+						"pat",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-tbb",
+						1
+					],
+					"destination": [
+						"g-count",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pat",
+						0
+					],
+					"destination": [
+						"d-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"dep",
+						0
+					],
+					"destination": [
+						"d-4",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"h-load",
+						0
+					],
+					"destination": [
+						"h-del",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"h-del",
+						0
+					],
+					"destination": [
+						"h-df",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"h-df",
+						0
+					],
+					"destination": [
+						"d-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-4",
+						0
+					],
+					"destination": [
+						"h-out",
 						0
 					]
 				}

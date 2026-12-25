@@ -11,7 +11,7 @@ None open.
 
 ## B. Claude's work first
 
-- [ ] **`f_sirds`**: benched 2026-12-25 (13 stages in step, bypass passes the pattern). Left: Matt on the cost, 5.1 ms at 1080p (`G-sirds-cost`), and his looks; source terms recorded in the doc (`G-packaging`).
+- [ ] **`f_sirds`**: benched 2026-12-25 (13 stages in step, bypass passes the pattern). Matt accepted the cost, 5.1 ms at 1080p (`P-cost-over`). Left: his looks; source terms recorded in the doc (`G-packaging`).
 
 ## Not candidates now
 

@@ -128,6 +128,10 @@ T001):
 - A read left of the picture (strip 1 at a negative `depth_factor`) wraps to
   the right-hand side.
 
+**Each strip shows the whole pattern squeezed to 1/13 of the width** (from the
+stage 0 codebox), so for even dots on screen the pattern's cells should be
+about 13 times wider than tall.
+
 ## Open Questions
 
 - **Viewing mode convention.** White=near matches wall-eyed/divergent
