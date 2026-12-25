@@ -37,5 +37,5 @@ exists; ids start at T001._
 - **T001 fix, one path:** strip drag -> boxes -> strip display and `hue_range.js` -> shader. Bindings removed, the low box now opens at 84 as the high one does at 156, ends may arrive in either order (preset recall). Shader default `hue_upper` 156 -> 36.
 - **Test:** `tests/modules/hue_processor/test_hue_band_ui.py` runs the shipped patcher's cords and scripts in Node: load, typing, dragging, swapped ends, and the old binding caught. Max's own objects are modeled, not run.
 - **T002:** doc corrected; the three `hue_` messages go straight to the shader and do not move the panel (kept: they can cross red, the strip cannot).
-- [ ] T004 Matt's look: `scratch/hue_looks.maxpat` (local). Then move to `stable/`.
+- [x] T004 Matt's look, live, 2026-12-25: "It passes" (`scratch/hue_looks.maxpat`, local; six steps: opening band, typing each end, dragging, swapped ends, falloff). Moved to `stable/`.
 - The notebook cell keeps its own `hue_upper` 156 starting value (it has no panel to agree with).

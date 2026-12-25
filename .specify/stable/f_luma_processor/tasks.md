@@ -8,4 +8,4 @@ _Written 2026-12-25 (Claude, offline). The module predates the spec folders and 
 
 Open, holding nothing: native bypass (`G-bypass-native`); Matt's look at the helpfile.
 
-- [ ] T004 Panel strip only (read from the patcher's cords 2026-12-25, Claude, offline; not seen in Max): the `mid_high` box is wired to inlet 2 of `luma_rslider.js` (falloff) instead of inlet 1, and the Falloff dial is not wired to the strip. Typing or sending the high end moves the picture but not the strip's handle, and changes the drawn shoulders instead. The shader gets the right values.
+- [ ] T004 Panel strip only (read from the patcher's cords 2026-12-25, Claude, offline; not seen in Max): the `mid_high` box is wired to inlet 2 of `luma_rslider.js` (falloff) instead of inlet 1, and the Falloff dial is not wired to the strip. Typing or sending the high end moves the picture but not the strip's handle, and changes the drawn shoulders instead. The shader gets the right values. Left as is for now (Matt, 2026-12-25).

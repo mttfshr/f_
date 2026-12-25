@@ -1,7 +1,7 @@
 # f_hue_processor — Bpatcher Spec
 
 _Last updated: 2026-12-25_
-_Status: Working. The band editor was rewired 2026-12-25 and tested offline; not yet seen in Max._
+_Status: Working; in stable since 2026-12-25. The band editor was rewired that day and passed Matt's live look._
 
 ## Concept
 
