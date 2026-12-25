@@ -15,6 +15,18 @@ F = np.float32
 class V:
     def __init__(s, *c): s.c = c
     x, y, z, w = (property(lambda s, i=i: s.c[i]) for i in range(4))
+    r, g, b, a = x, y, z, w
+
+
+def _mix(a, b, k):
+    if isinstance(a, V):
+        return V(*(_mix(p, q, k) for p, q in zip(a.c, b.c)))
+    return a * (F(1) - k) + b * k
+
+
+def _smoothstep(e0, e1, x):
+    k = np.clip((x - e0) / np.maximum(e1 - e0, F(1e-6)), F(0), F(1))
+    return k * k * (F(3) - F(2) * k)
 
 
 def translate(text):
@@ -42,7 +54,7 @@ def execute(path, ins, size=None, **params):
     h, w = size or next(t for t in ins if t is not None).shape[:2]
     nx, ny, _, _ = g.grid(h, w)
     read = lambda fn: lambda t, p, boundmode="clamp": V(*np.moveaxis(fn(t, p.x, p.y), -1, 0))
-    env = dict(F=F, vec=V, norm=V(nx, ny), mix=lambda a, b, k: a * (F(1) - k) + b * k, twopi=F(2 * np.pi),
+    env = dict(F=F, vec=V, norm=V(nx, ny), mix=_mix, smoothstep=_smoothstep, fract=lambda a: a - np.floor(a), atan2=np.arctan2, twopi=F(2 * np.pi),
                sample=read(lambda t, u, v: g.sample(t, u, v, oob="clamp")), nearest=read(g.nearest),
                step=lambda e, x: np.where(np.asarray(x) >= e, F(1), F(0)), clamp=np.clip, max=np.maximum, min=np.minimum,
                abs=np.abs, sqrt=np.sqrt, sin=np.sin, cos=np.cos, floor=np.floor, range=range,

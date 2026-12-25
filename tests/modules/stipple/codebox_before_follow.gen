@@ -1,0 +1,89 @@
+// f_stipple's codebox as shipped before the tensor inlet (2026-12-24). Frozen: test_stipple_follow.py holds the new one to it.
+Param freq(2.0);
+Param angle(0.0);
+Param anisotropy(0.5);
+Param threshold(0.5);
+Param softness(0.1);
+Param along_phase(0.0);
+Param across_phase(0.0);
+Param zoom(1.0);
+Param colorize(0.0);
+Param coarseness(20.0);
+Param src_mode(0.0);
+Param bypass_gate(0.0);
+
+// Coordinate frame
+theta = angle * (3.14159265 / 180.0);
+cx = cos(theta);
+sx = sin(theta);
+along = norm.x * cx + norm.y * sx;
+across = -norm.x * sx + norm.y * cx;
+
+// Phase offset
+along_d = along + along_phase;
+across_d = across + across_phase;
+
+// Zoom applied to base coords only
+zoomed_along = along_d / max(zoom, 0.001);
+zoomed_across = across_d / max(zoom, 0.001);
+
+// Input sample
+input_luma = sample(in1, norm).r;
+src_col = sample(in1, norm);
+
+// Displacement: warp zoomed coords by input luma (always computed)
+warp = input_luma * threshold;
+along_disp = zoomed_along + warp;
+across_disp = zoomed_across + warp * 0.5;
+
+// Coarseness: scales down the large prime to increase grain period
+prime_scale = 43758.5 / max(coarseness, 1.0);
+
+// Parallel (sin-based) hash — uses base (non-displaced) coords
+h_par_raw = sin(zoomed_along * freq * prime_scale);
+h_parallel = h_par_raw - floor(h_par_raw);
+
+// Isotropic (arithmetic) hash — uses base coords
+h_iso_raw = sin((zoomed_along * 127.1 + zoomed_across * 311.7) * prime_scale);
+h_iso = h_iso_raw - floor(h_iso_raw);
+
+// Anisotropy blend
+hash_field = mix(h_iso, h_parallel, anisotropy);
+
+// Source mode: threshold against hash field directly
+lo = threshold - softness * 0.5;
+hi = threshold + softness * 0.5;
+source_stipple = smoothstep(lo, hi, hash_field);
+
+// Processor/dither: input luma compared against hash field
+dither_stipple = smoothstep(hash_field - softness * 0.5, hash_field + softness * 0.5, input_luma + threshold - 0.5);
+
+// Select stipple by src_mode
+stipple = mix(source_stipple, dither_stipple, src_mode);
+
+// Output color (composite)
+mono_out = vec(stipple, stipple, stipple, 1.0);
+color_out = vec(src_col.r * stipple, src_col.g * stipple, src_col.b * stipple, 1.0);
+result = mix(mono_out, color_out, colorize * src_mode);
+
+// Stipple mask (raw scalar)
+mask_out = vec(stipple, stipple, stipple, 1.0);
+
+// Displaced source: source sampled at displacement-warped UV
+// along_disp / across_disp already carry zoom (once, from zoomed_along / zoomed_across)
+disp_uv = vec(along_disp, across_disp);
+// Reconstruct screen UV from rotated displaced coords
+disp_x = disp_uv.x * cx - disp_uv.y * sx;
+disp_y = disp_uv.x * sx + disp_uv.y * cx;
+disp_screen = vec(clamp(disp_x, 0.001, 0.999), clamp(disp_y, 0.001, 0.999));
+displaced_out = sample(in1, disp_screen);
+
+// Bypass
+source_bp = vec(0.0, 0.0, 0.0, 1.0);
+proc_bp = src_col;
+bypass_out = mix(source_bp, proc_bp, src_mode);
+
+// bypass_out is the source when connected, black when not (src_mode): the dual-module passthrough.
+out1 = mix(result, bypass_out, bypass_gate);
+out2 = mix(mask_out, bypass_out, bypass_gate);
+out3 = mix(displaced_out, bypass_out, bypass_gate);
