@@ -11,7 +11,7 @@ None open.
 
 ## B. Claude's work first
 
-- [ ] **`f_sirds`**: benched 2026-12-25 (13 stages in step, bypass passes the pattern). Matt accepted the cost (now 1.7 ms at 1080p, `P-cost-over`); wrong dots at positive depth fixed and benched (T006). Left: his looks; source terms recorded in the doc (`G-packaging`).
+- [ ] **`f_sirds`**: benched 2026-12-25 (13 stages in step, bypass passes the pattern). Matt accepted the cost (now 1.7 ms at 1080p, `P-cost-over`); wrong dots at positive depth fixed and benched (T006). Left: his looks; source terms recorded in the doc and hold only a release, not the move (Matt 2026-12-25, `G-packaging`).
 
 ## Not candidates now
 
