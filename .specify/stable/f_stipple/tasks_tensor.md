@@ -14,8 +14,9 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
   - **Seam:** none; 0 and 180 degrees give the same pattern. **Follow 0** matches the module's mirror to 8 bits.
 - [x] T003 Stills, `spike/follow_stills.py`, output `scratch/experiments/stipple_follow/` (gitignored). Portrait, gravel, rings, beside today's Stipple, Hatch,
   and Hatch cut by the picture's tone. Seen by Claude, not yet by Matt: its own look. Tone survives and the grain wraps the form; both Hatch versions lose the
-  tone. Aniso. 0.5 is grain with a lean, 1 is close to an engraving. Soft background gradients count as a direction and get lines.
-- [ ] T004 **STOP: Matt looks at the stills and says build or not** (spec, success criterion 1).
+  tone. Aniso. 0.5 is grain with a lean, 1 is close to an engraving. (First written here: soft background
+  gradients get lines. Wrong: those lines were a fault of the prototype's directionless hash, fixed in T006.)
+- [x] T004 Matt, 2026-12-24, from the stills: "Build it", with 16 directions and the wider line spacing.
 
 ## Found on the way
 - **Following needs its own line spacing.** At the default Freq. and Coarse. the line hash runs faster than the pixel grid can show at 640 (6.8 radians a pixel;
@@ -24,10 +25,17 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
 - **Today's Angle has the same trouble.** At Aniso. 1 and the defaults, Angle 15 or 75 shows lines about 65 degrees away from the angle asked for; 0, 45 and 90 are
   right (offline NumPy, 640 x 640, by the biased gradient method; not looked at in Max). Not fixed: it would change existing patches.
 
-## Phase 1: build (only after T004)
-- [ ] T005 Plan: how an empty inlet is told apart, the spacing cap, non-square frames, the Follow number box.
-- [ ] T006 Codebox, mirror and tests; story 2 (nothing changes for existing patches) first.
-- [ ] T007 Bench: against the mirror, and cost at 1080p (NF-001, 2 ms).
-- [ ] T008 Module, panel, contract bench.
+## Phase 1: build
+- [x] T005 Plan: `plan_tensor.md`.
+- [x] T006 Codebox `src/f_stipple/codebox_stipple.gen`, mirror and tests. **Not yet compiled in Max, and not in the module:** `definition.py` still holds the
+  shipped text. Offline 2026-12-24 (Claude): 8/8, `tests/logs/20261224-195356-offline.log`, on a 640 x 360 frame:
+  - Story 2: with no tensor, or Follow at 0, all three outlets are exactly the shipped shader's (`tests/modules/stipple/codebox_before_follow.gen`), five
+    settings, picture and source mode.
+  - Direction: 5.6 degrees off at worst, 2.8 on average. Overall density within 2 points. 0 and 180 degrees alike; strength makes no difference.
+  - **Found by the tests:** the prototype's second directionless hash drew moire lines of its own, stronger than the real ones. Now one random phase per
+    pixel. Flat areas of the portrait are plain grain (`scratch/experiments/stipple_follow/portrait_shader.png`: before, after, after at Aniso. 0.5).
+- [ ] T007 Bench: old shader against new, new against the mirror, and cost at 1080p (NF-001, 2 ms). Also check Colorize and outlet 2: the shipped shader
+  reads parts of stored vectors (`src_col.r`, `disp_uv.x`), which the jit-gen-codebox skill says comes out black. Kept word for word; not known to be broken.
+- [ ] T008 Module (definition takes the new file, inlet 1, Follow, `width` and `height`), panel, contract bench.
 - [ ] T009 Matt's look: a face, live video, Angle with a tensor connected.
 - [ ] T010 Reference doc, helpfile, README row and generated pages; preflight; close.
