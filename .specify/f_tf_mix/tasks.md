@@ -28,7 +28,18 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Waiting on T006, Matt's
   patchers), which would clip strong edges (inferred). `vs_mixer_6`, `_fdbk`, `_spat` were not read. With Strength at 4.67 and the slider at 0.5,
   Author nearly wipes out the picture's edges: the balance follows Strength as well as the slider, the T005 result seen live.
   Patch for Matt: `spike/crossfade_test.maxpat` (`vs_crssfade` on the left, the picture's edges alone on the right).
-- [ ] T006 **Matt decides (spec, success criterion 3):** build it, or use `vs_crssfade` and don't. Look at `spike/crossfade_test.maxpat` first.
+- [x] T005c Blend-mode stills (Matt, 2026-12-24: the value would be "blending more than crossfade"; then "make the stills"). Offline, Claude,
+  `spike/blend_stills.py`, NumPy mirrors; output `scratch/experiments/tf_mix/blend_*.png` (gitignored). Portrait and gravel, Author loop and delta, and a
+  whorl. Turn, Direction, Agree and Differ are sketches in that script, not in the codebox. Seen by Claude, not yet by Matt:
+  - **Fill:** the picture stays readable, B in the gaps. At Strength 100 close to the plain crossfade, as in T005.
+  - **Add:** B bends the whole picture. It has exactly the directions of a leveled fade at halfway (0.000 degrees apart), so the look is Level, not
+    adding. A plain crossfade at Strength 10 to 30 comes near it (7 to 10 degrees off on average).
+  - **Direction:** at Hatch's default Floor (0.1) almost Author alone, because Floor only hides the weakest areas. At Floor 0.5 and up the figure is cut out of
+    Author's strokes, the most graphic result here. Probably near what Author's mask inlet gives with an edge picture (inferred, not tried).
+  - **Turn:** the picture's strokes swirl around Author's points; the face is lost, and gravel turns to mush. No patch of existing modules is known to do it.
+  - **Agree, Differ:** broken into specks on both pictures. Weakest.
+  - **Strokes layered after Hatch (lighten):** busy, and neither side reads well.
+- [ ] T006 **Matt decides (spec, success criterion 3):** build it, or use `vs_crssfade` and don't. Look at `spike/crossfade_test.maxpat` and the T005c stills first. If built as a blend module: name `f_tf_blend` and `f_blend`'s layout (A the base, B the layer, Mix as opacity) are proposed by Claude, not decided, and the spec's modes need rewriting.
 
 ## Phase 2: module, only if T006 says build
 - [ ] T007 Bench file, registered in `tests/lib/benchdeps.py`; run it: GPU against the mirror, NF-001 cost at 1080p.
