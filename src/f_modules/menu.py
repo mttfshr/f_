@@ -55,6 +55,7 @@ CATEGORIES = [
         ("Cahn-Hilliard", "vf_ch", V),
         ("Complex Ginzburg-Landau", "cgl", V),
         ("Crack", "crack", V),
+        ("Faraday", "faraday", V),
         ("FitzHugh-Nagumo", "fn", N),
         ("Fluid", "vf_fluid", V),
         ("Gray-Scott", "gs", V),

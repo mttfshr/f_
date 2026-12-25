@@ -1,6 +1,6 @@
 # Spec: f_faraday (a shaken surface you play by pitch and loudness)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). Plan and tasks written the same day (Claude's, not reviewed). Built and benched in Max 2026-12-24; Matt has judged an offline clip only.**_
 _Idea note: `ideas/faraday_waves.md` (test and numbers). Relative: `ideas/f_swift.md`._
 
 Shake a liquid and standing waves appear: stripes, squares or hexagons. Here pitch sets how fine the pattern is and loudness
@@ -62,7 +62,7 @@ sets how strongly it stands. Below a threshold the surface is flat.
 - **FR-007** The flip rate is chosen, not the sound's true rate, which is far too fast to show.
 - **FR-008** Growth is timed in seconds, not frames.
 - **FR-009** Bypass outputs black and a neutral vecfield. Two instances do not affect each other.
-- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **At most 3.8 ms, summed from single stages (Claude, in Max, 2026-12-24, T011);** the whole module is not measured yet. Written before that: two steps per frame, each with several transforms. `f_ks` takes 2.39 ms per frame (from the `f_swift` note).
+- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **At most 3.8 ms, summed from single stages (Claude, in Max, 2026-12-24, T011);** the whole module adds 1.9 ms a frame, two copies 5.5 (Claude, in Max, 2026-12-24, T016). Written before that: two steps per frame, each with several transforms. `f_ks` takes 2.39 ms per frame (from the `f_swift` note).
 
 ## Edge cases
 

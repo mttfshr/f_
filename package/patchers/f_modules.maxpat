@@ -238,6 +238,7 @@
                                 "Cahn-Hilliard \u2207",
                                 "Complex Ginzburg-Landau \u2207",
                                 "Crack \u2207",
+                                "Faraday \u2207",
                                 "FitzHugh-Nagumo",
                                 "Fluid \u2207",
                                 "Gray-Scott \u2207",
@@ -255,7 +256,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -290,6 +291,7 @@
                                 "vf_ch",
                                 "cgl",
                                 "crack",
+                                "faraday",
                                 "fn",
                                 "vf_fluid",
                                 "gs",
@@ -307,7 +309,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

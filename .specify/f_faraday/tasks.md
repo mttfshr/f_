@@ -42,15 +42,15 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] CHECKPOINT: commit.
 - [ ] T014 **[Matt]** [US1, US2] Unconnected; then notes from a keyboard, slow and fast.
 - [ ] T015 **[Matt]** [US3, US4, US5] Square and Skew; a picture; the slope into `f_caustic`; Sway to the full flip; the panel. He sets defaults.
-- [ ] T016 Two copies in one patch. Tuning goes back into `src/f_faraday/` and the mirror; tests rerun. Commit.
+- [ ] T016 Two copies in one patch. Tuning goes back into `src/f_faraday/` and the mirror; tests rerun. Commit. 2026-12-24 (Claude, in Max, `tests/logs/20261224-160646-bench.log`, 6 of 6): two copies do not affect each other; at 1080p one adds 1.9 ms a frame and two 5.5, and two hold 60 fps. Left open for the tuning after T015.
 
 ## Phase 4: close-out
 
 **Verify**: command: `build/py.sh build/preflight.py f_faraday` -> no RED
 
-- [ ] T017 `docs/f-reference/f_faraday.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
+- [x] T017 `docs/f-reference/f_faraday.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001. 2026-12-24 (Claude): written; defaults and status to be updated after T015.
 - [ ] T018 `package/help/f_faraday.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T019 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [x] T019 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`. 2026-12-24 (Claude): done before the looks, because a patcher with no README row fails the launcher and reference-page checks. In the menu under Solvers, as proposed; Matt has not confirmed the family.
 - [ ] T020 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
 - [ ] T021 **[Matt]** Go for `.specify/stable/f_faraday/`.
 

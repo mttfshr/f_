@@ -4,7 +4,7 @@ is everything the patcher does around the chain: load, Restart, the messages, th
 
 Checked: with nothing connected a pattern stands two seconds after load and after Restart, at the default pitch; hz and note set the
 wave count; amp 0 and note 0 go flat, and a new note brings the waves back; at full Sway the surface turns over; a picture places
-the waves; two copies do not affect each other.  Bypass is in tests/contracts/bench_modules.py.
+the waves; two copies do not affect each other, and what one and two cost at 1080p.  Bypass is in tests/contracts/bench_modules.py.
 
 Two seconds is 120 frames.  The solver counts a frame as its measured time, at most 1/30 s, so a bench running faster than 60 frames
 a second gives it less than two seconds, never more than four.
@@ -48,15 +48,24 @@ def two_copies():
     return {"patcher": w}
 
 
-def play(segments, wrapper=None, picture=None):
-    """Segments: (messages, frames to wait, snapshot name or None).  Returns {snapshot: {outlet number from 1: array}}.
-    Inlet 1 is left unconnected unless there is a picture."""
+def no_copy():
+    """A plain cord, so the bench's own frame can be timed."""
+    w = mb.make_wrapper("f_faraday.maxpat", 1, 1)["patcher"]
+    w["boxes"] = [b for b in w["boxes"] if b["box"]["id"] in ("rin1", "sout1")]
+    w["lines"] = [{"patchline": {"source": ["rin1", 0], "destination": ["sout1", 0]}}]
+    return {"patcher": w}
+
+
+def play(segments, wrapper=None, picture=None, restore=(), raw=False):
+    """Segments: (messages, frames to wait, snapshot name or None), or the bench's own dicts.  Returns the bench's result if raw, else
+    {snapshot: {outlet number from 1: array}}.  Inlet 1 is left unconnected unless there is a picture."""
     cr.ensure_bench()
     cr.refresh_file_db(1.0)
-    q, d = bc.new_job("module", warmup=60, settle=6, timeout_ms=90000)
+    q, d = bc.new_job("module", warmup=60, settle=6, timeout_ms=150000)
     inputs = [BLACK] if picture is None else [BLACK, picture]
     q["wrapper"], q["inputs"] = f"mjob_{q['id']}.maxpat", [f"in{i + 1}.jxf" for i in range(len(inputs))]
-    q["segments"] = [dict(params=p, wait=w, **({"snap": s} if s else {})) for p, w, s in segments]
+    q["segments"] = [g if isinstance(g, dict) else dict(params=g[0], wait=g[1], **({"snap": g[2]} if g[2] else {})) for g in segments]
+    q["restore"] = list(restore)
     for name, a in zip(q["inputs"], inputs):
         jxf.write_rgba(d / name, a)
     path = bc.BENCH_DIR / q["wrapper"]
@@ -67,6 +76,8 @@ def play(segments, wrapper=None, picture=None):
             old.unlink()
     errs = [e for e in r.get("errors") or [] if "getattr" not in e]
     assert not errs and r["status"] in ("ok", "error"), f"{r['status']}: {errs[:4]}"
+    if raw:
+        return r
     return {s: {k: jxf.read_rgba(d / f"{s}_out{k}.jxf").astype(np.float64) for k in ks} for s, ks in (r.get("outputs") or {}).items()}
 
 
@@ -137,6 +148,20 @@ def test_two_copies():
     a = play([([["amp", 0]], 180, "a")], two_copies())["a"]
     check("the silenced copy is flat", a[1][..., 0].std(), FLAT)
     check("the other still stands", STANDS / a[3][..., 0].std(), 1)
+
+
+def test_cost_at_1080p():
+    """T016: frame time of the whole patch with nothing holding it back, with no copy, one and two; then two copies asked for 60."""
+    ms = {}
+    for name, w, fps in (("no copy", no_copy(), 1000), ("one", None, 1000), ("two", two_copies(), 1000), ("two, asked for 60", two_copies(), 60)):
+        r = play([dict(vsctl=[["dim", 1920, 1080], ["fps", fps]], params=[], wait=400)] + [dict(mark=f"t{k}", wait=120) for k in range(6)],
+                 w, restore=[["fps", 60], ["dim", N, N]], raw=True)
+        ms[name] = [(r[f"t{k + 1}"]["ms"] - r[f"t{k}"]["ms"]) / (r[f"t{k + 1}"]["frame"] - r[f"t{k}"]["frame"]) for k in range(5)]
+        note(f"{name}: ms a frame, mean and worst window", (round(np.mean(ms[name]), 2), round(max(ms[name]), 2)))
+    base = np.mean(ms["no copy"])
+    note("what one and two copies add, ms a frame", [round(float(np.mean(ms[k]) - base), 2) for k in ("one", "two")])
+    check("one copy adds at most 5 ms (NF-001)", np.mean(ms["one"]) - base, 5)
+    check("two copies asked for 60: frames a second, short of 58", max(0, 58 - 1000 / np.mean(ms["two, asked for 60"])), 0)
 
 
 if __name__ == "__main__":

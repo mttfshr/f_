@@ -63,6 +63,7 @@ straight from the instability, and a "how wild" dial. [memory]
 | Module | Underlying equation or idea | Self-sustaining? |
 |---|---|---|
 | `f_ks` | Kuramoto–Sivashinsky | Yes, chaotic, no forcing |
+| `f_faraday` | Swift–Hohenberg type, pitch-scaled (Faraday waves) | No, stands only while driven (Loudness above 0.2) |
 | `f_wc` | Wilson–Cowan neural field (excitatory/inhibitory populations) | Yes, kept alive by a pulse |
 | `f_wave_field` | Linear wave / plate equation with dispersion | No, needs a strike or force |
 | `f_vf_ch` | Cahn–Hilliard phase field | Coarsens; no, unless fed |
