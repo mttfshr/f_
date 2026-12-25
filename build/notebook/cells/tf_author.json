@@ -1,0 +1,102 @@
+{
+  "id": "tf_author",
+  "title": "f_tf_author: a line field set by hand (NumPy mirror)",
+  "module": "f_tf_author",
+  "class": "P",
+  "adapter": "tf_author.py",
+  "size": 128,
+  "params": {
+    "points": {
+      "label": "points",
+      "type": "choice",
+      "options": [
+        "loop + delta",
+        "loop",
+        "delta",
+        "whorl",
+        "cross",
+        "two loops, two deltas"
+      ],
+      "default": "loop + delta"
+    },
+    "x": {
+      "label": "first point x",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "y": {
+      "label": "first point y",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "angle": {
+      "label": "angle",
+      "default": 0,
+      "min": 0,
+      "max": 180,
+      "step": 1
+    },
+    "stretch": {
+      "label": "stretch",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "core": {
+      "label": "core",
+      "default": 0.04,
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "mask": {
+      "label": "mask",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "hatch",
+        "glyphs"
+      ],
+      "default": "hatch"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "noise",
+      "moving",
+      "gradient"
+    ],
+    "default": "rings"
+  },
+  "reference": "f_tf_author",
+  "blurb": "Makes a line field by hand, the way a fingerprint is built: an overall angle, and a few points that bend the lines around them.",
+  "controls": [
+    "`points` picks a set of points. In the module each of the four has its own type and is dragged on a pad.",
+    "`first point x` moves the first point across.",
+    "`first point y` moves it down.",
+    "`angle` turns every line. A whorl goes from a star at 0 to rings at 90.",
+    "`stretch` is how one-directional the field is: needles in glyphs at 1, circles at 0.",
+    "`core` is the size of the soft spot at each point.",
+    "`mask`: on, the input picture scales the strength; lines keep their direction.",
+    "`show` draws the field with the f_tf_hatch or the f_tf_glyph mirror.",
+    "The input menu picks the mask picture. It does nothing while `mask` is off."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,82 @@
+{
+  "id": "tf_strain",
+  "title": "f_tf_strain: where a flow stretches (NumPy mirror)",
+  "module": "f_tf_strain",
+  "class": "P",
+  "adapter": "tf_strain.py",
+  "size": 128,
+  "params": {
+    "axis": {
+      "label": "axis",
+      "type": "choice",
+      "options": [
+        "stretch",
+        "squeeze"
+      ],
+      "default": "stretch"
+    },
+    "gain": {
+      "label": "gain",
+      "default": 0.2,
+      "min": 0,
+      "max": 4,
+      "step": 0.01
+    },
+    "size": {
+      "label": "size",
+      "default": 0.008,
+      "min": 0.002,
+      "max": 0.05,
+      "step": 0.001
+    },
+    "average": {
+      "label": "average",
+      "default": 0.03,
+      "min": 0,
+      "max": 0.08,
+      "step": 0.002
+    },
+    "floor": {
+      "label": "floor",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "hatch",
+        "glyphs",
+        "spin",
+        "input flow"
+      ],
+      "default": "hatch"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "vecfield",
+    "sources": [
+      "swirl",
+      "shear",
+      "curlnoise",
+      "moving"
+    ],
+    "default": "curlnoise"
+  },
+  "reference": "f_tf_strain",
+  "blurb": "Finds where a flow stretches and squeezes and puts it out as a line field. The strokes here are drawn by the f_tf_hatch and f_tf_glyph mirrors.",
+  "controls": [
+    "`axis`: marks lie along the stretch or along the squeeze, 90 degrees apart.",
+    "`gain` is the strength of the result. It never changes direction.",
+    "`size` is how far apart the flow is read. High sees only broad movement.",
+    "`average` blends neighboring readings, so marks loosen where they disagree.",
+    "`floor` hides stretch weaker than this.",
+    "`show`: hatching or glyphs drawn from the tensor, the spin outlet (middle gray is none), or the flow that goes in.",
+    "The input menu picks the flow.",
+    "The module also has a spreading outlet, left out because none of these flows spreads or gathers."
+  ],
+  "status": "seen"
+}

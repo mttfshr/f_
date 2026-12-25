@@ -1,0 +1,103 @@
+{
+  "id": "tf_blend",
+  "title": "f_tf_blend: two line fields into one (NumPy mirror)",
+  "module": "f_tf_blend",
+  "class": "P",
+  "adapter": "tf_blend.py",
+  "size": 128,
+  "params": {
+    "mode": {
+      "label": "mode",
+      "type": "choice",
+      "options": [
+        "Fill",
+        "Add",
+        "Direction",
+        "Turn"
+      ],
+      "default": "Fill"
+    },
+    "in1": {
+      "label": "in 1",
+      "default": 1,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "in2": {
+      "label": "in 2",
+      "default": 1,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "master": {
+      "label": "master",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "level": {
+      "label": "level",
+      "type": "choice",
+      "options": [
+        "on",
+        "off"
+      ],
+      "default": "on"
+    },
+    "b": {
+      "label": "field B",
+      "type": "choice",
+      "options": [
+        "straight lines",
+        "whorl",
+        "loop + delta"
+      ],
+      "default": "whorl"
+    },
+    "angle": {
+      "label": "B angle",
+      "default": 45,
+      "min": 0,
+      "max": 180,
+      "step": 1
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "hatch",
+        "glyphs"
+      ],
+      "default": "hatch"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "noise",
+      "moving",
+      "gradient"
+    ],
+    "default": "bars"
+  },
+  "reference": "f_tf_blend",
+  "blurb": "Combines two line fields before any strokes are drawn. Field A is a picture's edges, field B is set by hand.",
+  "controls": [
+    "`mode`: Fill puts B in A's gaps, Add lets both pull, Direction keeps A's strength with B's lines, Turn turns A's lines by B's.",
+    "`in 1` is the amount of A. Below 0 its lines turn by 90 degrees.",
+    "`in 2` is the amount of B, in the same way. At 0 only A is left.",
+    "`master` is the strength of the result, which matters to whatever draws it next. Here glyphs vanish near 0 and hatching hardly changes.",
+    "`level` evens out the two strengths first, so strong edges do not drown B.",
+    "`field B` picks what the f_tf_author mirror makes.",
+    "`B angle` turns field B's lines.",
+    "`show` draws the result with the f_tf_hatch or the f_tf_glyph mirror.",
+    "The input menu picks the picture whose edges are field A."
+  ],
+  "status": "seen"
+}

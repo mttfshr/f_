@@ -1,0 +1,106 @@
+{
+  "id": "faraday",
+  "title": "f_faraday: standing waves on a shaken liquid (NumPy mirror)",
+  "module": "f_faraday",
+  "class": "S",
+  "adapter": "faraday.py",
+  "size": 256,
+  "params": {
+    "pitch": {
+      "label": "pitch (Hz)",
+      "default": 165,
+      "min": 82,
+      "max": 880,
+      "step": 1
+    },
+    "loud": {
+      "label": "loudness",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "square": {
+      "label": "square",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "skew": {
+      "label": "skew",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "sway": {
+      "label": "sway",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "speed": {
+      "label": "speed",
+      "default": 0.5,
+      "min": 0,
+      "max": 4,
+      "step": 0.05
+    },
+    "picture": {
+      "label": "picture",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "height",
+        "slope"
+      ],
+      "default": "height"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "noise",
+      "gradient"
+    ],
+    "default": "bars"
+  },
+  "fps": 60,
+  "buttons": [
+    {
+      "id": "reset",
+      "label": "Reset"
+    }
+  ],
+  "reseed": true,
+  "note": "faraday_waves",
+  "reference": "f_faraday",
+  "blurb": "The pattern a dish of liquid makes when it is shaken by a sound. Pitch sets the size of the waves, loudness how hard they stand up.",
+  "controls": [
+    "`pitch` sets the wave size: about 9 waves across at 165 Hz, 28 at 880.",
+    "`loudness` is how hard the sheet is shaken; below 0.2 it goes flat. A rise jolts it.",
+    "`square`: 0 gives stripes, 1 squares.",
+    "`skew` favors peaks over hollows. Turn `square` down with it for dots.",
+    "`sway` is how far the waves rise and fall in place. 1 turns the surface over.",
+    "`speed` is sways per second.",
+    "`picture`: on, waves stand where the input picture is bright and lie flat where it is dark.",
+    "`show` picks the outlet: the height, or the slope as a vecfield, where color is direction.",
+    "`Reset` clears the sheet and jolts it from flat.",
+    "The input menu picks the picture. It does nothing while `picture` is off.",
+    "Reseed starts from another jolt."
+  ],
+  "status": "seen"
+}

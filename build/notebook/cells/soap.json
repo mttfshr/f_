@@ -1,0 +1,123 @@
+{
+  "id": "soap",
+  "title": "f_soap: a draining soap film (NumPy mirror)",
+  "module": "f_soap",
+  "class": "S",
+  "adapter": "soap.py",
+  "size": 192,
+  "params": {
+    "light": {
+      "label": "light",
+      "type": "choice",
+      "options": [
+        "white",
+        "lamp"
+      ],
+      "default": "lamp"
+    },
+    "weight": {
+      "label": "weight",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "tilt": {
+      "label": "tilt",
+      "default": 0,
+      "min": -180,
+      "max": 180,
+      "step": 5
+    },
+    "drain": {
+      "label": "drain",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "feed": {
+      "label": "feed",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "heal": {
+      "label": "heal",
+      "default": 3,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.1
+    },
+    "picture": {
+      "label": "picture",
+      "type": "choice",
+      "options": [
+        "off",
+        "shapes film",
+        "mask"
+      ],
+      "default": "off"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "film",
+        "thickness",
+        "flow"
+      ],
+      "default": "film"
+    }
+  },
+  "fixed": {
+    "long": 96
+  },
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "noise",
+      "gradient"
+    ],
+    "default": "bars"
+  },
+  "fps": 30,
+  "buttons": [
+    {
+      "id": "pop",
+      "label": "Pop"
+    },
+    {
+      "id": "push",
+      "label": "Push"
+    },
+    {
+      "id": "fresh",
+      "label": "Fresh film"
+    }
+  ],
+  "reseed": true,
+  "note": "thin_film",
+  "reference": "f_soap",
+  "blurb": "A film of soap draining under its own weight, colored by how thin it is. Pop it and the hole opens, pushes the film aside and heals.",
+  "controls": [
+    "`light`: white gives soap colors, lamp is one yellow lamp, black and amber.",
+    "`weight` is how strongly thick film sinks and thin film rises. At 0 it calms down.",
+    "`tilt` turns the frame, in degrees, so down moves.",
+    "`drain` is how fast the film thins by itself. With feed at 0 it goes black.",
+    "`feed` is how much new liquid runs in: thick from the top edge, thin from the bottom.",
+    "`heal` is how many seconds a hole takes to close.",
+    "`picture`: off, let the input picture shape the film (bright is thin), or use it as a mask, where black is wall.",
+    "`show` picks the outlet: the film, its thickness as gray, or its flow, where color is direction.",
+    "`Pop` opens a hole somewhere near the middle.",
+    "`Push` shoves the film sideways.",
+    "`Fresh film` starts over, thin at the top and thick at the bottom.",
+    "The input menu picks the picture. It does nothing while `picture` is off.",
+    "Reseed starts a different film.",
+    "The module also takes a vecfield that pushes the film; that is not offered here."
+  ],
+  "status": "seen"
+}
