@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**In progress: nothing half done.** Everything is committed; pushed up to `863290e2` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
+**In progress: `f_vf_seeds`,** the mask rectangles bug, in its own session since 2026-12-25 (comparing scaling options; no code changed when this was written). Everything else is committed; pushed up to `0e708a17` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
