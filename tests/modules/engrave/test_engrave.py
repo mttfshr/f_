@@ -251,5 +251,56 @@ def test_safety():
     ok("unconnected is black", m.draw(r[2], r[3], r[4], clean, live=0.0, pitch=0.1)[0][..., :3].max() == 0)
 
 
+TEAL, ORANGE = np.array([0.0, 0.6, 0.6], F32), np.array([1.0, 0.25, 0.0], F32)
+
+
+def plate_of(color, cov):
+    """A plate as f_separate makes one: ink color times coverage, on black."""
+    t = flat(0.0)
+    t[..., :3] = np.broadcast_to(np.asarray(cov, F32), (N, N))[..., None] * color
+    return t
+
+
+def test_plate_draws_where_the_ink_is_and_leaves_black_empty():
+    cov = np.where(np.arange(N) < N // 2, 0.9, 0.0)[None, :]
+    pic = plate_of(ORANGE, cov)
+    printed, ink = m.render(pic, pitch=P, plate=1.0)[:2]
+    edge = N // 16
+    ok("marks on the inked half", ink[:, :N // 2 - edge].mean() > 0.4)
+    ok("the empty half is exactly black", printed[:, N // 2 + edge:, :3].max() == 0)
+    ok("Picture mode inks the empty half (why Plate exists)", m.render(pic, pitch=P)[1][:, N // 2 + edge:].mean() > 0.7)
+
+
+def test_plate_marks_keep_the_inks_hue_at_full_brightness():
+    printed, ink = m.render(plate_of(TEAL, 0.8), pitch=P, plate=1.0)[:2]
+    want = ink[..., None] * (TEAL / TEAL.max())
+    check("color is the normalized ink times the mark", float(np.abs(printed[..., :3] - want).max()), 1e-4)
+
+
+def test_plate_ink_grows_with_coverage():
+    means = [float(m.render(plate_of(ORANGE, c), pitch=P, plate=1.0)[1].mean()) for c in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    print("  coverage 0 to 1:", [round(x, 3) for x in means])
+    ok("none, then rising", means[0] == 0 and all(b > a for a, b in zip(means, means[1:])))
+
+
+def test_plate_matches_picture_of_the_inverse_tone():
+    """Plate changes only the tone read and the final color: its marks are Picture's marks for 1 - coverage."""
+    cov = np.linspace(0.0, 1.0, N, dtype=F32)[None, :]
+    inverse = flat(0.0)
+    inverse[..., :3] = (1 - np.broadcast_to(cov, (N, N)))[..., None]
+    a = m.render(plate_of(np.array([1, 0, 0], F32), cov), pitch=P, plate=1.0)[1]
+    b = m.render(inverse, pitch=P)[1]
+    check("mean ink difference", float(np.abs(a - b).mean()), 5e-3)
+
+
+def test_plate_safety():
+    pic = plate_of(ORANGE, 0.5)
+    pic[20:40, 20:40], pic[60:70] = np.nan, 5.0
+    printed = m.render(pic, sweeps=3, pitch=0.08, plate=1.0)[0]
+    ok("finite and bounded", np.isfinite(printed).all() and printed.min() >= 0 and printed.max() <= 1)
+    r = m.render(pic, sweeps=1, pitch=0.1, plate=1.0)
+    ok("unconnected is black", m.draw(r[2], r[3], r[4], pic, live=0.0, pitch=0.1, plate=1.0)[0][..., :3].max() == 0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

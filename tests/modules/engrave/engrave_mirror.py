@@ -11,6 +11,10 @@ and its own line system (kernels only agree with kernels of their own level), so
                  A = level * 8 + axis + 4. One sweep per frame, fed back.
   draw           (two shaders, phase and draw) also the across and along phase maps; marks (dots, dashes, lines, flicks, cross, outline) -> print and ink mask
 
+plate (2026-12-25, not in the shaders yet): 0 = Picture, as above; 1 = Plate, for a colored ink on black (an `f_separate`
+plate). Its tone is 1 - the brightest channel, so full ink engraves like black and empty areas stay empty; the marks are the
+plate's own color at full brightness (blurred color / its brightest channel) on black, so engraved plates add up to one print.
+
 Lengths are in frame heights; x = norm.x * aspect. Earlier flow-field revision: spike/flow_mirror.py.
 """
 import numpy as np
@@ -30,7 +34,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, tone_lo=0.0, tone_hi=1.0, tone_falloff=0.0, angle_spread=1.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, tone_lo=0.0, tone_hi=1.0, tone_falloff=0.0, angle_spread=1.0, bypass=0.0, plate=0.0)
 
 
 def finite(a):
@@ -72,8 +76,9 @@ def levels_of(lum, areas):
     return sum((lum > F32(c)).astype(F32) for c in CUTS[areas])
 
 
-def pre_blur(tex, aspect, sigma, axis, luma):
-    """17-tap Gaussian on one axis, taps every sigma / 3."""
+def pre_blur(tex, aspect, sigma, axis, luma, plate=0.0):
+    """17-tap Gaussian on one axis, taps every sigma / 3. In plate mode R is the tone and G, B, A carry the blurred color
+    (every reader of this texture takes R only, so Picture is untouched)."""
     u, v, _, _ = g.grid(*PRE_DIM)
     total, norm = 0.0, 0.0
     for i in range(-8, 9):
@@ -81,9 +86,16 @@ def pre_blur(tex, aspect, sigma, axis, luma):
         step = F32(i * sigma / 3.0)
         s = _clamped(tex, u + step / F32(aspect), v) if axis == 0 else _clamped(tex, u, v + step)
         s = finite(s)
+        if plate >= 0.5:
+            rgb = np.clip(s[..., :3], 0, 1)
+            val = _rgba(F32(1.0) - rgb.max(-1), rgb[..., 0], rgb[..., 1], rgb[..., 2]) if luma else s
+            total, norm = total + w * val, norm + w
+            continue
         val = s[..., 0] * F32(0.299) + s[..., 1] * F32(0.587) + s[..., 2] * F32(0.114) if luma else s[..., 0]
         total, norm = total + w * val, norm + w
     lum = total / norm
+    if plate >= 0.5:
+        return lum.astype(F32)
     return _rgba(lum, lum, lum, F32(1.0))
 
 
@@ -141,11 +153,11 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_a
     return _rgba(axis, lv, spacing_mult(lum_tex, u, v, aspect, spacing), F32(1.0))
 
 
-def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, spacing=1.0, angle_spread=1.0, vec=None, **_):
+def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, spacing=1.0, angle_spread=1.0, vec=None, plate=0.0, **_):
     """Everything before the feedback loop: (blurred luminance, field)."""
     h, w = picture.shape[:2]
     aspect = w / h
-    lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True), aspect, smooth, 1, False)
+    lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True, plate), aspect, smooth, 1, False, plate)
     mask = mask_blur(mask_blur(lum, aspect, areas, 0, True), aspect, areas, 1, False)
     return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt, spacing, angle_spread)
 
@@ -325,6 +337,9 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
     ink = (np.clip(ink, 0, 1) * F32(live) * inside).astype(F32)
     sheet = PAPER + F32(0.05) * (vnoise(x * F32(h / 9.0), y * F32(h / 9.0), 5) - F32(0.5))[..., None]
     printed = (sheet + (INK - sheet) * ink[..., None]) * F32(live)
+    if q["plate"] >= 0.5:
+        color = _clamped(lum_tex, u, v)[..., 1:4]
+        printed = color / np.maximum(color.max(-1, keepdims=True), F32(1e-4)) * ink[..., None]
     out = _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink
     if maps:  # line position as a sawtooth: 0.5 on a line's center, wrapping each period
         return out + ((across + F32(0.5)) * F32(live), (along + F32(0.5)) * F32(live))
