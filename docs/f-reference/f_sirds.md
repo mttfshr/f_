@@ -56,6 +56,9 @@ needed, confirmed delay-free at all 13 (bench on the shipped patcher, Claude,
   build time into every stage, not a runtime param.
 - `depth_factor` is broadcast to **every** depth-driven stage, not just the
   final one.
+- **The module draws at the render size** (2026-12-25; before that, at the
+  pattern texture's size): `r dim` goes into all 13 stages (`@adapt 0`), so
+  the pattern and depth textures can be any size.
 - **Bypass is Max's own `@bypass`** (gate `G-bypass-native`): the toggle
   sends `bypass 1` to all 13 `jit.gl.pix` objects, stage 0 included, so each
   hands its inlet 0 on and the module outputs the pattern as it came in, not
@@ -123,8 +126,8 @@ Depth map can also animate successfully with smooth/gradual motion
 T001):
 
 - A new pattern or depth map reaches all 13 strips on the same frame.
-- The whole chain costs 5.1 ms a copy at 1920 x 1080 and 20.7 ms at 4K. It
-  draws at the pattern texture's size.
+- The whole chain costs 5.1 ms a copy at 1920 x 1080 and 20.7 ms at 4K. These
+  figures are at that render size.
 - A read left of the picture (strip 1 at a negative `depth_factor`) wraps to
   the right-hand side.
 

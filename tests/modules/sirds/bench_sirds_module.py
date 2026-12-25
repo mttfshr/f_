@@ -55,6 +55,8 @@ def play(arrays, segments, module="f_sirds.maxpat"):
         jxf.write_rgba(job_dir / f"{name}.jxf", a)
     job["inputs"] = [f"{n}.jxf" for n in segments[0]["inputs"]]
     job["segments"] = [dict(s, inputs=[n and f"{n}.jxf" for n in s["inputs"]]) if "inputs" in s else s for s in segments]
+    job["segments"][0]["vsctl"] = [["dim", W, H]]     # the module draws at the render size
+    job["restore"] = [["dim", 640, 640]]
     path = bc.BENCH_DIR / job["wrapper"]
     path.write_text(json.dumps(mb.make_wrapper(module, 2, 1)))
     r = bc.run_job(job, job_dir, ports=bc.MODULE_PORTS)
@@ -155,6 +157,14 @@ def test_the_bench_sees_a_picture_drawn_a_frame_late():
     note("lagged copy, p1 then p2", (p1, p2))
     check("p1: strips that show the late picture as new", float(STRIPS - p1.count("o")), 0)
     check("p2: strips not caught up", float(STRIPS - p2.count("n")), 0)
+
+
+def test_draws_at_the_render_size():
+    """A 64 x 64 pattern at a W x H render: the output is the render's size (play() asserts it)."""
+    small = noise(4)[:, :64]
+    out = play({"ps": small, "dw": gray(1.0)},
+               [{"inputs": ["ps", "dw"], "params": [["depth_factor", 0.1]], "wait": 30, "snap": "a"}])["a"]
+    check("output is not blank", 0.0 if out[..., 0].std() > 0.1 else 1.0, 0)
 
 
 def test_strip_1_left_of_the_picture_wraps():

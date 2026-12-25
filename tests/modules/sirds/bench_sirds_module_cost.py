@@ -2,7 +2,7 @@
 bench_sirds_module_cost.py -- what the built f_sirds (13 jit.gl.pix) costs a frame at 1920 x 1080 and 3840 x 2160 (tasks.md T001).
 NOT a gate: a record. Target for a typical module: 2 ms at 1080p (.specify/plan.md).
 
-The pattern texture sets the module's size (@adapt 1), so it is fed at the size measured, with vs_render at the same size. Frames are
+The module draws at the render size, so vs_render is set to the size measured; the pattern is fed at that size too. Frames are
 asked for at 1000 fps and the frame time is read over windows of 60 frames with 0, 1 and several copies, all getting the pattern and
 depth. A copy that fits inside the bench's own frame time does not show, so the per-copy figure is the slope between 1 copy and the
 most copies; "1 copy minus none" is printed too.

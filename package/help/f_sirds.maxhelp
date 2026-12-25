@@ -358,7 +358,7 @@
 										500.0,
 										180.0
 									],
-									"code": "Param seed(0.0);\nblk = floor(norm * vec(16.0, 213.0));\nh = fract(sin(dot(blk + vec(seed * 0.37, seed * 0.11), vec(12.9898, 78.233))) * 43758.5453);\nv = step(0.5, h);\nout1 = vec(v, v, v, 1.0);\n",
+									"code": "Param seed(0.0);\nblk = floor(norm * dim / vec(39.0, 3.0));\nh = fract(sin(dot(blk + vec(seed * 0.37, seed * 0.11), vec(12.9898, 78.233))) * 43758.5453);\nv = step(0.5, h);\nout1 = vec(v, v, v, 1.0);\n",
 									"outlettype": [
 										""
 									]
@@ -443,7 +443,7 @@
 										500.0,
 										180.0
 									],
-									"code": "r = length(norm - vec(0.5, 0.5));\nv = step(r, 0.25);\nout1 = vec(v, v, v, 1.0);\n",
+									"code": "r = length((norm - vec(0.5, 0.5)) * vec(dim.x / dim.y, 1.0));\nv = step(r, 0.25);\nout1 = vec(v, v, v, 1.0);\n",
 									"outlettype": [
 										""
 									]
@@ -590,6 +590,24 @@
 						22.0
 					],
 					"name": "vs_output.maxpat"
+				}
+			},
+			{
+				"box": {
+					"id": "g-dim",
+					"maxclass": "newobj",
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						528.0,
+						108.0,
+						40.0,
+						22.0
+					]
 				}
 			}
 		],
@@ -746,6 +764,30 @@
 					],
 					"destination": [
 						"h-out",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-dim",
+						0
+					],
+					"destination": [
+						"pat",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"g-dim",
+						0
+					],
+					"destination": [
+						"dep",
 						0
 					]
 				}

@@ -30,6 +30,9 @@ TITLE        = "SIRDS"
 PW, PH       = 190.0, 130.0
 
 NUM_STRIPS   = 12
+# Every stage draws at the render size (the f_weave wiring): `r dim` into each pix, which must be `@adapt 0` to take it, and a
+# loadbang asking Vsynth to send the size again. The pattern and depth textures can be any size.
+PIX_ATTRS    = "@adapt 0 @dim 256 256 @type char"
 STRIP_WIDTH  = 1.0 / (NUM_STRIPS + 1)
 
 FONT         = "Ableton Sans Light"
@@ -68,6 +71,10 @@ OBJ_THISPATCHER   = "obj-205"
 OBJ_ZLSLICE       = "obj-206"
 OBJ_PRETAM        = "obj-207"
 OBJ_MODULESIZE    = "obj-208"
+
+OBJ_RDIM          = "obj-240"
+OBJ_RDIM_LOADBANG = "obj-241"
+OBJ_RDIM_TRIG     = "obj-242"
 
 OBJ_DEPTH_INLET   = "obj-210"  # bpatcher inlet index 1
 OBJ_DEPTH_INSTATE = "obj-211"
@@ -253,15 +260,24 @@ def build():
                 numinlets=1, numoutlets=2, outlettype=["jit_gl_texture", ""],
                 patcher=gen_stage0(),
                 patching_rect=[400.0, 100.0 + i*30.0, 320.0, 22.0],
-                text=f"jit.gl.pix vsynth @name {name} @adapt 1",
+                text=f"jit.gl.pix vsynth @name {name} {PIX_ATTRS}",
                 varname=name))
         else:
             boxes.append(box(sid, maxclass="newobj",
                 numinlets=2, numoutlets=2, outlettype=["jit_gl_texture", ""],
                 patcher=gen_stage_n(i),
                 patching_rect=[400.0, 100.0 + i*30.0, 320.0, 22.0],
-                text=f"jit.gl.pix vsynth @name {name} @adapt 1",
+                text=f"jit.gl.pix vsynth @name {name} {PIX_ATTRS}",
                 varname=name))
+
+    boxes += [
+        box(OBJ_RDIM, maxclass="newobj", text="r dim", numinlets=0, numoutlets=1, outlettype=[""],
+            patching_rect=[480.0, 60.0, 40.0, 22.0]),
+        box(OBJ_RDIM_LOADBANG, maxclass="newobj", text="loadbang", numinlets=1, numoutlets=1, outlettype=["bang"],
+            patching_rect=[620.0, 320.0, 60.0, 22.0]),
+        box(OBJ_RDIM_TRIG, maxclass="newobj", text="s trig_res", numinlets=1, numoutlets=0,
+            patching_rect=[620.0, 350.0, 70.0, 22.0]),
+    ]
 
     # Infra: autopattr, panel, title, moduleSize
     boxes += [
@@ -348,6 +364,9 @@ def build():
         lines.append(wire(OBJ_DF_ATTRUI,     0, sid, 0))  # depth_factor -> in0
         lines.append(wire(OBJ_BYPASS_ATTRUI, 0, sid, 0))  # bypass -> in0
         lines.append(wire(OBJ_DEPTH_INSTATE, 0, sid, 1))  # depth tex -> in1
+
+    lines.append(wire(OBJ_RDIM_LOADBANG, 0, OBJ_RDIM_TRIG, 0))
+    lines += [wire(OBJ_RDIM, 0, sid, 0) for sid in STAGE_IDS]   # render size -> every stage
 
     # moduleSize chain
     lines += [

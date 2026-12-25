@@ -18,8 +18,7 @@ are per directory: `f_sirds/T001`.
   - **Cost** (`bench_sirds_module_cost.py`, whole chain,
     `tests/logs/20261225-133102-bench.log`): **5.1 ms a copy at 1920 x 1080**
     (1, 4, 8 copies: 5.05, 20.2, 40.6 ms a frame) and **20.7 ms at 4K**. The
-    typical-module target is 2 ms; above 5 needs a gates row. The module
-    draws at the pattern texture's size.
+    typical-module target is 2 ms; above 5 needs a gates row.
   - **Edge sampling, settled:** the shipped chain wraps a read left of the
     picture (strip 1, negative `depth_factor`), not clamps.
 
@@ -32,6 +31,12 @@ are per directory: `f_sirds/T001`.
   needed: `build/drift.py f_sirds` rebuilds from `build_sirds.py`,
   `[script] ok`. The toggle is Max's own `@bypass` on all 13 pix, not the
   stage codebox's `Param` (`G-bypass-native`).
+
+- [ ] **T005 — follow the render size** (Matt, 2026-12-25, from the first
+  look: "it doesn't seem to respond to render dims changes"). Built the same
+  day (`build_sirds.py`: `r dim` into all 13 stages, `@adapt 0`), drift ok.
+  **Left:** rerun the three benches; T001's results above are from before
+  the change.
 
 - [ ] **T004 — live look.** The helpfile had no cords into the module, so it
   showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving

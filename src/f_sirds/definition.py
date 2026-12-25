@@ -24,6 +24,9 @@ stage's codebox at generation time, not a runtime Param.
     Byte-identical codebox apart from the baked stage_index constant.
   - stage12 is primary -- its output is the module's outlet.
 
+Every stage draws at the render size (`r dim`, `@adapt 0`), whatever size the
+pattern and depth textures are.
+
 Bypass is Max's own @bypass (gate G-bypass-native): the toggle sends
 `bypass 1` to all 13 pix, so the module outputs the pattern as it came in,
 not tiled. The depth stages' `Param bypass` is not driven by the toggle.
