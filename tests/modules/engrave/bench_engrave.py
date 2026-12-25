@@ -57,7 +57,7 @@ def code(stage):
 BASE = dict(width=float(W), height=float(H), soften=0.005, areas=4.0, line_angle=0.0, angle_spread=1.0, bend=0.8,
             spacing=1.0, field_amt=1.0, src_vec=0.0, pitch=PITCH, stroke_len=1.0, order=1.0, lattice=0.0,
             cross_hatch=1.0, drift=0.0, hairline=0.08, swell=1.6, marks=1.0, outline=0.9, tone_lo=0.0, tone_hi=1.0,
-            tone_falloff=0.0, src_picture=1.0, bypass_gate=0.0)  # src_picture 1 = a picture is connected (0 blanks the ink)
+            tone_falloff=0.0, plate_mode=0.0, src_picture=1.0, bypass_gate=0.0)  # src_picture 1 = a picture is connected (0 blanks the ink)
 
 
 def gpu(stage, inputs, dim, all_outputs=False, **deltas):
@@ -313,6 +313,37 @@ def test_draw_controls_reach_the_gpu():
         change = float(np.abs(ink(**delta) - base).mean())
         note(f"{name}: mean ink change", f"{change:.4f}")
         check(f"{name} changes the ink (mean change > 1e-3)", 0 if change > 1e-3 else 1, 0)
+
+
+def plate_picture():
+    """A violet ink on black, coverage 0 to 1 across the frame, as f_separate makes a plate."""
+    pic = np.zeros((H, W, 4), F32)
+    cov = np.clip(np.linspace(-0.05, 1.05, W, dtype=F32), 0, 1)[None, :, None]
+    pic[..., :3] = cov * np.array([0.45, 0.1, 1.0], F32)
+    pic[..., 3] = 1
+    return pic
+
+
+def test_plate_mode_matches_the_mirror():
+    """Plate mode, stage by stage: pre_h and pre_v carry tone plus the plate's color, draw prints that color on black.
+    The faint end (3 to 20 percent coverage) must draw, and ink under 2 percent must not."""
+    pic = plate_picture()
+    first = m.pre_blur(pic, ASPECT, 0.005, 0, True, 1.0)
+    lum, field = m.prepare(pic, **dict(m.DEFAULTS, pitch=PITCH, plate=1.0))
+    check("plate pre_h vs mirror, all four channels", np.abs(gpu("pre_h", [pic], (W, H), plate_mode=1.0) - first).max(), 2e-3)
+    check("plate pre_v vs mirror, all four channels", np.abs(gpu("pre_v", [first], (W, H)) - lum).max(), 2e-3)
+    state = m.settle(field, W, H, PITCH, 8)
+    want_print, want_ink = m.draw(state, field, lum, pic, pitch=PITCH, plate=1.0)
+    got = _phase_and_draw(state, field, lum, pic, plate_mode=1.0)
+    ink = got[1][..., 0]
+    check("plate draw: share of texels whose ink differs", (np.abs(ink - want_ink) > 0.25).mean(), 2e-2)
+    check("plate draw: mean ink vs mirror", abs(float(ink.mean()) - float(want_ink.mean())), 1e-2)
+    check("plate draw: print vs mirror (mean abs)", np.abs(got[0][..., :3] - want_print[..., :3]).mean(), 1e-2)
+    cov = 1.0 - lum[..., 0]
+    faint = (cov > 0.05) & (cov < 0.20)
+    note("plate draw: faint ink area, GPU / mirror / coverage", f"{ink[faint].mean():.3f} / {want_ink[faint].mean():.3f} / {cov[faint].mean():.3f}")
+    check("plate draw: faint ink area follows its coverage", abs(float(ink[faint].mean() - cov[faint].mean())), 5e-2)
+    check("plate draw: nothing under 2 percent coverage", float(got[0][..., :3][cov < 0.02].max()), 1e-6)
 
 
 def test_tone_range_splits_the_ink_on_the_gpu():

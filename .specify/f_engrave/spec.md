@@ -15,6 +15,7 @@ After a live look and three mock rounds, Matt approved a rebuild (yes, rebuild i
 - One ink. The three RGB plates and their angle offsets are gone.
 - Marks by tone: dots, dashes, swelling lines, a cross set in the darks. Controls: Length (0 to 3, scales every mark: flicks to unbroken), Marks, Swell, Hairline, Cross.
 - Spacing: line spacing follows tone (tighter in the darks, 0.6 to 1.8 pitches), a Spacing control, 0 = even (Matt, 2026-12-09).
+- Input menu, Picture / Plate (Matt, 2026-12-25): Plate engraves one colored ink on black in its own color; dots start at 3% coverage. Replaces the Channels / Single toggle below.
 - Outline around areas, removable (Outline 0).
 - Outputs: the print (outlet 0) and the ink mask (outlet 1).
 - SC-001 to SC-003 and SC-005 were set for the flow-field design; ink area no longer equals tone. The mirror's tests (`tests/modules/engrave/test_engrave.py`) are the current checks; the look is judged by eye (SC-004).

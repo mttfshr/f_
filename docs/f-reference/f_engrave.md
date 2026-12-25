@@ -16,7 +16,9 @@ Draws a picture the way an engraver does: **the lines exist to define the areas 
 - A thin **outline** can mark each area's edge. Outline 0 removes it.
 - An optional **vecfield** on inlet 1 steers the lines where it has strength, so they can follow contours, shading, or any field you make.
 
-One ink only. The print is dark ink on warm paper; the ink mask comes out separately for coloring or compositing downstream.
+One ink only. In **Picture** mode (the default) the print is dark ink on warm paper; the ink mask comes out separately for coloring or compositing downstream.
+
+**Plate** mode (the Input menu, 2026-12-25) engraves a colored ink on black, such as a plate from `f_separate`. Marks go where the ink is, heavier where there is more, in the plate's own color on black, so engraved plates add up to one color print.
 
 With nothing on inlet 0 the output is black.
 
@@ -37,7 +39,7 @@ Nine `jit.gl.pix` stages, all float32:
 
 | Stage | Size | What it does |
 |---|---|---|
-| `pre_h`, `pre_v` | 640 x 360 | Blurred luminance (17 taps each way, sigma = Soften). Cuts the levels and is also the tone |
+| `pre_h`, `pre_v` | 640 x 360 | Blurred luminance (17 taps each way, sigma = Soften). Cuts the levels and is also the tone. In Plate mode R is 1 minus the brightest channel and G, B, A carry the plate's blurred color |
 | `mask_h`, `mask_v` | 320 x 180 | The level masks, blurred (sigma 0.02 frame heights). Two textures of four, so up to eight levels |
 | `field` | 640 x 360 | Per texel: line axis, level, and the across period (the spacing). The axis is the level's angle, bent by the gradient of its own level mask, then blended toward the vecfield |
 | `align` | 320 x 180 | **The state.** One texel per line kernel (one kernel per pitch cell, jittered). R, G, B = phase across the line, along it, and for the cross set; A = level * 8 + axis + 4. One sweep per frame, fed back through `hold` |
@@ -77,20 +79,33 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `lattice` | float | 0–1 | 0 | Lines to dots. 0 = lines. Higher brings the along period down from 9 pitches (times Length) to 1 at the value 1, so the across and along phases make a dot lattice: one dot per cell, area a share of the cell set by tone. Cross is faded out as it rises |
 | `cross_hatch` | float | 0–1 | 1 | Second set of lines across the darkest tones |
 | `field_amt` | float | 0–1 | 1 | How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected |
+| `plate_mode` | menu | Picture, Plate | Picture | What inlet 0 carries (panel label Input). Picture: engrave its darks on paper. Plate: one colored ink on black; see Plate mode below |
 | `bypass` | toggle | 0/1 | 0 | Outlet 0 passes the picture; outlet 1 passes its red channel. The chain keeps running underneath |
 
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
-Panel (190 x 289, re-laid out 2026-12-16): the five controls Matt rides are dials; the rest are number boxes in captioned groups. Every control has a small glyph (below a dial, above a number box) that shows what it does at its current value. The glyphs are symbols, not renders.
+Panel (190 x 309; re-laid out 2026-12-16, Input menu added on top 2026-12-25): the five controls Matt rides are dials; the rest are number boxes in captioned groups. Every control has a small glyph (below a dial, above a number box) that shows what it does at its current value. The glyphs are symbols, not renders.
 
 | Row | Controls | Widget |
 |---|---|---|
+| (top) | Input | menu |
 | LINE | Pitch, Length, Angle, Order, Lattice | dials |
 | AREAS | Areas, Soften, Spread, Bend, Outline | number boxes (how the picture is cut into areas and how lines sit in them) |
 | INK | Marks, Swell, Hairline, Spacing, Cross | number boxes (what the lines are made of) |
 | TONE RANGE and FLOW | Tone Lo, Tone Hi, Falloff; Field, Drift | number boxes (which tones this module draws; what moves or steers the lines) |
 
 Each row's glyphs are one `jsui` strip running `package/javascript/f_dial_glyphs.js`, which reads each control by scripting name every 50 ms and redraws only when a value changed, so messages and presets show as well as drags. Dragging a glyph up or down changes its control (Shift for fine). Drawing, legibility, updates and cost passed a live look (Matt, 2026-12-16); so did glyph dragging (T074). The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle.
+
+### Plate mode
+
+For a color engraving: `f_separate`, one `f_engrave` in Plate mode per plate, then add their outlet 0s. Give each copy its own **Angle** (0, 30, 60 in the offline stills); equal angles stack the marks into rows.
+
+- The tone is 1 minus the brightest channel, and the marks are the plate's color divided by its brightest channel, so a dim ink gives fewer marks, not darker ones.
+- Paper leaves its lightest tones blank; a plate does not. Dots start at 3% coverage and reach the ordinary light dot at 22%, their area following the coverage in between. Noise above 3% in a plate's black therefore draws specks.
+- **Tone Lo** and **Tone Hi** act on that tone, so faint ink is near 1: lowering Tone Hi removes the faintest marks.
+- The print comes out darker than `f_separate`'s composite (0.74 and 0.68 of its mean in two offline stills). `f_separate`'s Gain lifts it.
+
+Checked offline: the model by `test_engrave.py`, and the shader text of the three changed stages against the model. Not yet run on the GPU.
 
 ### Giving tone bands their own looks
 
@@ -118,13 +133,14 @@ Stack modules on the same picture and give each a different tone range, set the 
 - **More than 4 areas.** Narrow bands can be too small to hold a line and read as texture; raise Soften. Five or more use eight angles spread so neighbors differ.
 - **Lines settle over frames.** After a change of picture, Pitch or Areas the lines re-align over a few seconds. A still picture is exactly repeatable.
 - **The picture is cut at fixed tone cuts**, not adapted to its histogram. A dark or low-contrast picture lands in few areas; adjust the picture upstream.
-- **The paper and ink colors are fixed** (warm off-white and near-black). Color the ink mask (outlet 1) downstream to change them.
+- **The paper and ink colors are fixed in Picture mode** (warm off-white and near-black). Color the ink mask (outlet 1) downstream to change them.
 - **Cost (NF-001, measured 2026-12-09, per pass, chain of 8, upper bounds where the bench cannot resolve):** `phase` 0.22 ms at 640x360 and 1.17 ms at 1080p; `draw` 0.27 ms and 0.75 ms; `align` 0.26 ms; `field` 0.23 ms; the chain is roughly 2 to 3 ms per frame at 1080p (inferred by adding the stages). Stacked modules each run it again (inferred; Matt chose not to measure it, 2026-12-09).
 - **Not verified:** behavior at render sizes far from 16:9; the statement budget of the split stages (they compile, per the live look).
 
 ### Decisions on record (Matt)
 
 - The look is defined by areas, not a pattern over the photo; one ink (Revision 2, 2026-12-07).
+- Picture / Plate replaces the Channels / Single plate toggle planned before Revision 2; marks start at 3% coverage (2026-12-25).
 - The earlier flow-field build, which took a tensor map and three color plates, read as hatching and was replaced; its model is `tests/modules/engrave/spike/flow_mirror.py`.
 - Vecfield, up to 8 areas, Length to 3 and tone-following Spacing were added 2026-12-07 to 2026-12-09, each on Matt's request after an offline mock or a question answered first.
 

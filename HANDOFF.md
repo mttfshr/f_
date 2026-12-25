@@ -8,7 +8,7 @@
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
-**Moving modules into stable (2026-12-25):** 18 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. **Next:** Matt's look at `f_engrave`'s Plate stills (`scratch/engrave_plate/`, local; built offline, T033a), then its shaders (T033b); Claude's offline work in B waits on a go. Owed: the `f_nematic` dial-extremes bench (T071).
+**Moving modules into stable (2026-12-25):** 18 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. **Next:** `f_engrave`'s Plate mode is in the shaders but has not run in Max (T033b): run `bench_engrave.py`, then Matt's live look; Claude's offline work in B waits on a go. Owed: the `f_nematic` dial-extremes bench (T071).
 
 **Small open items**
 

@@ -1,5 +1,6 @@
 // f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py
 // Permutation hash from webgl-noise, Copyright (C) 2011 Ashima Arts, (C) 2011-2016 Stefan Gustavson, MIT; see package/licenses/permutation-hash-MIT.txt
+// Plate mode (a colored ink on black): the marks take the plate's own color on black, and dots start at 3 percent coverage.
 // in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.
 // out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.
 // float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)
@@ -58,12 +59,13 @@ stroke(wd, away, aa) {
 // n segments per along-period, tapered ends
 seg(count, duty, along, stagger) {
     s = count * along + stagger;
-    q = abs(s - floor(s + 0.5)) / (duty * 0.5);
+    q = abs(s - floor(s + 0.5)) / max(duty * 0.5, 0.0001);
     return sqrt(clamp(1.0 - q * q, 0.0, 1.0));
 }
 
 
 Param pitch(0.0095);
+Param plate_mode(0.0);   // 0 = Picture, 1 = Plate
 Param areas(4.0);
 Param stroke_len(1.0);
 Param marks(1.0);
@@ -102,9 +104,15 @@ aa = 1.0 / (p * height * period);
 tone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);
 grain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;
 dark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);
+// Paper leaves its lightest tones blank; a plate would lose faint ink that way. In Plate mode dots start at 0.03 coverage and
+// reach the ordinary light dot at 0.22; faint is a dot's side, so its square is the dot's area (1 in Picture mode).
+is_plate = plate_mode >= 0.5;
+faint = switch(is_plate, sqrt(clamp((1.0 - tone - 0.03) / 0.19, 0.0, 1.0)), 1.0);
+blank_below = switch(is_plate, -1.0, 0.10);
 away = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));
 stagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);
-wide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);
+swelled = hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell);
+wide = switch(is_plate, swelled * faint, switch(dark > 0.07, swelled, 0.0));
 
 // below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken
 pieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);
@@ -112,9 +120,9 @@ whole = stroke_len >= 2.99;
 solid = stroke(wide, away, aa);
 single = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));
 long_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));
-dots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);
+dots = stroke(0.42 * faint * seg(6.0 * pieces, 0.55 * faint, along, stagger), away, aa);
 dashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);
-mixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));
+mixed = switch(dark < blank_below, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));
 ink = mix(single, mixed, marks);
 
 caa = 1.0 / (p * 1.5 * height);
@@ -124,9 +132,10 @@ ink = max(ink, crossed * cross_hatch * (1.0 - lattice));
 // lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)
 along_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);
 cell_area = period * along_len;
-radius = sqrt(dark * cell_area / pi) * 1.05;
+share = switch(is_plate, max(dark, 0.22 * faint * faint), dark);
+radius = sqrt(share * cell_area / pi) * 1.05;
 reach = sqrt(across * period * across * period + along * along_len * along * along_len);
-lat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);
+lat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (share > switch(is_plate, 0.0, 0.06));
 ink = ink + (lat_dots - ink) * lattice;
 
 // outline: within about a pixel of a level cut, where the luminance actually changes
@@ -148,9 +157,16 @@ speck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);
 pr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;
 pg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;
 pb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;
+// a plate's marks: its blurred color at full brightness, on black
+here = vec(clamp(norm.x, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986));
+ink_r = sample(in3, here).y;
+ink_g = sample(in3, here).z;
+ink_b = sample(in3, here).w;
+ink_scale = ink / max(max(max(ink_r, ink_g), ink_b), 0.0001);
+print_out = switch(is_plate, vec(ink_r * ink_scale, ink_g * ink_scale, ink_b * ink_scale, 1.0), vec(pr, pg, pb, 1.0));
 dry = nearest(in4, norm);
 dry_r = nearest(in4, norm).x;
-out1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));
+out1 = switch(bypass_gate >= 0.5, dry, print_out);
 out2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));
 // line position as a sawtooth: 0.5 on a line's center, wrapping each period
 saw_across = (across + 0.5) * live;

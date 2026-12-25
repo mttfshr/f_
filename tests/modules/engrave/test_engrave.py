@@ -11,6 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent / "spike"))
 
 from harness import check, run  # noqa: E402
+import codebox_np as cb  # noqa: E402
 import engrave_mirror as m  # noqa: E402
 import metrics as mt  # noqa: E402
 
@@ -312,6 +313,45 @@ def test_plate_safety():
     ok("finite and bounded", np.isfinite(printed).all() and printed.min() >= 0 and printed.max() <= 1)
     r = m.render(pic, sweeps=1, pitch=0.1, plate=1.0)
     ok("unconnected is black", m.draw(r[2], r[3], r[4], pic, live=0.0, pitch=0.1, plate=1.0)[0][..., :3].max() == 0)
+
+
+def test_shipped_shaders_match_the_mirror_in_both_modes():
+    """The text of pre_h, pre_v and draw, run in NumPy (not the GPU: that is bench_engrave.py), against the mirror."""
+    h, w, p = 360, 640, 0.03  # the blur stages' own size
+    aspect, src = w / h, Path(__file__).parents[3] / "src" / "f_engrave"
+    v, u = np.mgrid[0:h, 0:w].astype(F32) / F32(h)
+    u = u / F32(aspect)
+    color, ink = np.ones((h, w, 4), F32), np.ones((h, w, 4), F32)
+    color[..., :3] = np.stack([u, v, 0.5 + 0.5 * np.sin(9 * u) * np.cos(7 * v)], -1)
+    ink[..., :3] = (u * 1.05 - 0.02).clip(0, 1)[..., None] * np.array([0.45, 0.0, 1.0], F32)
+    for plate, pic in ((0.0, color), (1.0, ink)):
+        kw = dict(plate_mode=plate, width=w, height=h)
+        soft = m.DEFAULTS["smooth"]
+        first = cb.execute(src / "codebox_pre_h.gen", [pic], soften=soft, **kw)[0]
+        lum = cb.execute(src / "codebox_pre_v.gen", [first], soften=soft)[0]
+        want, field = m.prepare(pic, **dict(m.DEFAULTS, pitch=p, plate=plate))
+        n = 4 if plate else 3   # the fourth channel carries color in Plate mode only
+        check(f"plate {plate}: blur", float(np.abs(lum - want)[..., :n].max()), 1e-4)
+        state = m.settle(field, w, h, p, 6)
+        for look in ({}, dict(marks=0.0), dict(lattice=1.0), dict(lattice=0.5), dict(tone_lo=0.2, tone_hi=0.8, tone_falloff=0.1)):
+            st = m.settle(field, w, h, p, 6, lattice=look["lattice"]) if "lattice" in look else state
+            mk = {{"marks": "mix"}.get(k, k): x for k, x in look.items()} | dict(pitch=p, plate=plate)  # the mirror's names
+            across, along, cross = _positions(st, field, want, pic, mk)
+            phases = np.stack([across, along, cross, np.ones_like(across)], -1)
+            got = cb.execute(src / "codebox_draw.gen", [phases, field, want, pic], pitch=p, src_picture=1.0, cross_hatch=0.0, **kw, **look)
+            printed, mask = m.draw(st, field, want, pic, **mk)
+            # cross positions are not an output of the mirror, so the cross set is off on both sides
+            print(f"  plate {plate} {look}: print {np.abs(got[0] - printed).max():.1e} mask {np.abs(got[1][..., 0] - mask).max():.1e}")
+            check("print", float(np.abs(got[0] - printed).max()), 2e-3)
+            check("mask", float(np.abs(got[1][..., 0] - mask).max()), 2e-3)
+            ok("draws something", mask.max() > 0.5)
+
+
+def _positions(state, field, lum, pic, params):
+    """Line positions in cycles from the mirror's maps (sawtooth 0 to 1, 0.5 on a line)."""
+    params["cross"] = 0.0
+    _, _, across, along = m.draw(state, field, lum, pic, maps=True, **params)
+    return across - F32(0.5), along - F32(0.5), np.zeros_like(across)
 
 
 if __name__ == "__main__":

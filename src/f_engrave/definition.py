@@ -13,6 +13,8 @@
 #
 # Inlet 0 is the picture. Unconnected, the output is black.
 # Inlet 1 is an optional vecfield that steers the lines; unconnected, it does nothing (src_vec gate).
+# plate_mode: Picture (luminance, dark ink on paper) or Plate (a colored ink on black, e.g. an f_separate plate: its own color
+#   on black, so engraved plates add up to one print). pre_h turns the plate into tone; its color rides in pre's spare channels.
 # BYPASS: param, on draw only: the picture passes through; the chain keeps running underneath.
 #
 # Panel (ideas/ui_design_concepts.md, "Panel visuals", 2026-12-16): the five controls Matt rides are dials with a
@@ -41,7 +43,7 @@ ROWS = [
     ("INK",        ["marks", "swell", "hairline", "spacing", "cross_hatch"]),
     ("TONE RANGE", ["tone_lo", "tone_hi", "tone_falloff", "field_amt", "drift"]),
 ]
-_ORDER = [n for _, names in ROWS for n in names]
+_ORDER = [n for _, names in ROWS for n in names] + ["plate_mode"]      # the menu sits above the rows (_layout_overrides)
 
 # control -> glyph in f_dial_glyphs.js (drawn over the param's own range)
 GLYPHS = {
@@ -60,17 +62,19 @@ def _grouped(params):
     return [ui[n] for n in _ORDER] + [p for p in params if p["name"] not in ui]
 
 
-_PANEL_W, _PANEL_H = 190, 289
+_PANEL_W, _PANEL_H = 190, 309
+_MENU_Y = 23.0                                    # the Input menu, above everything else
 _CAPTION_H = 11
 _CAPTION_COLOR = [0.55, 0.55, 0.55, 1.0]
-_ROW_CAPTION_Y = [21.0, 110.0, 169.0, 228.0]
-_ROW_LABEL_Y = [34.0, 121.0, 180.0, 239.0]
-_ROW_CTL_Y = [52.0, 150.0, 209.0, 268.0]          # row 0 is dials, the others number boxes
-_ROW_GLYPH_Y = [95.0, 137.0, 196.0, 255.0]        # below the dials, above the number boxes
+_ROW_CAPTION_Y = [41.0, 130.0, 189.0, 248.0]
+_ROW_LABEL_Y = [54.0, 141.0, 200.0, 259.0]
+_ROW_CTL_Y = [72.0, 170.0, 229.0, 288.0]          # row 0 is dials, the others number boxes
+_ROW_GLYPH_Y = [115.0, 157.0, 216.0, 275.0]        # below the dials, above the number boxes
 
 
 def _layout_overrides():
-    ov = {}
+    ov = {"plate_mode.label": {"presentation_rect": [0.0, _MENU_Y - 2.0, 40.0, 18.0]},
+          "plate_mode.ctl": {"presentation_rect": [41.0, _MENU_Y, 64.0, 15.0]}}
     for r, (_, names) in enumerate(ROWS):
         for c, n in enumerate(names):
             x = 4.0 + c * 37.0
@@ -160,7 +164,7 @@ patcher = {
 
     "outlets": [
         {"comment": "print", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "Dark ink on warm paper. float32, 0 to 1."},
+         "hint": "Picture: dark ink on warm paper. Plate: the plate's own color on black, ready to add to other plates. float32, 0 to 1."},
         {"comment": "ink mask", "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "The ink alone: 1 where there is ink. For coloring or compositing the engraving yourself."},
         {"comment": "across", "color": [0.55, 0.55, 0.55, 1.0],
@@ -212,6 +216,9 @@ patcher = {
            "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.", numbox=False),
         _p("cross_hatch", "Cross", 0.0, 1.0, 1.0, ["draw"],
            "Second set of lines across the darkest tones."),
+        {"name": "plate_mode", "type": "menu", "options": ["Picture", "Plate"], "default": 0, "label": "Input",
+         "pix_target": ["pre_h", "draw"],
+         "hint": "What inlet 0 carries. Picture = engrave its darks on paper. Plate = one colored ink on black (an f_separate plate): marks where the ink is, in its own color on black."},
         {"name": "src_picture", "type": "internal"},
         {"name": "src_vec", "type": "internal"},
         {"name": "width", "type": "internal"},

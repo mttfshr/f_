@@ -56,7 +56,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "Dark ink on warm paper. float32, 0 to 1."
+					"hint": "Picture: dark ink on warm paper. Plate: the plate's own color on black, ready to add to other plates. float32, 0 to 1."
 				}
 			},
 			{
@@ -153,8 +153,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 20,
+					"numoutlets": 21,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -179,15 +180,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1447.0,
+						1519.0,
 						22.0
 					],
-					"text": "route pitch stroke_len line_angle order lattice areas soften angle_spread bend outline marks swell hairline spacing cross_hatch tone_lo tone_hi tone_falloff field_amt drift"
+					"text": "route pitch stroke_len line_angle order lattice areas soften angle_spread bend outline marks swell hairline spacing cross_hatch tone_lo tone_hi tone_falloff field_amt drift plate_mode"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-85",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -232,7 +233,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- blurred luminance, horizontal pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\nluma(r, gr, b) { return finite(r) * 0.299 + finite(gr) * 0.587 + finite(b) * 0.114; }\n\n\nParam soften(0.005);\nParam width(640.0);\nParam height(480.0);\naspect = width / max(height, 1.0);\ntotal = 0.0;\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(clamp(norm.x + off / aspect, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986));\n    val = luma(sample(in1, uv).x, sample(in1, uv).y, sample(in1, uv).z);\n    total += wt * val;\n    norm_sum += wt;\n}\nlum = total / norm_sum;\nout1 = vec(lum, lum, lum, 1.0);\n",
+									"code": "// f_engrave -- blurred luminance, horizontal pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\n// Plate mode: x is 1 minus the brightest channel (full ink reads as black) and y, z, w carry the plate's color.\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\nluma(r, gr, b) { return finite(r) * 0.299 + finite(gr) * 0.587 + finite(b) * 0.114; }\n\n\nParam plate_mode(0.0);   // 0 = Picture, 1 = Plate (a colored ink on black)\nParam soften(0.005);\nParam width(640.0);\nParam height(480.0);\naspect = width / max(height, 1.0);\nis_plate = plate_mode >= 0.5;\ntotal = 0.0;\nsum_r = 0.0;\nsum_g = 0.0;\nsum_b = 0.0;\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(clamp(norm.x + off / aspect, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986));\n    val = luma(sample(in1, uv).x, sample(in1, uv).y, sample(in1, uv).z);\n    ink_r = clamp(finite(sample(in1, uv).x), 0.0, 1.0);\n    ink_g = clamp(finite(sample(in1, uv).y), 0.0, 1.0);\n    ink_b = clamp(finite(sample(in1, uv).z), 0.0, 1.0);\n    total += wt * switch(is_plate, 1.0 - max(max(ink_r, ink_g), ink_b), val);\n    sum_r += wt * ink_r;\n    sum_g += wt * ink_g;\n    sum_b += wt * ink_b;\n    norm_sum += wt;\n}\nlum = total / norm_sum;\nout1 = switch(is_plate, vec(lum, sum_r / norm_sum, sum_g / norm_sum, sum_b / norm_sum), vec(lum, lum, lum, 1.0));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -306,7 +307,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-86",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -351,7 +352,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- blurred luminance, vertical pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\n\nParam soften(0.005);\ntotal = 0.0;\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(norm.x, clamp(norm.y + off, 0.0014, 0.9986));\n    val = sample(in1, uv).x;\n    total += wt * val;\n    norm_sum += wt;\n}\nlum = total / norm_sum;\nout1 = vec(lum, lum, lum, 1.0);\n",
+									"code": "// f_engrave -- blurred luminance, vertical pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\n// All four channels are blurred: in Plate mode y, z, w are the plate's color. Everything downstream reads the tone from x.\n\nParam soften(0.005);\ntotal = vec(0.0, 0.0, 0.0, 0.0);\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(norm.x, clamp(norm.y + off, 0.0014, 0.9986));\n    total += sample(in1, uv) * wt;\n    norm_sum += wt;\n}\nout1 = total / norm_sum;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -425,7 +426,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-84",
+					"id": "obj-87",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -573,7 +574,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-85",
+					"id": "obj-88",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -751,7 +752,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-86",
+					"id": "obj-89",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 2,
@@ -1109,7 +1110,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-87",
+					"id": "obj-90",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1228,7 +1229,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-88",
+					"id": "obj-91",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -1407,7 +1408,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-89",
+					"id": "obj-92",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 5,
@@ -1509,7 +1510,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// Permutation hash from webgl-noise, Copyright (C) 2011 Ashima Arts, (C) 2011-2016 Stefan Gustavson, MIT; see package/licenses/permutation-hash-MIT.txt\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\n// 1 inside the tone window, open at 0 and 1; a hard step at falloff 0 (smoothstep with equal edges is undefined)\ntone_window(x, lo_in, hi_in, falloff) {\n    lo = min(lo_in, hi_in);\n    hi = max(lo_in, hi_in);\n    soft = falloff >= 0.001;\n    safe = max(falloff, 0.001);\n    above = switch(soft, smoothstep(lo - safe, lo + safe, x), step(lo, x));\n    below = switch(soft, 1.0 - smoothstep(hi - safe, hi + safe, x), 1.0 - step(hi, x));\n    return switch(lo > 0.0, above, 1.0) * switch(hi < 1.0, below, 1.0);\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam lattice(0.0);\nParam outline(0.9);\nParam drift(0.0);\nParam tone_lo(0.0);\nParam tone_hi(1.0);\nParam tone_falloff(0.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch * (1.0 - lattice));\n\n// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)\nalong_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);\ncell_area = period * along_len;\nradius = sqrt(dark * cell_area / pi) * 1.05;\nreach = sqrt(across * period * across * period + along * along_len * along * along_len);\nlat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);\nink = ink + (lat_dots - ink) * lattice;\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\n// draw only the tones from tone_lo to tone_hi, as f_tone_curve sets its bands (handles sorted, falloff = half-width)\ninside = tone_window(lum, tone_lo, tone_hi, tone_falloff);\nink = clamp(ink, 0.0, 1.0) * live * inside;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
+									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// Permutation hash from webgl-noise, Copyright (C) 2011 Ashima Arts, (C) 2011-2016 Stefan Gustavson, MIT; see package/licenses/permutation-hash-MIT.txt\n// Plate mode (a colored ink on black): the marks take the plate's own color on black, and dots start at 3 percent coverage.\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\n// 1 inside the tone window, open at 0 and 1; a hard step at falloff 0 (smoothstep with equal edges is undefined)\ntone_window(x, lo_in, hi_in, falloff) {\n    lo = min(lo_in, hi_in);\n    hi = max(lo_in, hi_in);\n    soft = falloff >= 0.001;\n    safe = max(falloff, 0.001);\n    above = switch(soft, smoothstep(lo - safe, lo + safe, x), step(lo, x));\n    below = switch(soft, 1.0 - smoothstep(hi - safe, hi + safe, x), 1.0 - step(hi, x));\n    return switch(lo > 0.0, above, 1.0) * switch(hi < 1.0, below, 1.0);\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / max(duty * 0.5, 0.0001);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam plate_mode(0.0);   // 0 = Picture, 1 = Plate\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam lattice(0.0);\nParam outline(0.9);\nParam drift(0.0);\nParam tone_lo(0.0);\nParam tone_hi(1.0);\nParam tone_falloff(0.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\n// Paper leaves its lightest tones blank; a plate would lose faint ink that way. In Plate mode dots start at 0.03 coverage and\n// reach the ordinary light dot at 0.22; faint is a dot's side, so its square is the dot's area (1 in Picture mode).\nis_plate = plate_mode >= 0.5;\nfaint = switch(is_plate, sqrt(clamp((1.0 - tone - 0.03) / 0.19, 0.0, 1.0)), 1.0);\nblank_below = switch(is_plate, -1.0, 0.10);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nswelled = hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell);\nwide = switch(is_plate, swelled * faint, switch(dark > 0.07, swelled, 0.0));\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * faint * seg(6.0 * pieces, 0.55 * faint, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < blank_below, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch * (1.0 - lattice));\n\n// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)\nalong_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);\ncell_area = period * along_len;\nshare = switch(is_plate, max(dark, 0.22 * faint * faint), dark);\nradius = sqrt(share * cell_area / pi) * 1.05;\nreach = sqrt(across * period * across * period + along * along_len * along * along_len);\nlat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (share > switch(is_plate, 0.0, 0.06));\nink = ink + (lat_dots - ink) * lattice;\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\n// draw only the tones from tone_lo to tone_hi, as f_tone_curve sets its bands (handles sorted, falloff = half-width)\ninside = tone_window(lum, tone_lo, tone_hi, tone_falloff);\nink = clamp(ink, 0.0, 1.0) * live * inside;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\n// a plate's marks: its blurred color at full brightness, on black\nhere = vec(clamp(norm.x, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986));\nink_r = sample(in3, here).y;\nink_g = sample(in3, here).z;\nink_b = sample(in3, here).w;\nink_scale = ink / max(max(max(ink_r, ink_g), ink_b), 0.0001);\nprint_out = switch(is_plate, vec(ink_r * ink_scale, ink_g * ink_scale, ink_b * ink_scale, 1.0), vec(pr, pg, pb, 1.0));\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, print_out);\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1714,7 +1715,7 @@
 						""
 					],
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						100.0,
 						56.0,
 						22.0
@@ -1746,17 +1747,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						260.0,
 						190.0,
-						289.0
+						309.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						289.0
+						309.0
 					],
 					"proportion": 0.5
 				}
@@ -1770,7 +1771,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						200.0,
 						80.0,
 						21.0
@@ -1802,7 +1803,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						232.0,
 						5.0,
 						5.0
@@ -1834,7 +1835,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1795.5,
+						1867.5,
 						232.0,
 						5.0,
 						5.0
@@ -1866,7 +1867,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						244.0,
 						5.0,
 						5.0
@@ -1891,7 +1892,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						20.0,
 						60.0,
 						22.0
@@ -1909,7 +1910,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						50.0,
 						180.0,
 						22.0
@@ -1930,7 +1931,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						110.0,
 						80.0,
 						22.0
@@ -1949,7 +1950,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						140.0,
 						60.0,
 						22.0
@@ -1967,7 +1968,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						170.0,
 						80.0,
 						22.0
@@ -1985,7 +1986,7 @@
 						""
 					],
 					"patching_rect": [
-						1563.5,
+						1635.5,
 						200.0,
 						100.0,
 						22.0
@@ -2119,7 +2120,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						52.0,
+						72.0,
 						27.0,
 						43.0
 					],
@@ -2223,7 +2224,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						34.0,
+						54.0,
 						50.0,
 						18.0
 					],
@@ -2261,7 +2262,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						52.0,
+						72.0,
 						27.0,
 						43.0
 					],
@@ -2365,7 +2366,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						34.0,
+						54.0,
 						50.0,
 						18.0
 					],
@@ -2403,7 +2404,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						52.0,
+						72.0,
 						27.0,
 						43.0
 					],
@@ -2469,7 +2470,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						34.0,
+						54.0,
 						50.0,
 						18.0
 					],
@@ -2507,7 +2508,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						52.0,
+						72.0,
 						27.0,
 						43.0
 					],
@@ -2573,7 +2574,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						34.0,
+						54.0,
 						50.0,
 						18.0
 					],
@@ -2611,7 +2612,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						52.0,
+						72.0,
 						27.0,
 						43.0
 					],
@@ -2715,7 +2716,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						34.0,
+						54.0,
 						50.0,
 						18.0
 					],
@@ -2747,7 +2748,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						150.0,
+						170.0,
 						34.0,
 						15.0
 					],
@@ -2863,7 +2864,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						121.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -2895,7 +2896,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						150.0,
+						170.0,
 						34.0,
 						15.0
 					],
@@ -2973,7 +2974,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						121.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -3005,7 +3006,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						150.0,
+						170.0,
 						34.0,
 						15.0
 					],
@@ -3064,7 +3065,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						121.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -3096,7 +3097,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						150.0,
+						170.0,
 						34.0,
 						15.0
 					],
@@ -3155,7 +3156,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						121.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -3187,7 +3188,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						150.0,
+						170.0,
 						34.0,
 						15.0
 					],
@@ -3246,7 +3247,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						121.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -3278,7 +3279,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						209.0,
+						229.0,
 						34.0,
 						15.0
 					],
@@ -3337,7 +3338,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						180.0,
+						200.0,
 						50.0,
 						18.0
 					],
@@ -3369,7 +3370,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						209.0,
+						229.0,
 						34.0,
 						15.0
 					],
@@ -3428,7 +3429,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						180.0,
+						200.0,
 						50.0,
 						18.0
 					],
@@ -3460,7 +3461,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						209.0,
+						229.0,
 						34.0,
 						15.0
 					],
@@ -3519,7 +3520,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						180.0,
+						200.0,
 						50.0,
 						18.0
 					],
@@ -3551,7 +3552,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						209.0,
+						229.0,
 						34.0,
 						15.0
 					],
@@ -3610,7 +3611,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						180.0,
+						200.0,
 						50.0,
 						18.0
 					],
@@ -3642,7 +3643,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						209.0,
+						229.0,
 						34.0,
 						15.0
 					],
@@ -3701,7 +3702,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						180.0,
+						200.0,
 						50.0,
 						18.0
 					],
@@ -3733,7 +3734,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						268.0,
+						288.0,
 						34.0,
 						15.0
 					],
@@ -3792,7 +3793,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						239.0,
+						259.0,
 						50.0,
 						18.0
 					],
@@ -3824,7 +3825,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						268.0,
+						288.0,
 						34.0,
 						15.0
 					],
@@ -3883,7 +3884,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						239.0,
+						259.0,
 						50.0,
 						18.0
 					],
@@ -3915,7 +3916,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						268.0,
+						288.0,
 						34.0,
 						15.0
 					],
@@ -3974,7 +3975,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						239.0,
+						259.0,
 						50.0,
 						18.0
 					],
@@ -4006,7 +4007,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						268.0,
+						288.0,
 						34.0,
 						15.0
 					],
@@ -4065,7 +4066,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						239.0,
+						259.0,
 						50.0,
 						18.0
 					],
@@ -4097,7 +4098,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						268.0,
+						288.0,
 						34.0,
 						15.0
 					],
@@ -4156,7 +4157,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						239.0,
+						259.0,
 						50.0,
 						18.0
 					],
@@ -4168,6 +4169,121 @@
 			{
 				"box": {
 					"id": "obj-80",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "What inlet 0 carries. Picture = engrave its darks on paper. Plate = one colored ink on black (an f_separate plate): marks where the ink is, in its own color on black.",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_pre_h::plate_mode",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1470.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						23.0,
+						64.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Picture",
+								"Plate"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "plate_mode",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "plate_mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "plate_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-81",
+					"maxclass": "attrui",
+					"attr": "plate_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1466.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-710",
+					"maxclass": "attrui",
+					"attr": "plate_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1466.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-82",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1475.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						21.0,
+						40.0,
+						18.0
+					],
+					"text": "Input",
+					"textjustification": 1,
+					"varname": "lbl_plate_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-83",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -4178,7 +4294,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						130.0,
 						18.0,
 						12.0
@@ -4195,7 +4311,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-84",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4203,7 +4319,7 @@
 						""
 					],
 					"patching_rect": [
-						1783.5,
+						1855.5,
 						160.0,
 						131.0,
 						22.0
@@ -4361,7 +4477,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						21.0,
+						41.0,
 						60.0,
 						13.0
 					],
@@ -4392,7 +4508,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						110.0,
+						130.0,
 						60.0,
 						13.0
 					],
@@ -4423,7 +4539,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						169.0,
+						189.0,
 						60.0,
 						13.0
 					],
@@ -4454,7 +4570,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						228.0,
+						248.0,
 						80.0,
 						13.0
 					],
@@ -4485,7 +4601,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						228.0,
+						248.0,
 						60.0,
 						13.0
 					],
@@ -4542,7 +4658,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						95.0,
+						115.0,
 						190.0,
 						12.0
 					]
@@ -4598,7 +4714,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						137.0,
+						157.0,
 						190.0,
 						12.0
 					]
@@ -4654,7 +4770,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						196.0,
+						216.0,
 						190.0,
 						12.0
 					]
@@ -4710,7 +4826,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						255.0,
+						275.0,
 						190.0,
 						12.0
 					]
@@ -4749,7 +4865,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -4761,7 +4877,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						3
 					]
 				}
@@ -4785,7 +4901,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -4805,7 +4921,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-92",
 						0
 					],
 					"destination": [
@@ -4817,7 +4933,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-92",
 						1
 					],
 					"destination": [
@@ -4829,7 +4945,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-92",
 						2
 					],
 					"destination": [
@@ -4841,7 +4957,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-92",
 						3
 					],
 					"destination": [
@@ -4869,7 +4985,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						3
 					]
 				}
@@ -4893,43 +5009,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-80",
-						0
-					],
-					"destination": [
-						"obj-81",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-81",
-						0
-					],
-					"destination": [
 						"obj-89",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-82",
-						0
-					],
-					"destination": [
-						"obj-83",
 						0
 					]
 				}
@@ -4949,72 +5029,12 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
-						0
-					],
-					"destination": [
-						"obj-86",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-83",
-						0
-					],
-					"destination": [
-						"obj-88",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-83",
-						0
-					],
-					"destination": [
-						"obj-89",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-84",
 						0
 					],
 					"destination": [
-						"obj-85",
+						"obj-92",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-84",
-						1
-					],
-					"destination": [
-						"obj-85",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-85",
-						1
-					],
-					"destination": [
-						"obj-86",
-						1
 					]
 				}
 			},
@@ -5037,20 +5057,8 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-87",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-86",
-						0
-					],
-					"destination": [
-						"obj-88",
-						1
 					]
 				}
 			},
@@ -5062,31 +5070,31 @@
 					],
 					"destination": [
 						"obj-89",
-						1
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-5",
+						"obj-86",
 						0
 					],
 					"destination": [
-						"obj-87",
-						0
+						"obj-91",
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-86",
 						0
 					],
 					"destination": [
-						"obj-5",
-						1
+						"obj-92",
+						2
 					]
 				}
 			},
@@ -5099,6 +5107,30 @@
 					"destination": [
 						"obj-88",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-87",
+						1
+					],
+					"destination": [
+						"obj-88",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-88",
+						1
+					],
+					"destination": [
+						"obj-89",
+						1
 					]
 				}
 			},
@@ -5110,6 +5142,90 @@
 					],
 					"destination": [
 						"obj-89",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-89",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-89",
+						0
+					],
+					"destination": [
+						"obj-91",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-89",
+						0
+					],
+					"destination": [
+						"obj-92",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						0
+					],
+					"destination": [
+						"obj-90",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-90",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-90",
+						0
+					],
+					"destination": [
+						"obj-91",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-91",
+						0
+					],
+					"destination": [
+						"obj-92",
 						0
 					]
 				}
@@ -5277,7 +5393,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -5385,7 +5501,7 @@
 						0
 					],
 					"destination": [
-						"obj-84",
+						"obj-87",
 						0
 					]
 				}
@@ -5421,7 +5537,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5457,7 +5573,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -5493,7 +5609,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -5529,7 +5645,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5565,7 +5681,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5601,7 +5717,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5637,7 +5753,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5673,7 +5789,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -5709,7 +5825,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5745,7 +5861,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5781,7 +5897,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5817,7 +5933,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5853,7 +5969,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -5889,7 +6005,43 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						20
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-81",
+						0
+					],
+					"destination": [
+						"obj-85",
 						0
 					]
 				}
@@ -5913,7 +6065,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -5937,7 +6089,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -5961,7 +6113,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -5985,7 +6137,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -6009,7 +6161,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -6033,7 +6185,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -6057,55 +6209,55 @@
 						0
 					],
 					"destination": [
-						"obj-86",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-707",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-707",
-						0
-					],
-					"destination": [
-						"obj-88",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-708",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-708",
-						0
-					],
-					"destination": [
 						"obj-89",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-707",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-707",
+						0
+					],
+					"destination": [
+						"obj-91",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-708",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-708",
+						0
+					],
+					"destination": [
+						"obj-92",
 						0
 					]
 				}
@@ -6129,7 +6281,31 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-710",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-710",
+						0
+					],
+					"destination": [
+						"obj-92",
 						0
 					]
 				}
@@ -6153,7 +6329,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -6165,7 +6341,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -6225,7 +6401,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -6237,7 +6413,7 @@
 						0
 					],
 					"destination": [
-						"obj-84",
+						"obj-87",
 						0
 					]
 				}
@@ -6249,7 +6425,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-89",
 						0
 					]
 				}
@@ -6273,7 +6449,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -6285,43 +6461,43 @@
 						0
 					],
 					"destination": [
+						"obj-92",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-85",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-87",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
 						"obj-89",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-82",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-84",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-86",
 						0
 					]
 				}
@@ -6345,7 +6521,7 @@
 						0
 					],
 					"destination": [
-						"obj-88",
+						"obj-91",
 						0
 					]
 				}
@@ -6357,7 +6533,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-92",
 						0
 					]
 				}
@@ -6462,6 +6638,11 @@
 			"obj-77": [
 				"drift",
 				"drift",
+				0
+			],
+			"obj-80": [
+				"plate_mode",
+				"plate_mode",
 				0
 			],
 			"parameterbanks": {
