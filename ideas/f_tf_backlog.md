@@ -15,7 +15,7 @@ remove an entry when it ships or is killed. Live status and open questions:
 
 **2026-12-24: three entries have draft specs**, on Matt's ask, which sets aside their entry conditions below:
 `f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/stable/f_tf_strain/`), `f_tf_authored` is
-`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is now `f_tf_blend`, `.specify/f_tf_blend/spec.md` (built, live look open).
+`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is now `f_tf_blend`, `.specify/f_tf_blend/spec.md` (built, all four modes kept).
 Decisions on both were accepted by Matt the same day.
 
 **Nothing in the confirmed build order remains (2026-10-17).** Smooth, glyph, sharpen, aniso_blur and hatch

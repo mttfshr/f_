@@ -1,7 +1,7 @@
 # Spec: f_tf_blend (blend two tensor fields)
 
 _Created 2026-12-24 as `f_tf_mix`; rewritten the same day (Claude) when Matt chose it: "Build f_tf_blend", with Fill, Add, Direction and Turn.
-**Status: built and benched; Matt's live look is open (`tasks.md` T011).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
+**Status: built, benched and documented; Matt keeps all four modes (`tasks.md` T011). Not closed (T014).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
 _Backlog entry: `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`. Sibling for pictures: `f_blend`._
 
 Two line fields in, one out. A is the base, usually a picture's edges. B is the layer, usually a hand-set field.
@@ -61,7 +61,7 @@ The mode says how B changes A, and Mix is how much of that shows.
 
 1. GPU matches the mirror in every mode, and bypass is exact. Met (`tasks.md` T007, T009).
 2. Fill shows no hard line between A's area and B's. Seen on stills and one movie (Claude); Matt's look is open.
-3. Matt finds a use for each mode. A mode without one goes.
+3. Matt finds a use for each mode. Met: "Keep all four" (2026-12-24).
 
 ## Edge cases
 

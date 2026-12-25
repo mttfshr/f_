@@ -1,6 +1,6 @@
 # Tasks: f_tf_blend
 
-_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built and benched; waiting on Matt's look, T011.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
+_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documented; closing waits on Matt, T014.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
 
 ## Phase 1: numbers and the stop test
 - [x] T001 **Tiers decided:** mirror yes (exact answers exist), bench yes (four inlets, cost), live yes (look, moving picture).
@@ -53,9 +53,11 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built and benched; wait
 - [x] T010 Demo `package/examples/f_demo_tf_blend.maxpat`. Tried in Max on one movie (Claude, 2026-12-24, from screenshots, 640 render, 55 to 80 fps): Fill keeps the
   edges and fills the gaps, the fade on inlet 2 works, and Add, Direction (Hatch Floor 0.5) and Turn each look different, as in the stills. Turn loses the picture here too.
   Not tried: riding Mix, Level off, the Bypass switch by hand, live camera.
-- [ ] T011 **Matt looks:** the five questions in the demo. Which modes earn their place, and do the defaults hold?
+- [x] T011 **Matt, 2026-12-24: "Keep all four".** Defaults unchanged. The demo's other questions (flicker in Fill on live video, riding Mix) were not answered one by one.
 
-## Phase 4: records, after T011
-- [ ] T012 Reference doc, helpfile, reference page. Say that Direction wants Hatch's Floor near 0.5, and that crossed equal lines cancel.
-- [ ] T013 `test_generate_menu.py` is 14/15 until the helpfile exists (`tests/logs/20261224-165559-offline.log`).
-- [ ] T014 Preflight, then move to `stable/` on Matt's go.
+## Phase 4: records
+- [x] T012 Reference doc, helpfile, reference page, family and provenance rows (Claude, 2026-12-24). The helpfile was opened in Max with the demo's render on: it draws, nothing
+  is clipped (Claude, from a screenshot). The Max console was not checked.
+- [x] T013 `test_generate_menu.py` 15/15 now that the helpfile exists. Preflight 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_blend`, 2026-12-24): two sources without a
+  link, confirmed in the doc by eye; Matt's look at the module; Matt's look at the helpfile.
+- [ ] T014 Text review of doc and helpfile, then move to `stable/` on Matt's go.

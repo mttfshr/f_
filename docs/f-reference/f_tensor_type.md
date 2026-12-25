@@ -82,6 +82,7 @@ Storing (cos θ, sin θ) of an unoriented axis forces an arbitrary sign, and the
 | `f_tf_tensormap` | Producer | Image/scalar texture -> raw tensor + packed |
 | `f_tf_strain` | Producer | Vecfield -> raw tensor + packed, from where the flow stretches; marks lie along the stretch. Plus spreading and spin (gray, outlets 2 and 3) |
 | `f_tf_author` | Producer (generator) | Set by hand: an angle plus up to four points -> raw tensor + packed, strength 1 times an optional mask. Exact values are known everywhere, so it can test the others |
+| `f_tf_blend` | Operator | Two raw tensors -> raw tensor + packed: Fill, Add, Direction or Turn, with Level and Mix. An unpatched side is told by its all-zero content |
 | `f_nematic` | Producer (generator) | No texture input: active-nematic Q-tensor generator -> raw tensor (outlet 0) + packed tensor (outlet 1) + schlieren look (outlet 2). Temporal. See `f_nematic.md` |
 | `f_tf_axisflow` | Bridge | Packed tensor -> vecfield (projection of a reference direction onto the edge line) |
 | `f_tf_smooth` | Processor | Raw tensor -> raw tensor, smoothed over time |
