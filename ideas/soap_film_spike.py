@@ -329,7 +329,7 @@ def clip():
     out.stdin.close(); out.wait()
 
 
-# ---- gap tests, 2026-12-23 (.specify/f_soap/tasks.md T002 to T006). Limits written before the first run:
+# ---- gap tests, 2026-12-23 (.specify/stable/f_soap/tasks.md T002 to T006). Limits written before the first run:
 #   G1 draining alone (Feed 0, Weight 0, no flow), start .1, .3 and .6, Drain .5 and 1: mean thickness within 2% of the law's exact solution after 60 s.
 #   G2 30 against 60 fps from the same start, 3 seeds, worst counts: closing time (Heal 3) within 10%; mean thickness and mean speed over a minute within 15%.
 #   G3 frames 144 x 256 and 256 x 256: width and height of an open hole in still, even film within 5%; L1, L2 and L3 hold.

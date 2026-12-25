@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: research
+status: built
 checked: 2026-12-22
-summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Draft spec, plan and tasks in .specify/f_soap/ (2026-12-23); D1 to D6 decided by Matt; nothing built.
+summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Built as `f_soap`, closed 2026-12-25 on Matt's go (`.specify/stable/f_soap/`).
 axes: emergent, medium, field
 ---
 
@@ -27,7 +27,7 @@ _Script: `ideas/soap_film_spike.py`, by a subagent, offline. Clip: `scratch/expe
 - **Gestures show fast** (10% / 40% different): stir .10 / .20 s, tilt .20 / .45, blow .05 / .10, pop .05 / .35 (tilt .15 / .40 and pop .05 / .40 after the fixes).
 - **A picture can thin the film** where it is bright: likeness .62 to .95 on held pictures, .37 to .74 on moving video. It reads as contours; people are hard to recognize.
 - Bounded for five minutes at 16 dial corners. Frame to frame 7 to 9% (limit 15). Thickness spread passes narrowly (.163 against .15).
-- **How far to trust it:** six rounds of changes, limits never moved. The first full run missed three limits. Five gaps were tested 2026-12-23 (Claude): draining alone, 30 fps, tall and square frames, ten starts for the hole, a smaller color table. Two needed fixes; all pass now (`.specify/f_soap/tasks.md` T002 to T006).
+- **How far to trust it:** six rounds of changes, limits never moved. The first full run missed three limits. Five gaps were tested 2026-12-23 (Claude): draining alone, 30 fps, tall and square frames, ten starts for the hole, a smaller color table. Two needed fixes; all pass now (`.specify/stable/f_soap/tasks.md` T002 to T006).
 - **Weak by eye (subagent):** tilt reads slowly; untouched it is busy, a little lava lamp; white light can look like a stock soap picture. One yellow lamp (black and amber) looks least so.
 - **Cost:** 12 passes by count, against 8 for `f_vf_fluid`. Not measured; the main risk for a spec.
 - **Try first in Max:** weight may be possible by feeding carried thickness back into `f_vf_fluid`'s force inlet. Pop would still be missing.

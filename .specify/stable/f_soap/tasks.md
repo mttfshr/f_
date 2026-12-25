@@ -106,16 +106,16 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - Not used: its C listing (equation 4, other numbers) and its C++ supplement (not opened, its license not checked). Do not copy its text, figures or listing into the docs.
   - For the docs: level Yellow; credit "color matching fit: Wyman, Sloan and Shirley 2013, equation 2", with the link https://jcgt.org/published/0002/02/01/. No file in `package/licenses/`.
   - Written 2026-12-25 (Claude, offline), with a `package/credits.md` line and a row in `pattern_formation_orientation.md`.
-- [ ] T023 `package/help/f_soap.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-  - Written 2026-12-25 (Claude, offline): previews of outlets 0 and 1, messages to click, a source to wire into inlet 2 or 3. Its text fits its boxes by measured line lengths. **Owed: Matt opens it.**
+- [x] T023 `package/help/f_soap.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+  - Written 2026-12-25 (Claude, offline): previews of outlets 0 and 1, messages to click, a source to wire into inlet 2 or 3. Its text fits its boxes by measured line lengths. Matt opened it 2026-12-25: "Helpfile's good".
 - [x] T023a The looks patch saved as `package/examples/f_demo_soap.maxpat`, its pad script as `package/javascript/f_soap_pad.js` (Matt, 2026-12-25). Run in Max from there the same day (Claude): masks, pops, Tilt LFO, vortex and push all act; the camera and the window layout were not run.
 - [x] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
   - 2026-12-25 (Claude, offline): in the menu under Solvers (the proposal; Matt said go on without naming another). `test_launch.py` 10 of 10, `test_generate_menu.py` 15 of 15, `test_refpages.py` 3 of 3.
 - [x] T025 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
   - 2026-12-25 (Claude, `build/py.sh build/preflight.py f_soap`): **8 ok, 0 RED, 1 exempt, 4 owed.** Exempt: the script-driven Params, in `KNOWN_ISSUES`. Owed: content 4 px past the frame (the Restart label's empty margin, inferred from its box); sources without a link (checked: ours, or named in the reference doc); the module's live look (passed, T018 to T020); the helpfile opened in Max (T023).
   - Panel checked by Claude from the definition, 2026-12-25: Light a menu; Weight, Tilt, Drain, Feed, Heal dials; Hold, Push in, Flow out number boxes, being amounts for an inlet or outlet; Restart a button. Every dial and box has a glyph. No mismatch.
-  - **Not done:** the fresh-context text review (2a). It is one subagent run and needs Matt's go.
-- [ ] T026 **[Matt]** Go for `.specify/stable/f_soap/`.
+  - **Not done:** the fresh-context text review (2a). It is one subagent run; offered to Matt 2026-12-25, not taken up.
+- [x] T026 **[Matt]** Go for `.specify/stable/f_soap/`. 2026-12-25: "move it"; moved.
 
 ## Order
 

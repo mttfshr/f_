@@ -1,9 +1,9 @@
 # f_soap
 
 **Type:** Generator (optional vecfield, picture and mask inlets; color, thickness and flow vecfield out). **Temporal: has memory.**
-**Status:** Built and benched; looked at live and the defaults kept (Matt, 2026-12-25; `.specify/f_soap/tasks.md`, T018 to T020).
+**Status:** Built and benched; looked at live and the defaults kept (Matt, 2026-12-25; `.specify/stable/f_soap/tasks.md`, T018 to T020).
 
-_Written 2026-12-25 (Claude) from `src/f_soap/`, `package/javascript/f_soap.js`, `.specify/f_soap/` and `tests/modules/soap/`.
+_Written 2026-12-25 (Claude) from `src/f_soap/`, `package/javascript/f_soap.js`, `.specify/stable/f_soap/` and `tests/modules/soap/`.
 Inlets and outlets count from 0._
 
 ---
@@ -117,7 +117,7 @@ Each `hold` copies what its loop made on the last frame. The grid follows the fr
 ## Source files
 
 `src/f_soap/definition.py`, `src/f_soap/codebox_*.gen` (the transforms from `gen_dst.py`), `package/javascript/f_soap.js`,
-`package/patchers/f_soap.maxpat`, `.specify/f_soap/{spec,plan,tasks}.md`, `ideas/thin_film.md`, `ideas/soap_film_spike.py`.
+`package/patchers/f_soap.maxpat`, `.specify/stable/f_soap/{spec,plan,tasks}.md`, `ideas/thin_film.md`, `ideas/soap_film_spike.py`.
 Demo: `package/examples/f_demo_soap.maxpat`.
 
 ## Provenance
@@ -134,7 +134,7 @@ Demo: `package/examples/f_demo_soap.maxpat`.
     an opening hole depends on thickness (Taylor and Culick).
   - Jos Stam's flow solver, through `f_vf_fluid`: the order of the steps.
 - **License and notices:** none needed. The Wyman paper is CC BY-ND 3.0; a formula from it is used, not its text, figures or code
-  (checked 2026-12-25, a reading and not legal advice; `.specify/f_soap/tasks.md`, T022).
+  (checked 2026-12-25, a reading and not legal advice; `.specify/stable/f_soap/tasks.md`, T022).
 - **From model memory, not checked:** index 1.33, the XYZ to sRGB matrix, the sine and cosine transforms (checked against SciPy),
   Catmull-Rom reading, growing a hole by a ring of reads.
 - **Ours:** the codeboxes and script, the walls, the feed, the holes' clocks, the mask as a wall, the constants.

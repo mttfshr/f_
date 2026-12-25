@@ -1,4 +1,4 @@
-"""soap_mirror.py -- tier-1 NumPy mirror of f_soap (spec, plan: .specify/f_soap/; T010). Float32, one function per codebox, in plan order:
+"""soap_mirror.py -- tier-1 NumPy mirror of f_soap (spec, plan: .specify/stable/f_soap/; T010). Float32, one function per codebox, in plan order:
 
   wall                                       2W x 2H    the mask on inlet 3 as a wall: R = 1 where film can be, G / B = wall just above / below
   carry -> fx -> fy -> spec -> iy -> ix      flow, W x H cells (long side 256)      R = u, G = v, long sides a second, y down

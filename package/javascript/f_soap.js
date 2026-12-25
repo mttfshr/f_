@@ -1,5 +1,5 @@
 // f_soap.js (v8) -- the clocks and hands of f_soap: how old each of four holes is, pushes added up between frames, where down is, the frame's
-// length.  It sends numbers only and draws nothing.  .specify/f_soap/plan.md (P-6)
+// length.  It sends numbers only and draws nothing.  .specify/stable/f_soap/plan.md (P-6)
 //
 // In:  bang (once per frame, before the film is drawn); dim W H (the render size: only its shape counts); the controls tilt (degrees), heal
 //      (seconds a hole takes to close), pushsize (radius, in long sides); places x y run 0 to 1 from the top left: pop x y;

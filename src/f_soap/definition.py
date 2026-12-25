@@ -1,5 +1,5 @@
 """
-f_soap -- definition.py   (spec, plan and tasks in .specify/f_soap/)
+f_soap -- definition.py   (spec, plan and tasks in .specify/stable/f_soap/)
 
 A film of soapy water in a frame. Thick parts sink, thin parts rise, and its color comes from how thick it is. It keeps moving by itself; it can be
 popped, pushed, tilted, blown on by a vecfield and thinned by a picture. A generator.
