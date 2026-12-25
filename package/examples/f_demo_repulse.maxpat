@@ -4,12 +4,12 @@
         "appversion": {
             "major": 9,
             "minor": 2,
-            "revision": 0,
+            "revision": 2,
             "architecture": "x64",
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 60.0, 102.0, 1190.0, 798.0 ],
+        "rect": [ 60.0, 102.0, 1188.0, 914.0 ],
         "boxes": [
             {
                 "box": {
@@ -137,7 +137,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 482.0, 313.0, 169.7916601896286, 91.66666316986084 ],
+                    "patching_rect": [ 444.7916496992111, 298.0, 163.0, 151.0 ],
                     "varname": "f_vf_repulse",
                     "viewvisibility": 1
                 }
@@ -158,7 +158,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 210.41665863990784, 332.29165399074554, 194.0, 158.0 ],
+                    "patching_rect": [ 155.0, 322.0, 194.0, 203.0 ],
                     "varname": "f_vf_advect",
                     "viewvisibility": 1
                 }
@@ -199,7 +199,7 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 220.8333249092102, 613.0, 157.0, 22.0 ],
+                    "patching_rect": [ 155.0, 606.0, 157.0, 22.0 ],
                     "varname": "vs_output",
                     "viewvisibility": 1
                 }
@@ -239,7 +239,7 @@
                     "numinlets": 0,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 19.0, 352.0, 96.0, 249.0 ],
+                    "patching_rect": [ 19.0, 352.0, 101.0, 547.0 ],
                     "viewvisibility": 1
                 }
             },
@@ -372,6 +372,12 @@
             "obj-2::obj-41": [ "f_module_8_file", "live.menu", 0 ],
             "obj-2::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
             "obj-2::obj-45": [ "f_module_9_file", "live.menu", 0 ],
+            "obj-2::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
+            "obj-2::obj-49": [ "f_module_10_file", "live.menu", 0 ],
+            "obj-2::obj-52": [ "f_module_11_disp", "live.menu", 0 ],
+            "obj-2::obj-53": [ "f_module_11_file", "live.menu", 0 ],
+            "obj-2::obj-56": [ "f_module_12_disp", "live.menu", 0 ],
+            "obj-2::obj-57": [ "f_module_12_file", "live.menu", 0 ],
             "obj-2::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-2::obj-9": [ "f_module_0_file", "live.menu", 0 ],
             "obj-30::obj-10": [ "textedit", "vs_preset_name", 0 ],
