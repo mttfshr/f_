@@ -28,7 +28,7 @@ render size           look: film, table -> outlet 0; thickness -> outlet 1; flow
 
 **P-2. Cost. Measured with stand-ins 2026-12-23 (T008, Claude, in Max, M3 Max): at most about 4.5 ms at 1080p;** a square frame costs a little less. `look` and the four transforms are most of it. The estimate it replaces: The four transforms read 29 million texels a frame at 256 x 144, against 67 million for `f_vf_fluid` at 256 x 256 (0.44 times). `f_vf_fluid` measured 2.49 ms in all (its reference doc), so the flow should take less than that. The hole and thickness stages do a few dozen reads per texel on 147,000 texels, and `look` about 20 at the render size. **Estimate: 2 to 3.5 ms at 1080p, inferred.** The 12 passes are not the problem by themselves; the limit is reads.
 
-**P-3. Not needed so far (T009; T015: about 4.8 ms).** If the module (T017) is over 5 ms, in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
+**P-3. Not needed so far (T009; T015a: about 3.5 ms).** If the module (T017) is over 5 ms, in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
 
 **P-4. Grid follows the frame.** The long side has 256 flow cells and the other follows the frame's shape, so cells are square and holes round. All lengths are in long sides. The sum's length is a Param. A loop bound from a Param works at this size (T007, in Max).
 
@@ -90,7 +90,7 @@ package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-re
 
 ## Risks
 
-- **Cost** is close to the limit: about 4.8 ms with the real codeboxes (T015, inferred from 4.45 measured plus .3). If the module goes over, P-3.
+- **Cost:** about 3.5 ms at 1080p at worst, 4.1 in a square frame, after the cuts (T015a, inferred from 3.20 and 3.80 measured plus .3). If the module goes over, P-3.
 - **The film is chaotic,** so the GPU and the mirror drift apart. The bench compares single steps and averages, not long runs.
 - **Six rounds of tuning** went into the script. A change of grid or time step may need more.
 - **Two feedback loops that feed each other.** The five-minute corner test runs on the mirror and again on the bench.

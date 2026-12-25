@@ -1,0 +1,33 @@
+ok   1920 x 1080 picture after carry: 256 x 144, spread 0.3803
+ok   1920 x 1080 picture after fx   : 128 x 144, spread 0.3841
+ok   1920 x 1080 picture after fy   : 128 x 72, spread 0.3906
+ok   1920 x 1080 picture after iy   : 128 x 144, spread 0.2762
+ok   1920 x 1080 picture after ix   : 256 x 144, spread 0.1953
+ok   1920 x 1080 picture after hole : 512 x 288, spread 0.1707
+ok   1920 x 1080 picture after film : 512 x 288, spread 0.0408
+ok   1920 x 1080 picture after look : 1920 x 1080, spread 0.1773
+1920 x 1080  old, 8 stages      frame  4.59 ms (4.55 to 4.63), empty bench 1.89 (1.80 to 4.38)
+1920 x 1080  new, 8 stages      frame  3.20 ms (3.17 to 3.26), empty bench 2.59 (1.88 to 3.05)
+1920 x 1080  new, no holes      frame  2.38 ms (2.37 to 2.61), empty bench 1.88 (1.74 to 2.86)
+1920 x 1080  old, no look       frame  4.17 ms (4.16 to 4.23), empty bench 2.85 (1.76 to 3.02)
+1920 x 1080  new, no look       frame  3.09 ms (3.05 to 3.15), empty bench 1.78 (1.70 to 2.65)
+1920 x 1080  old, 4 looks       frame  4.58 ms (4.54 to 4.59), empty bench 3.20 (3.13 to 4.03)
+1920 x 1080  new, 4 looks       frame  3.33 ms (3.29 to 3.34), empty bench 3.23 (3.19 to 3.66)
+1920 x 1080  5 light stages     frame  3.02 ms (1.80 to 3.57), empty bench 3.51 (1.60 to 4.69)
+ok   1080 x 1080 picture after carry: 256 x 256, spread 0.3812
+ok   1080 x 1080 picture after fx   : 128 x 256, spread 0.3847
+ok   1080 x 1080 picture after fy   : 128 x 128, spread 0.3917
+ok   1080 x 1080 picture after iy   : 128 x 256, spread 0.2770
+ok   1080 x 1080 picture after ix   : 256 x 256, spread 0.1958
+ok   1080 x 1080 picture after hole : 512 x 512, spread 0.1711
+ok   1080 x 1080 picture after film : 512 x 512, spread 0.0407
+ok   1080 x 1080 picture after look : 1080 x 1080, spread 0.2097
+1080 x 1080  old, 8 stages      frame  4.56 ms (4.48 to 4.59), empty bench 2.49 (1.79 to 2.95)
+1080 x 1080  new, 8 stages      frame  3.80 ms (3.76 to 3.82), empty bench 2.77 (1.76 to 2.86)
+1080 x 1080  new, no holes      frame  2.56 ms (2.48 to 2.57), empty bench 1.85 (1.53 to 3.21)
+1080 x 1080  old, no look       frame  4.34 ms (4.30 to 5.07), empty bench 2.18 (1.79 to 3.22)
+1080 x 1080  new, no look       frame  3.74 ms (3.70 to 3.76), empty bench 2.02 (1.73 to 3.58)
+1080 x 1080  old, 4 looks       frame  2.85 ms (2.81 to 2.90), empty bench 2.05 (2.00 to 2.30)
+1080 x 1080  new, 4 looks       frame  2.21 ms (2.10 to 2.68), empty bench 2.01 (1.99 to 2.14)
+1080 x 1080  5 light stages     frame  2.54 ms (1.84 to 3.19), empty bench 2.32 (1.82 to 3.17)
+ALL DONE

@@ -69,7 +69,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **FR-007** Speeds are in seconds and do not change with the frame rate. A round hole is round at any frame shape.
 - **FR-008** Hole edges and color bands are smooth at 1080p, with no visible grid.
 - **FR-009** Bypass gives black, black and a neutral vecfield. Two instances do not affect each other.
-- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Holds on stand-ins: at most about 4.5 ms** (Claude, in Max, 2026-12-23, `tasks.md` T008). **The real codeboxes: about 4.8 ms** (Claude, in Max, 2026-12-24, inferred from 4.45 measured plus .3; T015).
+- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Holds on stand-ins: at most about 4.5 ms** (Claude, in Max, 2026-12-23, `tasks.md` T008). **The real codeboxes: about 4.8 ms** (Claude, in Max, 2026-12-24, inferred from 4.45 measured plus .3; T015); **after the cuts about 3.5, 4.1 in a square frame** (same day, T015a).
 
 ## Edge cases
 

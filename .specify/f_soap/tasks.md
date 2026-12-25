@@ -53,10 +53,12 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - **Cost: about 4.8 ms at 1080p (inferred), close to the limit of 5.** The eight heavy stages in one frame, four holes opening: 4.45 ms at 1920 x 1080 (4.14 to 5.87 over five readings), 4.49 at 1080 x 1080 (4.17 to 7.46), the bench's own work included; plus about .3 for the light stages (T008). A noisier run than T008's, so a few readings were over 5 (`.specify/max_probes/soap_frame_result_2.txt`). T017 measures the module itself.
   - The stand-ins are deleted; they are in git before this commit.
 - [x] CHECKPOINT: commit.
-- [ ] T015a Cut the cost before the module (Matt, 2026-12-24). **Cuts made offline 2026-12-24 (Claude); not yet run in Max, so T015's bench and cost are for the codeboxes before them (`f36fb1dd`).** What was cut: plan P-16, P-17.
+- [x] T015a Cut the cost before the module (Matt, 2026-12-24). **Done 2026-12-24 (Claude, offline and in Max, M3 Max).** T015's cost is for the codeboxes before the cuts (`f36fb1dd`). What was cut: plan P-16, P-17.
   - **Offline:** 26 of 26 (`tests/logs/20261224-214455-offline.log`), the transforms' own text included. The spike without the finer waves still passes L1 to L8 and Heal on ten seeds (`make_reference.py limits`, thickness spread .165 to .167 against .15).
   - **Texture reads a frame at 1080p, counted, not timed:** `look` 73 to 39 million; the transforms 29 to 12; `hole` 41 to 3 with no hole in the film, unchanged with four.
-  - **Left to do, in Max:** `tests/bench.sh -q tests/modules/soap/bench_soap.py`, then `.specify/max_probes/soap_frame.py`, which times old and new in turn (about 6 minutes; save as `soap_frame_result_3.txt`).
+  - **Bench:** 9 of 9 (`tests/logs/20261224-215832-bench.log`); 20 whole frames within 9e-6 of the mirror. The 600-frame run was not repeated on the new codeboxes.
+  - **Cost, eight heavy stages in one frame, old and new in turn, the bench's own work included** (`soap_frame_result_3.txt`): 1920 x 1080, four holes opening, 4.59 to 3.20 ms; 1080 x 1080, 4.56 to 3.80. With no holes and no picture: 2.38 and 2.56. With about .3 for the light stages (T008): **about 3.5 ms at 1080p, 4.1 square, at worst (inferred).** T017 measures the module.
+- [x] CHECKPOINT: commit.
 
 ## Phase 4: module
 
