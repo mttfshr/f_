@@ -1,16 +1,14 @@
 // codebox_look.gen -- f_soap: what comes out, at the render size. First the film in color, second its thickness as gray (2 microns is white),
 // third the flow as an f_vecfield. Mirror: tests/modules/soap/soap_mirror.look().
 //
-// Inlets in order: anything of the render size (it only sets the size); thickness; hole distances; the color table; the flow.
+// Inlets in order: anything of the render size (it only sets the size); the film (thickness, and distance to the nearest
+// hole's edge); the color table; the flow.
 // grid_w x grid_h are the film's cells. Thickness and distances are read with a smooth 16-point curve: color changes fast with thickness, so
 // straight lines between cells would show as creases (plan P-9). The hole's edge is one film cell wide on either side.
 // The flow leaves in frame widths and heights a second times flow_gain; past full length the whole arrow is shortened, so it keeps its direction.
 // Bypass: black, black, no flow.
 rowt(ix, y, px, a, b, c, d) {
-	return a * nearest(in2, vec((ix - 0.5) * px, y), boundmode="clamp").x + b * nearest(in2, vec((ix + 0.5) * px, y), boundmode="clamp").x + c * nearest(in2, vec((ix + 1.5) * px, y), boundmode="clamp").x + d * nearest(in2, vec((ix + 2.5) * px, y), boundmode="clamp").x;
-}
-rowp(ix, y, px, a, b, c, d) {
-	return a * nearest(in3, vec((ix - 0.5) * px, y), boundmode="clamp") + b * nearest(in3, vec((ix + 0.5) * px, y), boundmode="clamp") + c * nearest(in3, vec((ix + 1.5) * px, y), boundmode="clamp") + d * nearest(in3, vec((ix + 2.5) * px, y), boundmode="clamp");
+	return a * nearest(in2, vec((ix - 0.5) * px, y), boundmode="clamp") + b * nearest(in2, vec((ix + 0.5) * px, y), boundmode="clamp") + c * nearest(in2, vec((ix + 1.5) * px, y), boundmode="clamp") + d * nearest(in2, vec((ix + 2.5) * px, y), boundmode="clamp");
 }
 Param grid_w(512);
 Param grid_h(288);
@@ -38,20 +36,20 @@ ya = (iy - 0.5) * py;
 yb = (iy + 0.5) * py;
 yc = (iy + 1.5) * py;
 yd = (iy + 2.5) * py;
-h = clamp(ga * rowt(ix, ya, px, a, b, c, d) + gb * rowt(ix, yb, px, a, b, c, d) + gc * rowt(ix, yc, px, a, b, c, d) + gd * rowt(ix, yd, px, a, b, c, d), 0, 4);
-p = ga * rowp(ix, ya, px, a, b, c, d) + gb * rowp(ix, yb, px, a, b, c, d) + gc * rowp(ix, yc, px, a, b, c, d) + gd * rowp(ix, yd, px, a, b, c, d);
-low = min(min(dot(p, vec(1, 0, 0, 0)), dot(p, vec(0, 1, 0, 0))), min(dot(p, vec(0, 0, 1, 0)), dot(p, vec(0, 0, 0, 1))));
+p = ga * rowt(ix, ya, px, a, b, c, d) + gb * rowt(ix, yb, px, a, b, c, d) + gc * rowt(ix, yc, px, a, b, c, d) + gd * rowt(ix, yd, px, a, b, c, d);
+h = clamp(dot(p, vec(1, 0, 0, 0)), 0, 4);
+low = dot(p, vec(0, 1, 0, 0));
 edge = clamp(0.5 + low * long_side * 0.5, 0, 1);
 
 // color: straight line between the table's two nearest texels, then linear light to screen values
 at = h * 511.75;
 i = floor(at);
-near = nearest(in4, vec((i + 0.5) / 2048, 0.5), boundmode="clamp");
-next = nearest(in4, vec((i + 1.5) / 2048, 0.5), boundmode="clamp");
+near = nearest(in3, vec((i + 0.5) / 2048, 0.5), boundmode="clamp");
+next = nearest(in3, vec((i + 1.5) / 2048, 0.5), boundmode="clamp");
 col = pow(clamp(mix(near, next, at - i) * edge, 0, 1), vec(0.45454545, 0.45454545, 0.45454545, 1));
 
-u = sample(in5, norm, boundmode="clamp").x * flow_gain * long_side / grid_w;
-v = sample(in5, norm, boundmode="clamp").y * flow_gain * long_side / grid_h;
+u = sample(in4, norm, boundmode="clamp").x * flow_gain * long_side / grid_w;
+v = sample(in4, norm, boundmode="clamp").y * flow_gain * long_side / grid_h;
 full = max(1, max(abs(u), abs(v)));
 live = switch(bypass_gate >= 0.5, 0, 1);
 gray = min(h * 0.5, 1) * live;

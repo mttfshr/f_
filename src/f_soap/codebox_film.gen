@@ -1,4 +1,4 @@
-// codebox_film.gen -- f_soap: the film's thickness in microns, in R. Carried by the flow, drained, fed at the edges, thinned by a picture, and
+// codebox_film.gen -- f_soap: the film's thickness in microns, in R; in G the distance to the nearest hole's edge, for the look stage. Carried by the flow, drained, fed at the edges, thinned by a picture, and
 // pushed aside by opening holes. Mirror: tests/modules/soap/soap_mirror.film(). grid_w x grid_h, twice the flow's cells, float32.
 //
 // Inlets in order: thickness of the last frame; hole distances of the last frame; hole distances of this frame; this frame's flow; the picture
@@ -159,10 +159,11 @@ q = fed(q, x, y, grav_x, band, amount, feed_clock);
 q = fed(q, wide - x, y, 0 - grav_x, band, amount, feed_clock);
 
 // picture: bright = warm = thin
+tn = pic_taps * switch(src_picture >= 0.5, 1, 0);
 lum = 0;
-for (j = 0; j < pic_taps; j += 1) {
+for (j = 0; j < tn; j += 1) {
 	oy = ((j + 0.5) / pic_taps - 0.5) * py;
-	for (i = 0; i < pic_taps; i += 1) {
+	for (i = 0; i < tn; i += 1) {
 		lum += dot(sample(in5, vec(norm.x + ((i + 0.5) / pic_taps - 0.5) * px, norm.y + oy), boundmode="clamp"), vec(0.2126, 0.7152, 0.0722, 0));
 	}
 }
@@ -173,4 +174,5 @@ q = q + switch(src_picture >= 0.5, 1, 0) * (1 - exp(0 - hold * frame_dt)) * (0.6
 // new film inside the holes
 q = q + switch(low < 0, 1 - pow(0.7, frame_dt * 60), 0) * (0.04 - q);
 q = switch(abs(q) < 1e30, clamp(q, 0, 4), 0.3);
-out1 = vec(switch(film_restart >= 0.5, fresh_film(x, y, norm.y, start_seed), q), 0, 0, 0);
+fresh = switch(film_restart >= 0.5, 1, 0);
+out1 = vec(switch(fresh > 0.5, fresh_film(x, y, norm.y, start_seed), q), mix(low, 0.02, fresh), 0, 0);

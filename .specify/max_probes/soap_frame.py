@@ -1,15 +1,17 @@
 """
-soap_frame.py -- f_soap T015: the eight heavy stages together in one frame, each once, at their own sizes. Real codeboxes since 2026-12-24;
-the first run (T008, soap_frame_result_1.txt) used stand-ins, in git before that date.
+soap_frame.py -- f_soap T015: the eight heavy stages together in one frame, each once, at their own sizes. Times the
+codeboxes in src/f_soap ("new") against the ones of commit f36fb1dd ("old", before the reads were cut) in turn, in the same run, since frame
+times drift from run to run. Earlier results: soap_frame_result_1.txt (T008, stand-ins), soap_frame_result_2.txt (T015, the old codeboxes).
 
 Makes a scratch copy of the codebox bench (scratch/probes/soap_bench/, same ports) whose eight slots each hold a different
 stage, runs it at an unlocked frame rate, then closes it and opens the normal bench again. Nothing is extrapolated: the
-frame time, the bench's own work included, is a ceiling for these eight stages. About 2 minutes, silent, Max in front.
+frame time, the bench's own work included, is a ceiling for these eight stages. About 6 minutes, silent, Max in front.
 Run from the repo root (Max open):
     . tests/_log.sh; uv run --no-project --with numpy python3 .specify/max_probes/soap_frame.py
 """
 import json
 import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -17,11 +19,14 @@ import numpy as np
 import benchclient as bc
 import jxf
 import paths
+import soap_mirror as m
 from bench_soap import code as shipped, flow, flt
 from genjit import write_genjit
 
 HOLD = "out1 = nearest(in1, norm);"
+OLD = "f36fb1dd"
 OPENING = {f"age_{k}": .2 for k in "abcd"}                    # four holes opening at once: the most work
+CLOSED = {f"ring_{k}": 0 for k in "abcd"}                     # no hole anywhere: most frames
 NORMAL = bc.BENCH_DIR
 HERE = paths.REPO / "scratch" / "probes" / "soap_bench"
 OUT = paths.REPO / "scratch" / "probes" / "soap_frame_result.txt"
@@ -29,7 +34,13 @@ lines = []
 
 
 def code(stage):
-    return HOLD if stage == "hold" else shipped(stage)
+    if stage == "hold":
+        return HOLD
+    if stage.startswith("old "):
+        name = stage[4:]
+        name = f"dst_{name}" if name in ("fx", "fy", "iy", "ix") else name
+        return subprocess.run(["git", "show", f"{OLD}:src/f_soap/codebox_{name}.gen"], cwd=paths.REPO, check=True, capture_output=True, text=True).stdout
+    return shipped(stage)
 
 
 def noise(h, w, seed, lo=0.0, hi=1.0):
@@ -95,17 +106,22 @@ def frame(slots, inputs, tag, mode="performance"):
 
 def scene(w, h, rw, rh):
     tw, th = 2 * w, 2 * h
+    mw, mh = m.modes(w, h)
     f, t = {"grid_w": w, "grid_h": h}, {"grid_w": tw, "grid_h": th}
     # inlet 0 comes from the slot before; inlets 1 to 5 are shared, so some stages read a larger texture than they will (never smaller)
-    ins = [flow(h, w, 1), noise(th, tw, 2, 0, .8), noise(rh, rw, 3), noise(rh, rw, 4), flow(h, w, 5), flow(h, w, 6)]
-    heavy = [("carry", (w, h), {**f, "taps": 8}), ("fx", (w, h), {"axis_cells": w}), ("fy", (w, h), {"axis_cells": h}),
-             ("iy", (w, h), {"axis_cells": h}), ("ix", (w, h), {"axis_cells": w}), ("hole", (tw, th), {**t, **OPENING}),
-             ("film", (tw, th), {**t, **OPENING, "pic_taps": 4, "src_picture": 1}), ("look", (rw, rh), t)]
-    light = [("spec", (w, h), f), ("hold", (w, h), {}), ("hold", (tw, th), {}), ("hold", (tw, th), {}), ("table", (2048, 1), {"lamp_on": 0})]
-    return ins, {"8 heavy stages": heavy, "7 without hole": heavy[:5] + heavy[6:], "7 without look": heavy[:7],
-                 "8, look first": heavy[7:] + heavy[:7], "look alone": heavy[7:], "2 looks": heavy[7:] * 2,
-                 "4 looks": heavy[7:] * 4,
-                 "5 light stages": light}
+    ins = [flow(h, w, 1), noise(th, tw, 2, 0, .8), noise(rh, rw, 3), noise(rh, rw, 4), noise(rh, rw, 5), flow(h, w, 6)]
+    film = ("film", (tw, th), {**t, **OPENING, "pic_taps": 4, "src_picture": 1})
+    old = [("carry", (w, h), {**f, "taps": 8}), ("fx", (w, h), {"axis_cells": w}), ("fy", (w, h), {"axis_cells": h}),
+           ("iy", (w, h), {"axis_cells": h}), ("ix", (w, h), {"axis_cells": w}), ("hole", (tw, th), {**t, **OPENING}), film, ("look", (rw, rh), t)]
+    old = [("old " + k, dim, p) for k, dim, p in old]
+    new = [("carry", (w, h), {**f, "taps": 8}), ("fx", (mw, h), {"axis_cells": w, "modes_kept": mw}), ("fy", (mw, mh), {"axis_cells": h, "modes_kept": mh}),
+           ("iy", (mw, h), {"axis_cells": h, "modes_kept": mh}), ("ix", (w, h), {"axis_cells": w, "modes_kept": mw}), ("hole", (tw, th), {**t, **OPENING}),
+           film, ("look", (rw, rh), t)]
+    calm = new[:5] + [("hole", (tw, th), {**t, **CLOSED}), ("film", (tw, th), {**t, "src_picture": 0}), new[7]]      # nothing plugged into the picture inlet
+    light = [("spec", (mw, mh), {**f, "modes_w": mw, "modes_h": mh}), ("hold", (w, h), {}), ("hold", (tw, th), {}), ("hold", (tw, th), {}),
+             ("table", (2048, 1), {"lamp_on": 0})]
+    return ins, new, {"old, 8 stages": old, "new, 8 stages": new, "new, no holes": calm, "old, no look": old[:7], "new, no look": new[:7],
+                      "old, 4 looks": old[7:] * 4, "new, 4 looks": new[7:] * 4, "5 light stages": light}
 
 
 def main():
@@ -114,8 +130,7 @@ def main():
         bc.BENCH_DIR = HERE
         bc.reopen(patch="soap_frame_bench.maxpat")            # closes the open bench first; the copy takes its ports
         for name, size in (("1920 x 1080", (256, 144, 1920, 1080)), ("1080 x 1080", (256, 256, 1080, 1080))):
-            ins, sets = scene(*size)
-            all8 = sets["8 heavy stages"]
+            ins, all8, sets = scene(*size)
             for n in range(1, 9):                            # is every stage's picture really there?
                 pic = frame(all8[:n] + [("hold", all8[n - 1][1], {})] * (8 - n), ins, f"{size[1]}_pic{n}", "correctness")
                 ok = pic is not None and pic.shape[:2] == tuple(all8[n - 1][1][::-1]) and np.isfinite(pic).all() and pic[..., :3].std() > 1e-4

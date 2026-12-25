@@ -17,7 +17,7 @@ flow (256 x 144)      carry (+ weight, inlet 1, push) -> fx -> fy -> spec -> iy 
 holes (512 x 288)     hole (four edge distances, one per channel) -> ohold -> hole
 thickness (512 x 288) film (carry, drain, feed, picture, rim, new film) -> fhold -> film, carry
 color (2048 x 1)      table (thickness to color)
-render size           look: thickness, holes, table -> outlet 0; thickness -> outlet 1; flow -> outlet 2; bypass
+render size           look: film, table -> outlet 0; thickness -> outlet 1; flow -> outlet 2; bypass
 ```
 
 `hole` runs before `film`: `film` reads last frame's thickness and holes, this frame's flow, and the new holes.
@@ -57,6 +57,10 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 **P-14. `push x y dx dy`** (Claude's reading of FR-005, Matt has not seen it): dx and dy are how far the hand moved, 1 being the whole frame. The film gains 10 times that in speed, whatever the message or frame rate. Up to four separate places a frame; nearer than Pushsize, they join. A hard push is let out over a few frames.
 
 **P-15. Inlet 1's Force** is an acceleration in long sides a second squared, with the vecfield turned from frame fractions to screen first (`f_vecfield_type.md`). 1 is a first guess.
+
+**P-16. Half the waves** (T015a, 2026-12-24, Matt asked for savings). The transforms work out only the 128 longest waves along the long side and as many as fit the other way, not 256: damping wipes out the finer ones within a frame or two. Offline the finer half holds 1e-7 of the flow's energy, and 40 frames with a pop and a push differ by .1% of the picture's spread. `fx` draws 128 x 144 texels, `fy` and `spec` 128 x 72, `iy` 128 x 144, `ix` 256 x 144 (at 16:9).
+
+**P-17. Fewer reads** (T015a). One read a term in the transforms and a tap in `carry`, where there were two. `film` keeps the distance to the nearest hole in its second channel, so `look` reads one texture 16 times and not two; only the crease where two holes meet changes (59 pixels of 1920 x 1080 by more than 1/255, .09 at worst). `hole` reads no ring for a hole that is not there (`ring_a` to `ring_d` from the script), and `film` reads no picture when none is plugged in.
 
 ## Constitution check
 

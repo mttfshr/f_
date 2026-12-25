@@ -2,7 +2,7 @@
 
   carry -> fx -> fy -> spec -> iy -> ix      flow, W x H cells (long side 256)      R = u, G = v, long sides a second, y down
   hole                                       2W x 2H    one hole a channel: distance to its edge, under 0 inside, held to +-BAND
-  film                                       2W x 2H    R = thickness in microns
+  film                                       2W x 2H    R = thickness in microns, G = distance to the nearest hole's edge
   table                                      2048 x 1   thickness 0..4 to linear color
   look                                       render size, three outlets
 
@@ -24,6 +24,7 @@ import dst_mirror as dst
 from gpu_sim import F32, grid, sample, store_float32, texture
 
 LONG = 256                                             # flow cells along the long side
+MODES = 128                                            # waves kept along the long side; the finer ones are damped out within a frame or two (P-16)
 OPEN, VC, BAND, AHEAD = .5, .145, .02, .035            # seconds of opening; edge speed at .4 microns; see hole(); film read this far ahead
 POP_R, FADE = .008, .012                               # radius a pop starts at; reach of an opening edge's push, and of the feed at 16:9
 DT_MAX = 1 / 30
@@ -71,6 +72,12 @@ class Numbers:
 def shape(aspect, long=LONG):
     """(W, H): square cells, the long side fixed (P-4)."""
     return (long, int(np.floor(long / aspect + .5))) if aspect >= 1 else (int(np.floor(long * aspect + .5)), long)
+
+
+def modes(w, h):
+    """Waves kept each way: the same finest wave in both, whatever the shape."""
+    k = min(1, MODES / max(w, h))
+    return int(np.ceil(w * k)), int(np.ceil(h * k))
 
 
 def finite(a, other):
@@ -156,16 +163,15 @@ def carry(flow, film, field_tex, n, d, taps=8):
     return rgba(u, v)
 
 
-def transform(key, st):
-    out = store_float32(dst.stage(key, st))
+def transform(key, st, size=None):
+    out = store_float32(dst.stage(key, st, size))
     return finite(out, 0) if key == "ix" else out
 
 
-def spec(st, n):
-    """Per wavenumber: the part that would pile liquid up is taken out, the rest is damped."""
-    h, w = st.shape[:2]
+def spec(st, n, w, h):
+    """Per wavenumber of a w x h flow: the part that would pile liquid up is taken out, the rest is damped."""
     long = max(w, h)
-    _, _, mx, my = grid(h, w)
+    _, _, mx, my = grid(*st.shape[:2])
     kx, ky = F32(np.pi * long / w) * mx, F32(np.pi * long / h) * my
     k2 = kx * kx + ky * ky
     q = (kx * st[..., 0] + ky * st[..., 1]) / np.maximum(k2, F32(1))
@@ -243,7 +249,7 @@ def film(old, before, holes, flow, picture, n, d, taps=4):
     h, w = old.shape[:2]
     long = max(w, h)
     if n.restart:
-        return rgba(start(w, h, n.seed))
+        return rgba(start(w, h, n.seed), np.full((h, w), F32(BAND)))
     nx, ny, ix, iy = grid(h, w)
     dt = F32(n.dt)
     step = F32(n.dt * long)
@@ -277,7 +283,7 @@ def film(old, before, holes, flow, picture, n, d, taps=4):
         lum = averaged(picture, w, h, taps)[..., :3] @ np.array([.2126, .7152, .0722], F32)
         q = q + F32(1 - np.exp(-d.hold * n.dt)) * (F32(.65) - F32(.6) * np.clip(finite(lum, 0), 0, 1) - q)
     q = np.where(low < 0, q + F32(1 - .7 ** (n.dt * 60)) * (F32(.04) - q), q)           # new film in the hole
-    return rgba(np.clip(finite(q, .3), 0, 4))
+    return rgba(np.clip(finite(q, .3), 0, 4), low)
 
 
 # ------------------------------------------------------------------ color
@@ -302,7 +308,7 @@ def table(lamp):
     return store_float32(np.concatenate([np.clip(c, 0, 1), np.ones((STEPS, 1))], 1))[None]
 
 
-def look(old, holes, tab, flow, w, h, d, bypass=False):
+def look(old, tab, flow, w, h, d, bypass=False):
     """(film in color, thickness as gray, flow as a vecfield) at the render size w x h."""
     one, zero = np.ones((h, w), F32), np.zeros((h, w), F32)
     if bypass:
@@ -310,8 +316,9 @@ def look(old, holes, tab, flow, w, h, d, bypass=False):
     gh, gw = old.shape[:2]
     nx, ny, _, _ = grid(h, w)
     x, y = nx * F32(gw) - F32(.5), ny * F32(gh) - F32(.5)
-    t = np.clip(smooth(old[..., :1], x, y, held=False)[..., 0], 0, 4)
-    edge = np.clip(F32(.5) + smooth(holes, x, y, held=False).min(-1) * F32(max(gw, gh) / 2), 0, 1)
+    both = smooth(old[..., :2], x, y, held=False)
+    t = np.clip(both[..., 0], 0, 4)
+    edge = np.clip(F32(.5) + both[..., 1] * F32(max(gw, gh) / 2), 0, 1)
     tp = t * F32((STEPS - 1) / 4)
     c = linear(tab, tp, zero)[..., :3] * edge[..., None]
     c = np.clip(c, 0, 1) ** F32(1 / 2.2)
@@ -335,15 +342,13 @@ class Soap:
     def __post_init__(s):
         s.w, s.h = shape(s.aspect, s.long)
         s.flow, s.holes = texture(s.h, s.w), np.full((2 * s.h, 2 * s.w, 4), F32(BAND))
-        s.film = rgba(start(2 * s.w, 2 * s.h, s.seed))
+        s.film = rgba(start(2 * s.w, 2 * s.h, s.seed), np.full((2 * s.h, 2 * s.w), F32(BAND)))
 
     def step(s, n, field_tex=None, picture=None):
         st = carry(s.flow, s.film, field_tex, n, s.d)
-        for k in ("fx", "fy"):
-            st = transform(k, st)
-        st = spec(st, n)
-        for k in ("iy", "ix"):
-            st = transform(k, st)
+        mw, mh = modes(s.w, s.h)
+        st = spec(transform("fy", transform("fx", st, mw), mh), n, s.w, s.h)
+        st = transform("ix", transform("iy", st, s.h), s.w)
         new = hole(s.holes, s.film, n)
         s.film = film(s.film, s.holes, new, st, picture, n, s.d)
         s.flow, s.holes = st, new

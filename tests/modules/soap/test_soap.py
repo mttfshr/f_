@@ -140,7 +140,7 @@ def test_look():
     for _ in range(31):
         s.step(c.frame(1 / 60))
     W, H = 640, 360
-    film, gray, flow = m.look(s.film, s.holes, WHITE, s.flow, W, H, m.Dials(flow=2.))
+    film, gray, flow = m.look(s.film, WHITE, s.flow, W, H, m.Dials(flow=2.))
     check("black in the hole", film[H // 2 - 10:H // 2 + 10, W // 2 - 10:W // 2 + 10, :3].max(), 0)
     hole = (film[..., :3].max(-1) == 0)
     a, b = hole[:, W // 2 - 100:W // 2 + 100].any(0).sum(), hole[H // 2 - 100:H // 2 + 100].any(1).sum()
@@ -152,14 +152,14 @@ def test_look():
     near = m.sample(s.flow, *m.grid(H, W)[:2], oob="clamp")[..., :2] * k
     check("outlet 2 decodes to frame widths and heights a second", np.abs(back - near).max(), 1e-5)
     check("its blue is one half", np.abs(flow[..., 2] - .5).max(), 0)
-    off = m.look(s.film, s.holes, WHITE, s.flow, W, H, m.Dials(), bypass=True)
+    off = m.look(s.film, WHITE, s.flow, W, H, m.Dials(), bypass=True)
     check("bypass: black, black, neutral", bad((off[0][..., :3] == 0).all() and (off[1][..., :3] == 0).all() and (off[2][..., :3] == .5).all()), 0)
 
 
 # ---- the spec's limits on the mirror (short, half size) ----
 
 def picture(s):
-    return m.look(s.film, s.holes, WHITE, s.flow, 256, 144, s.d)[0][..., :3]
+    return m.look(s.film, WHITE, s.flow, 256, 144, s.d)[0][..., :3]
 
 
 rms = lambda a, b: float(np.sqrt(((a - b) ** 2).mean()))
@@ -343,7 +343,7 @@ def test_script_against_its_twin():
                 at[f] = [["tilt", float(rng.integers(-180, 180))], ["heal", float(rng.integers(1, 9))], ["pushsize", float(rng.random() * .1 + .01)]]
         got = node(aspect, ms, at)
         w, h = m.shape(aspect)
-        check("grid sent once, right", bad(got["grid"] == [[w, h]]), 0)
+        check("grid sent once, right", bad(got["grid"] == [[w, h, *m.modes(w, h)]]), 0)
         draws = iter(RND if (w, h) == (256, 144) else RND[2:])      # a shape other than the one it starts with draws a second start
         c = m.Clock(aspect, rnd=lambda: next(draws))
         worst, most, warm = 0., 0, .5
@@ -424,11 +424,47 @@ def test_carry_codebox():
 def test_spec_codebox():
     for aspect in (WIDE, 1., TALL):
         w, h = m.shape(aspect)
-        st = np.random.default_rng(4).uniform(-1, 1, (h, w, 4)).astype(m.F32)
-        want = m.spec(st, m.Numbers(dt=1 / 40))
-        got = run_gen(box("spec"), w, h, st, grid_w=w, grid_h=h, frame_dt=1 / 40)[0]
+        mw, mh = m.modes(w, h)
+        st = np.random.default_rng(4).uniform(-1, 1, (mh, mw, 4)).astype(m.F32)
+        want = m.spec(st, m.Numbers(dt=1 / 40), w, h)
+        got = run_gen(box("spec"), mw, mh, st, grid_w=w, grid_h=h, modes_w=mw, modes_h=mh, frame_dt=1 / 40)[0]
         assert want.std() > .01
         check(f"spec at {w} x {h}", np.abs(got - want).max(), 2e-6)
+
+
+def test_transform_codeboxes():
+    """The four generated files, at the sizes the chain draws them."""
+    for aspect in (WIDE, TALL):
+        w, h = m.shape(aspect)
+        mw, mh = m.modes(w, h)
+        st = np.random.default_rng(2).uniform(-1, 1, (h, w, 4)).astype(m.F32)
+        for key, size, dim, cells, kept in (("fx", mw, (mw, h), w, mw), ("fy", mh, (mw, mh), h, mh), ("iy", h, (mw, h), h, mh), ("ix", w, (w, h), w, mw)):
+            want = m.transform(key, st, size)
+            got = run_gen(box("dst_" + key), *dim, st, axis_cells=cells, modes_kept=kept)[0]
+            check(f"{key}, {dim[0]} x {dim[1]}", np.abs(got - want).max(), 2e-5)
+            st = want
+
+
+def test_the_waves_left_out_do_not_matter():
+    """A second of film with a pop and a push, at full size, all waves against the longest half."""
+    s, c = m.Soap(), m.Clock()
+    for _ in range(20):
+        s.step(c.frame(1 / 60))
+    c.pop(.5, .5)
+    c.push(.3, .4, .3, .1)
+    a, b, keep = copy(s), copy(s), m.MODES
+    for _ in range(40):
+        n = c.frame(1 / 60)
+        a.step(n)
+        try:
+            m.MODES = 10 ** 6
+            b.step(n)
+        finally:
+            m.MODES = keep
+    assert m.modes(256, 144) == (128, 72)
+    top = np.abs(b.flow).max()
+    check("flow, rms difference as a share of the fastest", rms(a.flow, b.flow) / top, 2e-3)
+    check("picture, rms difference as a share of its std", rms(picture(a), picture(b)) / picture(b).std(), .02)
 
 
 def params_of(n, stage):
@@ -436,6 +472,7 @@ def params_of(n, stage):
     p = dict(frame_dt=n.dt, film_restart=n.restart, **{f"age_{k}": v for k, v in zip("abcd", n.ages)})
     if stage == "hole":
         p.update(close_speed=n.close, hole_life=n.life, ring_turn=n.turn, **{f"hole_{q}{k}": v for k, s in zip("abcd", n.at) for q, v in zip("xy", s)})
+        p.update({f"ring_{k}": 16. if 0 <= v <= n.life else 0. for k, v in zip("abcd", n.ages)})
     else:
         p.update(grav_x=n.gx, grav_y=n.gy, feed_clock=n.clock, start_seed=n.seed)
     return p
@@ -446,7 +483,7 @@ def worked(aspect):
     """A film with four holes in it: one opening over a closing one, one whole again, one popped on the next frame."""
     s = m.Soap(aspect)
     s.film = s.film + soft(2 * s.h, 2 * s.w, 9, .05) * (1, 0, 0, 0)
-    s.flow = m.transform("ix", m.transform("iy", m.spec(m.transform("fy", m.transform("fx", soft(s.h, s.w, 8, .5))), m.Numbers())))
+    s.flow = m.transform("ix", m.transform("iy", m.spec(m.transform("fy", m.transform("fx", soft(s.h, s.w, 8, .5))), m.Numbers(), s.w, s.h)))
     c = m.Clock(aspect, tilt=30., heal=.5)
     for i in range(80):
         if i in (0, 40, 70):
@@ -480,7 +517,7 @@ def test_film_codebox():
         want = m.film(s.film, s.holes, new, s.flow, pic, n, d)
         note(f"{w} x {h}: thickness moves by up to", f"{np.abs(want - s.film).max():.3f}")
         for on, name, want in ((1, "film", want), (0, "no picture", m.film(s.film, s.holes, new, s.flow, None, n, d))):
-            e = np.abs(run_gen(box("film"), w, h, *ins, pic, src_picture=on, **p)[0] - want)[..., 0]
+            e = np.abs(run_gen(box("film"), w, h, *ins, pic, src_picture=on, **p)[0] - want).max(-1)
             check(f"{name}, all but 1 texel in 10,000", np.percentile(e, 99.99), 2e-5)
             # liquid that comes from right on a cell's border: rounding decides which four neighbors hold it (one such texel seen, 7e-5)
             check(f"{name}, worst texel", e.max(), 2e-4)
@@ -495,15 +532,15 @@ def test_table_codebox():
 def test_look_codebox():
     for aspect, W, H in ((WIDE, 1280, 720), (TALL, 540, 960)):
         s, _ = worked(aspect)
-        ins, p = (m.texture(H, W), s.film, s.holes, WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        ins, p = (m.texture(H, W), s.film, WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
         for off in (0, 1):
-            got, want = run_gen(box("look"), W, H, *ins, bypass_gate=off, **p), m.look(s.film, s.holes, WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
+            got, want = run_gen(box("look"), W, H, *ins, bypass_gate=off, **p), m.look(s.film, WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
             for name, a, b in zip(("color", "gray", "flow"), got, want):
                 check(f"{W} x {H}, bypass {off}: {name}", np.abs(a - b).max(), 1e-3 if name == "color" else 2e-6)
 
 
 def test_the_whole_chain_from_the_shipped_files():
-    """Forty frames, every stage from its own .gen file (the transforms from dst_mirror.py), numbers from the shipped script."""
+    """Forty frames, every stage from its own .gen file, numbers from the shipped script."""
     s = m.Soap(long=64)
     w, h = s.w, s.h
     flow, thick, holes = s.flow, s.film, s.holes
@@ -512,11 +549,10 @@ def test_the_whole_chain_from_the_shipped_files():
         n = numbers(f)
         s.step(n)
         st = run_gen(box("carry"), w, h, flow, thick, m.texture(90, 160), grid_w=w, grid_h=h, **f["0"])[0]
-        for k in ("fx", "fy"):
-            st = m.transform(k, st)
-        st = run_gen(box("spec"), w, h, st, grid_w=w, grid_h=h, **f["1"])[0]
-        for k in ("iy", "ix"):
-            st = m.transform(k, st)
+        mw, mh = m.modes(w, h)
+        st = run_gen(box("dst_fy"), mw, mh, run_gen(box("dst_fx"), mw, h, st, axis_cells=w, modes_kept=mw)[0], axis_cells=h, modes_kept=mh)[0]
+        st = run_gen(box("spec"), mw, mh, st, grid_w=w, grid_h=h, modes_w=mw, modes_h=mh, **f["1"])[0]
+        st = run_gen(box("dst_ix"), w, h, run_gen(box("dst_iy"), mw, h, st, axis_cells=h, modes_kept=mh)[0], axis_cells=w, modes_kept=mw)[0]
         new = run_gen(box("hole"), 2 * w, 2 * h, holes, thick, grid_w=2 * w, grid_h=2 * h, **f["2"])[0]
         thick = run_gen(box("film"), 2 * w, 2 * h, thick, holes, new, st, m.texture(90, 160), grid_w=2 * w, grid_h=2 * h, **f["3"])[0]
         flow, holes = st, new

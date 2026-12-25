@@ -5,7 +5,8 @@
 // f_soap.js keeps the clocks: age under 0 on the frame of the pop (a small round hole is drawn), then half a second of opening, then closing
 // until hole_life, then nothing.
 // Opening: the smallest value on a ring of 16 reads, as wide as the edge moves in this frame. Closing: the largest on a ring 1.5 texels wide, and a
-// part of the way there. Every hole has a ring of its own size.
+// part of the way there. Every hole has a ring of its own size;
+// f_soap.js sets ring_a to ring_d to 0 where there is no hole, and nothing is read.
 // The reads are blended by hand: the ring's size changes from texel to texel, and there sample() stops blending (bench, 2026-12-24).
 // Thin film opens faster. Its thickness is read 0.035 ahead of the edge, past the rim (plan P-5a).
 blend(x, y, px, py) {
@@ -56,6 +57,10 @@ Param hole_xc(0);
 Param hole_yc(0);
 Param hole_xd(0);
 Param hole_yd(0);
+Param ring_a(16);
+Param ring_b(16);
+Param ring_c(16);
+Param ring_d(16);
 Param close_speed(0.0256667);
 Param hole_life(5.3);
 Param ring_turn(0);
@@ -82,13 +87,17 @@ ba = pa;
 bb = pb;
 bc = pc;
 bd = pd;
-for (k = 0; k < 16; k += 1) {
-	cx = cos(ring_turn + k * 0.39269908);
-	cy = sin(ring_turn + k * 0.39269908);
-	ba = further(age_a, ba, dot(blend(gx + ra * cx, gy + ra * cy, px, py), vec(1, 0, 0, 0)));
-	bb = further(age_b, bb, dot(blend(gx + rb * cx, gy + rb * cy, px, py), vec(0, 1, 0, 0)));
-	bc = further(age_c, bc, dot(blend(gx + rc * cx, gy + rc * cy, px, py), vec(0, 0, 1, 0)));
-	bd = further(age_d, bd, dot(blend(gx + rd * cx, gy + rd * cy, px, py), vec(0, 0, 0, 1)));
+for (k = 0; k < ring_a; k += 1) {
+	ba = further(age_a, ba, dot(blend(gx + ra * cos(ring_turn + k * 0.39269908), gy + ra * sin(ring_turn + k * 0.39269908), px, py), vec(1, 0, 0, 0)));
+}
+for (k = 0; k < ring_b; k += 1) {
+	bb = further(age_b, bb, dot(blend(gx + rb * cos(ring_turn + k * 0.39269908), gy + rb * sin(ring_turn + k * 0.39269908), px, py), vec(0, 1, 0, 0)));
+}
+for (k = 0; k < ring_c; k += 1) {
+	bc = further(age_c, bc, dot(blend(gx + rc * cos(ring_turn + k * 0.39269908), gy + rc * sin(ring_turn + k * 0.39269908), px, py), vec(0, 0, 1, 0)));
+}
+for (k = 0; k < ring_d; k += 1) {
+	bd = further(age_d, bd, dot(blend(gx + rd * cos(ring_turn + k * 0.39269908), gy + rd * sin(ring_turn + k * 0.39269908), px, py), vec(0, 0, 0, 1)));
 }
 
 x = (gx + 0.5) / long_side;

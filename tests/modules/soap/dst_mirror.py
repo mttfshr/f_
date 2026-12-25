@@ -18,14 +18,15 @@ def matrices(n):
     return s, amp * np.cos(ang)
 
 
-def stage(key, st):
-    """fx, fy, iy or ix on a (H, W, 4) state."""
+def stage(key, st, size=None):
+    """fx, fy, iy or ix on a (H, W, 4) state. size, along the transform's axis: wavenumbers kept (fx, fy) or cells made (iy, ix); default the same as st."""
     h, w = st.shape[:2]
     u, v = st[..., 0].astype(np.float64), st[..., 1].astype(np.float64)
-    out = np.zeros((h, w, 4))
-    s, c = matrices(w if key[1] == "x" else h)
-    if key[0] == "i":
-        s, c = s.T, c.T
+    n = w if key[1] == "x" else h
+    size = size or n
+    s, c = matrices(size if key[0] == "i" else n)
+    s, c = (s[:n].T, c[:n].T) if key[0] == "i" else (s[:size], c[:size])
+    out = np.zeros((h, size, 4) if key[1] == "x" else (size, w, 4))
     if key[1] == "x":
         out[..., 0], out[..., 1] = u @ s.T, v @ c.T
     else:

@@ -79,18 +79,16 @@ pull = frame_dt * 0.5 * weight * (hc - 0.3) / max(hc, 0.3);
 // the vecfield
 gate = switch(abs(sample(in3, norm, boundmode="clamp").z - 0.5) < 0.25, 1, 0);
 tn = max(1, floor(taps));
-sumx = 0;
-sumy = 0;
+total = vec(0, 0, 0, 0);
 for (j = 0; j < tn; j += 1) {
 	oy = ((j + 0.5) / tn - 0.5) * py;
 	for (i = 0; i < tn; i += 1) {
 		ox = ((i + 0.5) / tn - 0.5) * px;
-		sumx += sample(in3, vec(norm.x + ox, norm.y + oy), boundmode="clamp").x;
-		sumy += sample(in3, vec(norm.x + ox, norm.y + oy), boundmode="clamp").y;
+		total = total + sample(in3, vec(norm.x + ox, norm.y + oy), boundmode="clamp");
 	}
 }
-wx = sumx / (tn * tn) - 0.5;
-wy = sumy / (tn * tn) - 0.5;
+wx = dot(total, vec(1, 0, 0, 0)) / (tn * tn) - 0.5;
+wy = dot(total, vec(0, 1, 0, 0)) / (tn * tn) - 0.5;
 wx = switch(abs(wx) < 1e30, wx, 0) * gate * 2 * frame_dt * force * grid_w / long_side;
 wy = switch(abs(wy) < 1e30, wy, 0) * gate * 2 * frame_dt * force * grid_h / long_side;
 

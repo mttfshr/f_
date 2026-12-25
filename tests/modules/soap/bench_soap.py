@@ -42,9 +42,12 @@ def gpu(stage, inputs, dim, outs=False, **params):
     return out
 
 
-def dst(stage, st):
+def dst(stage, st, size=None):
+    """As dst_mirror.stage(): size = waves kept (fx, fy) or cells made (iy, ix)."""
     h, w = st.shape[:2]
-    return gpu(stage, [st], (w, h), axis_cells=w if stage[1] == "x" else h)
+    n = w if stage[1] == "x" else h
+    size = size or n
+    return gpu(stage, [st], (size, h) if stage[1] == "x" else (w, size), axis_cells=size if stage[0] == "i" else n, modes_kept=n if stage[0] == "i" else size)
 
 
 def flow(h, w, seed):
@@ -62,6 +65,11 @@ def test_each_transform_against_the_exact_answer():
             got, want = dst(k, st)[..., :2], dm.stage(k, st)[..., :2]
             assert got.std() > 0.1, f"{k}: blank picture"
             check(f"{k} at {w} x {h}, largest error", np.abs(got - want).max(), 1e-4)
+        mw, mh = m.modes(w, h)
+        for k, size in (("fx", mw), ("fy", mh), ("iy", h), ("ix", w)):
+            want = dm.stage(k, st, size)
+            check(f"{k}, half the waves", np.abs(dst(k, st, size) - want).max(), 1e-4)
+            st = want.astype(F32)
 
 
 def test_there_and_back():
@@ -101,8 +109,9 @@ def test_carry():
 def test_spec():
     for aspect in (T.WIDE, T.TALL):
         w, h = m.shape(aspect)
-        st = flow(h, w, 4)
-        check(f"spec at {w} x {h}", np.abs(gpu("spec", [st], (w, h), grid_w=w, grid_h=h, frame_dt=1 / 40) - m.spec(st, m.Numbers(dt=1 / 40))).max(), 1e-5)
+        mw, mh = m.modes(w, h)
+        st = flow(mh, mw, 4)
+        check(f"spec at {mw} x {mh}", np.abs(gpu("spec", [st], (mw, mh), grid_w=w, grid_h=h, modes_w=mw, modes_h=mh, frame_dt=1 / 40) - m.spec(st, m.Numbers(dt=1 / 40), w, h)).max(), 1e-5)
 
 
 def test_hole():
@@ -141,9 +150,9 @@ def test_table():
 def test_look():
     for aspect, W, H in ((T.WIDE, 1280, 720), (T.TALL, 540, 960)):
         s, _ = T.worked(aspect)
-        ins, p = (m.texture(H, W), s.film, s.holes, T.WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        ins, p = (m.texture(H, W), s.film, T.WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
         for off in (0, 1):
-            got, want = gpu("look", ins, (W, H), outs=True, bypass_gate=off, **p), m.look(s.film, s.holes, T.WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
+            got, want = gpu("look", ins, (W, H), outs=True, bypass_gate=off, **p), m.look(s.film, T.WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
             for name, a, b in zip(("color", "gray", "flow"), got, want):
                 apart(f"{W} x {H}, bypass {off}: {name}", a, b, 3e-3 if name == "color" else 1e-3, 3e-2 if name == "color" else 2e-3)
 
@@ -155,9 +164,10 @@ def gpu_frame(st, f, w, h, field_tex, pic, **dials):
     fl, thick, holes = st
     a, b = dict(grid_w=w, grid_h=h), dict(grid_w=2 * w, grid_h=2 * h)
     x = gpu("carry", [fl, thick, field_tex], (w, h), **a, **f["0"])
-    x = dst("fy", dst("fx", x))
-    x = gpu("spec", [x], (w, h), **a, **f["1"])
-    x = dst("ix", dst("iy", x))
+    mw, mh = m.modes(w, h)
+    x = dst("fy", dst("fx", x, mw), mh)
+    x = gpu("spec", [x], (mw, mh), **a, modes_w=mw, modes_h=mh, **f["1"])
+    x = dst("ix", dst("iy", x, h), w)
     new = gpu("hole", [holes, thick], (2 * w, 2 * h), **b, **f["2"])
     return x, gpu("film", [thick, holes, new, x, pic], (2 * w, 2 * h), **b, **f["3"], **dials), new
 

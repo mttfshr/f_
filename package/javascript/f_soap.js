@@ -8,16 +8,16 @@
 //      0 to carry: frame_dt, grav_x, grav_y, film_restart, push_size, and four pushes push_xa push_ya push_ua push_va, ..b, ..c, ..d
 //      1 to spec: frame_dt
 //      2 to hole: frame_dt, film_restart, age_a .. age_d (seconds since the pop; -1 on the frame of the pop), hole_xa hole_ya .. hole_yd (long
-//        sides), close_speed, hole_life, ring_turn
+//        sides), ring_a .. ring_d (16, or 0 where there is no hole to read), close_speed, hole_life, ring_turn
 //      3 to film: frame_dt, film_restart, age_a .. age_d, grav_x, grav_y, feed_clock, start_seed
-//      4 on every new shape: grid W H, the flow's cells (long side 256); the film has twice as many each way
+//      4 on every new shape: grid W H MW MH, the flow's cells (long side 256) and the waves kept each way; the film has twice the cells each way
 //
 // Its Python twin is Clock in tests/modules/soap/soap_mirror.py.
 autowatch = 1;
 inlets = 1;
 outlets = 5;
 
-const LONG = 256, HOLES = 4, SPOTS = 4;
+const LONG = 256, MODES = 128, HOLES = 4, SPOTS = 4;
 const SLOWEST = 1 / 30;                              // a frame counts as at most this
 const OPEN = 0.5, CLOSE = 0.077, LIFE = 1.6;         // seconds of opening; closing speed at Heal 1; when a hole counts as gone, in Heals
 const PUSH_GAIN = 10;                                // speed given for a move of one long side
@@ -89,7 +89,7 @@ function dim(w, h) {                                 // a new shape starts a fre
     if (gw === W && gh === H && last) return;
     if (gw !== W || gh !== H) { hands.fresh(); warm = WARM; }
     W = gw; H = gh;
-    outlet(4, "grid", W, H);
+    outlet(4, "grid", W, H, Math.ceil(W * MODES / LONG), Math.ceil(H * MODES / LONG));
 }
 function pop(x, y) {
     const a = numbers([x, y]);
@@ -121,4 +121,4 @@ function bang() {
     send(3, "start_seed", n.seed);
 }
 function sendSpot(c, s) { send(0, "push_x" + c, s[0]); send(0, "push_y" + c, s[1]); send(0, "push_u" + c, s[2]); send(0, "push_v" + c, s[3]); }
-function sendHole(c, age, x, y) { send(2, "age_" + c, age); send(3, "age_" + c, age); send(2, "hole_x" + c, x); send(2, "hole_y" + c, y); }
+function sendHole(c, age, x, y) { send(2, "age_" + c, age); send(3, "age_" + c, age); send(2, "hole_x" + c, x); send(2, "hole_y" + c, y); send(2, "ring_" + c, age >= 0 && age <= OPEN + LIFE * p.heal ? 16 : 0); }
