@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**In progress: `f_vf_seeds`,** the mask rectangles are fixed offline (2026-12-25; cause in its `tasks.md`, "Known Bug"). Owed: a bench (needs Max in front), Matt's live look, then T013 and the move to stable. Everything else is committed; pushed up to `0e708a17` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
+**In progress: `f_vf_seeds`,** the mask rectangles are fixed offline (2026-12-25; cause in its `tasks.md`, "Known Bug"). Benched green. Owed: Matt's live look, then T013 and the move to stable. Everything else is committed; pushed up to `0e708a17` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 

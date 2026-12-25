@@ -450,7 +450,7 @@ those, they don't block each other.
 
 ## Known Bug: concentric rectangles at nonzero `field_priority` (confirmed 2026-07-22, cause found and fixed 2026-12-25)
 
-### Cause and fix (Claude, offline, 2026-12-25; not yet seen live)
+### Cause and fix (Claude, offline, 2026-12-25; benched, not yet seen live)
 
 **Cause:** the priority line in the search stage (1a, 1b). It was `mix(d, -mag * field_gain, field_priority)`: `d` is a
 squared distance of about 0.01 between neighboring seeds, `mag * field_gain` is several tenths, so the field term decided.
@@ -473,7 +473,11 @@ both signs of gain, square and 16:9 (`test_nine_cells_are_enough`). The extreme 
   larger one brings cut marks back at hard steps.
 - `field_priority` 1.0 is no longer field-only; the `field_gain` windows per source in older text no longer apply.
 
-**Owed:** bench (compiles the changed search codebox, which sits near the compile ceiling) and Matt's live look.
+**Benched 2026-12-25** (Claude, at Matt's go, `tests/logs/20261225-131819-bench.log`): `bench_vf_seeds.py` 4/4 (the changed
+search codebox compiles and matches the mirror on square and 16:9), `bench_vf_seeds_module.py` 2/2, `bench_modules.py` for
+`f_vf_seeds` 2/2.
+
+**Owed:** Matt's live look.
 
 ### The 2026-07-22 record (history)
 

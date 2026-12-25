@@ -12,7 +12,7 @@ None open.
 ## B. Claude's work first
 
 - [ ] **`f_sirds`**: cost, and whether all 13 stages draw in step, never checked (T001); no contract bench entry (T002); source terms unsettled (`G-packaging`).
-- [ ] **`f_vf_seeds`**: the rectangles are fixed offline (2026-12-25, `tasks.md`, "Known Bug") and the Phase 1 to 3 boxes reconciled except T013. Owed: bench, then Matt's live look.
+- [ ] **`f_vf_seeds`**: the rectangles are fixed offline (2026-12-25, `tasks.md`, "Known Bug") and the Phase 1 to 3 boxes reconciled except T013. Benched green; owed: Matt's live look.
 
 ## Not candidates now
 
