@@ -1,7 +1,7 @@
 # Plan: f_chladni Refactor
 
 _Last updated: 2026-06-17_
-**Spec**: `.specify/f_chladni/spec.md`
+**Spec**: `.specify/stable/f_chladni/spec.md`
 
 ---
 
@@ -110,10 +110,10 @@ Build a minimal `jit.gl.pix` scratch patch (not using build system) with:
 
 Evaluate: which behavior is more sculptural, what MIDI range is expressive, whether `spread` param adds value.
 
-**Deliverable**: written notes in `.specify/f_chladni/scratch_notes.md`; decisions recorded as ADRs in this plan.
+**Deliverable**: written notes in `.specify/stable/f_chladni/scratch_notes.md`; decisions recorded as ADRs in this plan.
 
 ### Phase 1: Definition Rewrite
-Rewrite `.specify/f_chladni/definition.py` with:
+Rewrite `.specify/stable/f_chladni/definition.py` with:
 - New param set: `note`, `amp`, `dishradius`, `reflectamt`, `linesharpness`, `view_mode`, `ph0`, `gain`, `bypass`
 - Optional: `spread` (if scratch patch warrants it)
 - Three outlets: luma (out1), vecfield float32 (out2), unsigned magnitude scalar (out3)

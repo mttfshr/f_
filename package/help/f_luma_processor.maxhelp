@@ -129,7 +129,7 @@
                         270.0,
                         120.0
                     ],
-                    "text": "References\n\nParallel structure to f_hue_processor -- see\ndocs/f-reference/f_luma_processor.md for the full\nparameter reference.",
+                    "text": "References\n\nWritten in this project, parallel to f_hue_processor. The hue-to-RGB lines match the widely used form published by Ian Taylor (chilliant.com).\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_luma_processor.md",
                     "fontsize": 12.0,
                     "linecount": 5,
                     "saved_attribute_attributes": {
@@ -208,7 +208,7 @@
                         338.0,
                         190.0,
                         154.0,
-                        91.0
+                        121.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_luma_processor"
@@ -237,7 +237,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        301.0,
+                        331.0,
                         236.0,
                         249.0
                     ],

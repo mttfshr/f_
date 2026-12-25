@@ -129,7 +129,7 @@
                         270.0,
                         120.0
                     ],
-                    "text": "References\n\nStylized circular-membrane modes: the large-x Bessel\nenvelope, with Bessel zeros as phase offsets. Standard\nphysics, not from a specific source. See docs/f-reference/f_chladni.md for\nthe full algorithm, outlet contract, and companion-patch\nnotes.",
+                    "text": "References\n\nStylized circular-membrane modes: the large-x Bessel envelope, with Bessel zeros as phase offsets. Standard physics; no source recorded.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_chladni.md",
                     "fontsize": 12.0,
                     "linecount": 7,
                     "saved_attribute_attributes": {
@@ -177,8 +177,8 @@
                     "patching_rect": [
                         338.0,
                         24.0,
-                        154.0,
-                        91.0
+                        228.0,
+                        161.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_chladni"
@@ -207,7 +207,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        135.0,
+                        205.0,
                         236.0,
                         249.0
                     ],
@@ -229,12 +229,12 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "patching_rect": [
-                        500.0,
-                        155.0,
+                        582.0,
+                        24.0,
                         210.0,
                         69.0
                     ],
-                    "text": "Feed out2 (vecfield) into f_caustic or\nf_vf_warp -- or out3 (magnitude) into\nf_weave's scalar inlet.",
+                    "text": "Outlet 1 (vecfield) drives f_vf_fluid, f_caustic or f_vf_warp. Outlet 2 (magnitude) goes into f_weave's scalar inlet.",
                     "fontsize": 12.0,
                     "linecount": 3,
                     "bubble": 1

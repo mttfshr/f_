@@ -1,6 +1,6 @@
 # Spec: f_chladni
 
-_Last updated: 2026-06-17_
+_Last updated: 2026-06-17. Status 2026-12-25: built, in stable; the shipped module is described in `docs/f-reference/f_chladni.md`, which wins where the two differ (the vecfield points up the slope, not toward the nodal lines)._
 
 ## What it does
 

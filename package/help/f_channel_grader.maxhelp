@@ -129,7 +129,7 @@
                         270.0,
                         120.0
                     ],
-                    "text": "References\n\nSee docs/f-reference/f_channel_grader.md for the full\nparameter reference.",
+                    "text": "References\n\nStandard lift / gamma / gain grading, written in this project; no source recorded.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_channel_grader.md",
                     "fontsize": 12.0,
                     "linecount": 4,
                     "saved_attribute_attributes": {

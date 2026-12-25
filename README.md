@@ -80,7 +80,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 
 | Patch | Description |
 |---|---|
-| `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
+| `f_chladni` | Chladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
 | `f_wavetable` | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |

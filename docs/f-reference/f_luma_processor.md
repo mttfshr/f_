@@ -1,7 +1,7 @@
 # f_luma_processor — Bpatcher Spec
 
-_Last updated: 2026-05-25_
-_Status: Working_
+_Last updated: 2026-12-25_
+_Status: Working; in stable since 2026-12-25_
 
 ## Concept
 
@@ -9,15 +9,15 @@ Luminance-selective processing. Isolates a luma range within the input texture a
 
 ## Parameters
 
-| Name | Type | Description |
-|------|------|-------------|
-| `bypass` | toggle | Bypass processing |
-| `sat_amt` | float | Saturation adjustment within selected luma range |
-| `lum_shift` | float | Luminance shift within selected luma range |
-| `hue_shift` | float | Hue rotation within selected luma range |
-| `edge_falloff` | float | Softness of the luma selection boundary |
-| `low_mid` | float | Breakpoint between low and mid luma bands |
-| `mid_high` | float | Breakpoint between mid and high luma bands |
+| Name | Type | Range | Default | Description |
+|------|------|------|------|-------------|
+| `bypass` | toggle | 0/1 | 0 | Bypass processing |
+| `sat_amt` | float | -1 to 1 | 0 | Saturation adjustment within selected luma range |
+| `lum_shift` | float | -1 to 1 | 0 | Luminance shift within selected luma range |
+| `hue_shift` | float | -180 to 180 degrees | 0 | Hue rotation within selected luma range |
+| `edge_falloff` | float | 0 to 0.5 | 0.1 | Softness of the luma selection boundary |
+| `low_mid` | float | 0 to 1 | 0.33 | Breakpoint between low and mid luma bands |
+| `mid_high` | float | 0 to 1 | 0.66 | Breakpoint between mid and high luma bands |
 
 ## Signal Chain
 
@@ -38,6 +38,13 @@ Luminance-selective processing is the structural parallel of `f_hue_processor`'s
 
 See `docs/f-reference/f_luma_processor.md` (this file) for the full parameter reference.
 
+## Provenance
+
+- **Used:** the hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com).
+- **License and notices:** none needed that we know of; a common formula, credited in `package/credits.md`.
+- **Ours:** the luma band mask and how it scales the three shifts, parallel to `f_hue_processor`; no source consulted that we know of.
+- **How known:** found in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof). Our copy of the hue lines predates the logs, so where it came from is not recorded.
+
 ## Source File
 
-`patchers/f_luma_processor.maxpat`
+`package/patchers/f_luma_processor.maxpat`

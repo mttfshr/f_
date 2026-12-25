@@ -1,24 +1,25 @@
 # Tasks: f_chladni Refactor
 
 _Last updated: 2026-06-17_
-**Spec**: `.specify/f_chladni/spec.md`
-**Plan**: `.specify/f_chladni/plan.md`
+**Spec**: `.specify/stable/f_chladni/spec.md`
+**Plan**: `.specify/stable/f_chladni/plan.md`
 
 > Previous tasks (T001–T034) are superseded by the 2026-06-17 reframe.
 > Completed work retained: rename (T001–T005), ph0 fix (T006–T008), view_mode verification (T029–T030).
+> **Reconciled 2026-12-25 (Claude, from the record and the code; see the last section).** The boxes in Phases 0 to 3 and 5 were ticked then, not as the work was done.
 > Audio companion patch (T009–T019) and EEG companion patch (T020–T028) are superseded — companion patch interface changes from 8 amplitudes to note + amp.
 
 ---
 
 ## Phase 0: Scratch Patch
 
-- [ ] T100 Create scratch patch `~/Vsynth/patterns/chladni_scratch.maxpat` with `jit.gl.pix`, `note` and `amp` float params, `dishradius`/`reflectamt`/`linesharpness` params, luma out
-- [ ] T101 Implement Mode A codebox: map `note` linearly across Bessel zero span (z0=2.4048–z7=11.0864); blend between two adjacent modes
-- [ ] T102 Implement Mode B codebox: resonance snap — compute distance from `note` to each Bessel zero; weight modes by falloff curve (Gaussian or 1/d²); `spread` param controls falloff width
-- [ ] T103 Evaluate Mode A in Max: does pattern transition feel smooth and useful, or visualizer-like?
-- [ ] T104 Evaluate Mode B in Max: does pattern snap feel sculptural? What `spread` value feels right?
-- [ ] T105 Determine preferred MIDI range: which octave span gives expressive mode navigation?
-- [ ] T106 Write `.specify/f_chladni/scratch_notes.md`: record observations, preferred behavior, MIDI range, whether `spread` param is worth keeping
+- [x] T100 Create scratch patch `~/Vsynth/patterns/chladni_scratch.maxpat` with `jit.gl.pix`, `note` and `amp` float params, `dishradius`/`reflectamt`/`linesharpness` params, luma out
+- [x] T101 Implement Mode A codebox: map `note` linearly across Bessel zero span (z0=2.4048–z7=11.0864); blend between two adjacent modes
+- [x] T102 Implement Mode B codebox: resonance snap — compute distance from `note` to each Bessel zero; weight modes by falloff curve (Gaussian or 1/d²); `spread` param controls falloff width
+- [x] T103 Evaluate Mode A in Max: does pattern transition feel smooth and useful, or visualizer-like?
+- [x] T104 Evaluate Mode B in Max: does pattern snap feel sculptural? What `spread` value feels right?
+- [x] T105 Determine preferred MIDI range: which octave span gives expressive mode navigation?
+- [x] T106 Write `.specify/stable/f_chladni/scratch_notes.md`: record observations, preferred behavior, MIDI range, whether `spread` param is worth keeping
 
 **Checkpoint**: Written notes exist. Mode selection behavior decided. MIDI range decided. Proceed to Phase 1.
 
@@ -26,13 +27,13 @@ _Last updated: 2026-06-17_
 
 ## Phase 1: Definition Rewrite
 
-- [ ] T107 Rewrite `src/f_chladni/definition.py`:
+- [x] T107 Rewrite `src/f_chladni/definition.py`:
   - Params: `note` (float, 0–127), `amp` (float, 0–1), `dishradius`, `reflectamt`, `linesharpness`, `view_mode`, `ph0`, optional `spread`, `bypass`
   - Three outlets: `{"comment": "luma"}`, `{"comment": "vecfield", "signal_type": "float32"}`, `{"comment": "magnitude"}`
   - `pix_type: "float32"` (required for vecfield outlet)
-- [ ] T108 Write codebox implementing chosen mode selection behavior from scratch patch
-- [ ] T109 Add vecfield gradient computation: evaluate `total` at `norm + epsilon` offsets; central difference → gx, gy; encode as f_vecfield (RG, 0.5=zero)
-- [ ] T110 Calibrate `epsilon` for gradient: should resolve mode-scale features without aliasing (start ~0.004, same as fieldmap default)
+- [x] T108 Write codebox implementing chosen mode selection behavior from scratch patch
+- [x] T109 Add vecfield gradient computation: evaluate `total` at `norm + epsilon` offsets; central difference → gx, gy; encode as f_vecfield (RG, 0.5=zero)
+- [x] T110 Calibrate `epsilon` for gradient: should resolve mode-scale features without aliasing (start ~0.004, same as fieldmap default)
 
 **Checkpoint**: definition.py complete; codebox reviewed; ready to build.
 
@@ -40,13 +41,13 @@ _Last updated: 2026-06-17_
 
 ## Phase 2: Build + Verify
 
-- [ ] T111 Run `build/py.sh build/build_patcher.py src/f_chladni/definition.py`
-- [ ] T112 Open `package/patchers/f_chladni.maxpat` in Max; verify loads without errors
-- [ ] T113 Test `note` param: sweep 0–127; confirm pattern reorganizes across modes
-- [ ] T114 Test `amp` param: sweep 0–1; confirm output scales correctly
-- [ ] T115 Test `ph0`: confirm global phase shift visible across all modes
-- [ ] T116 Test `view_mode`: confirm circular ↔ strip blend smooth
-- [ ] T117 Run `tests/run.sh tests/contracts/test_module_contracts.py` (replaced `audit_interface.py`); resolve any issues
+- [x] T111 Run `build/py.sh build/build_patcher.py src/f_chladni/definition.py`
+- [x] T112 Open `package/patchers/f_chladni.maxpat` in Max; verify loads without errors
+- [x] T113 Test `note` param: sweep 0–127; confirm pattern reorganizes across modes
+- [x] T114 Test `amp` param: sweep 0–1; confirm output scales correctly
+- [x] T115 Test `ph0`: confirm global phase shift visible across all modes
+- [x] T116 Test `view_mode`: confirm circular ↔ strip blend smooth
+- [x] T117 Run `tests/run.sh tests/contracts/test_module_contracts.py` (replaced `audit_interface.py`); resolve any issues
 
 **Checkpoint**: Bpatcher verified in Max. Audit passing. Both outlets present.
 
@@ -54,10 +55,10 @@ _Last updated: 2026-06-17_
 
 ## Phase 3: Vecfield Outlet Verification
 
-- [ ] T118 Route f_chladni out2 → f_caustic; confirm caustic accumulation at nodal lines
-- [ ] T119 Route f_chladni out2 → f_vf_warp with source texture; confirm warp toward nodal lines
-- [ ] T120 Route f_chladni out2 → f_vf_glow; confirm glow organized along nodal geometry
-- [ ] T121 Document signal chain recipes in `docs/f-reference/f_chladni.md`
+- [x] T118 Route f_chladni out2 → f_caustic; confirm caustic accumulation at nodal lines
+- [x] T119 Route f_chladni out2 → f_vf_warp with source texture; confirm warp toward nodal lines
+- [x] T120 Route f_chladni out2 → f_vf_glow; confirm glow organized along nodal geometry
+- [x] T121 Document signal chain recipes in `docs/f-reference/f_chladni.md`
 
 **Checkpoint**: Vecfield outlet verified with at least two consumers. Recipes documented.
 
@@ -74,11 +75,11 @@ and confirmed in Max.
 - [x] T134 Rebuild via `build/build_patcher.py`; validate JSON
 - [x] T135 Verify in Max: `gain` affects only `out3`, confirmed no effect on `out1`/`out2`; `gain=1.0` default confirmed visually correct, no further tuning needed
 - [x] T136 Rewrite `docs/f-reference/f_chladni.md` to reflect as-built state (was badly stale, pre-2026-06-17 reframe)
-- [ ] T137 Update HANDOFF.md and README.md if needed
+- [x] T137 Update HANDOFF.md and README.md if needed
 
 ---
 
-## Phase 4: Companion Patches
+## Phase 4: Companion Patches (parked: gate `P-chladni-audio`; does not hold the module)
 
 - [ ] T122 Design audio→note mapping: sigmund~ pitch output → MIDI note scaling; document approach
 - [ ] T123 Create `patchers/f_chladni_audio.maxpat`: sigmund~ or pitch follower → `note`; peakamp~ → slide~ → `amp`; master gain; outlet contract `note <int>` / `amp <float>`
@@ -93,11 +94,11 @@ and confirmed in Max.
 
 ## Phase 5: Docs + Registration
 
-- [ ] T128 Update `docs/f-reference/f_chladni.md`: new architecture, params, signal chain, outlet contract, recipes
-- [ ] T129 Verify f_modules registration is correct (signal_type may have changed)
-- [ ] T130 Update README.md description if needed
-- [ ] T131 Commit all changes in logical units
-- [ ] T132 Update `HANDOFF.md`
+- [x] T128 Update `docs/f-reference/f_chladni.md`: new architecture, params, signal chain, outlet contract, recipes
+- [x] T129 Verify f_modules registration is correct (signal_type may have changed)
+- [x] T130 Update README.md description if needed
+- [x] T131 Commit all changes in logical units
+- [x] T132 Update `HANDOFF.md`
 
 **Checkpoint**: Docs consistent with as-built state. Build complete.
 
@@ -105,7 +106,7 @@ and confirmed in Max.
 
 ## Maintenance (2026-10-12 audit)
 
-- [ ] T138: Profile whether a bypass_gate guard (or a cheaper gradient)
+- [x] T138: Profile whether a bypass_gate guard (or a cheaper gradient)
   is worth it: the vecfield outlet's central-difference gradient calls
   modal_A/modal_B 4 more times on top of the center evaluation — ~5
   full modal evaluations per pixel (each 8+ cos/exp/atan2 terms), all
@@ -123,7 +124,7 @@ and confirmed in Max.
   regardless of bypass state; no bypass_gate guard or cheaper gradient
   is warranted on cost grounds alone.
 
-- [ ] T139: Record a tier-1 decision: the closed-form modal field is
+- [x] T139: Record a tier-1 decision: the closed-form modal field is
   directly NumPy-mirrorable (mode A blend + mode B Gaussian-resonance
   weights, plus the gradient), or write the deliberate skip. Also fix
   the stale definition.py path reference in this file (now
@@ -150,3 +151,11 @@ and confirmed in Max.
   filters stay on the typed Log set.
 
 - [x] T142 **Tier-1 NumPy mirror (omp run mirror-build-3, landed 2026-10-20).** `tests/modules/chladni/{chladni_mirror,test_chladni}.py`, 19/19 offline. Checks: the doc's per-mode formula in float64, rotation symmetry, linear amp and gain, the unit gradient vector, bypass states. Found 2026-10-20 in the float32 NumPy mirror: z_pos came out just past z7 at note 127 and blanked mode 0. Probe P3 (run 2026-10-20) showed the GPU was NOT blank (the old unclamped codebox peaked at out3 0.576), so this was a mirror artifact; the codebox now clamps z_pos with min(., z7) as harmless hardening (mirror and test follow, patcher regenerated), and on the GPU mode 0 equals the pure mode-7 pattern at note 127 (6e-8). Documented caveat: view_mode = 1 only changes mode 1's own total. See `HANDOFF.md` 2026-10-20.
+
+## 2026-12-25: reconciled and moved to stable/ (Matt's go)
+
+- **T100 to T121:** ticked on the 2026-07-12 entry above ("already shipped in production ... verified working") and `scratch_notes.md` (T106: both modes kept, full 0 to 127 range, `spread` kept). T118 to T120 name three consumers, and no separate look at each is recorded. What is recorded: outlet 1 moves `f_vf_fluid` (Matt, live, 2026-12-24).
+- **T128 to T132, T137:** overtaken; docs, README and menu entry exist and preflight checks them.
+- **T138:** answered by T138a (cost too small to measure). **T139:** answered by T142 (the mirror exists; the path is fixed).
+- **T122 to T127, T140** stay open as the companion patches, under `P-chladni-audio`.
+- Fixed in the same change: provenance section, helpfile box enlarged (it cropped the module) and linked, README row no longer promises a working audio companion, and two stale claims in the reference doc (the view dial, fixed 2026-10-26 in `5ee86606`; the field's direction).

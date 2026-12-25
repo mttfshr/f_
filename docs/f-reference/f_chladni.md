@@ -1,7 +1,7 @@
 # f_chladni — Bpatcher Reference (As-Built)
 
-_Last updated: 2026-07-12_
-_Status: Working — three outlets confirmed in Max_
+_Last updated: 2026-12-25 (ports now counted from 0)_
+_Status: Working — three outlets confirmed in Max; in stable since 2026-12-25_
 
 ## Role
 
@@ -45,11 +45,11 @@ where `env = sqrt(2/(π*r))`.
 
 | Outlet | Content | Bypass behavior |
 |---|---|---|
-| `out1` | luma — nodal line pattern (`1 - clamp(sqrt(abs(total))*linesharpness, 0, 1)`) | black |
-| `out2` | float32 f_vecfield — central-difference gradient of `total` as it lies on screen, one frame height long, its x a fraction of the frame width (since 2026-12-24, so it crosses the lines squarely on a wide frame; on a frame taller than wide the vector is shortened to fit the range, direction kept; 0.5=zero vector), blue 0.5 (it was 0 until 2026-12-24, so modules that check blue, such as `f_vf_fluid` and `f_jam`, took it for an empty inlet; contract bench passed, Claude, 2026-12-24, `tests/logs/20261224-133858-bench.log`; blue read back as 0.5 while running, same day; outlet 1 now moves `f_vf_fluid`, Matt, live, 2026-12-24); raw gradient of total, pointing toward antinodes | neutral (0.5, 0.5, 0.5, 1) |
-| `out3` | unsigned magnitude scalar — `clamp(abs(total) * gain, 0, 1)`; raw modal interference energy, distinct from both other outlets (out1 is lossily compressed via `sqrt`, out2 discards magnitude entirely) | black |
+| outlet 0 | luma — nodal line pattern (`1 - clamp(sqrt(abs(total))*linesharpness, 0, 1)`) | black |
+| outlet 1 | float32 f_vecfield — central-difference gradient of `total` as it lies on screen, one frame height long, its x a fraction of the frame width (since 2026-12-24, so it crosses the lines squarely on a wide frame; on a frame taller than wide the vector is shortened to fit the range, direction kept; 0.5=zero vector), blue 0.5 (it was 0 until 2026-12-24, so modules that check blue, such as `f_vf_fluid` and `f_jam`, took it for an empty inlet; contract bench passed, Claude, 2026-12-24, `tests/logs/20261224-133858-bench.log`; blue read back as 0.5 while running, same day; outlet 1 now moves `f_vf_fluid`, Matt, live, 2026-12-24); the slope of the signed total: it points toward positive crests and away from negative ones, so it crosses the nodal lines and does not gather on them | neutral (0.5, 0.5, 0.5, 1) |
+| outlet 2 | unsigned magnitude scalar — `clamp(abs(total) * gain, 0, 1)`; raw modal interference energy, distinct from both other outlets (outlet 0 is lossily compressed via `sqrt`, outlet 1 discards magnitude entirely) | black |
 
-`out3` was added 2026-07-12 per `.specify/f_chladni/plan.md` Decision 7 —
+Outlet 2 was added 2026-07-12 per `.specify/stable/f_chladni/plan.md` Decision 7 —
 see `ideas/dry_wet_gain_and_novel_field_outlet.md` finding 6 for the
 "novel-signal" heuristic that motivated it. `gain=1.0` confirmed visually
 correct in Max (not blown out, not too dim) — no further tuning needed.
@@ -67,7 +67,7 @@ correct in Max (not blown out, not too dim) — no further tuning needed.
 | `spread` | float | 0.1–1.0 | 0.3 | Mode B (Gaussian snap) falloff width — 0.1=snap, 0.5=broad |
 | `mode` | float | 0–1 | 0.0 | 0=linear interp between modes, 1=Gaussian resonance snap |
 | `view_mode` | float | 0–1 | 0.0 | 0=circular plate, 1=unwrapped strip (for f_stereo routing) |
-| `gain` | float | 0–20 | 1.0 | Scales `out3` only — no effect on `out1`/`out2` (confirmed empirically 2026-07-12) |
+| `gain` | float | 0–20 | 1.0 | Scales outlet 2 only — no effect on outlets 0 and 1 (confirmed empirically 2026-07-12) |
 | `bypass` | bypass | — | 0 | All three outlets go to their bypass state |
 
 ## Geometry
@@ -82,9 +82,10 @@ characteristic of real Chladni images.
 ## Signal Chain Recipes
 
 ```
-f_chladni out2 (vecfield) → f_caustic field inlet     — convergence at nodal lines
-f_chladni out2 (vecfield) → f_vf_warp field inlet      — source texture warps toward nodal lines
-f_chladni out3 (magnitude) → f_weave scalar inlet      — matches f_vf_potential's existing
+f_chladni outlet 1 (vecfield) → f_vf_fluid field inlet — moves the fluid (Matt, live, 2026-12-24)
+f_chladni outlet 1 (vecfield) → f_caustic field inlet  — light gathers on positive crests (inferred from the direction above)
+f_chladni outlet 1 (vecfield) → f_vf_warp field inlet  — a source texture bends along the figure's slope
+f_chladni outlet 2 (magnitude) → f_weave scalar inlet      — matches f_vf_potential's existing
                                                           vecfield-in/scalar-out precedent
 ```
 
@@ -101,22 +102,29 @@ filterbank contract). Neither planned companion that speaks it exists:
 
 - EEG companion patch not built — interface is stable and ready for it whenever wanted. The shipped `f_chladni_audio` emits the old `m0amp`–`m7amp` contract, so there is currently no working audio companion for `note` / `amp` (T123 open; T140 unverified)
 - Preferred MIDI playing range not empirically pinned down beyond "1–2 octaves is the expected expressive range"
-- **`view_mode = 1` only changes mode 1's own total:** the helper functions used for mode 0 and for the vecfield (`out2`) recompute circular coordinates from the pixel position, so the unwrapped strip view reaches only mode 1's inline total. Mode 0 and `out2` stay circular whatever `view_mode` is. (The Parameters table above describes `view_mode` as switching the view; read it with this caveat.)
+- `view_mode` reaches every outlet in both modes since 2026-10-26 (`5ee86606`; read in the code 2026-12-25). Before that it reached only mode 1's own total.
 
 ## Superseded
 
 The original 8-mode filterbank architecture (`m0amp`–`m7amp`, `z0`–`z7`,
 `ph1`–`ph7`, per-mode EEG band mapping) was replaced by the 2026-06-17
-single-resonance reframe. See `.specify/f_chladni/spec.md` for the full
+single-resonance reframe. See `.specify/stable/f_chladni/spec.md` for the full
 rationale and the superseded-parameter list.
 
 ## References
 
 Circular-membrane modes (Chladni figures) are standard physics; no specific source was consulted beyond the classical formulation. The radial term is stylized: it borrows the large-x Bessel envelope and uses Bessel zeros as phase offsets, not the order-dependent asymptotic phase. The radial standing-wave model with edge reflection (`reflectamt`), the angular harmonic terms `cos(n*theta + ph0)`, and mode B's Gaussian resonance weighting are this module's own construction.
 
-The shipped audio patch (`f_chladni_audio`, an eight-band filterbank sending `m0amp`–`m7amp`) is original wiring and does not speak this module's `note` / `amp` contract; its verification task remains open (`.specify/f_chladni/T140`). The planned `sigmund~` / `peakamp~` companion is not built (T123).
+The shipped audio patch (`f_chladni_audio`, an eight-band filterbank sending `m0amp`–`m7amp`) is original wiring and does not speak this module's `note` / `amp` contract; its verification task remains open (`.specify/stable/f_chladni/T140`). The planned `sigmund~` / `peakamp~` companion is not built (T123).
 
 See `docs/f-reference/f_chladni.md` (this file) for the full algorithm, outlet contract, and companion-patch notes.
+
+## Provenance
+
+- **Used:** no source recorded. Circular-membrane modes and Bessel zeros are standard physics.
+- **License and notices:** none needed that we know of.
+- **Ours:** the stylized radial term, the edge reflection, the two ways of choosing a mode and the slope outlet; no source consulted that we know of.
+- **How known:** the source audit of 2026-12-11 and 12 found nothing (Claude, offline; a search of likely sources, not proof).
 
 ## Source File
 

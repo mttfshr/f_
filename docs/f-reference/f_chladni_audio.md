@@ -3,13 +3,13 @@
 **Type:** Audio-to-control bridge (audio in → control messages out) — MSP, no texture path
 **Status:** ⚠ Unverified, and **out of step with `f_chladni`** (see the contract mismatch below). Hand-built; in `package/patchers/`, not in the `f_modules` menu.
 
-_Reference written 2026-10-22 from `package/patchers/f_chladni_audio.maxpat` (read object by object), `docs/f-reference/f_chladni.md`, `.specify/f_chladni/{spec,tasks}.md` and `ideas/scratchpad.md`. This doc describes what the shipped patch does, not what the README or the `f_chladni` docs say it does._
+_Reference written 2026-10-22 from `package/patchers/f_chladni_audio.maxpat` (read object by object), `docs/f-reference/f_chladni.md`, `.specify/stable/f_chladni/{spec,tasks}.md` and `ideas/scratchpad.md`. This doc describes what the shipped patch does, not what the README or the `f_chladni` docs say it does._
 
 ---
 
 ## The contract mismatch (read this first)
 
-The README row, `f_chladni.md` ("Companion Patches") and `.specify/f_chladni/` all describe this patch as `sigmund~` pitch → `note`, `peakamp~` → `amp`. **The shipped patch contains neither `sigmund~` nor `peakamp~`.** It is the *superseded* eight-band filterbank version: it emits `m0amp` … `m7amp` messages, one amplitude per Chladni mode.
+The README row, `f_chladni.md` ("Companion Patches") and `.specify/stable/f_chladni/` all describe this patch as `sigmund~` pitch → `note`, `peakamp~` → `amp`. **The shipped patch contains neither `sigmund~` nor `peakamp~`.** It is the *superseded* eight-band filterbank version: it emits `m0amp` … `m7amp` messages, one amplitude per Chladni mode.
 
 `f_chladni` no longer accepts those messages. The 2026-06-17 single-resonance reframe replaced the `m0amp`–`m7amp` / `z0`–`z7` / `ph1`–`ph7` parameters with `note` (0–127) and `amp` (0–1), and `src/f_chladni/definition.py` has no `m*amp` parameter. So the shipped companion cannot drive the current `f_chladni`.
 
@@ -94,7 +94,7 @@ The levels are unnormalized envelope values, so they scale with the input level 
 - **Mismatch with `f_chladni`** (above): the module emits a contract the target no longer implements. Options are to build the planned `note` / `amp` companion (`sigmund~` or a pitch follower → `note`; `peakamp~` → `slide~` → `amp`; master gain) as a replacement, or to keep this patch as an eight-band analyzer and give it a different name and purpose.
 - **Tuning switch probably inert** (wiring finding above): fix by taking `select` from the `umenu`'s left (index) outlet, then check in Max that Bessel loads and that the menu and the sound agree after load.
 - **Unverified (T140):** whether the bands track a mic or instrument has not been checked, and T140's wording (note and amp tracking) refers to the planned patch, not this one.
-- **Wording elsewhere was corrected 2026-10-22:** the README row, `f_chladni.md` (Companion Patches, Loose Threads, References), `.specify/f_chladni/tasks.md` and `.specify/plan.md` described the planned `sigmund~` / `peakamp~` patch as if it shipped, and now describe this one. Only the planned `note` / `amp` patch (T123) is still a different, unbuilt thing.
+- **Wording elsewhere was corrected 2026-10-22:** the README row, `f_chladni.md` (Companion Patches, Loose Threads, References), `.specify/stable/f_chladni/tasks.md` and `.specify/plan.md` described the planned `sigmund~` / `peakamp~` patch as if it shipped, and now describe this one. Only the planned `note` / `amp` patch (T123) is still a different, unbuilt thing.
 - **Integration (tabled 2026-10-18):** one of the audio modules (with `f_a_ripple` and `f_a_decorrelate`) that is hand-built, `NOT_IN_MENU` and drift `out_of_scope`. Its build script lives outside the repo (`~/Vsynth/patterns/`). The plan's option 3 (bridge-only audio-to-control modules) starts from this patch.
 
 ## Verification
@@ -104,8 +104,8 @@ None. There is no test, no bench and no recorded listening check. The coefficien
 ## References
 
 - Related: `f_chladni.md` (the target module, `note` / `amp` contract, Bessel-mode math), `f_a_decorrelate.md`, `f_a_ripple.md` (other hand-built audio modules).
-- Design notes: `.specify/f_chladni/spec.md` (companion section), `ideas/scratchpad.md` (spectral normalization).
+- Design notes: `.specify/stable/f_chladni/spec.md` (companion section), `ideas/scratchpad.md` (spectral normalization).
 
 ## Source Files
 
-`package/patchers/f_chladni_audio.maxpat` (hand-built), `.specify/f_chladni/{spec,plan,tasks}.md` (T123, T140, T141), `ideas/scratchpad.md`.
+`package/patchers/f_chladni_audio.maxpat` (hand-built), `.specify/stable/f_chladni/{spec,plan,tasks}.md` (T123, T140, T141), `ideas/scratchpad.md`.

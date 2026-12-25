@@ -2703,7 +2703,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included",
+									"text": "Chladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
