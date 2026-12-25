@@ -101,7 +101,8 @@ Constraints found by reading: `generate_menu.py` requires the menu categories to
 ## Phase 9: dropdown text color (2026-12-24, Matt: "something happened to the color of the selects")
 
 - [x] T084: the dropdowns' `lcdcolor` is a fixed 0.8 gray (`{"expression": ""}`) in `build/generate_menu.py`, menu regenerated, one test line added. Cause: it followed `themecolor.live_arranger_grid_tiles`, unchanged in the menu's git history; Max's `dark-graphite` theme (Matt's `colortheme`) has that color at opacity 1.0 in 9.1.4 and 9.2.0 and 0.07 in 9.2.2 (Claude, offline, theme files in the installers and the installed app). Matt's Max log first shows 9.2.2 on 2026-12-24 16:15. The screenshot's text is RGB 31 on 18, which is 0.8 at 7% over the theme's 0.07 background.
-- [ ] T085 (owed to Matt, Max, after the merge): reopen a patch with `f_modules`; the text and arrow of every dropdown are light gray.
+- [x] T085 (owed to Matt, Max, after the merge): reopen a patch with `f_modules`; the text and arrow of every dropdown are light gray.
+  Matt, live, 2026-12-24: "looks fine" (asked about this and the `f_stereo` toggle border together).
 
 ## Open questions (carry from the spec)
 
