@@ -98,6 +98,11 @@ Constraints found by reading: `generate_menu.py` requires the menu categories to
 - [x] T083: same day, Matt: all solvers together, so `vf_ch`, `vf_fluid` and `vf_lbm` move from ∇ Fields (now 7) to Solvers (now 13); Discrete Items moves above ∇ Fields.
 - [ ] T082 (owed to Matt, Max): look at the taller menu, open the Solvers, Cells, Patterns and Discrete Items dropdowns, insert one module from each; the launcher's 13 tabs. The example patches embed the menu at 468 px or less, so its bottom sections are cut off there until the embeds are resized (from the saved sizes, not looked at).
 
+## Phase 9: dropdown text color (2026-12-24, Matt: "something happened to the color of the selects")
+
+- [x] T084: the dropdowns' `lcdcolor` is a fixed 0.8 gray (`{"expression": ""}`) in `build/generate_menu.py`, menu regenerated, one test line added. Cause: it followed `themecolor.live_arranger_grid_tiles`, unchanged in the menu's git history; Max's `dark-graphite` theme (Matt's `colortheme`) has that color at opacity 1.0 in 9.1.4 and 9.2.0 and 0.07 in 9.2.2 (Claude, offline, theme files in the installers and the installed app). Matt's Max log first shows 9.2.2 on 2026-12-24 16:15. The screenshot's text is RGB 31 on 18, which is 0.8 at 7% over the theme's 0.07 background.
+- [ ] T085 (owed to Matt, Max, after the merge): reopen a patch with `f_modules`; the text and arrow of every dropdown are light gray.
+
 ## Open questions (carry from the spec)
 
 - Optical Flow `temporal`?

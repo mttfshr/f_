@@ -369,11 +369,13 @@ def build_patcher(menu):
             box.update(extra)
             return {"box": sorted_box(box)}
 
+        # The empty expression keeps lcdcolor (text and arrow) fixed.  It followed themecolor.live_arranger_grid_tiles
+        # until 2026-12-24: Max 9.2.2 draws that at 7% opacity in dark-graphite (100% in 9.2.0), so the text vanished.
         boxes.append(live_menu(disp_id, "disp", shown, 600.0 + 100.0 * slot, {
             "h": 17.0, "appearance": 1, "fontname": "Ableton Sans Light", "fontsize": 11.0,
             "lcdcolor": [0.8, 0.8, 0.8, 1.0], "presentation": 1,
             "presentation_rect": [3.0, y + 21.0, PRES_W, 17.0],
-            "saved": {"lcdcolor": {"expression": "themecolor.live_arranger_grid_tiles"}}}))
+            "saved": {"lcdcolor": {"expression": ""}}}))
         menu_n += 1
         boxes.append(live_menu(file_id, "file", files, 1500.0 + 100.0 * slot, {"h": 15.0}))
         menu_n += 1
