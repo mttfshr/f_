@@ -284,13 +284,25 @@ def test_plate_ink_grows_with_coverage():
 
 
 def test_plate_matches_picture_of_the_inverse_tone():
-    """Plate changes only the tone read and the final color: its marks are Picture's marks for 1 - coverage."""
-    cov = np.linspace(0.0, 1.0, N, dtype=F32)[None, :]
+    """Plate changes only the tone read and the final color: its marks are Picture's marks for 1 - coverage,
+    except the faint end, where paper goes blank and a plate does not (next test)."""
+    cov = np.linspace(0.35, 1.0, N, dtype=F32)[None, :]
     inverse = flat(0.0)
     inverse[..., :3] = (1 - np.broadcast_to(cov, (N, N)))[..., None]
     a = m.render(plate_of(np.array([1, 0, 0], F32), cov), pitch=P, plate=1.0)[1]
     b = m.render(inverse, pitch=P)[1]
     check("mean ink difference", float(np.abs(a - b).mean()), 5e-3)
+
+
+def test_plate_faint_ink_area_follows_its_coverage():
+    for kw in ({}, dict(lattice=1.0)):
+        area = {c: float(m.render(plate_of(ORANGE, c), pitch=P, plate=1.0, **kw)[1].mean()) for c in (0.02, 0.06, 0.1, 0.15, 0.2, 0.25)}
+        print("  coverage: ink area", {c: round(a, 3) for c, a in area.items()})
+        ok("noise in the black stays black", area.pop(0.02) == 0)
+        for c, a in area.items():
+            check(f"area at {c}", abs(a - c), 0.05)
+        ok("rising", list(area.values()) == sorted(area.values()))
+    ok("Picture still leaves its lightest tones blank", m.render(flat(0.9), pitch=P)[1].max() == 0)
 
 
 def test_plate_safety():

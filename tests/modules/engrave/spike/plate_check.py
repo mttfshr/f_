@@ -3,8 +3,10 @@
 Splits a color picture with the f_separate mirror (default inks), engraves each plate and adds them up.
 Run from the repo root:
   PYTHONPATH=tests/lib:tests/modules/engrave:tests/modules/separate uv run --no-project --with numpy --with pillow \
-      python3 tests/modules/engrave/spike/plate_check.py PICTURE OUT_DIR
+      python3 tests/modules/engrave/spike/plate_check.py PICTURE OUT_DIR [OLDER_MIRROR.py]
+With an older mirror (git show REV:tests/modules/engrave/engrave_mirror.py > file) it writes a before-and-after sheet only.
 """
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -73,5 +75,24 @@ def main(path, out):
           "mean composite", comp[..., :3].mean((0, 1)).round(3), "mean print", turned.mean((0, 1)).round(3))
 
 
+def compare(path, out, older):
+    """Rows: before, after. Columns: f_separate plates 0, 1, 2 engraved, then the print (angles 0 / 30 / 60)."""
+    spec = importlib.util.spec_from_file_location("older_mirror", older)
+    old = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(old)
+    name, out = Path(path).stem, Path(out)
+    plates = s.separate_stage(load(path), INKS)
+    target = plates[3][..., :3].mean()
+    rows = []
+    for label, mod in (("before", old), ("after", m)):
+        parts = [mod.render(p, plate=1.0, angle=a)[0] for p, a in zip(plates[:3], (0.0, 30.0, 60.0))]
+        total = np.clip(sum(p[..., :3] for p in parts), 0, 1)
+        rows.append([img(p, f"{label}: plate {i}") for i, p in enumerate(parts)] + [img(total, f"{label}: print")])
+        print(name, label, "ink", [round(float(p[..., :3].max(-1).mean()), 3) for p in parts],
+              "brightness / composite", round(float(total.mean() / target), 2))
+    sheet([[rows[0][3], rows[1][3]]]).save(out / f"{name}_5_faint_print.png")
+    sheet([r[:3] for r in rows]).resize((W * 2, H * 4 // 3), Image.LANCZOS).save(out / f"{name}_6_faint_plates.png")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    compare(*sys.argv[1:4]) if len(sys.argv) > 3 else main(*sys.argv[1:3])
