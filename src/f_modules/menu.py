@@ -55,7 +55,6 @@ CATEGORIES = [
         ("Cahn-Hilliard", "vf_ch", V),
         ("Complex Ginzburg-Landau", "cgl", V),
         ("Crack", "crack", V),
-        ("Faraday", "faraday", V),
         ("FitzHugh-Nagumo", "fn", N),
         ("Fluid", "vf_fluid", V),
         ("Gray-Scott", "gs", V),
@@ -90,6 +89,7 @@ CATEGORIES = [
         ("Weave", "weave", N),
     ]),
     ("\u2207 Fields", [
+        ("Faraday", "faraday", V),
         ("Fieldmap", "vf_fieldmap", V),
         ("Flow", "vf_flow", V),
         ("Lucas Kanade", "vf_lk", V),

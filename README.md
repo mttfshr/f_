@@ -52,7 +52,6 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 | `f_branch` | A tree that grows toward light and lets go; drag or cut it; tips, flow and flash drive other modules |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_crack` | A drying film that cracks and heals; two fields and a flash from its cracks drive other modules |
-| `f_faraday` | Standing waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out |
 | `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |
 | `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
@@ -101,6 +100,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 
 | Patch | Description |
 |---|---|
+| `f_faraday` | Standing waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_flow` | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer |
 | `f_vf_lk` | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets |

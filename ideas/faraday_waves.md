@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: research
+status: built
 checked: 2026-12-22
-summary: Standing-wave patterns (squares, hexagons, quasi-crystals) from a surface driven at audio rate; a bridge between f_chladni and the audio side. One of Matt's three first picks in the survey. Offline 2026-12-22: pitch and loudness can play stripes, squares and hexagons quickly; close to f_swift. Matt: outstanding. Spec drafted: .specify/f_faraday/.
+summary: Standing-wave patterns (squares, hexagons, quasi-crystals) from a surface driven at audio rate; a bridge between f_chladni and the audio side. One of Matt's three first picks in the survey. Offline 2026-12-22: pitch and loudness can play stripes, squares and hexagons quickly; close to f_swift. Matt: outstanding. Built as f_faraday, looks pass (Matt, 2026-12-24).
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---

@@ -1,8 +1,7 @@
 # f_faraday
 
 **Type:** Generator (optional picture inlet; height and a slope vecfield out). **Temporal: has memory.**
-**Status:** Built and benched, not looked at live yet: the defaults, the panel and the look are Claude's until Matt's looks
-(`.specify/f_faraday/tasks.md`, T014 and T015).
+**Status:** Built and benched; looked at live and the defaults kept (Matt, 2026-12-24; `.specify/f_faraday/tasks.md`, T014, T015).
 
 _Written 2026-12-24 (Claude) from `src/f_faraday/`, `.specify/f_faraday/` and `tests/modules/faraday/`. Inlets and outlets
 count from 0._
@@ -112,6 +111,7 @@ A Swift-Hohenberg-type equation, with wave numbers `K` measured against the pitc
     drive's rate.
   - Wenbin Zhang and Jorge Viñals, "Square Patterns and Quasi-patterns in Weakly Damped Faraday Waves" (Phys. Rev. E 53, 1996), https://arxiv.org/abs/patt-sol/9603005: the
     idea that squares win for short waves on a thin liquid. Their model is different.
+  - A squared term giving hexagons (Skew): a search summary of Laurette Tuckerman's lecture notes; the page was not opened.
   - David Hoskins, "Hash without Sine" (MIT): code, for the noise.
 - **License and notices:** `package/licenses/hash-without-sine-MIT.txt`. Nothing else needs one.
 - **Ours:** the codeboxes, the constants, the slope term's reading as squares, the picture as local loudness, the jolt, Sway.
