@@ -9,6 +9,8 @@ open and vs_inState's connected flag closes it through [== 0], so a connected st
   4  the output follows the render size (render_dim, size_stages only): pix `@adapt 0 @dim ...`, `r dim` -> pix,
      loadbang -> `s trig_res`. Unconnected, the pix otherwise adapts to vs_black (1x1; inferred) and draws one pixel.
 
+  5  the tensor inlet (2026-12-24): inlet 1 -> its own vs_inState -> pix inlet 1; Follow and the render size reach pix inlet 0
+
 NOT covered offline: that a bang to an unconnected pix really draws, and the unconnected output size (Matt, live).
 
 Run:  tests/run.sh -q tests/modules/stipple/test_stipple_static.py   (the built patcher must be current:
@@ -39,6 +41,13 @@ def _pix(boxes):
     return pix[0]
 
 
+def _instate(boxes, lines, inlet):
+    """The vs_inState whose texture feeds this inlet of the pix."""
+    got = [s[0] for s, d in lines if d == (_pix(boxes), inlet) and s[1] == 0 and s[0] in _ids(boxes, "vs_inState")]
+    assert len(got) == 1, got
+    return got[0]
+
+
 def test_r_draw_reaches_the_pix_only_through_the_gate():
     boxes, lines = _patcher()
     pix, rdraw, gate = _pix(boxes), _ids(boxes, "r draw"), _ids(boxes, "gate 1 1")
@@ -51,15 +60,15 @@ def test_r_draw_reaches_the_pix_only_through_the_gate():
 
 def test_gate_starts_open_and_is_closed_by_the_connected_flag():
     boxes, lines = _patcher()
-    gate, eq, inst = _ids(boxes, "gate 1 1"), _ids(boxes, "== 0"), _ids(boxes, "vs_inState")
-    assert len(gate) == 1 and len(eq) == 1 and len(inst) == 1, (gate, eq, inst)
+    gate, eq, inst = _ids(boxes, "gate 1 1"), _ids(boxes, "== 0"), [_instate(boxes, lines, 0)]
+    assert len(gate) == 1 and len(eq) == 1, (gate, eq)
     check("vs_inState outlet 1 -> [== 0] inlet 0", 0 if ((inst[0], 1), (eq[0], 0)) in lines else 1, 0)
     check("[== 0] -> gate control inlet 0", 0 if ((eq[0], 0), (gate[0], 0)) in lines else 1, 0)
 
 
 def test_existing_trigger_and_src_mode_paths_intact():
     boxes, lines = _patcher()
-    pix, inst = _pix(boxes), _ids(boxes, "vs_inState")[0]
+    pix, inst = _pix(boxes), _instate(boxes, lines, 0)
     pre = _ids(boxes, "prepend param src_mode")
     assert len(pre) == 1, pre
     check("vs_inState outlet 0 -> pix inlet 0", 0 if ((inst, 0), (pix, 0)) in lines else 1, 0)
@@ -78,6 +87,20 @@ def test_output_follows_the_render_size():
     check("r dim -> pix inlet 0", 0 if ((rdim[0], 0), (pix, 0)) in lines else 1, 0)
     trig = _ids(boxes, "s trig_res")
     check("loadbang -> s trig_res (Vsynth re-sends the size)", 0 if trig and any(d[0] == trig[0] for _, d in lines) else 1, 0)
+
+
+def test_tensor_inlet_follow_and_render_size():
+    boxes, lines = _patcher()
+    pix, pic, ten = _pix(boxes), _instate(boxes, lines, 0), _instate(boxes, lines, 1)
+    check("the tensor has a vs_inState of its own", 0 if ten != pic else 1, 0)
+    src = [boxes[s[0]] for s, d in lines if d == (ten, 0)]
+    check("a bpatcher inlet labeled tensor feeds it", 0 if [b for b in src if b["maxclass"] == "inlet" and b["comment"].startswith("tensor")] else 1, 0)
+    for name in ("width", "height"):
+        pre = _ids(boxes, f"prepend param {name}")
+        check(f"{name} -> pix inlet 0", 0 if len(pre) == 1 and ((pre[0], 0), (pix, 0)) in lines else 1, 0)
+    box = [i for i, b in boxes.items() if b.get("varname") == "follow"]
+    att = [d[0] for s, d in lines if box and s == (box[0], 0)]
+    check("Follow -> attrui -> pix inlet 0", 0 if att and boxes[att[0]].get("attr") == "follow" and ((att[0], 0), (pix, 0)) in lines else 1, 0)
 
 
 def test_zoom_is_applied_once_to_the_displaced_outlet():

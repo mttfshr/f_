@@ -109,8 +109,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 10,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -125,17 +126,17 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						727.0,
+						799.0,
 						22.0
 					],
-					"text": "route freq coarseness anisotropy angle zoom threshold colorize along_phase across_phase softness"
+					"text": "route freq coarseness anisotropy angle zoom threshold colorize along_phase across_phase softness follow"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-5",
 					"maxclass": "newobj",
-					"numinlets": 1,
+					"numinlets": 2,
 					"numoutlets": 4,
 					"outlettype": [
 						"jit_gl_texture",
@@ -180,13 +181,31 @@
 							},
 							{
 								"box": {
-									"code": "Param freq(2.0);\nParam angle(0.0);\nParam anisotropy(0.5);\nParam threshold(0.5);\nParam softness(0.1);\nParam along_phase(0.0);\nParam across_phase(0.0);\nParam zoom(1.0);\nParam colorize(0.0);\nParam coarseness(20.0);\nParam src_mode(0.0);\nParam bypass_gate(0.0);\n\n// Coordinate frame\ntheta = angle * (3.14159265 / 180.0);\ncx = cos(theta);\nsx = sin(theta);\nalong = norm.x * cx + norm.y * sx;\nacross = -norm.x * sx + norm.y * cx;\n\n// Phase offset\nalong_d = along + along_phase;\nacross_d = across + across_phase;\n\n// Zoom applied to base coords only\nzoomed_along = along_d / max(zoom, 0.001);\nzoomed_across = across_d / max(zoom, 0.001);\n\n// Input sample\ninput_luma = sample(in1, norm).r;\nsrc_col = sample(in1, norm);\n\n// Displacement: warp zoomed coords by input luma (always computed)\nwarp = input_luma * threshold;\nalong_disp = zoomed_along + warp;\nacross_disp = zoomed_across + warp * 0.5;\n\n// Coarseness: scales down the large prime to increase grain period\nprime_scale = 43758.5 / max(coarseness, 1.0);\n\n// Parallel (sin-based) hash \u2014 uses base (non-displaced) coords\nh_par_raw = sin(zoomed_along * freq * prime_scale);\nh_parallel = h_par_raw - floor(h_par_raw);\n\n// Isotropic (arithmetic) hash \u2014 uses base coords\nh_iso_raw = sin((zoomed_along * 127.1 + zoomed_across * 311.7) * prime_scale);\nh_iso = h_iso_raw - floor(h_iso_raw);\n\n// Anisotropy blend\nhash_field = mix(h_iso, h_parallel, anisotropy);\n\n// Source mode: threshold against hash field directly\nlo = threshold - softness * 0.5;\nhi = threshold + softness * 0.5;\nsource_stipple = smoothstep(lo, hi, hash_field);\n\n// Processor/dither: input luma compared against hash field\ndither_stipple = smoothstep(hash_field - softness * 0.5, hash_field + softness * 0.5, input_luma + threshold - 0.5);\n\n// Select stipple by src_mode\nstipple = mix(source_stipple, dither_stipple, src_mode);\n\n// Output color (composite)\nmono_out = vec(stipple, stipple, stipple, 1.0);\ncolor_out = vec(src_col.r * stipple, src_col.g * stipple, src_col.b * stipple, 1.0);\nresult = mix(mono_out, color_out, colorize * src_mode);\n\n// Stipple mask (raw scalar)\nmask_out = vec(stipple, stipple, stipple, 1.0);\n\n// Displaced source: source sampled at displacement-warped UV\n// along_disp / across_disp already carry zoom (once, from zoomed_along / zoomed_across)\ndisp_uv = vec(along_disp, across_disp);\n// Reconstruct screen UV from rotated displaced coords\ndisp_x = disp_uv.x * cx - disp_uv.y * sx;\ndisp_y = disp_uv.x * sx + disp_uv.y * cx;\ndisp_screen = vec(clamp(disp_x, 0.001, 0.999), clamp(disp_y, 0.001, 0.999));\ndisplaced_out = sample(in1, disp_screen);\n\n// Bypass\nsource_bp = vec(0.0, 0.0, 0.0, 1.0);\nproc_bp = src_col;\nbypass_out = mix(source_bp, proc_bp, src_mode);\n\n// bypass_out is the source when connected, black when not (src_mode): the dual-module passthrough.\nout1 = mix(result, bypass_out, bypass_gate);\nout2 = mix(mask_out, bypass_out, bypass_gate);\nout3 = mix(displaced_out, bypass_out, bypass_gate);\n",
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_stipple.gen -- f_stipple: a hash field cut by a picture's red, or by a threshold alone; its grain can follow a tensor.\n// Mirror: tests/modules/stipple/stipple_mirror.py. Why it is built this way: .specify/stable/f_stipple/plan_tensor.md.\n//\n// Inlets: first = picture (vs_black when none), second = raw tensor (docs/f-reference/f_tensor_type.md; vs_black when none).\n// Follow swaps the line hash point by point; with no tensor, or Follow at 0, this is the shader as it was before 2026-12-24.\n\n// Hoskins' hash without sine, as in f_tf_hatch: two numbers in, 0 to 1 out\nhash12(ha, hb) {\n\thx = fract(ha * 0.1031);\n\thy = fract(hb * 0.1031);\n\thz = hx;\n\thd = hx * (hy + 33.33) + hy * (hz + 33.33) + hz * (hx + 33.33);\n\thx = hx + hd;\n\thy = hy + hd;\n\thz = hz + hd;\n\treturn fract((hx + hy) * hz);\n}\n\nParam freq(2.0);\nParam angle(0.0);\nParam anisotropy(0.5);\nParam threshold(0.5);\nParam softness(0.1);\nParam along_phase(0.0);\nParam across_phase(0.0);\nParam zoom(1.0);\nParam colorize(0.0);\nParam coarseness(20.0);\nParam src_mode(0.0);\nParam bypass_gate(0.0);\nParam follow(1.0);\nParam width(256.0);     // render size, from Vsynth\nParam height(256.0);\n\n// Coordinate frame\ntheta = angle * (3.14159265 / 180.0);\ncx = cos(theta);\nsx = sin(theta);\nalong = norm.x * cx + norm.y * sx;\nacross = -norm.x * sx + norm.y * cx;\n\n// Phase offset\nalong_d = along + along_phase;\nacross_d = across + across_phase;\n\n// Zoom applied to base coords only\nzoomed_along = along_d / max(zoom, 0.001);\nzoomed_across = across_d / max(zoom, 0.001);\n\n// Input sample\ninput_luma = sample(in1, norm).r;\nsrc_col = sample(in1, norm);\n\n// Displacement: warp zoomed coords by input luma (always computed)\nwarp = input_luma * threshold;\nalong_disp = zoomed_along + warp;\nacross_disp = zoomed_across + warp * 0.5;\n\n// Coarseness: scales down the large prime to increase grain period\nprime_scale = 43758.5 / max(coarseness, 1.0);\n\n// Parallel (sin-based) hash \u2014 uses base (non-displaced) coords\nh_par_raw = sin(zoomed_along * freq * prime_scale);\nh_parallel = h_par_raw - floor(h_par_raw);\n\n// Isotropic (arithmetic) hash \u2014 uses base coords\nh_iso_raw = sin((zoomed_along * 127.1 + zoomed_across * 311.7) * prime_scale);\nh_iso = h_iso_raw - floor(h_iso_raw);\n\n// The tensor here: strength, and a pair that points at twice the angle across the lines.\n// An empty inlet is all zeros, which no real tensor is (a zero tensor has 0.5 in green).\nten_x = sample(in2, norm, boundmode=\"clamp\").x;\nten_y = sample(in2, norm, boundmode=\"clamp\").y;\nten_z = sample(in2, norm, boundmode=\"clamp\").z;\nten_sum = ten_x + ten_z;\nten_p = ten_x - ten_z;\nten_q = (ten_y - 0.5) * 4.0;\npatched = 1.0 - (1.0 - step(0.000001, ten_sum)) * (1.0 - step(0.25, ten_y));\ndirectional = clamp(sqrt(ten_p * ten_p + ten_q * ten_q) / max(ten_sum, 0.000001), 0.0, 1.0) * step(0.000001, ten_sum);\n\n// Three fixed random numbers per pixel\npix_x = floor(norm.x * width);\npix_y = floor(norm.y * height);\nrand_dir = hash12(pix_x + 11.0, pix_y + 53.0);\nrand_line = hash12(pix_x + 71.0, pix_y + 29.0);\nrand_follow = hash12(pix_x + 131.0, pix_y + 97.0);\n\n// One of the two nearest of 16 directions over 180 degrees, the nearer one more often. Angle adds. 16 is 0 again.\nslot = (0.5 * atan2(ten_q, ten_p + 0.0000001) + theta) * 5.09295818;\nslot = slot - floor(slot / 16.0) * 16.0;\nslot_low = floor(slot);\nslot_pick = slot_low + 1.0 - step(slot - slot_low, rand_dir);\nslot_pick = slot_pick - 16.0 * step(15.5, slot_pick);\nline_dir = slot_pick * 0.19634954;\n\n// Lines across that direction, in pixels, never faster than 0.8 radians a pixel. Along and Across slide the frame.\nline_step = min(freq * prime_scale / (max(zoom, 0.001) * max(height, 1.0)), 0.8);\nline_x = (norm.x + along_phase * cx - across_phase * sx) * width;\nline_y = (norm.y + along_phase * sx + across_phase * cx) * height;\nh_line_raw = sin((line_x * cos(line_dir) + line_y * sin(line_dir)) * line_step);\nh_line = h_line_raw - floor(h_line_raw);\n\n// Where the tensor has no direction: one random phase per pixel, so the values are spread like the other hashes'.\n// Not a second h_iso: on the pixel grid that formula draws lines of its own.\nh_free_raw = sin(hash12(floor(line_x) + 197.0, floor(line_y) + 151.0) * 6.2831853);\nh_free = h_free_raw - floor(h_free_raw);\n\n// Pick, never average: averaging would thin the dots\nh_follow = mix(h_line, h_free, step(directional, rand_line));\nh_second = mix(h_follow, h_parallel, step(follow * patched, rand_follow));\n\n// Anisotropy blend\nhash_field = mix(h_iso, h_second, anisotropy);\n\n// Source mode: threshold against hash field directly\nlo = threshold - softness * 0.5;\nhi = threshold + softness * 0.5;\nsource_stipple = smoothstep(lo, hi, hash_field);\n\n// Processor/dither: input luma compared against hash field\ndither_stipple = smoothstep(hash_field - softness * 0.5, hash_field + softness * 0.5, input_luma + threshold - 0.5);\n\n// Select stipple by src_mode\nstipple = mix(source_stipple, dither_stipple, src_mode);\n\n// Output color (composite)\nmono_out = vec(stipple, stipple, stipple, 1.0);\ncolor_out = vec(src_col.r * stipple, src_col.g * stipple, src_col.b * stipple, 1.0);\nresult = mix(mono_out, color_out, colorize * src_mode);\n\n// Stipple mask (raw scalar)\nmask_out = vec(stipple, stipple, stipple, 1.0);\n\n// Displaced source: source sampled at displacement-warped UV\n// along_disp / across_disp already carry zoom (once, from zoomed_along / zoomed_across)\ndisp_uv = vec(along_disp, across_disp);\n// Reconstruct screen UV from rotated displaced coords\ndisp_x = disp_uv.x * cx - disp_uv.y * sx;\ndisp_y = disp_uv.x * sx + disp_uv.y * cx;\ndisp_screen = vec(clamp(disp_x, 0.001, 0.999), clamp(disp_y, 0.001, 0.999));\ndisplaced_out = sample(in1, disp_screen);\n\n// Bypass\nsource_bp = vec(0.0, 0.0, 0.0, 1.0);\nproc_bp = src_col;\nbypass_out = mix(source_bp, proc_bp, src_mode);\n\n// bypass_out is the source when connected, black when not (src_mode): the dual-module passthrough.\nout1 = mix(result, bypass_out, bypass_gate);\nout2 = mix(mask_out, bypass_out, bypass_gate);\nout3 = mix(displaced_out, bypass_out, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 1,
+									"numinlets": 2,
 									"numoutlets": 3,
 									"outlettype": [
 										"",
@@ -263,6 +282,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -321,7 +352,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -353,7 +384,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						843.5,
+						915.5,
 						260.0,
 						191.0,
 						160.0
@@ -377,14 +408,14 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.5,
+						17.0,
 						0.0,
 						92.0,
 						21.0
@@ -409,14 +440,46 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1135.5,
+						232.0,
 						5.0,
 						5.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
+						5.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19h",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.85,
+						0.55,
+						0.2,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Takes tensor",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1147.5,
+						232.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.5,
 						5.0,
 						5.0,
 						5.0
@@ -441,8 +504,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1135.5,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -466,7 +529,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -484,7 +547,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -505,7 +568,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -524,7 +587,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -542,7 +605,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -560,7 +623,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -607,6 +670,44 @@
 						22.0
 					],
 					"text": "prepend param src_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-100",
+					"maxclass": "inlet",
+					"comment": "tensor, raw (optional): the grain follows its lines",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-101",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						260.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
 				}
 			},
 			{
@@ -1574,6 +1675,97 @@
 			{
 				"box": {
 					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How much of the grain follows the tensor on inlet 1; Angle turns it, Aniso. sets how line-like it gets. Does nothing with no tensor",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "stipple_pix::follow",
+					"parameter_enable": 1,
+					"patching_rect": [
+						758.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						138.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "follow",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "follow",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "follow"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "follow",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						120.0,
+						50.0,
+						18.0
+					],
+					"text": "Follow",
+					"textjustification": 1,
+					"varname": "lbl_follow"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1584,7 +1776,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
@@ -1601,7 +1793,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1609,7 +1801,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -1667,6 +1859,80 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						80.0,
+						742.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						80.0,
+						772.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						30.0,
+						802.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						802.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
 				}
 			},
 			{
@@ -1836,11 +2102,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-100",
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-101",
 						0
 					]
 				}
@@ -1848,7 +2114,31 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-101",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
 						0
 					],
 					"destination": [
@@ -2280,6 +2570,42 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2293,6 +2619,78 @@
 				"patchline": {
 					"source": [
 						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [
@@ -2399,6 +2797,11 @@
 			"obj-47": [
 				"softness",
 				"softness",
+				0
+			],
+			"obj-50": [
+				"follow",
+				"follow",
 				0
 			],
 			"parameterbanks": {

@@ -92,7 +92,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 | `f_jam` | Discs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules |
 | `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
 | `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
-| `f_stipple` | 2D hash field stipple texture |
+| `f_stipple` | Stipple grain, alone or from a picture; it can follow the lines of a tensor |
 | `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
 | `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 

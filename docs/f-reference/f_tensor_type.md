@@ -90,5 +90,6 @@ Storing (cos θ, sin θ) of an unoriented axis forces an arbitrary sign, and the
 | `f_tf_aniso_blur` | Consumer | Raw tensor + source texture -> source blurred along the structure |
 | `f_tf_glyph` | Consumer (renderer) | Raw tensor -> one oriented glyph per cell |
 | `f_tf_hatch` | Consumer (renderer) | Raw tensor (outlet 0) -> streaks. Decodes in-pixel; marches along the axis, coherence sets how faithfully each step follows it. Outputs luma only, never a tensor or vecfield |
+| `f_stipple` | Consumer (optional inlet) | Raw tensor on inlet 1 -> its grain runs along the lines. Reads direction and directionality only, not strength |
 
 Planned consumers (hub: `ideas/f_tensorfield.md`): `f_vf_glow` anisotropy inlet, confidence-scaled marks in `f_vf_seeds`.

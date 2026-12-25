@@ -27,8 +27,7 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
 
 ## Phase 1: build
 - [x] T005 Plan: `plan_tensor.md`.
-- [x] T006 Codebox `src/f_stipple/codebox_stipple.gen`, mirror and tests. **Not yet compiled in Max, and not in the module:** `definition.py` still holds the
-  shipped text. Offline 2026-12-24 (Claude): 8/8, `tests/logs/20261224-195356-offline.log`, on a 640 x 360 frame:
+- [x] T006 Codebox `src/f_stipple/codebox_stipple.gen`, mirror and tests. **Not yet compiled in Max.** Offline 2026-12-24 (Claude): 8/8, `tests/logs/20261224-195356-offline.log`, on a 640 x 360 frame:
   - Story 2: with no tensor, or Follow at 0, all three outlets are exactly the shipped shader's (`tests/modules/stipple/codebox_before_follow.gen`), five
     settings, picture and source mode.
   - Direction: 5.6 degrees off at worst, 2.8 on average. Overall density within 2 points. 0 and 180 degrees alike; strength makes no difference.
@@ -36,6 +35,11 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
     pixel. Flat areas of the portrait are plain grain (`scratch/experiments/stipple_follow/portrait_shader.png`: before, after, after at Aniso. 0.5).
 - [ ] T007 Bench: old shader against new, new against the mirror, and cost at 1080p (NF-001, 2 ms). Also check Colorize and outlet 2: the shipped shader
   reads parts of stored vectors (`src_col.r`, `disp_uv.x`), which the jit-gen-codebox skill says comes out black. Kept word for word; not known to be broken.
-- [ ] T008 Module (definition takes the new file, inlet 1, Follow, `width` and `height`), panel, contract bench.
+- [x] T008 Module built 2026-12-24 (Claude, offline; Matt: "Build the module first", the bench waits). Inlet 1 with its own vs_inState; Follow is a number box
+  in the open slot of the bottom row (a depth, so a number box: spec D5); `width` and `height` from `render_dim`. Panel size unchanged. Wiring test 6/6
+  (`tests/logs/20261224-195613-offline.log`); preflight 10 ok, 1 RED, 2 owed. Compared with the old
+  patcher box by box: only these, and layout shifts from the new column. The render trigger is as it was.
+- [ ] T008b Contract bench, with T007. **Until both pass, the shader in the shipped patcher has never been compiled in Max.**
 - [ ] T009 Matt's look: a face, live video, Angle with a tensor connected.
-- [ ] T010 Reference doc, helpfile, README row and generated pages; preflight; close.
+- [ ] T010 Helpfile (inlet 1, Follow, a web link to the reference doc); a `## Provenance` section in the reference doc (the two make up the preflight RED, and
+  neither came from this change); preflight; close. Done with T008: reference doc, inventory, tensor doc, README row, generated pages.

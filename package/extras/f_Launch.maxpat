@@ -3651,7 +3651,7 @@
 										150.0,
 										20.0
 									],
-									"text": "2D hash field stipple texture",
+									"text": "Stipple grain, alone or from a picture; it can follow the lines of a tensor",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
