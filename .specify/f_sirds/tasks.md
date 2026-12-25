@@ -32,11 +32,14 @@ are per directory: `f_sirds/T001`.
   `[script] ok`. The toggle is Max's own `@bypass` on all 13 pix, not the
   stage codebox's `Param` (`G-bypass-native`).
 
-- [ ] **T005 — follow the render size** (Matt, 2026-12-25, from the first
-  look: "it doesn't seem to respond to render dims changes"). Built the same
-  day (`build_sirds.py`: `r dim` into all 13 stages, `@adapt 0`), drift ok.
-  **Left:** rerun the three benches; T001's results above are from before
-  the change.
+- [x] **T005 — follow the render size** (Matt, 2026-12-25, from the first
+  look: "it doesn't seem to respond to render dims changes"). `build_sirds.py`
+  sends `r dim` into all 13 stages (`@adapt 0`, char). Rerun on that build
+  (Claude, live bench): same-frame, render size and wrap 5/5, contract 2/2
+  after giving `f_sirds` a render-sized bench input
+  (`tests/logs/20261225-135743-bench.log`, `-140007-bench.log`). **Cost now
+  2.3 ms a copy at 1920 x 1080, 9.9 ms at 4K**, replacing T001's 5.1 and
+  20.7: those ran with float32 inputs, which the stages took on (inferred).
 
 - [ ] **T004 — live look.** The helpfile had no cords into the module, so it
   showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving

@@ -312,6 +312,7 @@ RENDER_DIM_SIZE = 640
 TEXTURE_OUTLETS = {"f_singularities": 2}
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
+              "f_sirds": RENDER_DIM_SIZE,   # 2026-12-25: every stage follows render_dim, so its bypass frame is render sized
               "f_faraday": RENDER_DIM_SIZE,
               "f_soap": RENDER_DIM_SIZE,
               "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim

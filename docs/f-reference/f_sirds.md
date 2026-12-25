@@ -61,8 +61,8 @@ needed, confirmed delay-free at all 13 (bench on the shipped patcher, Claude,
   the pattern and depth textures can be any size.
 - **Bypass is Max's own `@bypass`** (gate `G-bypass-native`): the toggle
   sends `bypass 1` to all 13 `jit.gl.pix` objects, stage 0 included, so each
-  hands its inlet 0 on and the module outputs the pattern as it came in, not
-  tiled. The depth stages also declare a `Param bypass` and multiply their
+  hands its inlet 0 on and the module outputs the pattern at the render size,
+  not tiled. The depth stages also declare a `Param bypass` and multiply their
   gate by `(1.0 - bypass)`; the toggle does not drive it (inferred from the
   wiring and the gate row, read 2026-12-25). The tier-1 mirror's bypass case
   tests that Param, not the toggle.
@@ -126,8 +126,9 @@ Depth map can also animate successfully with smooth/gradual motion
 T001):
 
 - A new pattern or depth map reaches all 13 strips on the same frame.
-- The whole chain costs 5.1 ms a copy at 1920 x 1080 and 20.7 ms at 4K. These
-  figures are at that render size.
+- The whole chain costs 2.3 ms a copy at 1920 x 1080 and 9.9 ms at 4K (render
+  size, char textures). An earlier build measured 5.1 and 20.7 ms with float32
+  inputs, which its stages took on (inferred).
 - A read left of the picture (strip 1 at a negative `depth_factor`) wraps to
   the right-hand side.
 
