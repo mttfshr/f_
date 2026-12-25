@@ -41,9 +41,8 @@ proven working empirically). See Architecture below.
 ## Architecture
 
 Forward chain of 13 `jit.gl.pix` stages — no `jit.gl.node`/`jit.gl.pass`
-needed, confirmed delay-free (verified at 4 stages; not independently
-re-verified at 13, though no symptom pointing at a cook-order problem has
-turned up).
+needed, confirmed delay-free at all 13 (bench on the shipped patcher, Claude,
+2026-12-25).
 
 - **Stage 0 (reference/seed):** tiles the pattern periodically via
   `mod(uv.x, strip_width) / strip_width`. No depth involvement, no masking
@@ -120,6 +119,15 @@ the harder case to fuse, not the easier one.**
 Depth map can also animate successfully with smooth/gradual motion
 (tested: sine-driven WFG).
 
+**Measured 2026-12-25** (Claude, live bench, Max 9.2.2; `.specify/f_sirds/tasks.md`
+T001):
+
+- A new pattern or depth map reaches all 13 strips on the same frame.
+- The whole chain costs 5.1 ms a copy at 1920 x 1080 and 20.7 ms at 4K. It
+  draws at the pattern texture's size.
+- A read left of the picture (strip 1 at a negative `depth_factor`) wraps to
+  the right-hand side.
+
 ## Open Questions
 
 - **Viewing mode convention.** White=near matches wall-eyed/divergent
@@ -132,10 +140,6 @@ Depth map can also animate successfully with smooth/gradual motion
   Not reconciled.
 - **Strip count ceiling above 12** unexplored — this build is fixed at 12,
   a rebuild is required to test a different count (no live control).
-- **13-stage cook order** confirmed delay-free only at 4 stages in earlier
-  testing; not independently re-verified at 13, though extreme
-  `depth_factor` stress-testing didn't surface anything looking like a
-  desync artifact.
 - `depth_blur` (internal depth preconditioning, mentioned in the original
   spec draft) was never built or tested this round — deferred.
 - Circular screen masking is explicitly out of scope for this module —

@@ -46,7 +46,7 @@ def gray(v):
     return a
 
 
-def play(arrays, segments):
+def play(arrays, segments, module="f_sirds.maxpat"):
     """arrays: {name: texture}. Segments name them: "inputs": [pattern, depth], None = unchanged. Returns {snap: frame}."""
     cr.ensure_bench()
     job, job_dir = bc.new_job("module", warmup=60, settle=6, timeout_ms=60000)
@@ -56,7 +56,7 @@ def play(arrays, segments):
     job["inputs"] = [f"{n}.jxf" for n in segments[0]["inputs"]]
     job["segments"] = [dict(s, inputs=[n and f"{n}.jxf" for n in s["inputs"]]) if "inputs" in s else s for s in segments]
     path = bc.BENCH_DIR / job["wrapper"]
-    path.write_text(json.dumps(mb.make_wrapper("f_sirds.maxpat", 2, 1)))
+    path.write_text(json.dumps(mb.make_wrapper(module, 2, 1)))
     r = bc.run_job(job, job_dir, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):
         if old != path:
@@ -112,6 +112,49 @@ def test_depth_swap_never_mixes_old_and_new():
         note(f"{tag}, strips 1-12 (n new, o old, ? neither)", got)
         check(f"{tag}: strips out of step with the rest", float(12 - max(got.count("n"), got.count("o"))), 0)
     check("d2 shows the new depth", float(12 - which(s["d2"], s["pnew"], s["dnew"])[1:].count("n")), 0)
+
+
+def lagged_copy():
+    """The shipped patcher with one extra pix between stages 6 and 7 that hands on the previous frame's picture (out 1 = in 2,
+    and in 2 is fed its own out 2 = in 1). Returns the file, in the bench folder so the wrapper finds it."""
+    pat = json.loads((_paths.REPO / "package" / "patchers" / "f_sirds.maxpat").read_text())
+    p = pat["patcher"]
+    boxes = {b["box"]["id"]: b["box"] for b in p["boxes"]}
+    before, after = [next(i for i, b in boxes.items() if f"@name #0_sirds_stage{k} " in b.get("text", "")) for k in (6, 7)]
+    gen = json.loads(json.dumps(boxes[after]["patcher"]))
+    code = next(b["box"] for b in gen["boxes"] if b["box"]["maxclass"] == "codebox")
+    code.update(code="out1 = in2;\nout2 = in1;\n", numoutlets=2)
+    out = next(b["box"] for b in gen["boxes"] if b["box"].get("text") == "out 1")
+    gen["boxes"].append({"box": dict(out, id="gen-obj-out2", text="out 2", patching_rect=[120.0, 420.0, 35.0, 22.0])})
+    gen["lines"].append({"patchline": {"source": [code["id"], 1], "destination": ["gen-obj-out2", 0]}})
+    p["boxes"].append({"box": dict(boxes[after], id="obj-lag", patcher=gen, numoutlets=3, varname="#0_sirds_lag",
+                                   outlettype=["jit_gl_texture", "jit_gl_texture", ""],
+                                   text="jit.gl.pix vsynth @name #0_sirds_lag @adapt 1")})
+    cord = next(l["patchline"] for l in p["lines"]
+                if l["patchline"]["source"] == [before, 0] and l["patchline"]["destination"] == [after, 0])
+    cord["destination"] = ["obj-lag", 0]
+    p["lines"] += [{"patchline": {"source": ["obj-lag", 1], "destination": ["obj-lag", 1]}},
+                   {"patchline": {"source": ["obj-lag", 0], "destination": [after, 0]}}]
+    path = bc.BENCH_DIR / "mjob_sirds_lagged.maxpat"
+    path.write_text(json.dumps(pat))
+    return path
+
+
+def test_the_bench_sees_a_picture_drawn_a_frame_late():
+    """The control for the two tests above: with a one-frame delay put into the chain, p1 must still be the old picture."""
+    path = lagged_copy()
+    try:
+        s = play({"pa": noise(1), "pb": noise(2), "da": gray(0.2)}, [
+            {"inputs": ["pa", "da"], "params": [["depth_factor", 0.3]], "wait": 30, "snap": "old"},
+            {"inputs": ["pb", None], "wait": 0, "snap": "p1"},
+            {"wait": 0, "snap": "p2"},
+            {"wait": 30, "snap": "pnew"}], module=path.name)
+    finally:
+        path.unlink(missing_ok=True)
+    p1, p2 = which(s["p1"], s["old"], s["pnew"]), which(s["p2"], s["old"], s["pnew"])
+    note("lagged copy, p1 then p2", (p1, p2))
+    check("p1: strips that show the late picture as new", float(STRIPS - p1.count("o")), 0)
+    check("p2: strips not caught up", float(STRIPS - p2.count("n")), 0)
 
 
 def test_strip_1_left_of_the_picture_wraps():
