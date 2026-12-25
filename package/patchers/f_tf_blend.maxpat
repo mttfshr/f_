@@ -699,7 +699,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "tensor B, raw: the layer (none = A)",
+					"comment": "tensor B, raw: the layer (none = A alone)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -1008,7 +1008,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Strength of the result, 0 to 1",
+					"hint": "Strength of the result, 0 to 1. Hatch draws full marks above its Floor, so raise Floor to about 0.5 to see this fade",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [

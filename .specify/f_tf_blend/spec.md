@@ -1,7 +1,7 @@
 # Spec: f_tf_blend (blend two tensor fields)
 
 _Created 2026-12-24 as `f_tf_mix`; rewritten the same day (Claude) when Matt chose it: "Build f_tf_blend", with Fill, Add, Direction and Turn.
-**Status: built, benched and documented; Matt keeps all four modes (`tasks.md` T011). Not closed (T014).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
+**Status: built, benched and documented; Matt keeps all four modes (`tasks.md` T011). Not closed (T015).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
 _Backlog entry: `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`. Sibling for pictures: `f_blend`._
 
 Two line fields in, one out. A is the base, usually a picture's edges. B is the layer, usually a hand-set field.
@@ -59,13 +59,14 @@ The mode says how B changes A, and three dials as on `vs_blendmode_mixer`, In 1,
 
 ## Success criteria
 
-1. GPU matches the mirror in every mode, and bypass is exact. Met (`tasks.md` T007, T009).
+1. GPU matches the mirror in every mode, and bypass is exact. Met (`tasks.md` T013b).
 2. Fill shows no hard line between A's area and B's. Seen on stills and one movie (Claude); Matt's look is open.
 3. Matt finds a use for each mode. Met: "Keep all four" (2026-12-24).
 
 ## Edge cases
 
 - **In 2 at 0 with Level on is A leveled,** not A as it came in. Turn Level off, or bypass, for A itself.
+- **Master with Hatch at its default Floor** stays bright until about 0.03, because Hatch draws full marks above Floor. It fades from about 0.75 to 0.25 at Floor 0.5 (from the code).
 - **Direction at Hatch's default Floor (0.1)** looks almost like B alone. Floor near 0.5 shows A's shapes.
 - **Lines at 90 degrees, equal strength, in Add:** no direction. In 2 part-way in Direction and Turn can do the same.
 - **Level turns every strength into 0 to 1,** so consumers with a strength dial, such as `f_tf_aniso_blur`, want it at 1.
@@ -83,7 +84,7 @@ Agree and Differ (specks on both test pictures, T005c), a crossfade mode, the mi
 - **D4 The packed outlet is in v1** (Matt accepted, 2026-12-24).
 - **D5 Panel:** the mixer's layout: In 1, In 2 and Master in a row, menus below. Matt, 2026-12-24: "We should be using the same idiom as Vsynth's blend mode mixer -- in 1, in 2 amts and a master". Replaces Mix as the one dial under two menus.
 - **D6 A is the base, B the layer,** as in `f_blend`. In 2 took over what Mix did (0 leaves A alone).
-- **D7 A negative amount turns lines by 90 degrees** (Claude's pick; Matt can change it).
+- **D7 A negative amount turns lines by 90 degrees** (Claude's pick; Matt, 2026-12-24: "Keep the 90° turn").
 
 ## Gates touched
 

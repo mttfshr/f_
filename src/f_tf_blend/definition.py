@@ -22,7 +22,7 @@ patcher = {
     "inlet_fanout":  {"texture": [["blend", 1]]},
     "draw_triggers": ["blend"],
     "mod_inlets": [
-        {"type": "tensor", "label": "tensor B, raw: the layer (none = A)", "fanout": [["blend", 2]]},
+        {"type": "tensor", "label": "tensor B, raw: the layer (none = A alone)", "fanout": [["blend", 2]]},
         {"type": "texture", "label": "picture for In 2 (optional): bright = full, black = A alone", "fanout": [["blend", 3]], "state_param": "src_pic"},
     ],
 
@@ -45,7 +45,7 @@ patcher = {
         {"name": "lvl_b", "route_name": "in2", "type": "float", "min": -1.0, "max": 1.0, "default": 1.0, "label": "In 2",
          "hint": "Amount of tensor B (inlet 1), -1 to 1; 0 leaves A alone. Below 0 its lines turn by 90 degrees. A picture on inlet 2 scales it from place to place"},
         {"name": "lvl_out", "route_name": "master", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Master",
-         "hint": "Strength of the result, 0 to 1"},
+         "hint": "Strength of the result, 0 to 1. Hatch draws full marks above its Floor, so raise Floor to about 0.5 to see this fade"},
         {"name": "mode", "type": "menu", "options": ["Fill", "Add", "Direction", "Turn"], "default": 0, "label": "Mode",
          "hint": "Fill: B shows where A is weak or has no direction. Add: both pull on the lines. "
                  "Direction: A's strength with B's direction; raise Floor in Hatch to about 0.5 to see A's shapes. "

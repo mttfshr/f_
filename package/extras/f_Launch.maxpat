@@ -6996,7 +6996,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Blends two tensors: fill gaps, add, borrow direction, or turn one's lines by the other's",
+									"text": "Blends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

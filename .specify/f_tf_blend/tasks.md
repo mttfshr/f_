@@ -1,6 +1,6 @@
 # Tasks: f_tf_blend
 
-_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documented; closing waits on Matt, T014.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
+_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documented; closing waits on Matt, T015.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
 
 ## Phase 1: numbers and the stop test
 - [x] T001 **Tiers decided:** mirror yes (exact answers exist), bench yes (four inlets, cost), live yes (look, moving picture).
@@ -66,5 +66,10 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documen
   **Cost of this version not measured:** the machine was busy (load 10) and the bench gave only upper bounds, 2.8 to 4.8 ms. Timed side by side, the first version and this one
   give the same bounds (3.0 to 3.3 ms for both), so no added cost showed. The first version measured about 1.0 ms (T007).
   Seen in Max at the defaults in Fill (Claude, from a screenshot). Not seen: the reworked helpfile, dials away from 1.
-- [ ] T013c Rerun the cost rows of the shader bench on a quiet machine.
-- [ ] T014 Text review of doc and helpfile, then move to `stable/` on Matt's go.
+- [x] T013c Cost on a quieter machine, in Max (Claude, 2026-12-24): 1.05 ms in Fill and 1.03 ms in Turn at 1080p, against 2; shader bench 4/4
+  (`tests/logs/20261224-193816-bench.log`).
+- [x] T014 Text reviewed by Claude, 2026-12-24, in the session that wrote it, so **not** the fresh-context review of preflight Part 2a. Doc, helpfile, hints, README and list
+  rows against the shader, with the claims run on the mirror. Fixed: a garbled Provenance line; what one tensor alone does; In 1's sign in Direction; soft spots in B; the mixer
+  missing from the doc's references. Found: Master hardly shows in Hatch or Glyph at their defaults (from their code), now in the doc, helpfile and hint.
+  Helpfile seen in Max after the fixes, nothing clipped, without a render (Claude, from a screenshot). Matt: "Keep the 90° turn" (spec D7).
+- [ ] T015 Fresh-context review if Matt wants it, then move to `stable/` on his go.
