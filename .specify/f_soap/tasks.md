@@ -69,8 +69,13 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - **Checked cord by cord on the built patcher** (three new tests in `test_soap.py`): each stage draws once a frame, in order, whichever way Max sorts two cords from one outlet; each reads the right frame of the right stage; sizes and Params are right at 16:9, 1:1 and 9:16; every Param is driven. Contract, vecfield port, bench table, drift, render size, convention and layout tests pass.
   - **Panel:** Light menu; dials Weight, Tilt, Drain, Feed, Heal; number boxes Hold, Force, Flow; Restart. Ranges are first guesses for T020. `pop`, `push`, `pushsize` are messages only, as in FR-004 and FR-005.
   - **Red until T024, as for `f_faraday` at this stage:** `test_launch.py` and `test_generate_menu.py`, which want the README and menu rows.
-- [ ] T017 `tests/contracts/bench_modules.py` row and `tests/modules/soap/bench_soap_module.py`: moving within two seconds unconnected; `pop 0.5 0.5` leaves black at the center half a second later; bypass is right on all three outlets.
-- [ ] CHECKPOINT: commit.
+- [x] T017 `tests/contracts/bench_modules.py` row and `tests/modules/soap/bench_soap_module.py`: moving within two seconds unconnected; `pop 0.5 0.5` leaves black at the center half a second later; bypass is right on all three outlets.
+  - **Done 2026-12-24 (Claude, in Max, M3 Max): 10 of 10** (`tests/logs/20261224-222955-bench.log`); contract bench 2 of 2, bypass right on all three outlets (`20261224-223623-bench.log`). The patcher needed no change.
+  - **Right in Max:** moving after load and after Restart; a pop is black half a second later, where it was asked for, round at 1:1, 16:9 and 9:16, closed after Heal; `push`; both inlets; two copies apart. Drain and Feed give the mirror's thickness within .001 micron.
+  - **Tilt:** thick film travels down, right, up and left at 0, 90, 180 and -90. It does not collect there: film is fed in at the edge on top, so on average it is thicker there (mirror, 40 s).
+  - **Cost of the whole module (NF-001 holds):** 1.9 ms at 1920 x 1080 and 2.1 at 1080 x 1080, with four holes 2.2 and 2.8. Measured as 16 copies over 8, since one copy hides behind the display's 8.3 ms. This replaces the 3.5 and 4.1 of T015a, which carried the bench's own work.
+  - **Not run on the GPU:** anything longer than about 13 s a job at full size. T018 is five minutes.
+- [x] CHECKPOINT: commit.
 - [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
 - [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
 - [ ] T020 **[Matt]** [US5, US6] Live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.

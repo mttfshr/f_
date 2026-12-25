@@ -1,6 +1,6 @@
 # Spec: f_soap (a draining soap film you can stir, tilt, blow on and pop)
 
-_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** The four transforms are written and run in Max, with a cost test (Claude, 2026-12-23); the mirror, the script and the other six codeboxes are written and benched in Max (2026-12-24, `tasks.md` T010 to T015); the module is built, not yet opened in Max (T016); Matt has judged an offline clip only._
+_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** The four transforms are written and run in Max, with a cost test (Claude, 2026-12-23); the mirror, the script and the other six codeboxes are written and benched in Max (2026-12-24, `tasks.md` T010 to T015); the module is built and benched in Max (T016, T017); Matt has judged an offline clip only._
 _Idea note: `ideas/thin_film.md`. Script: `ideas/soap_film_spike.py`._
 
 A film of soapy water stands in a frame. Thick parts sink, thin parts rise, and its color comes from how thick it is. It keeps
@@ -69,7 +69,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **FR-007** Speeds are in seconds and do not change with the frame rate. A round hole is round at any frame shape.
 - **FR-008** Hole edges and color bands are smooth at 1080p, with no visible grid.
 - **FR-009** Bypass gives black, black and a neutral vecfield. Two instances do not affect each other.
-- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Holds on stand-ins: at most about 4.5 ms** (Claude, in Max, 2026-12-23, `tasks.md` T008). **The real codeboxes: about 4.8 ms** (Claude, in Max, 2026-12-24, inferred from 4.45 measured plus .3; T015); **after the cuts about 3.5, 4.1 in a square frame** (same day, T015a).
+- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Holds on stand-ins: at most about 4.5 ms** (Claude, in Max, 2026-12-23, `tasks.md` T008). **The real codeboxes: about 4.8 ms** (Claude, in Max, 2026-12-24, inferred from 4.45 measured plus .3; T015); **after the cuts about 3.5, 4.1 in a square frame** (same day, T015a). **The built module, measured: 1.9 ms at 1080p, 2.8 at most (square, four holes)** (same day, T017).
 
 ## Edge cases
 
