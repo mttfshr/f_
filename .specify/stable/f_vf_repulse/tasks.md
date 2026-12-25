@@ -49,4 +49,4 @@ gaining real tasks. Full findings in `.specify/maintenance/status.json`.
 - [x] T003 Cost, bench 2026-12-25 (Claude; `tests/logs/20261225-125915-bench.log`): at most 0.75 ms at 1920 x 1080 and at most 0.36 ms at 512 x 512, all four modes. Upper bounds: the pass was too cheap for the bench to resolve. Under the 2 ms target.
 - [x] T004 DECIDED (Matt, 2026-12-25: "Make it neutral"). Built the same day: `bypass_mode: "param"`, `Param bypass_gate`, a `BYPASS_EXPECT` entry, exemption removed. Offline tests pass.
 - [x] T006 Contract bench for this module 2026-12-25 (Claude; `tests/logs/20261225-125852-bench.log`): 2/2, bypassed outlet 0 is the neutral field.
-- [ ] T005 Matt's sign-off, live, with the helpfile (it had no picture source, so it showed nothing; source added). Then move to `stable/`.
+- [x] T005 Matt's sign-off, live, 2026-12-25: "Both pass" (the demo patch, with the four modes and bypass; and the helpfile). Moved to `stable/`.

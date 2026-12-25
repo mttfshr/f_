@@ -1,7 +1,7 @@
 # f_vf_repulse
 
 **Type:** Processor (texture in, f_vecfield out)
-**Status:** Working. Open: Matt's sign-off. _Last updated 2026-12-25; ports count from 0._
+**Status:** Working; signed off by Matt and in stable since 2026-12-25. _Last updated 2026-12-25; ports count from 0._
 
 ---
 
