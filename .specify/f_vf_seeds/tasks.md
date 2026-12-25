@@ -477,7 +477,7 @@ both signs of gain, square and 16:9 (`test_nine_cells_are_enough`). The extreme 
 search codebox compiles and matches the mirror on square and 16:9), `bench_vf_seeds_module.py` 2/2, `bench_modules.py` for
 `f_vf_seeds` 2/2.
 
-**Owed:** Matt's live look.
+**Owed:** Matt's live look (`scratch/seeds_looks.maxpat`, numbered 1 to 7; built by `scratch/build_seeds_looks.py`).
 
 ### The 2026-07-22 record (history)
 
