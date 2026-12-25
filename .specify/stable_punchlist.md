@@ -7,11 +7,10 @@ Then, on Matt's "move all the quick look modules to stable, the defaults are fin
 
 ## A. A decision from Matt
 
-None open.
+- [ ] **`f_ks`**: helpfile written 2026-12-25. Matt: does the output follow the render size (T041, `scratch/ks_size_look.maxpat`).
 
 ## B. Claude's work first
 
-- [ ] **`f_ks`**: has no helpfile, though T040 is ticked as if it did; write it. Then Matt: does the output follow the render size (T022).
 - [ ] **`f_vf_repulse`**: provenance (RED); a bypass entry in the contract bench (T002) and a cost figure (T003), both need Max; Matt's build sign-off (spec).
 - [ ] **`f_sirds`**: cost, and whether all 13 stages draw in step, never checked (T001); no contract bench entry (T002); source terms unsettled (`G-packaging`).
 - [ ] **`f_vf_seeds`**: large rectangles in the mask at Priority 0.5 with a Vortex field, cause never found (`tasks.md`, "Reproduction"). Check whether it still happens, then fix. Tick the stale Phase 1 to 3 boxes.

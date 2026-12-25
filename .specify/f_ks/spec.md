@@ -1,7 +1,7 @@
 # Spec: f_ks
 
 _Created: 2026-10-13_
-_Status: Draft — not yet built_
+_Status: built (2026-10-21); the shipped module is described in `docs/f-reference/f_ks.md`, which wins where the two differ_
 _Origin: `ideas/ceyron_simulation_scripts_notes.md` section 3 (Kuramoto-
 Sivashinsky). Stability question resolved by `tests/records/spike_ks_stability.py`
 (NumPy, 2026-10-12): real-space finite-difference is dead on arrival

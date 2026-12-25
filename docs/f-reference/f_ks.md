@@ -1,7 +1,7 @@
 # f_ks
 
 **Type:** Generator (no texture inlet, luma out) — **temporal / has memory**
-**Status:** Built and benched; tier-3 tuning (output mapping, `rate` feel, name) still open. README lists it with no ⚠.
+**Status:** Built and benched; dials, output mapping and defaults passed Matt's live look (2026-10-31), name settled 2026-11-06. README lists it with no ⚠.
 
 _Reference written 2026-10-22 from `src/f_ks/` (definition + codeboxes), `.specify/f_ks/{spec,tasks}.md` and the module's tests. Where the spec and the shipped module differ, this doc follows the shipped module._
 
@@ -76,8 +76,8 @@ The mean-zeroing is mandatory, not a toggle: the nonlinearity integrates domain-
 ## Notes
 
 - **Zero is a fixed point.** Both terms vanish at u = 0, so a zero state sits frozen forever. The module never seeds from zero. `pass` also reseeds any feedback texel that is exactly 0, which a live KS field never holds in float32; this recovers from a fresh module, a GL context rebuilt by a window-mode change (floating ↔ fullscreen) or a texel the `nl` stage zapped.
-- **A reset is near-flat for about a second.** White-noise energy sits in wavenumbers the linear step kills, and the unstable band holds about 0.2%. Measured luma std after a reset: 0.011 at frame 30, 0.095 at 240, 0.435 at 600. Seed shape and warm-up are an open tier-3 question (T012).
-- **The output map saturates** at luma std 0.435 (the `0.5 + 0.25u` placeholder hard clamp). The final mapping is Matt's call.
+- **A reset is near-flat for about a second.** White-noise energy sits in wavenumbers the linear step kills, and the unstable band holds about 0.2%. Measured luma std after a reset: 0.011 at frame 30, 0.095 at 240, 0.435 at 600. Live, the pattern reads as one about 3 s after a reset at the default `rate`, about 2 s at the top; Matt kept it as is (2026-10-31, T012).
+- **The output map saturates** at luma std 0.435 (the `0.5 + 0.25u` hard clamp). Matt looked at it live and kept it (2026-10-31, T005).
 - **Bypass** follows `f_chladni`, the other generator with no texture input: black with alpha 1, solver running, so releasing bypass resumes a warm field (decided 2026-10-21).
 - **The `rate` dial is `dt` directly.** No patcher-side clamp exists; the dial range ends at the stability ceiling. The dt ceiling depends on resolution: at N = 256, the largest dt that survived every seed was 0.0625 and the smallest that failed any was 0.09375 (`ks-lbm-3`, 2 seeds, 2000 frames, L = 50; the tighter follow-up `ks-limits-2` was queued and `tasks.md` records no result for it). The spec's original dt0 of 0.1 was above the ceiling.
 - **Chaos limits verification.** Pixel comparison against the mirror is a short-horizon check (30 frames differ by 4.6e-7, 100 frames by 2.3e-6); longer runs compare statistics.
@@ -85,10 +85,9 @@ The mean-zeroing is mandatory, not a toggle: the nonlinearity integrates domain-
 
 ## Known issues / open
 
-- **Output mapping, `rate` default, reset warm-up** are tier-3 decisions (T012, T030).
 - **Render-size following needs a live look:** the output size follows the render size via `r dim`, which still needs a check in Vsynth (T022).
-- **Spec drift:** `.specify/f_ks/spec.md` still says "Draft — not yet built", describes a `rate` multiplier with an internal clamp (the shipped `rate` is `dt` itself) and a 128² fallback. `tasks.md` is the live record.
-- **No helpfile, no reference doc until this one.** Menu placement and README wording are still T040.
+- **Cost in a real patch**, 256² against 128² (T006), has not been measured.
+- **Spec drift:** `.specify/f_ks/spec.md` describes a `rate` multiplier with an internal clamp (the shipped `rate` is `dt` itself) and a 128² fallback. This doc and `tasks.md` are the live record.
 
 ## Verification
 
