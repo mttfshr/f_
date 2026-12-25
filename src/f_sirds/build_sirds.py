@@ -387,7 +387,7 @@ def build():
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     result   = build()
-    out_path = REPO / "patchers" / f"{NAME}.maxpat"
+    out_path = REPO / "package" / "patchers" / f"{NAME}.maxpat"
     with open(out_path, "w") as f:
         json.dump(result, f, indent="\t")
     print(f"Written: {out_path}")

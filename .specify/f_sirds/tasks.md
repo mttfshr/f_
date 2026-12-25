@@ -7,31 +7,22 @@ are per directory: `f_sirds/T001`.
 
 ---
 
-- **T001 — perf, high priority: no cost measurement, and a real unresolved
-  risk at its actual scale.** `f_sirds` is a forward chain of **13**
-  `jit.gl.pix` stages — by far the longest pass-chain in the library (most
-  modules are 1, `f_vf_advect`/`f_vf_fluid` are 2-7). Its own reference doc
-  says cook-order delay-freedom was "confirmed... at 4 stages; not
-  independently re-verified at 13" — i.e. the actual shipped configuration
-  has never been checked for the thing that would silently break it
-  (a desync/lag artifact). No fps/cost number exists anywhere either. This
-  is the single most under-verified performance-relevant module found in
-  the maintenance pass so far; re-verify at the real 13-stage count and get
-  a baseline cost at HD/4K.
+- [ ] **T001 — 13 stages in step, and cost.** The chain is 13 `jit.gl.pix`
+  stages; same-frame drawing had been confirmed at 4 only, and no cost figure
+  exists. Benches written 2026-12-25 (Claude), **not run yet**:
+  `tests/modules/sirds/bench_sirds_module.py` (shipped patcher; pattern and
+  depth swapped on a known frame; also the edge-sampling question below) and
+  `bench_sirds_module_cost.py` (1080p and 4K). `bench_module.js` now honors
+  `"wait": 0`, so a snapshot can open on the frame the inputs change.
 
-- **T002 — bench: zero coverage of any kind.** `f_sirds` doesn't appear
-  anywhere in `tests/` — not in `drift_baseline.json` (not even as an
-  explicit `out_of_scope` entry, unlike `f_a_ripple`/`f_util_profile`/etc.,
-  which are custom-builder modules that _are_ recorded with a reason), not
-  in `bench_modules.py`'s `BYPASS_EXPECT` table, no tier-1 mirror. Its
-  bypass mechanism also predates the `bypass_gate` Param convention
-  entirely — each stage's own gate is multiplied by `(1.0 - bypass)`
-  directly, the older `route_bypass` message pattern — so it wasn't
-  swept up in the 2026-10-06 rollout and isn't a param-bypass module at
-  all. Two separate things to do: add `f_sirds` to `drift_baseline.json`
-  as an explicit `out_of_scope` entry with a reason (custom multi-stage
-  builder, same as its siblings), and decide whether a contract/bypass
-  bench entry is feasible given the 13-stage broadcast-gate design.
+- [ ] **T002 — contract bench and drift.** Read against the files 2026-12-25
+  (Claude): the 2026-10-09 text was stale. `tests/contracts/bench_modules.py`
+  runs every shipped module, and `f_sirds` is a processor, so it already
+  asserts outlet 0 equals inlet 0 exactly under the bypass toggle; no
+  `BYPASS_EXPECT` entry is needed. No `drift_baseline.json` entry is needed
+  either: `build/drift.py f_sirds` rebuilds from `build_sirds.py`, `[script] ok`.
+  The bypass toggle is Max's own `@bypass` on all 13 pix, not the stage
+  codebox's `Param` (`G-bypass-native`). **Left:** run it for this module.
 
 - [x] **T003 (fixed 2026-11-22, Claude: the paths in `docs/f-reference/f_sirds.md`, `build_sirds.py` and `definition.py` now say `src/f_sirds/`) — convention/docs: `docs/f-reference/f_sirds.md`'s Build section
   points at a path that doesn't exist.** It documents the source of truth
@@ -42,4 +33,4 @@ are per directory: `f_sirds/T001`.
   would fail outright. Likely predates the `src/` vs `.specify/` layout
   split; fix the paths.
 
-- [x] **Tier-1 NumPy mirror (omp run mirror-build-3, landed 2026-10-20).** `tests/modules/sirds/{sirds_mirror,test_sirds}.py`, 10/10 offline. Checks: a per-stage scalar float64 walk over stored stage textures, the stage-0 tile by index arithmetic, the flat tiled pattern at zero or unconnected depth, bypass, strip 0 never displaced. The mirror does not wrap shift_x (review removed an unfaithful mod). Tier-2 (probe P2, run 2026-10-20): on the codebox bench `sample()` WRAPS for uv below 0 and above 1, which contradicts SKILL.md's clamp default (a 2026-06-21 scratch patch). Unresolved which governs the shipped module (the bench wraps code in its own genjit); the mirror clamps. Probe P6 (same day): exactly u = 1.0 and u = 0 both read the FIRST texel (0.0078), neither clamp (last texel) nor a seam blend (0.5): the bench behaves as a period-1 coordinate wrap with edge-clamped taps. Hand patch (pix-to-pix path, 2026-10-20) agrees, so a shipped chain wraps too: the landed mirror's clamp is wrong for strip 1's negative shifts and the author's original `mod(., 1)` was right. See `HANDOFF.md` 2026-10-20.
+- [x] **Tier-1 NumPy mirror (omp run mirror-build-3, landed 2026-10-20).** `tests/modules/sirds/{sirds_mirror,test_sirds}.py`, 10/10 offline. Checks: a per-stage scalar float64 walk over stored stage textures, the stage-0 tile by index arithmetic, the flat tiled pattern at zero or unconnected depth, bypass, strip 0 never displaced. The mirror does not wrap shift_x (review removed an unfaithful mod). Tier-2 (probe P2, run 2026-10-20): on the codebox bench `sample()` WRAPS for uv below 0 and above 1, which contradicts SKILL.md's clamp default (a 2026-06-21 scratch patch). Unresolved (checked next by `bench_sirds_module.py`) which governs the shipped module (the bench wraps code in its own genjit); the mirror clamps. Probe P6 (same day): exactly u = 1.0 and u = 0 both read the FIRST texel (0.0078), neither clamp (last texel) nor a seam blend (0.5): the bench behaves as a period-1 coordinate wrap with edge-clamped taps. Hand patch (pix-to-pix path, 2026-10-20) agrees, so a shipped chain wraps too: the landed mirror's clamp is wrong for strip 1's negative shifts and the author's original `mod(., 1)` was right. See `HANDOFF.md` 2026-10-20.

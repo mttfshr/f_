@@ -202,7 +202,7 @@ function buildSegmentsTimeline() {
             (function (msg, atframe) { at(atframe, function () { messnamed.apply(null, ["bench_min1"].concat(msg)); }); })(ps[j], f + j);
         }
         f += ps.length;
-        f += seg.wait || 60;
+        f += seg.wait === undefined ? 60 : seg.wait;   // 0: a snap opens on the frame its inputs change, so it catches the first render with them
         if (seg.snap) (function (tag, params) {
             at(f, function () {
                 extra[tag + "_params"] = params || null;

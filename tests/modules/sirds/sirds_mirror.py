@@ -15,6 +15,9 @@ scratch patch, 2026-10-20), so negative shift_x reads (strip 1 at negative depth
 the right-hand side. (The author wrote this; a review removed it as 'not in the codebox' and
 was wrong; test_negative_shift_reads_wrap_like_the_gpu now needs it.)
 
+The `bypass` argument models the depth stages' `Param bypass`. The module's toggle does not drive it: it uses Max's own @bypass
+(the pattern comes out untouched), which the contract bench checks (tests/contracts/bench_modules.py).
+
 `bug` values are the mutations the tests must catch:
   - "no_shift": every depth stage passes the previous stage through (the
     strip gate is applied to a copy of the undisplaced sample instead of the

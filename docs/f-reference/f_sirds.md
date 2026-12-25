@@ -1,6 +1,6 @@
 # f_sirds — Bpatcher Spec
 
-_Last updated: 2026-07-03_
+_Last updated: 2026-12-25_
 _Status: Working_
 
 ## Concept
@@ -55,11 +55,15 @@ turned up).
   baked `stage_index` constant.
 - `strip_width = 1/(num_strips+1) = 1/13 ≈ 0.0769` — baked as a literal at
   build time into every stage, not a runtime param.
-- `depth_factor` and `bypass` are broadcast to **every** depth-driven
-  stage, not just the final one — each stage's own `in_strip` gate is
-  multiplied by `(1.0 - bypass)`, so the whole chain self-neutralizes back
-  to stage 0's clean tiled output when bypassed. No separate raw-pattern
-  wire into the final stage is needed for this.
+- `depth_factor` is broadcast to **every** depth-driven stage, not just the
+  final one.
+- **Bypass is Max's own `@bypass`** (gate `G-bypass-native`): the toggle
+  sends `bypass 1` to all 13 `jit.gl.pix` objects, stage 0 included, so each
+  hands its inlet 0 on and the module outputs the pattern as it came in, not
+  tiled. The depth stages also declare a `Param bypass` and multiply their
+  gate by `(1.0 - bypass)`; the toggle does not drive it (inferred from the
+  wiring and the gate row, read 2026-12-25). The tier-1 mirror's bypass case
+  tests that Param, not the toggle.
 - Depth-map sampling uses a remapped coordinate, not the raw output `uv.x`:
   `depth_uv_x = (uv.x - strip_width) / (1.0 - strip_width)` — linearly
   stretches everything except the reference strip to cover the full depth
@@ -82,11 +86,11 @@ src/f_sirds/codebox_stage0.gen  — reference stage template
 src/f_sirds/codebox_stage_n.gen — depth-driven stage template
                                         ({stage_index}/{strip_width}
                                         baked in via .format() per instance)
-src/f_sirds/build_sirds.py      — generates patchers/f_sirds.maxpat
+src/f_sirds/build_sirds.py      — generates package/patchers/f_sirds.maxpat
 ```
 
 Run: `python3 src/f_sirds/build_sirds.py`
-Validate: `python3 -c "import json; json.load(open('patchers/f_sirds.maxpat'))"`
+Validate: `build/py.sh build/drift.py f_sirds`
 
 Registered in `f_modules` under Processors — `build/generate_menu.py`
 from `src/f_modules/menu.py`, and `javascript/f_addmod.js`'s `SIZES` dict (`"sirds": [190, 130]`).
@@ -139,7 +143,7 @@ Depth map can also animate successfully with smooth/gradual motion
 
 ## Source File
 
-`patchers/f_sirds.maxpat`
+`package/patchers/f_sirds.maxpat`
 
 ## References
 
@@ -164,6 +168,10 @@ finding above).
   - Policarpo, "Real-Time Stereograms", GPU Gems chapter 41 (https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-41-real-time-stereograms): strip construction, depth remap and shift formula used directly, checked against the chapter's Cg shader.
   - J. M. Otuyama, "Stereogram Tutorial" (https://www.ime.usp.br/~otuyama/stereogram/basic/index.html): cross-check of the row construction and depth polarity.
   - Wikipedia, "Autostereogram" (https://en.wikipedia.org/wiki/Autostereogram): background.
-- **License and notices:** NVIDIA's terms for the GPU Gems sample code have not been checked. Matt chose to keep the module as is (2026-12-11).
+- **License and notices:** Matt chose to keep the module as is (2026-12-11). Published terms, read 2026-12-25 (Claude, web fetch by a subagent); what they mean for this module is Matt's to judge.
+  - The [chapter page](https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-41-real-time-stereograms) and the book's [copyright page](https://developer.nvidia.com/gpugems/gpugems/copyright): "Copyright © 2004 by NVIDIA Corporation", "All rights reserved", with requests to use material from the work to go to Pearson Education, Rights and Contracts. No license for the code on either.
+  - The [CD index](https://http.download.nvidia.com/developer/GPU_Gems/CD_Image/Index.html) says the CD holds sample code "as provided by the contributors". Its "Legal Terms of Use" section has a warranty disclaimer and a limit of liability, and no grant or redistribution clause.
+  - [NVIDIA developer terms](https://developer.nvidia.com/legal/terms) (dated August 20, 2026): a limited, revocable license to NVIDIA content "unless" a separate agreement applies, with limits on derivative works and distribution. The page does not say whether it covers the 2004 book or CD.
+  - Not opened: the CD zips (`GPU_Gems_code.zip`, `Beyond_Triangles/Stereograms.zip`), so a license file inside them, if any, is unread.
 - **Ours:** The GenExpr module, its pattern handling and animation.
 - **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

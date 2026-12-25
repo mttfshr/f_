@@ -148,6 +148,8 @@ DATA = {
     "bench_jam_module": _MODULE_BENCH + ["package/patchers/f_jam.maxpat"],
     "bench_vf_seeds": _MACHINERY + ["src/f_vf_seeds/codebox_seeds_merge.gen", "tests/modules/vf_seeds/vf_seeds_mirror.py"],
     "bench_vf_seeds_module": _MODULE_BENCH + ["package/patchers/f_vf_seeds.maxpat"],
+    "bench_sirds_module": _MODULE_BENCH + ["package/patchers/f_sirds.maxpat"],
+    "bench_sirds_module_cost": _MODULE_BENCH + ["package/patchers/f_sirds.maxpat"],
     "bench_rt": _MACHINERY + ["src/f_rt/codebox_*.gen", "tests/modules/rt/rt_mirror.py", "tests/modules/fluid/fluid_mirror.py"],
     "bench_talbot": _MACHINERY + ["src/f_talbot/codebox_*.gen", "tests/modules/talbot/talbot_mirror.py"],
     "bench_nematic_module": _MODULE_BENCH + ["package/patchers/f_nematic.maxpat", "src/f_nematic/codebox_*.gen"],

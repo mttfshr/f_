@@ -4,7 +4,7 @@ f_sirds — definition.py
 Single Image Random Dot Stereogram (SIRDS) generator. Strip-based real-time
 construction per Policarpo, "Real-Time Stereograms," GPU Gems Ch. 41 (2004).
 
-NOT built via tools/build_patcher.py directly -- pix_chain as currently
+NOT built via build/build_patcher.py -- pix_chain as currently
 specced only wires live params (depth_factor, bypass) to the "primary"
 node, but this module needs every depth-driven stage to receive both.
 Built via the dedicated src/f_sirds/build_sirds.py instead, following
@@ -24,10 +24,9 @@ stage's codebox at generation time, not a runtime Param.
     Byte-identical codebox apart from the baked stage_index constant.
   - stage12 is primary -- its output is the module's outlet.
 
-bypass is broadcast to every depth-driven stage (not just primary) and
-folded into each stage's own in_strip gate (`* (1.0 - bypass)`). This makes
-the whole chain self-neutralize back to stage0's clean tiled output when
-bypassed -- no separate raw-pattern wire into the primary node needed.
+Bypass is Max's own @bypass (gate G-bypass-native): the toggle sends
+`bypass 1` to all 13 pix, so the module outputs the pattern as it came in,
+not tiled. The depth stages' `Param bypass` is not driven by the toggle.
 """
 
 NUM_STRIPS = 12
