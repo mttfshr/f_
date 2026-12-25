@@ -311,7 +311,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 1.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 1.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -457,7 +457,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 2.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 2.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -603,7 +603,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 3.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 3.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -749,7 +749,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 4.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 4.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -895,7 +895,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 5.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 5.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1041,7 +1041,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 6.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 6.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1187,7 +1187,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 7.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 7.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1333,7 +1333,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 8.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 8.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1479,7 +1479,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 9.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 9.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1625,7 +1625,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 10.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 10.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1771,7 +1771,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 11.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 11.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1917,7 +1917,7 @@
 								"box": {
 									"id": "gen-obj-3",
 									"maxclass": "codebox",
-									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\n\nuv = norm;\nstrip_lo = 12.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
+									"code": "Param depth_factor(0.0);\nParam bypass(0.0);\nParam render_w(640.0);   // the builder sends the render width: `dim` read 0 in the module's stages (bench 2026-12-25)\n\nuv = norm;\nstrip_lo = 12.0 * 0.07692307692307693;\nstrip_hi = strip_lo + 0.07692307692307693;\n\nin_strip = step(strip_lo, uv.x) * step(uv.x, strip_hi) * (1.0 - bypass);\n\ndepth_uv = vec((uv.x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;\nshift_x = uv.x - 0.07692307692307693 + depth_val * depth_factor * 0.07692307692307693;\n\n// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.\nhop_x = (floor(shift_x * render_w) + 0.5) / render_w;\ndepth_uv2 = vec((hop_x - 0.07692307692307693) / (1.0 - 0.07692307692307693), uv.y);\ndepth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;\nagain_x = hop_x - 0.07692307692307693 + depth_val2 * depth_factor * 0.07692307692307693;\nsrc_x = switch(hop_x >= strip_lo, again_x, shift_x);\n\n// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.\ntexel_x = (floor((src_x - floor(src_x)) * render_w) + 0.5) / render_w;\ncomputed = nearest(in1, vec(texel_x, uv.y));\npassthrough = nearest(in1, uv);\n\nout1 = mix(passthrough, computed, in_strip);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2043,6 +2043,62 @@
 						620.0,
 						350.0,
 						70.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-243",
+					"maxclass": "newobj",
+					"text": "route dim",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						540.0,
+						60.0,
+						60.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-244",
+					"maxclass": "newobj",
+					"text": "zl nth 1",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						540.0,
+						90.0,
+						55.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-245",
+					"maxclass": "newobj",
+					"text": "prepend param render_w",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						540.0,
+						120.0,
+						135.0,
 						22.0
 					]
 				}
@@ -3305,6 +3361,186 @@
 				"patchline": {
 					"source": [
 						"obj-240",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-240",
+						0
+					],
+					"destination": [
+						"obj-243",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-243",
+						0
+					],
+					"destination": [
+						"obj-244",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-244",
+						0
+					],
+					"destination": [
+						"obj-245",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-8",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-245",
 						0
 					],
 					"destination": [

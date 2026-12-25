@@ -38,19 +38,22 @@ are per directory: `f_sirds/T001`.
   (Claude, live bench): same-frame, render size and wrap 5/5, contract 2/2
   after giving `f_sirds` a render-sized bench input
   (`tests/logs/20261225-135743-bench.log`, `-140007-bench.log`). **Cost now
-  2.3 ms a copy at 1920 x 1080, 9.9 ms at 4K**, replacing T001's 5.1 and
+  2.3 ms a copy at 1920 x 1080, 9.9 ms at 4K** (1.7 and 11.5 after T006), replacing T001's 5.1 and
   20.7: those ran with float32 inputs, which the stages took on (inferred).
 
-- [ ] **T006 — wrong dots at positive depth.** Found 2026-12-25 (Claude,
+- [x] **T006 — wrong dots at positive depth.** Found 2026-12-25 (Claude,
   offline mirror) after Matt's look: with a positive `depth * depth_factor`
   the right end of each strip read from its own strip, not yet written by
   that stage; 4.1% of pixels unlike a left-to-right stereogram at 0.15, 9.7%
   at 0.3, seen as vertical stripes in the raised shape. Linear sampling also
   blurred the dots left to right. **Fixed the same day (Matt: "Fix both"):**
   such a read takes one more repeat, and the chain is read in whole texels.
-  Offline, the mirror now matches the left-to-right construction in both
-  directions (`test_sirds.py` 9/9). **Left:** live benches, including a new
-  repeat check, and the cost with the second depth read.
+  `dim` read 0 inside the module's stages (the first bench of the fix failed
+  3 of 6), so `r dim` also sends the width to stages 1 to 12 as `render_w`.
+  **Evidence** (Claude): `test_sirds.py` 9/9 against a left-to-right
+  construction; live `bench_sirds_module.py` 6/6 including the repeat check,
+  contract 2/2 (`tests/logs/*-1413*-bench.log`); cost 1.7 ms a copy at
+  1920 x 1080, 11.5 ms at 4K (`tests/logs/20261225-141358-bench.log`).
 
 - [ ] **T004 — live look.** The helpfile had no cords into the module, so it
   showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving

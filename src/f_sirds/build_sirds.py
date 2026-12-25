@@ -75,6 +75,9 @@ OBJ_MODULESIZE    = "obj-208"
 OBJ_RDIM          = "obj-240"
 OBJ_RDIM_LOADBANG = "obj-241"
 OBJ_RDIM_TRIG     = "obj-242"
+OBJ_RDIM_ROUTE    = "obj-243"
+OBJ_RDIM_W        = "obj-244"
+OBJ_RDIM_PARAM    = "obj-245"
 
 OBJ_DEPTH_INLET   = "obj-210"  # bpatcher inlet index 1
 OBJ_DEPTH_INSTATE = "obj-211"
@@ -277,6 +280,12 @@ def build():
             patching_rect=[620.0, 320.0, 60.0, 22.0]),
         box(OBJ_RDIM_TRIG, maxclass="newobj", text="s trig_res", numinlets=1, numoutlets=0,
             patching_rect=[620.0, 350.0, 70.0, 22.0]),
+        box(OBJ_RDIM_ROUTE, maxclass="newobj", text="route dim", numinlets=2, numoutlets=2, outlettype=["", ""],
+            patching_rect=[540.0, 60.0, 60.0, 22.0]),
+        box(OBJ_RDIM_W, maxclass="newobj", text="zl nth 1", numinlets=2, numoutlets=2, outlettype=["", ""],
+            patching_rect=[540.0, 90.0, 55.0, 22.0]),
+        box(OBJ_RDIM_PARAM, maxclass="newobj", text="prepend param render_w", numinlets=1, numoutlets=1,
+            outlettype=[""], patching_rect=[540.0, 120.0, 135.0, 22.0]),
     ]
 
     # Infra: autopattr, panel, title, moduleSize
@@ -367,6 +376,8 @@ def build():
 
     lines.append(wire(OBJ_RDIM_LOADBANG, 0, OBJ_RDIM_TRIG, 0))
     lines += [wire(OBJ_RDIM, 0, sid, 0) for sid in STAGE_IDS]   # render size -> every stage
+    lines += [wire(OBJ_RDIM, 0, OBJ_RDIM_ROUTE, 0), wire(OBJ_RDIM_ROUTE, 0, OBJ_RDIM_W, 0), wire(OBJ_RDIM_W, 0, OBJ_RDIM_PARAM, 0)]
+    lines += [wire(OBJ_RDIM_PARAM, 0, sid, 0) for sid in STAGE_IDS[1:]]   # and its width, as a Param
 
     # moduleSize chain
     lines += [

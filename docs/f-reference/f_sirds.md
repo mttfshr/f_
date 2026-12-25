@@ -63,7 +63,9 @@ needed, confirmed delay-free at all 13 (bench on the shipped patcher, Claude,
   final one.
 - **The module draws at the render size** (2026-12-25; before that, at the
   pattern texture's size): `r dim` goes into all 13 stages (`@adapt 0`), so
-  the pattern and depth textures can be any size.
+  the pattern and depth textures can be any size. Stages 1 to 12 also
+  get the width as `Param render_w`: `dim` read 0 in them in the module
+  (live bench, 2026-12-25), though the same codebox reads it correctly alone.
 - **Bypass is Max's own `@bypass`** (gate `G-bypass-native`): the toggle
   sends `bypass 1` to all 13 `jit.gl.pix` objects, stage 0 included, so each
   hands its inlet 0 on and the module outputs the pattern at the render size,
@@ -131,7 +133,7 @@ Depth map can also animate successfully with smooth/gradual motion
 T001):
 
 - A new pattern or depth map reaches all 13 strips on the same frame.
-- The whole chain costs 2.3 ms a copy at 1920 x 1080 and 9.9 ms at 4K (render
+- The whole chain costs 1.7 ms a copy at 1920 x 1080 and 11.5 ms at 4K (render
   size, char textures). An earlier build measured 5.1 and 20.7 ms with float32
   inputs, which its stages took on (inferred).
 - A read left of the picture (strip 1 at a negative `depth_factor`) wraps to
