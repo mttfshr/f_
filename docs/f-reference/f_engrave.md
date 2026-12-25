@@ -105,7 +105,7 @@ For a color engraving: `f_separate`, one `f_engrave` in Plate mode per plate, th
 - **Tone Lo** and **Tone Hi** act on that tone, so faint ink is near 1: lowering Tone Hi removes the faintest marks.
 - The print comes out darker than `f_separate`'s composite (0.74 and 0.68 of its mean in two offline stills). `f_separate`'s Gain lifts it.
 
-Checked offline: the model by `test_engrave.py`, and the shader text of the three changed stages against the model. Not yet run on the GPU.
+Checked offline: the model by `test_engrave.py`, and the shader text of the three changed stages against the model. On the GPU: `bench_engrave.py` 12/12 (`tests/logs/20261225-085156-bench.log`), Plate included; Picture matches the shaders before Plate within 1.2e-7 (one-off comparison, 2026-12-25). Not yet looked at live in a patch.
 
 ### Giving tone bands their own looks
 

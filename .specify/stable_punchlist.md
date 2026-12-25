@@ -7,7 +7,7 @@ Then, on Matt's "move all the quick look modules to stable, the defaults are fin
 
 ## A. A decision from Matt
 
-- [ ] **`f_engrave`**: looks and helpfile passed. Matt wants the plate toggle before stable (2026-12-25), but Revision 2 removed the channel plates it was written for. Built offline as Picture / Plate the same day (T033a). Shaders and Input menu built the same day (T033b). Next: the GPU bench, then Matt's live look. The preliminary gates (`G-print-prelim`) did not hold `f_halftone`.
+- [ ] **`f_engrave`**: looks and helpfile passed. Matt wants the plate toggle before stable (2026-12-25), but Revision 2 removed the channel plates it was written for. Built offline as Picture / Plate the same day (T033a). Shaders and Input menu built the same day (T033b). Benched the same day, 12/12. Next: Matt's live look. The preliminary gates (`G-print-prelim`) did not hold `f_halftone`.
 
 ## B. Claude's work first
 
