@@ -30,7 +30,7 @@ float32-until-the-encode (ADR-4), in-shader coordinate clamping, neutral guards 
 
 This module is the fifth in the confirmed triage build order: smooth → glyph →
 sharpen → aniso_blur → **hatch** → mix. Earlier triads exist upstream
-(`.specify/f_tf_glyph/` etc.); hatch consumes raw-tensor inlet 0 through the canonical
+(`.specify/stable/f_tf_glyph/` etc.); hatch consumes raw-tensor inlet 0 through the canonical
 per-consumer decode idiom recorded there (ADR-2 below).
 
 ## Technical Context
@@ -171,7 +171,7 @@ single-codebox shape depends on it.
 canonical decode idiom in its plan.
 
 **Decision:** Hatch's E1 copies that idiom verbatim from
-`.specify/f_tf_glyph/plan.md`, heading **"ADR-2: The canonical decode idiom lives HERE,
+`.specify/stable/f_tf_glyph/plan.md`, heading **"ADR-2: The canonical decode idiom lives HERE,
 in this file"** (coordinated with GlyphTriad 2026-10-17), and cites it rather than
 re-deriving: sample tensormap **outlet 0** (raw tensor — lossless; the packed outlet
 1's clamped B and angle-doubled R/G make it wrong for a geometry-laying-out consumer,

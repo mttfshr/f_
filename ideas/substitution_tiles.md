@@ -53,7 +53,7 @@ color. Cost and whether gen's limits allow a four-symbol table are not checked.
 
 ## From the spec (2026-12-16)
 
-Spec: `.specify/f_substitution/spec.md` (draft). An offline NumPy count by a subagent, one rule at
+Spec: `.specify/stable/f_substitution/spec.md` (draft). An offline NumPy count by a subagent, one rule at
 every level, narrows two statements above:
 
 - "A picture from almost any rule" is only partly true: 450 distinct pictures over both start symbols,

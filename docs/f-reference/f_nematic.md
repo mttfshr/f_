@@ -3,7 +3,7 @@
 **Type:** Generator (no texture inlet, three outlets: two tensors and a look) — **temporal / has memory**
 **Status:** Built through Phase 3 and benched (stages, whole chain and module, GPU against the NumPy mirror); Matt has looked live at the stroke direction (`f_tf_hatch` follows the director) and that the pattern keeps moving (2026-11-27), and, with the Kinem source, at `f_tf_glyph` (glyphs aligned, round cores), `f_tf_aniso_blur` at strength 1 (blurs along the director) and the packed outlet into `f_vf_split` and `f_tf_axisflow` ("fine") (2026-12-06, no further settings recorded). Dial ranges, the panel layout and the name are still open. Outlets here count from 0 (converted 2026-12-06). The cost target is set (5 ms at 1080p, Matt 2026-11-27; see Cost). README Unverified mark cleared 2026-12-06 (Matt).
 
-_Reference written 2026-11-27 (Claude, offline) from `src/f_nematic/` (definition and codeboxes), `.specify/f_nematic/{spec,plan,tasks}.md`, the mirror tests in `tests/modules/nematic/` and the bench logs named below. Where this doc and the shipped module differ, the shipped module wins. "Observed" means a number from a NumPy run or a bench log; "inferred" means worked out and not run; nothing about a real consumer chain beyond the two live remarks above has been looked at._
+_Reference written 2026-11-27 (Claude, offline) from `src/f_nematic/` (definition and codeboxes), `.specify/stable/f_nematic/{spec,plan,tasks}.md`, the mirror tests in `tests/modules/nematic/` and the bench logs named below. Where this doc and the shipped module differ, the shipped module wins. "Observed" means a number from a NumPy run or a bench log; "inferred" means worked out and not run; nothing about a real consumer chain beyond the two live remarks above has been looked at._
 
 ---
 
@@ -122,7 +122,7 @@ Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 by
 
 ## Notes
 
-- **What was observed and where.** NumPy (float64, the spike, `ideas/f_nematic.md` "Spike result", and Phase 0 in `.specify/f_nematic/tasks.md`): defect counts of the two signs equal at every record; level B settles to 0 defects; the passive control (`zeta` 0) decays; +1/2 defects move about twice as fast as -1/2; a long run at the shipped step stays alive (128 squared, T = 600, three seeds, float32: late mean 59 to 60 defects at dt 0.2, 68 to 69 at dt 0.35, 51 to 54 at dt 0.05, so the count is not step-converged: it drifts up about 12 to 15 percent at 0.2). GPU (bench): every stage against the mirror at 1e-7 to 1e-6, twelve whole frames at 6.4e-6, the module reaches order and keeps changing, bypass exact (`tests/logs/20261127-155009-bench.log`, `20261127-155355-bench.log`, `20261127-155350-bench.log`).
+- **What was observed and where.** NumPy (float64, the spike, `ideas/f_nematic.md` "Spike result", and Phase 0 in `.specify/stable/f_nematic/tasks.md`): defect counts of the two signs equal at every record; level B settles to 0 defects; the passive control (`zeta` 0) decays; +1/2 defects move about twice as fast as -1/2; a long run at the shipped step stays alive (128 squared, T = 600, three seeds, float32: late mean 59 to 60 defects at dt 0.2, 68 to 69 at dt 0.35, 51 to 54 at dt 0.05, so the count is not step-converged: it drifts up about 12 to 15 percent at 0.2). GPU (bench): every stage against the mirror at 1e-7 to 1e-6, twelve whole frames at 6.4e-6, the module reaches order and keeps changing, bypass exact (`tests/logs/20261127-155009-bench.log`, `20261127-155355-bench.log`, `20261127-155350-bench.log`).
 - **Kinem mode saves no cost.** The solver stages run in both modes (as f_ks and f_vf_fluid run under bypass); only the picture differs. Its field is analytic, not periodic across the frame edge.
 - **Cores.** At a defect the order S goes to zero and the tensor is isotropic (coherence 0), not absent: the trace stays 1, so a trace-gated consumer such as `f_tf_glyph` still draws a (round) glyph there. The look of the cores is Matt's call (spec N14).
 - **Bypass** does not use the native pix `@bypass`; the three neutrals are in the Outlets table. The raw neutral is the zero tensor `(0, 0.5, 0, 1)`, not black.
@@ -155,7 +155,7 @@ The model is an overdamped active nematic in two dimensions: a Q-tensor relaxing
 
 ## Source Files
 
-`src/f_nematic/definition.py`, `src/f_nematic/gen_dft.py`, `src/f_nematic/codebox_{seed,pass,flow,rhs,upd,nl,enc}.gen`, `src/f_nematic/codebox_dft_{fx,fy,iy,ix}.gen` (generated), `package/patchers/f_nematic.maxpat`, `.specify/f_nematic/{spec,plan,tasks}.md`, `ideas/f_nematic.md`, `ideas/f_nematic_spike.py`.
+`src/f_nematic/definition.py`, `src/f_nematic/gen_dft.py`, `src/f_nematic/codebox_{seed,pass,flow,rhs,upd,nl,enc}.gen`, `src/f_nematic/codebox_dft_{fx,fy,iy,ix}.gen` (generated), `package/patchers/f_nematic.maxpat`, `.specify/stable/f_nematic/{spec,plan,tasks}.md`, `ideas/f_nematic.md`, `ideas/f_nematic_spike.py`.
 
 ## Provenance
 

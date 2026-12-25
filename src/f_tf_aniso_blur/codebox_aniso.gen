@@ -79,7 +79,7 @@ taps = 8;                    // compile-time station count per side;
 bp = sample(in2, clamp(norm, vec(0.5/width, 0.5/height),
                        vec(1.0 - 0.5/width, 1.0 - 0.5/height)));
 
-// --- ADR-2 decode idiom (copied from .specify/f_tf_glyph/plan.md ADR-2,
+// --- ADR-2 decode idiom (copied from .specify/stable/f_tf_glyph/plan.md ADR-2,
 //     cite-not-rederive; delivered-units form as the built glyph codebox
 //     carries it) ----------------------------------------------------------
 t_r = nearest(in1, norm).r;                 // inline access only

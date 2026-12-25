@@ -1,7 +1,7 @@
 # Spec: f_tf_sharpen
 
 _Created: 2026-10-17_
-_Status: Draft_
+_Status: Built, in stable since 2026-12-25; see `tasks.md` and the reference doc_
 
 _Promoted from `ideas/f_tf_build_brief.md` §4 ("f_tf_sharpen — the single most leveraged
 performer gesture in the whole family") and `ideas/f_tf_triage.md` (verdict: build, after
@@ -76,7 +76,7 @@ Pass-through of format (raw → raw); consumers downstream need no special handl
 sharpen is inserted or removed mid-chain at gap 1.
 
 **Decode idiom: canonical copy, not this file's.** The family's canonical per-consumer
-decode idiom lives in `.specify/f_tf_glyph/plan.md` ADR-2 (recorded 2026-10-17; cited by
+decode idiom lives in `.specify/stable/f_tf_glyph/plan.md` ADR-2 (recorded 2026-10-17; cited by
 every consumer plan after glyph). This module copies it when Phase 1 writes the codebox —
 note glyph's idiom does the whole job **without atan2** (closed-form eigen on the raw
 components; the axis rides through unchanged), which makes sharpen's axis-invariance
@@ -101,7 +101,7 @@ sharpen_pix out0 -> outlet 0
 
 Per-pixel: decode out0 channels → Jxx/Jxy/Jyy → λ1/λ2 closed-form → scale gap with floor
 gate → re-encode R/G/B. The decode block is copied verbatim from
-`.specify/f_tf_glyph/plan.md` ADR-2 (see above).
+`.specify/stable/f_tf_glyph/plan.md` ADR-2 (see above).
 
 ## Acceptance Criteria
 

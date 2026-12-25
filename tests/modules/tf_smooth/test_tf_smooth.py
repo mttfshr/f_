@@ -1,6 +1,6 @@
 """
 test_tf_smooth.py -- tier-1 NumPy mirror of the planned f_tf_smooth temporal
-tensor smoother (.specify/f_tf_smooth/{spec,plan,tasks}.md, Phase 0 T002-T010).
+tensor smoother (.specify/stable/f_tf_smooth/{spec,plan,tasks}.md, Phase 0 T002-T010).
 
 The module is a per-channel one-pole recurrence over the f_tensor raw encoding
 (outlet 0, f_tensor_type.md):

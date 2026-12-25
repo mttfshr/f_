@@ -1,6 +1,6 @@
 """
 test_tf_sharpen.py -- tier-1 NumPy mirror of f_tf_sharpen
-(.specify/f_tf_sharpen/{spec,plan,tasks}.md, Phase 0 T002-T009).
+(.specify/stable/f_tf_sharpen/{spec,plan,tasks}.md, Phase 0 T002-T009).
 
 Operator: decode the incoming tensor (f_tensor_type.md outlet 0 encoding),
 scale the eigengap by gamma while holding trace fixed, re-encode:

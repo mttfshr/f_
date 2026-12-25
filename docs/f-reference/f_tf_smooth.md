@@ -1,7 +1,7 @@
 # f_tf_smooth
 
 **Type:** Processor (f_tensor in → f_tensor out)
-**Status:** Draft — codebox tier-2 bench and tier-3 live judgment pending
+**Status:** In stable since 2026-12-25; defaults accepted by Matt (chat, that day; no itemized live look). Bench 6/6, 2026-10-17.
 
 ---
 
@@ -67,7 +67,7 @@ float32 and are never exposed as outlets.
 
 | Param | Range | Default | Description |
 |---|---|---|---|
-| `release` | 0–1 | 0.5 (provisional) | Feedback coefficient. 0 = passthrough (neutral, no residue from frame 1). Higher = longer memory: 0.3 light, 0.5 default, 0.9 heavy inertia. Ride it from 0 (reactive) to 0.9+ (frozen-ish). |
+| `release` | 0–1 | 0.5 | Feedback coefficient. 0 = passthrough (neutral, no residue from frame 1). Higher = longer memory: 0.3 light, 0.5 default, 0.9 heavy inertia. Ride it from 0 (reactive) to 0.9+ (frozen-ish). |
 | `bypass` | 0/1 | 0 | **Exact passthrough of the inlet tensor** — feedback ignored, NOT a freeze of the last smoothed frame. On an unconnected inlet the field decays naturally toward all-zeros (vs_black), not toward the (0, 0.5, 0, 1) neutral, and settles there instead of holding stale data. |
 
 **Prefix:** `smooth` - **Object name:** `smooth_pix` (state) / render - **Type:** `@type float32`
@@ -75,9 +75,7 @@ float32 and are never exposed as outlets.
 `release` semantics: the tensor arriving each frame is trusted at face value
 and only history is softened (release-only; there is no attack curve — attack
 shaping would dull real structure and is the v2 door per spec Out of Scope).
-Default 0.5 and the top of the range are **PROVISIONAL**: the OQ1 gate is
-open pending tier-3 judgment on live noise (same discipline as tensormap's
-strength calibration; the shipped default is the spec's provisional value).
+Default 0.5 and the range to 1 are accepted (Matt, 2026-12-25).
 
 **Decay behavior** (the number to reason with, verified in the mirror): a
 one-frame step from tensor A to constant B gives `out(k) = B + (A−B)·release^k`
@@ -141,10 +139,17 @@ stability, per channel, everywhere in the frame.
   open; run pending Matt). Frame-boundary round-trip of unbounded values
   (Jxx = 4.0 in → A·release out the next frame, no re-clamp), 5-frame
   recurrence vs mirror, release-0 GPU-exact passthrough, bypass, cost.
-- Spec, plan, tasks: `.specify/f_tf_smooth/`. Codeboxes:
+- Spec, plan, tasks: `.specify/stable/f_tf_smooth/`. Codeboxes:
   `src/f_tf_smooth/codebox_state.gen`, `codebox_render.gen`.
 
 ---
+
+## Provenance
+
+- **Used:** The one-pole recursion is standard. `jit.fx.tp.filter` (Cycling '74), source read: the stock version of the same recurrence; no code taken.
+- **License and notices:** none needed that we know of; methods and precedents, cited.
+- **Ours:** The tensor-space framing and the two-stage feedback, wired as in this library's `f_vf_advect`.
+- **How known:** recorded at the time (`.specify/stable/f_tf_smooth/spec.md`, Sources).
 
 ## References
 

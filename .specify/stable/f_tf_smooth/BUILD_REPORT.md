@@ -26,7 +26,7 @@
 ## Acceptance criteria (per parent's six)
 
 1. **test_tf_<module>.py exists, mirrors tasks Phase 0, passes locally, ≥1 mutation check** — YES: 12/12, three mutation checks (all caught) + clamp-specific unbounded check.
-2. **Codebox .gen files exist per plan Files layout, matching spec signal flow, gated choices visible in comments** — YES: src/f_tf_smooth/{codebox_state,codebox_render}.gen; "GATE PROVISIONAL-OPEN: release default 0.5 (spec OQ1) / tier-3 pending" comment in codebox_state.gen. DEVIATION: files live in `src/f_tf_smooth/` not `.specify/f_tf_smooth/` (built-module layout, tensormap precedent; recorded as plan ADR-6 and in REGISTRATION_NOTES.md).
+2. **Codebox .gen files exist per plan Files layout, matching spec signal flow, gated choices visible in comments** — YES: src/f_tf_smooth/{codebox_state,codebox_render}.gen; "GATE PROVISIONAL-OPEN: release default 0.5 (spec OQ1) / tier-3 pending" comment in codebox_state.gen. DEVIATION: files live in `src/f_tf_smooth/` not `.specify/stable/f_tf_smooth/` (built-module layout, tensormap precedent; recorded as plan ADR-6 and in REGISTRATION_NOTES.md).
 3. **definition.py + built .maxpat** — NOW DONE (Phase 3 addendum below): `src/f_tf_smooth/definition.py` written; `python3 build/build_patcher.py src/f_tf_smooth/definition.py` → `package/patchers/f_tf_smooth.maxpat`, JSON-validated VALID.
 4. **docs/f-reference/f_tf_smooth.md as Draft with pending-mark** — YES, mirrors the tensormap reference structure (what it does, params, signal chain, typical use, caveats incl. NaN-persistence and bypass-not-freeze).
 5. **tasks.md updated, tensormap style, gates unchecked** — YES (Phase 0 all checked with inline results; T012/T013 unchecked with PENDING bench notes; T016 gate etc. untouched).

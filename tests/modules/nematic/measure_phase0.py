@@ -1,4 +1,4 @@
-"""measure_phase0.py -- offline NumPy measurements for .specify/f_nematic/tasks.md T023, T025, T026, T027
+"""measure_phase0.py -- offline NumPy measurements for .specify/stable/f_nematic/tasks.md T023, T025, T026, T027
 (and the gamma sweep of N5). A measurement script, NOT a test: its name does not start with test_, so
 tests/run.sh does not pick it up. Results are printed and saved to scratch/experiments/nematic_phase0/
 (gitignored); the numbers that matter are copied into tasks.md by hand.

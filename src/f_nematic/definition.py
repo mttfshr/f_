@@ -2,7 +2,7 @@
 f_nematic -- definition.py
 
 An emergent oriented-texture generator whose outlets are f_ tensors: an active nematic (level C: Q-tensor with an overdamped Stokes
-flow, spec .specify/f_nematic/spec.md, Decisions N1 to N22 accepted by Matt 2026-11-27) on a 128 x 128 float32 periodic solver,
+flow, spec .specify/stable/f_nematic/spec.md, Decisions N1 to N22 accepted by Matt 2026-11-27) on a 128 x 128 float32 periodic solver,
 plus level A (an analytic kinematic defect field) as a `source` mode. Nothing needs to drive it. No texture inlet.
 Plan ADR-3 (stage chain) and ADR-4 (step cap); idea note and spike: ideas/f_nematic.md, ideas/f_nematic_spike.py.
 

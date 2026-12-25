@@ -29,7 +29,7 @@ glob — `benchdeps.input_files("bench_tf_smooth")` resolves):
 
 NOT added to `tests/bench.sh` DEFAULT (T014: not a regression gate until Matt
 says so). NOTE: an earlier draft of this session edited benchdeps.py directly;
-that edit has been reverted — the file at `.specify/f_tf_glyph/`'s sibling
+that edit has been reverted — the file at `.specify/stable/f_tf_glyph/`'s sibling
 bench entries must not silently absorb this module's line; the parent applies
 it. (`tests/modules/tf_glyph/bench_tf_glyph.py` and `tests/modules/tf_sharpen/bench_tf_sharpen.py` were transient
 strays from sibling sessions and were removed; they must be re-created by
@@ -91,8 +91,8 @@ primary); drift check: zero problems for f_tf_smooth.
 
 ## Build-path finding (contradicts triad docs; recorded for the parent)
 
-Triad docs (.specify/f_tf_smooth/plan.md "Files", tasks.md Expected Output
-Layout) put the codeboxes and definition.py in `.specify/f_tf_smooth/`. The
+Triad docs (.specify/stable/f_tf_smooth/plan.md "Files", tasks.md Expected Output
+Layout) put the codeboxes and definition.py in `.specify/stable/f_tf_smooth/`. The
 built-module layout (tensormap and axisflow shipped codeboxes) is `src/<name>/`
 — both read each other's `codebox_*.gen` from `src/f_tf_tensormap/`. This
 module's codeboxes were written to `src/f_tf_smooth/` accordingly, which also

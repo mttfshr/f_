@@ -1,6 +1,6 @@
 # f_tf_smooth patcher definition
 # Input to build/build_patcher.py
-# Spec: .specify/f_tf_smooth/{spec,plan,tasks}.md   Created: 2026-10-17
+# Spec: .specify/stable/f_tf_smooth/{spec,plan,tasks}.md   Created: 2026-10-17
 #
 # ARCHITECTURE (plan ADR-2): two-domain pix_chain, the f_vf_advect precedent.
 #

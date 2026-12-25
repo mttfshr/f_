@@ -4,7 +4,7 @@
 **Status:** Built 2026-12-16. Codebox benched (6/6, GPU equals the offline mirror; 1.37 ms at 1080p, worst case
 tested). Look passed, live by Matt the same day. Preset recall not checked; module contract bench not run.
 
-_Written 2026-12-16 from `src/f_substitution/` and `.specify/f_substitution/`._
+_Written 2026-12-16 from `src/f_substitution/` and `.specify/stable/f_substitution/`._
 
 ## What it does
 

@@ -36,7 +36,7 @@ gates = ["G-cross-synth"]
 
 [tags.tensor]
 names = ["f_tf_*", "f_tensorfield", "f_tf_backlog", "f_tf_research", "shared_tensor_vecfield_operators"]
-gates = ["G-tensor-t3", "P-tensor-vecfield-ops"]
+gates = ["P-tensor-vecfield-ops"]
 
 [tags.vecfield]
 names = ["f_vf_*", "f_vecfield", "vector_field_math_concepts", "vecfield_aware_uv_warps", "vorticity_confinement"]

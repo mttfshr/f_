@@ -1,7 +1,7 @@
 # Tasks: f_tf_smooth
 
-**Spec**: `.specify/f_tf_smooth/spec.md`
-**Plan**: `.specify/f_tf_smooth/plan.md`
+**Spec**: `.specify/stable/f_tf_smooth/spec.md`
+**Plan**: `.specify/stable/f_tf_smooth/plan.md`
 **Brief**: `ideas/f_tf_build_brief.md` §4 (promoted candidate), §5 (chain A first stage)
 **Build order**: Sequential by phase. Phases 0 and 1 are BLOCKING.
 **Commits**: After each phase checkpoint.
@@ -13,7 +13,7 @@ never rerun the bench to re-verify your own change; **ask before any bench run**
 ## Expected Output Layout
 
 ```
-.specify/f_tf_smooth/
+.specify/stable/f_tf_smooth/
   spec.md  plan.md  tasks.md      — this triad
   codebox_state.gen               — Phase 1
   codebox_render.gen              — Phase 1 (may fold into state; decide at T008)
@@ -74,7 +74,7 @@ docs/f-reference/f_tf_smooth.md  — Phase 5
 - [x] T014 Register `tests/modules/tf_smooth/bench_tf_smooth.py` in `tests/lib/benchdeps.DATA` (template:
   `tests/templates/bench_module_template.py`); not in `bench.sh` DEFAULT until Matt calls
   it a regression gate. done — registration line required is
-  `"bench_tf_smooth": _MACHINERY + ["src/f_tf_smooth/codebox_*.gen"],` in tests/lib/benchdeps.py DATA (parent owns shared files; recorded in .specify/f_tf_smooth/REGISTRATION_NOTES.md); bench file written from tests/templates/bench_module_template.py, not in bench.sh DEFAULT.
+  `"bench_tf_smooth": _MACHINERY + ["src/f_tf_smooth/codebox_*.gen"],` in tests/lib/benchdeps.py DATA (parent owns shared files; recorded in .specify/stable/f_tf_smooth/REGISTRATION_NOTES.md); bench file written from tests/templates/bench_module_template.py, not in bench.sh DEFAULT.
 
 **Checkpoint:** feedback proven on the GPU, including unbounded values. → Proceed to
 Phase 2.
@@ -87,7 +87,7 @@ Phase 2.
 
 - [ ] T015 Build `~/Vsynth/patterns/tf_smooth_scratch.maxpat`: tensormap → smooth → decode
   preview (the glyph's Phase 0 decode preview can be reused, or scratch's own).
-- [ ] T016 **DECISION GATE: `release` default and ceiling.** Live noise in; check 0
+- [x] T016 (closed 2026-12-25, Matt: defaults are fine: `release` 0.5, 0 to 1) **DECISION GATE: `release` default and ceiling.** Live noise in; check 0
   (instant), 0.3/0.5/0.7/0.9/0.99. Record Matt's pick; update spec Parameters. Same
   discipline as tensormap T027.
 - [ ] T017 Confirm the anti-flicker claim on real video-ish content: a jittery edge's
@@ -154,3 +154,7 @@ Phase 2.
 - Cost should be negligible (one feedback tap; no loops); measure once at T013 and record,
   per tensormap T016 discipline — but do not optimize without evidence.
 - No Anthropic API anywhere in this task list.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. The module keeps its shipped behavior. T017 (anti-flicker on real video) has no recorded look. Other unticked boxes are build steps the shipped module replaced, or wiring checks never itemized.

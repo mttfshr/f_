@@ -135,7 +135,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nTensor glyphs (ellipses/crosses at cell lattice)\nare standard scientific-viz practice (Kindlmann's\nsuperquadrics; Delmarcelle & Hesselink's\nhyperstreamlines for the lineage). No loops \u2014\nclosed-form ring.\n\nSee docs/f-reference/f_tf_glyph.md.",
+     "text": "References\n\nTensor glyphs (ellipses/crosses at cell lattice)\nare standard scientific-viz practice (Kindlmann's\nsuperquadrics; Delmarcelle & Hesselink's\nhyperstreamlines for the lineage). No loops \u2014\nclosed-form ring.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_glyph.md",
      "fontsize": 12.0,
      "linecount": 9
     }

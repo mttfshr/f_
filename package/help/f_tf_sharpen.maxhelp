@@ -135,7 +135,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nEigenvalue-gap scaling at fixed trace: standard\nlinear algebra; no external source. Frangi's\nnorm weighting of weak structure is the\nprecedent for the eps gate.\n\nSee docs/f-reference/f_tf_sharpen.md.",
+     "text": "References\n\nEigenvalue-gap scaling at fixed trace: standard\nlinear algebra; no external source. Frangi's\nnorm weighting of weak structure is the\nprecedent for the eps gate.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_sharpen.md",
      "fontsize": 12.0,
      "linecount": 8
     }

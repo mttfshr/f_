@@ -58,7 +58,7 @@ to FR-017, Q12 to Q16). Plan and tasks for them wait on the answers._
 
 ## Phase 2: center pile (story 4)
 
-- [ ] T008 `drop` Center: mirror case, codebox, menu, bench; Matt watches it grow.
+- [x] T008 (closed 2026-12-25, Matt: defaults are fine; no separate look at Center recorded) `drop` Center: mirror case, codebox, menu, bench; Matt watches it grow.
       _Mirror, codebox, menu and bench done with Phases 0 and 1; Matt's look owed._
 
 ## Version 2 (spec stories 5 to 8; before Phase 3)
@@ -134,3 +134,7 @@ to FR-017, Q12 to Q16). Plan and tasks for them wait on the answers._
       _Claude, offline, 2026-12-17, on Matt's go: output line (helpfile and doc), the two stale spec lines and the
       cost limit fixed. These edits were not re-reviewed._
       _Matt, live, 2026-12-17, on the helpfile: "Looks right" (not itemized)._
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. No open task.

@@ -1,5 +1,5 @@
 """
-f_substitution -- definition.py   (spec, plan, tasks: .specify/f_substitution/)
+f_substitution -- definition.py   (spec, plan, tasks: .specify/stable/f_substitution/)
 
 A generator that draws substitution tiles: two symbols, each expanding into a 2 x 2 block of symbols
 at every level. The whole table is one byte, the rule. Levels can use different rules (rule + level x

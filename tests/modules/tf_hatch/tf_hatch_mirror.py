@@ -94,7 +94,7 @@ def presence(enc_trace, floor=0.0):
 
 
 def decode(t):
-    """Canonical decode idiom (.specify/f_tf_glyph/plan.md ADR-2; f_tensor_type.md
+    """Canonical decode idiom (.specify/stable/f_tf_glyph/plan.md ADR-2; f_tensor_type.md
     outlet 0), WITHOUT the tensormap's gain divided back out (2026-10-29, the Strength dial
     was removed: axis and coherence are ratios, presence reads the encoded trace, so the
     divide changed nothing but the zero guard). t = RGBA planes (4, ...). Returns

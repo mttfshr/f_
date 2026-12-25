@@ -135,7 +135,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nCoherence-enhancing anisotropic diffusion:\nWeickert (1998); the GPU-friendly form here\nis a station-lattice kernel, not a PDE solve.\ncf.directional's 3-tap is the shipped\nancestor shape.\n\nSee docs/f-reference/f_tf_aniso_blur.md.",
+     "text": "References\n\nCoherence-enhancing anisotropic diffusion:\nWeickert (1998); the GPU-friendly form here\nis a station-lattice kernel, not a PDE solve.\ncf.directional's 3-tap is the shipped\nancestor shape.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_aniso_blur.md",
      "fontsize": 12.0,
      "linecount": 9
     }

@@ -226,7 +226,7 @@ motion-driven stimulus, audio, and any single-picture adaptation family (`ideas/
 
 - Idea note: `ideas/rivalry.md`, `ideas/gap_area_module_ideas.md`, `ideas/axis_placements.md`,
   `ideas/f_adapt.md` (read 2026-12-17). Took: idea. License: n/a (own notes).
-- `.specify/stable/f_ca/spec.md` and `.specify/f_sandpile/spec.md` (this repo): structure, the clock, hash
+- `.specify/stable/f_ca/spec.md` and `.specify/stable/f_sandpile/spec.md` (this repo): structure, the clock, hash
   and inlet conventions. Took: pattern.
 - `docs/f-reference/module-inventory.md`, `docs/max-reference/jit_fx_vs_ideas.md`: overlap check.
 - **Model memory, not checked:** binocular rivalry and dominance waves, Levelt's propositions (stronger

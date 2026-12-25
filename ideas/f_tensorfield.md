@@ -2,12 +2,13 @@
 theme: vector-field
 status: building
 checked: 2026-12-24
-summary: Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
+summary: Tensor family hub. The f_tf_ modules are built, benched and in stable; some design questions stay open here.
 axes: derived, signal-analyze, field
-needs: G-tensor-t3
 ---
 
 # f_tensorfield — tensor field family hub
+
+_2026-12-25: gate `G-tensor-t3` closed (Matt: "the defaults are fine"). Smooth, sharpen, glyph and aniso blur keep their shipped defaults, names and forms and are in `.specify/stable/`. The per-module "open" notes below are older; Q16 is still open._
 
 _Created 2026-10-10; rewritten 2026-10-17 as the active working doc. Sibling to `f_vecfield.md`
 and plays the same role: the family's hub, not a build plan for any one module._
@@ -74,7 +75,7 @@ Resolved; each is recorded where it is implemented. Change one only by an explic
   (2026-10-17): build smooth, glyph, sharpen, aniso_blur, hatch (done); mix waits for chain B;
   glow merges into Q12; glint, jacobian, motion, hessian, authored deferred (backlog).
 - **Per-consumer in-pixel decode; no `f_tf_decode` module** (2026-10-17). The canonical idiom is
-  `.specify/f_tf_glyph/plan.md` ADR-2. The lambda/coherence block is copied verbatim; axis
+  `.specify/stable/f_tf_glyph/plan.md` ADR-2. The lambda/coherence block is copied verbatim; axis
   recovery varies: glyph and hatch use `atan2`, while sharpen and aniso_blur use half-angle
   identities and need none. Consumers read outlet 0 exactly; feeding outlet 1 is a wiring error.
 - **`atan2` is GPU-safe on decoded sampled input** (2026-10-12): max error 5.6e-7 rad, wraps

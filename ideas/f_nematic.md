@@ -8,8 +8,8 @@ axes: emergent, matter, field
 
 # f_nematic: an oriented-texture generator that outputs a tensor (working name)
 
-_Update 2026-12-15: level C (the flow solver) is built and benched and the module was looked at live (Matt, 2026-12-06; `gates.md` P-pattern-gen, `.specify/f_nematic/tasks.md` T063, T064); the History line below is as of 2026-11-28._
-_History: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
+_Update 2026-12-15: level C (the flow solver) is built and benched and the module was looked at live (Matt, 2026-12-06; `gates.md` P-pattern-gen, `.specify/stable/f_nematic/tasks.md` T063, T064); the History line below is as of 2026-11-28._
+_History: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/stable/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
 conversation with Matt about a new generator near `f_ks` that makes good demo input for
 other modules. Not specced, not prototyped, not tried in Max. Physics is **[memory]**
 (not looked up); how it would fit f_ is **[inferred]** from the docs read this session:
@@ -197,7 +197,7 @@ not a 32-bit texture). Packed outlet from the same tensor, decoded as the doc's 
 - **Q4 (cores):** at the observed 1.2 defects per 100 core areas, cores are a visible fraction of
   the picture (see `fig3_schlieren.png`: dark brushes meet at each core); Matt looked at `fig3` on 2026-11-27
   (offline image, not in Max) and said the cores look fine, so treat them as a feature for now. Decisions the
-  same day: level C goes to a spec. (The spec kit, `.specify/f_nematic/`, had already run a γ sweep; see the Update below.)
+  same day: level C goes to a spec. (The spec kit, `.specify/stable/f_nematic/`, had already run a γ sweep; see the Update below.)
 
 A schlieren look needs no extra state: crossed-polarizer intensity weighted by S² is
 `(q2 cos 2φp − q1 sin 2φp)²`, a polynomial of the two components (`fig3` is exactly that).
@@ -219,7 +219,7 @@ Dials an f_ module would want, in order of effect on what modules react to:
    makes the sign of ζ matter. Might be a mode rather than a dial.
 4. **Speed** (time per frame), capped by ζ as above.
 5. A reset/seed. **This spike did not sweep γ or η** (flow screening length). Update 2026-11-27: the
-   spec kit's Phase 0 ran a γ sweep (0.05 to 1, ζ = 2), results in `.specify/f_nematic/tasks.md`
+   spec kit's Phase 0 ran a γ sweep (0.05 to 1, ζ = 2), results in `.specify/stable/f_nematic/tasks.md`
    "Phase 0 findings" (per the spec session's report; not opened here, not verified). The η sweep
    was not run. Use that file, not this note, for γ.
 
@@ -247,7 +247,7 @@ Level A was not tested (it is analytic). The extensile/contractile naming was no
 
 Moved here 2026-12-13, as written; the header at the top is current.
 
-**Level A built as `f_nematic` (2026-11-27), benched, not closed** (`.specify/f_nematic/`; ⚠ Unverified; open: Matt's live look at outlet 1 in the tensor consumers; level C not built). Oriented-texture generator that outputs a tensor: a nematic
+**Level A built as `f_nematic` (2026-11-27), benched, not closed** (`.specify/stable/f_nematic/`; ⚠ Unverified; open: Matt's live look at outlet 1 in the tensor consumers; level C not built). Oriented-texture generator that outputs a tensor: a nematic
 liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
 active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
 producers are all derived or authored). Captured 2026-11-27.

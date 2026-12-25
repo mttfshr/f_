@@ -55,7 +55,7 @@ mode. Inlet 0 carries the tensor and all control messages combined.
 tensor, `docs/f-reference/f_tensor_type.md`) and decodes λ1/λ2 and the axis in-pixel,
 closed-form, every frame — the same three lines C74's own `jit.fx.cf.kuwahara` runs
 (`ideas/f_tf_jitfx_audit.md` §2.1). The canonical GenExpr decode idiom is recorded in
-`.specify/f_tf_glyph/plan.md` (glyph is the first stage-E consumer per the triage
+`.specify/stable/f_tf_glyph/plan.md` (glyph is the first stage-E consumer per the triage
 sequence); this module's plan **copies it verbatim** rather than re-deriving it.
 
 ---

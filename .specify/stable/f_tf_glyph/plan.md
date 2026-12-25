@@ -1,7 +1,7 @@
 # Implementation Plan: f_tf_glyph
 
 _Date: 2026-10-17_
-_Spec: .specify/f_tf_glyph/spec.md_
+_Spec: .specify/stable/f_tf_glyph/spec.md_
 _Triage: ideas/f_tf_triage.md (build order 2 of 6, confirmed 2026-10-17)_
 
 ---
@@ -53,7 +53,7 @@ plus the source tap).
 ## Files
 
 ```
-.specify/f_tf_glyph/
+.specify/stable/f_tf_glyph/
   spec.md             done
   plan.md             this file
   tasks.md            next to this file

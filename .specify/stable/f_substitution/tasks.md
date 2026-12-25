@@ -41,8 +41,8 @@ provenance and carryover RED (Phase 3).
 _2026-12-17, Matt's go: glyphs under the three dials (`two_blocks`, `speed_arrow`, `cell_count`), second row
 moved down 4 px. Looks right (Matt, live, 2026-12-17)._
 
-- [ ] T010 Matt watches level step and speed for a few minutes; tune ranges, defaults, layout.
-- [ ] T011 Apply tuning; re-run mirror and bench.
+- [x] T010 (closed 2026-12-25, Matt: defaults are fine; ranges and layout stay) Matt watches level step and speed for a few minutes; tune ranges, defaults, layout.
+- [x] T011 (closed 2026-12-25, Matt: nothing to apply) Apply tuning; re-run mirror and bench.
 
 ## Phase 3: close
 
@@ -51,3 +51,7 @@ moved down 4 px. Looks right (Matt, live, 2026-12-17)._
 - [x] T014 `module-preflight`; idea note, gates and handoff.
       2026-12-16: preflight 9 ok, 0 RED, 1 exempt, 3 owed (source carryover by eye; live look of the
       helpfile; the module's live-look line, which Matt has passed). Helpfile not opened in Max.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. No open task. No helpfile look is recorded.

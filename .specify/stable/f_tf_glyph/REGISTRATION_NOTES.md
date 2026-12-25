@@ -1,7 +1,7 @@
 # REGISTRATION_NOTES — f_tf_glyph
 
 One section per shared file. These are the exact lines the parent should apply
-when integrating glyph; this module owns nothing outside `.specify/f_tf_glyph/`,
+when integrating glyph; this module owns nothing outside `.specify/stable/f_tf_glyph/`,
 `tests/modules/tf_glyph/test_tf_glyph.py`, `tests/modules/tf_glyph/bench_tf_glyph.py`,
 `docs/f-reference/f_tf_glyph.md`.
 
@@ -15,7 +15,7 @@ parent's layout normalization 2026-10-17** (codebox + definition moved to
     "bench_tf_glyph": _MACHINERY + ["src/f_tf_glyph/codebox_*.gen"],
 ```
 
-(The module's codebox originally sat in `.specify/f_tf_glyph/` per this
+(The module's codebox originally sat in `.specify/stable/f_tf_glyph/` per this
 layout section; the parent normalized it to the shipped `src/<name>/`
 convention after the build — see the build-path note below.)
 
@@ -67,7 +67,7 @@ repo-wide convention check found **shipped definitions live in `src/f_<name>/`
 but the f_tf consumer modules' plan files point at `.specify/f_tf_<module>/`**.
 Tensormap and axisflow are built from `src/f_tf_tensormap/definition.py`.
 Per the build directive, this module's definition.py was written to
-`.specify/f_tf_glyph/definition.py` and built with:
+`.specify/stable/f_tf_glyph/definition.py` and built with:
 
 ```
 python3 build/build_patcher.py .specify/f_tf_glyph/definition.py

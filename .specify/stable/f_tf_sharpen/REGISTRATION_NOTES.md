@@ -23,7 +23,7 @@ Enforced by `tests/toolchain/test_benchdeps.py::test_every_real_bench_file_is_re
 ```
 
 **Path update (parent, 2026-10-17):** the codebox and definition were moved from
-`.specify/f_tf_sharpen/` to `src/f_tf_sharpen/` per the shipped-layout
+`.specify/stable/f_tf_sharpen/` to `src/f_tf_sharpen/` per the shipped-layout
 normalization (tensormap/axisflow precedent); the DATA glob and build command
 now point there (already applied in `tests/lib/benchdeps.py`).
 
@@ -57,7 +57,7 @@ state; the strings above are the content this module expects to appear.
 
 `spec.md` "What it does" math block line `λ2' = trace/2 − gap·(λ2 − trace/2)` was a
 sign slip (collapses λ1'==λ2' at γ≠1; breaks trace invariance — caught by mirror T003).
-Corrected text, already applied to `.specify/f_tf_sharpen/spec.md` by this module
+Corrected text, already applied to `.specify/stable/f_tf_sharpen/spec.md` by this module
 (own-triad file, in scope):
 
 ```
@@ -73,7 +73,7 @@ eigenvalues — caught by the tier-1 mirror's trace-invariance test, T003.)*
 ## Provisional flags carried in this module's files (no parent action needed)
 
 - **Name gate (spec OQ4) PROVISIONAL:** `f_tf_sharpen` stays; a future rename is one
-  find-replace over `.specify/f_tf_sharpen/{codebox_sharpen.gen,definition.py}`,
+  find-replace over `.specify/stable/f_tf_sharpen/{codebox_sharpen.gen,definition.py}`,
   `tests/{test,bench}_tf_sharpen.py`, `docs/f-reference/f_tf_sharpen.md`, plus the menu/
   inventory rows above. No directory rename is needed if done before live shipping.
 - **Dial mapping gate (spec OQ1) PROVISIONAL-OPEN:** one-sided linear 0–4, default 1.0
@@ -89,11 +89,11 @@ eigenvalues — caught by the tier-1 mirror's trace-invariance test, T003.)*
 
 ## Generated artifact paths (for the parent's drift/contract checks)
 
-- definition.py: `.specify/f_tf_sharpen/definition.py`
+- definition.py: `.specify/stable/f_tf_sharpen/definition.py`
 - built (this module ran it, from `/Users/matt/Github/f_/`):
   `python3 build/build_patcher.py .specify/f_tf_sharpen/definition.py`
   → `package/patchers/f_tf_sharpen.maxpat` (written; `json.load` VALID)
-- codebox: `.specify/f_tf_sharpen/codebox_sharpen.gen`
+- codebox: `.specify/stable/f_tf_sharpen/codebox_sharpen.gen`
 - tests: `tests/modules/tf_sharpen/test_tf_sharpen.py` (tier 1, green 15/15), `tests/modules/tf_sharpen/bench_tf_sharpen.py`
   (tier 2, written, never executed)
 - reference doc: `docs/f-reference/f_tf_sharpen.md` (Status: Draft)

@@ -1,7 +1,7 @@
 # Tasks: f_tf_glyph
 
-**Spec**: `.specify/f_tf_glyph/spec.md`
-**Plan**: `.specify/f_tf_glyph/plan.md`
+**Spec**: `.specify/stable/f_tf_glyph/spec.md`
+**Plan**: `.specify/stable/f_tf_glyph/plan.md`
 **Triage**: `ideas/f_tf_triage.md` (build order 2 of 6; decode decision and review outcome recorded there)
 **Brief**: `ideas/f_tf_build_brief.md` (§4 catalog entry, §5 ranked chains)
 **Build order**: Sequential by phase. Phases 0 and 1 are BLOCKING.
@@ -13,7 +13,7 @@
 ## Expected Output Layout
 
 ```
-.specify/f_tf_glyph/
+.specify/stable/f_tf_glyph/
   spec.md  plan.md  tasks.md      — done
   REGISTRATION_NOTES.md           — Phase 5 parent lines
 
@@ -70,7 +70,7 @@ clamp behavior re-confirmed for cell-center sampling; cost recorded.
 
 ⚠️ Do not begin Phase 2 until this checkpoint is confirmed. Ask before any bench run.
 
-- [x] TG011 *[written 2026-10-17]* Write `codebox_glyph.gen` — WRITTEN: `.specify/f_tf_glyph/codebox_glyph.gen`, 84 statements (far under the 450/250 ceilings); ADR-2 decode verbatim with citation + caveat; ADR-4 lattice (floor-divide); cell taps clamped to texel centers; ADR-6 gate with eps_trace floor; closed-form ellipse ring (no loops); ellipse-only v1 + no debug-tint recorded as v1 resolution with gates PROVISIONAL-OPEN in comments (ADR-8); all six defaults provisional per TG020; `Param glyph_scale` (scale() collision avoided).: ADR-2 decode + ADR-4 lattice + ADR-5 aspect/radius + ADR-6 gate + ADR-8 ellipse distance + source tint tap, per plan ADR-1 (single stage). Clamp cell-center sample coords to texel centers in-shader (tensomap ADR-5; the bench GPU wraps out-of-range reads). Final stage only — clamp/encode nothing upstream because there is no upstream. Params: `grid`, `scale`, `thickness`, `softness`, `gate`, `max_aspect`, `bypass`. Statement budget must land WELL under ~450 (`skills/jit-gen-codebox`); this design should be near-trivial to compile.
+- [x] TG011 *[written 2026-10-17]* Write `codebox_glyph.gen` — WRITTEN: `.specify/stable/f_tf_glyph/codebox_glyph.gen`, 84 statements (far under the 450/250 ceilings); ADR-2 decode verbatim with citation + caveat; ADR-4 lattice (floor-divide); cell taps clamped to texel centers; ADR-6 gate with eps_trace floor; closed-form ellipse ring (no loops); ellipse-only v1 + no debug-tint recorded as v1 resolution with gates PROVISIONAL-OPEN in comments (ADR-8); all six defaults provisional per TG020; `Param glyph_scale` (scale() collision avoided).: ADR-2 decode + ADR-4 lattice + ADR-5 aspect/radius + ADR-6 gate + ADR-8 ellipse distance + source tint tap, per plan ADR-1 (single stage). Clamp cell-center sample coords to texel centers in-shader (tensomap ADR-5; the bench GPU wraps out-of-range reads). Final stage only — clamp/encode nothing upstream because there is no upstream. Params: `grid`, `scale`, `thickness`, `softness`, `gate`, `max_aspect`, `bypass`. Statement budget must land WELL under ~450 (`skills/jit-gen-codebox`); this design should be near-trivial to compile.
 - [x] TG012 *[BENCHED 2026-10-17, COMPLETE after root-cause + fixes: 6/6 pass, re-confirmed in
   the final 5-file sweep. Three live GPU findings (full write-up in plan ADR-2 amendment,
   family-consumer-rule 6): (1) runtime atan2(0,0) = NaN on this GPU - constant-isotropic
@@ -89,7 +89,7 @@ clamp behavior re-confirmed for cell-center sampling; cost recorded.
   both UPPER BOUNDS (bench frame floor at chain 1; not GPU-bound — tensormap's T016
   convention). Real GPU cost is at or below these; the ADR-5 gain-free-radius gate has its
   resolving numbers.]* Cost measurement (`bc.measure`, `tests/toolchain/bench_perf.py` precedent): per-pass at 1080p and 4K. Expected trivially cheap (one tensor tap + one source tap + closed-form math); record the numbers anyway — the family's cost ledger gets one line per module.
-- [x] TG014 Assemble `tests/modules/tf_glyph/bench_tf_glyph.py` — written from the template pattern (mirrors bench_tf_tensormap.py); registration line for tests/lib/benchdeps.DATA recorded in .specify/f_tf_glyph/REGISTRATION_NOTES.md (shared file, parent-owned); NOT in bench.sh DEFAULT. NOT RUN. from `tests/templates/bench_module_template.py`; register in `tests/lib/benchdeps.DATA` (a test enforces this). Do **not** add to `bench.sh DEFAULT` until Matt says regression gate.
+- [x] TG014 Assemble `tests/modules/tf_glyph/bench_tf_glyph.py` — written from the template pattern (mirrors bench_tf_tensormap.py); registration line for tests/lib/benchdeps.DATA recorded in .specify/stable/f_tf_glyph/REGISTRATION_NOTES.md (shared file, parent-owned); NOT in bench.sh DEFAULT. NOT RUN. from `tests/templates/bench_module_template.py`; register in `tests/lib/benchdeps.DATA` (a test enforces this). Do **not** add to `bench.sh DEFAULT` until Matt says regression gate.
 
 **Checkpoint:** Codebox compiles comfortably under budget, matches its mirror on the GPU, borders exact, cost recorded. → Proceed to Phase 2.
 
@@ -105,7 +105,7 @@ provisional default.
 - [ ] TG017 **DECISION GATE (spec OQ3): gain-free vs absolute-λ radius.** On live content, confirm the gain-free path reads right when tensormap `strength` is swept — glyphs must NOT change. If size-meaning proves important, record the absolute-λ fallback design here; do not silently change ADR-5.
 - [ ] TG018 **DECISION GATE (spec OQ2): debug-view modes.** Decide whether axis-only tint / coherence tint are shipping modes, scratch-only previews, or nothing. The debug ROLE (family sidecar) is settled; the modes are optional.
 - [ ] TG019 **(spec OQ4)** Decide inlet-1 tint behavior (luma vs color vs brightness-only) and the unconnected-source neutral; confirm geometry never depends on the source inlet.
-- [ ] TG020 **DECISION GATE: lock all defaults.** `grid` (2-256, provisional 24), `scale` (0.8), `thickness` (0.15), `softness` (0.1), `gate` (0.05), `max_aspect` (8) — judge on bfg Perlin/Voronoi/fbm, update spec.md Parameters with confirmed values, close OQ3/OQ4 with reasoning where they intersect.
+- [x] TG020 (closed 2026-12-25, Matt: defaults are fine) **DECISION GATE: lock all defaults.** `grid` (2-256, provisional 24), `scale` (0.8), `thickness` (0.15), `softness` (0.1), `gate` (0.05), `max_aspect` (8) — judge on bfg Perlin/Voronoi/fbm, update spec.md Parameters with confirmed values, close OQ3/OQ4 with reasoning where they intersect.
 - [ ] TG021 Debug-sidecar check: with the smooth/sharpen scratch builds available (sibling triads), confirm the glyph field stays legible as a tap behind them — the validation the triage promised. If siblings aren't ready, mark deferred, not failed; the claim waits for the sibling phases.
 
 **Checkpoint:** Variant/tint/debug-mode questions decided or explicitly deferred
@@ -120,7 +120,7 @@ replaced. → Proceed to Phase 3.
 
 - [x] TG022 **Read, don't assume:** f_tf_tensormap + f_vf_optical_flow + f_lens definition.py read BEFORE writing (2026-10-17). Structural difference recorded: single-stage single-pix module with `driving_inlet` (tensor rides outer inlet 0 with control; source tint on outer inlet 1 via mod_inlets[1]) vs tensormap's four-stage fan; params go straight to the pix (no pix_target fan needed); bypass_mode "param" -> prepend param bypass_gate -> the pix. `src/f_tf_tensormap/definition.py` for the family's param/routing/bypass conventions (tensormap T028/T031 precedents: fan-out, `bypass_mode "param"`, neutral handling) and how the two-texture inlet routing (tensor + source) is expressed. Record the one structural difference: two texture branches into one stage (tensormap fans one texture across four stages).
 - [x] TG023 **DECISION GATE: inlet order + `signal_type` tags.** DECIDED per plan ADR-7 (in0 = tensor, in1 = source); header `signal_type` "tensor in" — color is keyed on the first word in build/build_patcher.py, so the amber `tensor` color from tensormap T030 applies verbatim; nothing new invented. Built and verified in the generated JSON. Plan ADR-7 fixes in0 = tensor / in1 = source. Confirm the header `signal_type`/outlet hint wording so the tensor-input requirement is visible at connection time (tensormap T030 added the amber `tensor` color — reuse it on THIS module's inlet hint, don't invent a new one). Blocks definition.py only.
-- [x] TG024 Write `.specify/f_tf_glyph/definition.py` (build-path note: written in the module folder per the build directive, matching the Expected Output Layout, NOT src/ — moved if Matt disagrees; REGISTRATION_NOTES.md records the exact relocation command). Single-pix, driving_inlet True, mod_inlets[1] = tint source, all six Phase-0-locked-provisional param values with PROVISIONAL (TG020) hints, bypass = param (bypass_gate passthrough). Param named `glyph_scale` on the wire to avoid the codebox scale() collision (rename per skills/jit-gen-codebox: UI label stays "Scale"). single-stage pix, `driving_inlet` on tensor + source branch, params per the Phase-2-locked values (with tensormap's `exponent` convention where a log dial helped — none expected here), `Param bypass` neutral.
+- [x] TG024 Write `.specify/stable/f_tf_glyph/definition.py` (build-path note: written in the module folder per the build directive, matching the Expected Output Layout, NOT src/ — moved if Matt disagrees; REGISTRATION_NOTES.md records the exact relocation command). Single-pix, driving_inlet True, mod_inlets[1] = tint source, all six Phase-0-locked-provisional param values with PROVISIONAL (TG020) hints, bypass = param (bypass_gate passthrough). Param named `glyph_scale` on the wire to avoid the codebox scale() collision (rename per skills/jit-gen-codebox: UI label stays "Scale"). single-stage pix, `driving_inlet` on tensor + source branch, params per the Phase-2-locked values (with tensormap's `exponent` convention where a log dial helped — none expected here), `Param bypass` neutral.
 - [x] TG025 Run `python3 build/build_patcher.py .specify/f_tf_glyph/definition.py` -> `Written: package/patchers/f_tf_glyph.maxpat` -> `json.load` VALID. Verified in the built JSON: 1 pix (glyph_pix) with 2 gen inlets (in 1, in 2), route tokens `grid glyph_scale thickness softness gate max_aspect`, 6 prepend-param wires + bypass_gate prepend, both vs_inState texture inlets wired (routepass -> pix in0; mod inlet 1 -> pix in1).
 - [x] TG026 Register in the modules menu [APPLIED by the parent 2026-10-17 — see HANDOFF; exact line in REGISTRATION_NOTES.md]: src/f_modules/menu.py -> build/generate_menu.py; README row (⚠ Unverified). (`src/f_modules/menu.py` → build/generate_menu.py pathway, per tensormap T033's finding that `tools/` scripts no longer exist); README row (⚠ Unverified).
 - [ ] TG027 Drift check [PENDING — parent-owned shared test]: tests/build/test_drift.py once menu registration lands. (`tests/build/test_drift.py`): the patcher reproduces from definition.py with no baseline additions.
@@ -195,3 +195,7 @@ every later consumer plan.
 - `f_tf_mix` is not in this task list (chain B, spec'd later, per triage).
 - Hard constraint: no script in this task list calls the Anthropic API.
 - Total tasks: 40
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. Ships as built: ellipse only, no debug modes (TG016, TG018; read from the move, not said separately). TG017 and TG032 (marks unchanged when `strength` is swept) have no recorded look. Other unticked boxes are build and registration steps, done or replaced.

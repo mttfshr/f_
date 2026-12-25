@@ -10,7 +10,7 @@ axes: emergent, matter, field
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
 
-_Addendum 2026-12-17: built as `f_sandpile` (`docs/f-reference/f_sandpile.md`, `.specify/f_sandpile/`). The text
+_Addendum 2026-12-17: built as `f_sandpile` (`docs/f-reference/f_sandpile.md`, `.specify/stable/f_sandpile/`). The text
 below predates the build._
 
 ## Gist

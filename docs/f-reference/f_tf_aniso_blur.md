@@ -1,7 +1,7 @@
 # f_tf_aniso_blur
 
 **Type:** Processor (tensor consumer)
-**Status:** Draft — codebox tier-2 bench and tier-3 live judgment pending
+**Status:** In stable since 2026-12-25; defaults accepted by Matt (chat, that day; no itemized live look). Bench 6/6, 2026-10-30 (Notes).
 
 ---
 
@@ -99,7 +99,7 @@ gain channel, or ratio gating) reopen — do not "fix" it silently.
 
 **Render size (2026-10-30).** The module renders at Vsynth's render size: the pix is `@adapt 0`, and the internal `width` / `height` Params (the one-pixel tap step; `dim` reads 1 inside a live `jit.gl.pix`) are driven by it through the builder's `render_dim`, so `length` is in render pixels at any frame size and there is nothing to set. They were `Width` / `Height` dials until then. The tensor and source inputs are assumed render-sized.
 
-All four effect-knob defaults are **provisional** (tier-3 judgment pending);
+The four effect-knob defaults are accepted (Matt, 2026-12-25);
 The tap budget is fixed: TAPS_MAX = 49 = 1 + 2·8 stations × 3 transverse taps.
 **Length above 8 px (2026-10-30)** grows the station *spacing*, not the tap count:
 `spacing = max(1, L/8)` px, taken from each pixel's own L (so the energy gate
@@ -220,7 +220,7 @@ Strength 2, T-Map Strength 100, A Floor 0 / Width Gate 1, B Floor 1 / Width Gate
   Gaussian, an independent isotropic reference). Tier-2:
   `tests/modules/tf_aniso_blur/bench_tf_aniso_blur.py` (6/6, 2026-10-30: GPU matches the mirror
   within 3e-5 at Length 24 and 48, bypass exact; cost 0.37 ms/pass at 256², 1.30 ms at 640²).
-  Spec/plan/tasks: `.specify/f_tf_aniso_blur/`.
+  Spec/plan/tasks: `.specify/stable/f_tf_aniso_blur/`.
 - Kernel-family decision (fixed-tap line integration vs ellipse grid) is
   plan ADR-2, RESOLVED PROVISIONAL-OPEN: family (a) ships; the exact bench
   experiment that closes the gate is recorded in the plan's ADR-2 addendum;
@@ -237,13 +237,20 @@ Strength 2, T-Map Strength 100, A Floor 0 / Width Gate 1, B Floor 1 / Width Gate
   nearest at cell-boundary pixels (silent, dim-dependent — f_tensor_type.md
   rule 6b). Cost: 4× reads per tap, ~196 reads/pixel at the 49-tap kernel;
   bench 6/6 green post-refactor and a 97×64 spot-check at 4.4e-6 vs mirror.
-- Decode idiom: `.specify/f_tf_glyph/plan.md` ADR-2 (copied verbatim with a
+- Decode idiom: `.specify/stable/f_tf_glyph/plan.md` ADR-2 (copied verbatim with a
   citation in the codebox; no re-derivation, no atan2 beyond what that
   block contains — this module uses none at all).
 - The packed `B`/`A` channels of tensormap outlet 1 (trace, coherence) are
   NOT consumed here; the module works against outlet 0 only (the raw form
   avoids the packed outlet's trace clamping loss).
 - Hub: `ideas/f_tensorfield.md`.
+
+## Provenance
+
+- **Used:** Weickert (1998, 1999), coherence-enhancing diffusion: the isotropic fallback and the eigenvalue ordering. `jit.fx.cf.directional` (Cycling '74): precedent for a line kernel.
+- **License and notices:** none needed that we know of; methods and precedents, cited.
+- **Ours:** The 49-tap kernel, the axis identities and the gates; no code taken from other implementations.
+- **How known:** recorded at the time (this doc's References and `package/credits.md`).
 
 ## References
 

@@ -1,7 +1,7 @@
 # Spec: f_tf_smooth
 
 _Created: 2026-10-17_
-_Status: Draft_
+_Status: Built, in stable since 2026-12-25; see `tasks.md` and the reference doc_
 
 _Promoted from `ideas/f_tf_build_brief.md` §4 ("f_tf_smooth — current single best next
 module") and `ideas/f_tf_triage.md` (verdict: build first, review confirmed 2026-10-17).

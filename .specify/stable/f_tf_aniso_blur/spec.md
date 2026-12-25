@@ -1,7 +1,7 @@
 # Spec: f_tf_aniso_blur
 
 _Created: 2026-10-17_
-_Status: Draft_
+_Status: Built, in stable since 2026-12-25; see `tasks.md` and the reference doc_
 
 _Sixth module of the `f_tf_` tensor-field family, build order position 4
 (`ideas/f_tf_triage.md`: smooth → glyph → sharpen → **aniso_blur** → hatch).

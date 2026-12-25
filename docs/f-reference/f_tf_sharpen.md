@@ -1,7 +1,7 @@
 # f_tf_sharpen
 
 **Type:** Processor (f_tensor stage — raw in, raw out)
-**Status:** Draft — tier-3 live judgment pending (owner-gated; tier-1 mirror green 17/17, 2026-12-24; tier-2 bench green 7/7, 2026-12-24, after the clipping fix).
+**Status:** In stable since 2026-12-25; defaults accepted by Matt (chat, that day; no itemized live look). Mirror 17/17 and bench 7/7, 2026-12-24, after the clipping fix.
 
 ---
 
@@ -41,7 +41,7 @@ sharpen_pix out0 -> outlet 0
 Single pass, stateless, per-pixel, no neighborhood reads. One `@type float32` codebox:
 decode → component-space gap scale (`g = max(γ,0)` mix, limited at coherence 1) → floor gate → re-encode
 (no clamp). **No `atan2` anywhere** — the decode idiom
-(`.specify/f_tf_glyph/plan.md` ADR-2, copied into the codebox with a citation) works on
+(`.specify/stable/f_tf_glyph/plan.md` ADR-2, copied into the codebox with a citation) works on
 the raw components in closed form and the axis rides through in component space, which
 sidesteps the ±π branch-cut class entirely.
 
@@ -49,7 +49,7 @@ sidesteps the ±π branch-cut class entirely.
 
 | Param | Range | Default | Description |
 |---|---|---|---|
-| `sharpen` | 0–4 (linear, one-sided, provisional) | 1.0 | The gap multiplier γ. 1 = neutral; <1 relaxes toward isotropy; >1 exaggerates. Dial mapping is a live-judgment gate (spec OQ1): the alternative is bipolar −2/+2 mapped through the same math, or a log curve around 1. |
+| `sharpen` | 0–4 (linear, one-sided) | 1.0 | The gap multiplier γ. 1 = neutral; <1 relaxes toward isotropy; >1 exaggerates. The mapping is accepted (Matt, 2026-12-25); bipolar −2/+2 and a log curve were the alternatives (spec OQ1). |
 | `bypass` | 0/1 | 0 | Exact passthrough (codebox `bypass_gate`, not the native @bypass). |
 
 **No `floor` dial** (plan ADR-3): the trace floor below which the operator passes the
@@ -119,23 +119,29 @@ live confirmation pending). Insert/remove-at-γ=1 is free: raw in, raw out.
 
 - Tier-1 NumPy mirror: `tests/modules/tf_sharpen/test_tf_sharpen.py` (17/17 pass, 2026-12-24; ground truth
   `np.linalg.eigh`, labeled-Rayleigh no-swap check, two mutation checks — dropped
-  `max(γ,0)` and swapped gap sign — both caught). Spec/plan/tasks: `.specify/f_tf_sharpen/`.
+  `max(γ,0)` and swapped gap sign — both caught). Spec/plan/tasks: `.specify/stable/f_tf_sharpen/`.
 - Spec prose sign slip (caught by the mirror's trace invariance test, 2026-10-17): the
   spec's original `λ2' = trace/2 − gap·(λ2 − trace/2)` collapses λ1′==λ2′ for every γ≠1
   and breaks trace preservation. The trace-preserving form is the PLUS sign for both
   eigenvalues (as above). Corrected in the codebox/mirror/docs; spec text fixed via
-  `.specify/f_tf_sharpen/REGISTRATION_NOTES.md`.
+  `.specify/stable/f_tf_sharpen/REGISTRATION_NOTES.md`.
 - Tier-2 bench file exists (`tests/modules/tf_sharpen/bench_tf_sharpen.py`, registered in benchdeps per
   T014) — passed 6/6 on 2026-10-17; it has a new strong-tensor test (T030) that has not run yet.
 - The obvious no-swap test is vacuous: `np.linalg.eigh` sorts, so it can never see a
   swap. The mirror checks labeled Rayleigh quotients along the input's major axis —
   note for anyone extending the tests.
-- The name is provisional (spec OQ4): `f_tf_sharpen` collides with image-sharpening
-  vocabulary. Renaming is one find-replace across definition.py/codebox/docs before
-  live shipping (gate open, tasks T017).
-- Decode idiom citation: `.specify/f_tf_glyph/plan.md` ADR-2. Consumers of sharpen's
+- The name collides with image-sharpening vocabulary (spec OQ4); it stays as shipped
+  (2026-12-25). It does not sharpen images.
+- Decode idiom citation: `.specify/stable/f_tf_glyph/plan.md` ADR-2. Consumers of sharpen's
   output keep that idiom's θ+180° symmetry caveat in mind; sharpen itself never
   reconstructs an angle.
+
+## Provenance
+
+- **Used:** Frangi and others (1998), "Multiscale vessel enhancement filtering": the precedent for gating out weak structure. The gate here is a different one.
+- **License and notices:** none needed that we know of; methods and precedents, cited.
+- **Ours:** The eigengap operator at fixed trace; no source consulted that we know of. The eigenvalue algebra is standard.
+- **How known:** recorded at the time (`.specify/stable/f_tf_sharpen/spec.md`, Sources).
 
 ## References
 
@@ -143,5 +149,5 @@ live confirmation pending). Insert/remove-at-γ=1 is free: raw in, raw out.
   precedent for gating out low-magnitude background. Their gate is a smooth
   weighting by the Hessian norm, not the hard trace epsilon used here.
 - The isotropic-mix form of the relax branch follows the glyph plan's strength-cancellation
-  identity (`.specify/f_tf_glyph/plan.md` ADR-2); the eigengap operator itself is this
+  identity (`.specify/stable/f_tf_glyph/plan.md` ADR-2); the eigengap operator itself is this
   library's own (audit `ideas/f_tf_research.md` §4: eigen-gap operators are open ground).

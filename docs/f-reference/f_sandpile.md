@@ -6,7 +6,7 @@
 (upper bounds, hold copy not included). Module contract bench 2/2
 (`tests/logs/20261217-114324-bench.log`). Panel name: Sandpile.
 
-_Written 2026-12-17 from `src/f_sandpile/` and `.specify/f_sandpile/`._
+_Written 2026-12-17 from `src/f_sandpile/` and `.specify/stable/f_sandpile/`._
 
 ## What it does
 

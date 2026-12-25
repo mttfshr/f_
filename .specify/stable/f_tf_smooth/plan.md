@@ -1,7 +1,7 @@
 # Implementation Plan: f_tf_smooth
 
 _Date: 2026-10-17_
-_Spec: .specify/f_tf_smooth/spec.md_
+_Spec: .specify/stable/f_tf_smooth/spec.md_
 _Hub: ideas/f_tf_build_brief.md §4/§5; audit: ideas/f_tf_jitfx_audit.md §2.2_
 
 ---
@@ -46,7 +46,7 @@ CPU-bound (tensormap T016 convention).
 ## Files
 
 ```
-.specify/f_tf_smooth/
+.specify/stable/f_tf_smooth/
   spec.md  plan.md  tasks.md      — this triad
 
 src/f_tf_smooth/                  — per built-module layout (ADR-6)
@@ -123,7 +123,7 @@ documented freeze quirk); it's a hard passthrough. Document in the reference doc
 
 ### ADR-6: Files/layout — build-directive
 **Context:** the triad's original Files sketch placed the codeboxes and definition.py in
-`.specify/f_tf_smooth/`; the build directive puts built modules in `src/`.
+`.specify/stable/f_tf_smooth/`; the build directive puts built modules in `src/`.
 **Decision:** codeboxes and `definition.py` live in `src/f_tf_smooth/` per the parent's
 built-module layout (matching `src/f_tf_tensormap/`), overriding the sketch above.
 **Consequence:** the two codebox files (`codebox_state.gen`, `codebox_render.gen`) exist

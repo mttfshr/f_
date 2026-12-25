@@ -1,5 +1,5 @@
 // codebox_enc.gen -- f_nematic render stage (Phase 3: the solver's state, or level A, the kinematic defect field). Runs at RENDER resolution.
-// Mirror: tests/modules/nematic/nematic_mirror.py (kinematic_render, encode_outlets). Spec .specify/f_nematic/spec.md
+// Mirror: tests/modules/nematic/nematic_mirror.py (kinematic_render, encode_outlets). Spec .specify/stable/f_nematic/spec.md
 // (US1, US4, US5, US6; N11, N13, N14, N17), plan ADR-1 and ADR-2.
 //
 // Inputs: in1 = the `r draw` bang (not read: it triggers the render every frame and gives this pix the render size), in2 = the solver

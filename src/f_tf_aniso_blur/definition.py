@@ -1,6 +1,6 @@
 # f_tf_aniso_blur patcher definition
 # Input to build/build_patcher.py
-# Spec: .specify/f_tf_aniso_blur/{spec,plan,tasks}.md   Created: 2026-10-17
+# Spec: .specify/stable/f_tf_aniso_blur/{spec,plan,tasks}.md   Created: 2026-10-17
 #
 # Single-pix processor (plan ADR-1: one codebox, two texture inlets, no
 # pix_chain): decode -> ADR-3 gates -> family (a) kernel -> accumulate ->

@@ -80,7 +80,7 @@ the branch choice changes what tier 2 would even measure.
       inlet-1 row decline carried in REGISTRATION_NOTES.md.
 - [x] T003 **(done 2026-10-17: E1 mirror written in tests/modules/tf_hatch/test_tf_hatch.py -- decode copied VERBATIM from glyph plan ADR-2 (including the tan(2*theta) gain-free identity comment and the theta+180 symmetry caveat), coherence normalized, eps_trace = 1e-6 cited from tensormap ADR-6/T019; eigh cross-check on 300 random SPD tensors incl. diagonal-only and near-iso cases: lambda err <=4.8e-7, axis err (mod pi) <=3.6e-7)** Create `tests/modules/tf_hatch/test_tf_hatch.py`; write the E1 mirror: decode from a raw
       tensor sample by copying the canonical idiom verbatim from
-      `.specify/f_tf_glyph/plan.md` ADR-2 (decode per `f_tensor_type.md` outlet 0,
+      `.specify/stable/f_tf_glyph/plan.md` ADR-2 (decode per `f_tensor_type.md` outlet 0,
       closed-form eigen, `theta = 0.5*atan2(2*Jxy, diff)` gradient axis,
       along-axis = theta + π/2); coherence normalized per tensormap ADR-2; eps-guard
       starting at `eps_trace = 1e-6` (tensormap ADR-6/T019, decided) — re-validate the

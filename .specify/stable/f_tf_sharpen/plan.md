@@ -1,7 +1,7 @@
 # Implementation Plan: f_tf_sharpen
 
 _Date: 2026-10-17_
-_Spec: .specify/f_tf_sharpen/spec.md_
+_Spec: .specify/stable/f_tf_sharpen/spec.md_
 _Brief: ideas/f_tf_build_brief.md §4; triage: ideas/f_tf_triage.md_
 
 ---
@@ -30,7 +30,7 @@ taste item).
 (decode + closed-form eigen + branchless scale + encode), an order of magnitude under
 the ~450 capture ceiling (`skills/jit-gen-codebox`).
 **Decode idiom:** per-consumer (triage resolution). **Canonical text lives in
-`.specify/f_tf_glyph/plan.md` ADR-2** — this module copies it verbatim into
+`.specify/stable/f_tf_glyph/plan.md` ADR-2** — this module copies it verbatim into
 `codebox_sharpen.gen` (it is atan2-free: closed-form eigen on the raw components; the
 axis rides through unchanged, so sharpen's axis-invariance row is true by construction).
 Strength semantics (ADR-4): the idiom's gain-free identities make gap scaling
@@ -40,7 +40,7 @@ trace threshold) — that caveat goes in the helpfile, not into the idiom.
 ## Files
 
 ```
-.specify/f_tf_sharpen/
+.specify/stable/f_tf_sharpen/
   spec.md  plan.md  tasks.md      — triad
   codebox_sharpen.gen             — Phase 1 (single codebox)
   definition.py                   — Phase 3

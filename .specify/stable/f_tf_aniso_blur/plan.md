@@ -1,7 +1,7 @@
 # Implementation Plan: f_tf_aniso_blur
 
 _Date: 2026-10-17_
-_Spec: .specify/f_tf_aniso_blur/spec.md_
+_Spec: .specify/stable/f_tf_aniso_blur/spec.md_
 _Triage: ideas/f_tf_triage.md (build order 4; per-consumer decode confirmed)_
 _Brief: ideas/f_tf_build_brief.md (§4 strategy row 12)_
 _Research: ideas/f_tf_expressive_consumers.md (prior art, Chain A)_
@@ -48,7 +48,7 @@ scratch patch (tier 3) → `src/f_tf_aniso_blur/definition.py` →
 **Output:** `package/patchers/f_tf_aniso_blur.maxpat`.
 **GPU budget:** M3 Max costs measured here say so; M1 unmeasured
 (ways-of-working), same caveat as the tensormap plan.
-**Decode idiom:** `.specify/f_tf_glyph/plan.md`, ADR-2 ("The canonical decode
+**Decode idiom:** `.specify/stable/f_tf_glyph/plan.md`, ADR-2 ("The canonical decode
 idiom lives HERE, in this file") — the fenced GenExpr block with decode
 lines, gain-free identities, θ+180° caveat, axisflow pointer; its tasks.md
 TG003 finalizes it before Phase 1. This plan cites it rather than re-derives;
@@ -64,7 +64,7 @@ use.
 ## Files
 
 ```
-.specify/f_tf_aniso_blur/
+.specify/stable/f_tf_aniso_blur/
   spec.md             done
   plan.md             this file
   tasks.md            next to this file

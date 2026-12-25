@@ -1,5 +1,5 @@
 """
-f_sandpile -- definition.py   (spec, plan, tasks: .specify/f_sandpile/)
+f_sandpile -- definition.py   (spec, plan, tasks: .specify/stable/f_sandpile/)
 
 A generator that runs an Abelian sandpile: grains are dropped on a grid, a cell with four or more gives one to each
 side neighbor per four, and grains that cross the edge are lost. Outlet 0 is the grain heights, outlet 1 the
@@ -29,7 +29,7 @@ generation count `tick`.
 Reset (the button, or the message `reset`) adds one to a count, reset_num. A change of the cells number also adds
 one, so the grid restarts at the new size.
 
-Sources: ideas/sandpile.md, through .specify/f_sandpile/spec.md. The Abelian sandpile is standard, from model
+Sources: ideas/sandpile.md, through .specify/stable/f_sandpile/spec.md. The Abelian sandpile is standard, from model
 memory, not checked. The loop, clock, sizing and reset follow f_ca (our own code).
 """
 

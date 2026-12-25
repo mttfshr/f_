@@ -1,7 +1,7 @@
 # Tasks: f_tf_sharpen
 
-**Spec**: `.specify/f_tf_sharpen/spec.md`
-**Plan**: `.specify/f_tf_sharpen/plan.md`
+**Spec**: `.specify/stable/f_tf_sharpen/spec.md`
+**Plan**: `.specify/stable/f_tf_sharpen/plan.md`
 **Brief**: `ideas/f_tf_build_brief.md` §4; **triage**: `ideas/f_tf_triage.md`
 **Build order**: After `f_tf_smooth` ships (confirmed order: smooth → glyph → sharpen).
 **Commits**: After each phase checkpoint.
@@ -13,7 +13,7 @@ the bench to re-verify; **ask before any bench run**.
 ## Expected Output Layout
 
 ```
-.specify/f_tf_sharpen/
+.specify/stable/f_tf_sharpen/
   spec.md  plan.md  tasks.md      — triad
   codebox_sharpen.gen             — Phase 1
   definition.py                   — Phase 3
@@ -97,7 +97,7 @@ docs/f-reference/f_tf_sharpen.md — Phase 5
   decode of the raw components needs only sqrt/atan2-free closed forms plus the axis
   re-encoding via the unchanged components. Plan Block 2 finding to verify, not assume.
   Written, ~30 GenExpr statements (budget trivial, order of magnitude under the ~450
-  capture ceiling). Decode idiom copied verbatim from `.specify/f_tf_glyph/plan.md`
+  capture ceiling). Decode idiom copied verbatim from `.specify/stable/f_tf_glyph/plan.md`
   ADR-2 with citation (strength division dropped per plan ADR-4 with in-code reason:
   the operator is positively homogeneous in the components — mirror T007). No atan2 by
   construction; the idiom's closed-form component math is the whole decode. Provisional
@@ -118,7 +118,7 @@ docs/f-reference/f_tf_sharpen.md — Phase 5
   explicitly. `tests/modules/tf_sharpen/bench_tf_sharpen.py` written (parity, floor, invariants rows).
 - [x] T013 [BENCHED 2026-10-17, same run: floor rows pass — trace below eps → output == input
   exactly, at every gamma; the vs blocks untouched at gamma 4.]
-- [x] T014 *[exact entry supplied in .specify/f_tf_sharpen/REGISTRATION_NOTES.md (owner-only file, not edited here); glob existence verified against the enforced test]* Register `tests/modules/tf_sharpen/bench_tf_sharpen.py` in `tests/lib/benchdeps.DATA`; not DEFAULT
+- [x] T014 *[exact entry supplied in .specify/stable/f_tf_sharpen/REGISTRATION_NOTES.md (owner-only file, not edited here); glob existence verified against the enforced test]* Register `tests/modules/tf_sharpen/bench_tf_sharpen.py` in `tests/lib/benchdeps.DATA`; not DEFAULT
   until Matt says regression gate.
 
 **Checkpoint:** GPU parity recorded including the round-trip number. → Phase 2.
@@ -132,7 +132,7 @@ gates stay open; shipped provisional values recorded in their task rows.*
 
 - [ ] T015 *[PENDING MATT — scratch never built]* Build `~/Vsynth/patterns/tf_sharpen_scratch.maxpat`: tensormap → [smooth, if
   built] → sharpen → decode/glyph-style preview.
-- [ ] T016 *[PENDING MATT — DECISION GATE OPEN; shipped provisionally one-sided linear 0–4, default 1.0 (spec OQ1); definition.py + codebox comments carry the provisional flag]* **DECISION GATE: dial mapping (spec OQ1).** Feel one-sided 0–4 vs bipolar
+- [x] T016 (closed 2026-12-25, Matt: defaults are fine: one-sided 0 to 4, default 1) *[PENDING MATT — DECISION GATE OPEN; shipped provisionally one-sided linear 0–4, default 1.0 (spec OQ1); definition.py + codebox comments carry the provisional flag]* **DECISION GATE: dial mapping (spec OQ1).** Feel one-sided 0–4 vs bipolar
   −2→+2 mapped through ADR-2's form. Matt's pick recorded; spec Parameters updated.
 - [ ] T017 *[PENDING MATT — DECISION GATE OPEN; name stays `f_tf_sharpen`, PROVISIONAL flag in REGISTRATION_NOTES: a future rename is one find-replace before live shipping]* **DECISION GATE: name (spec OQ4).** `f_tf_sharpen` vs `f_tf_eigengap`/
   `f_tf_aniso`. If renamed: spec, plan, tasks, codebox names, directory all change here —
@@ -213,3 +213,7 @@ gates stay open; shipped provisional values recorded in their task rows.*
   discovering an accidental atan2 at review.
 - Hard constraint: no script in this task list calls the Anthropic API.
 - Total tasks: 30.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. The name `f_tf_sharpen` stays as shipped (T017; read from the move, not said separately). T018 (raw against smoothed) has no recorded look. Other unticked boxes are build and registration steps, done or replaced.

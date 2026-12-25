@@ -1,6 +1,6 @@
 # f_tf_sharpen patcher definition
 # Input to build/build_patcher.py
-# Spec: .specify/f_tf_sharpen/{spec,plan,tasks}.md   Created: 2026-10-17
+# Spec: .specify/stable/f_tf_sharpen/{spec,plan,tasks}.md   Created: 2026-10-17
 #
 # Single-pix processor, the simplest shape in the f_tf family (plan ADR-1):
 # one codebox, one pass, one inlet (driving tensor + control), one outlet.

@@ -1,5 +1,5 @@
 """nematic_mirror.py -- tier-1 NumPy mirror for the not-yet-built f_nematic module
-(spec: .specify/f_nematic/spec.md; plan ADR-1 to ADR-5; tasks T020).
+(spec: .specify/stable/f_nematic/spec.md; plan ADR-1 to ADR-5; tasks T020).
 
 Cut from ideas/f_nematic_spike.py (the spike's integrators, same equations and units:
 core size 1, relaxation time 1, K = A = 1, gamma 0.1, eta 1). The spike is prior art, not

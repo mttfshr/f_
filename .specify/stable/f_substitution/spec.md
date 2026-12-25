@@ -1,6 +1,6 @@
 # Spec: f_substitution (working name: a generator that draws substitution tiles)
 
-_Created: 2026-12-16 (Claude, offline). **Status: draft. Not planned, not built, nothing seen in Max.**_
+_Created: 2026-12-16 (Claude, offline). **Status: built, works in Max (Matt, live, 2026-12-16); see `tasks.md`.**_
 _Idea note: `ideas/substitution_tiles.md`. Matt asked for this spec; every choice in it is Claude's
 proposal unless it says otherwise._
 

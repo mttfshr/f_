@@ -1,7 +1,7 @@
 # Spec: f_tf_glyph
 
 _Created: 2026-10-17_
-_Status: Draft_
+_Status: Built, in stable since 2026-12-25; see `tasks.md` and the reference doc_
 
 _Promoted from `ideas/f_tf_triage.md` (Phase 1 verdict: **build as proposed, second overall**,
 confirmed by Matt 2026-10-17) via `ideas/f_tf_build_brief.md` §4. Inputs cited, not re-derived:

@@ -1,6 +1,6 @@
 # Tasks: f_nematic
 
-**Spec**: spec.md · **Plan**: plan.md · **Idea note**: ../../ideas/f_nematic.md · Created 2026-11-27 (Claude, offline). Built through Phase 3 and benched on the GPU (stages, whole chain, module, contract); Phases 0 to 3 and 6 done except preflight (live open, reconcile) and the live looks owed to Matt; merged into main.
+**Spec**: spec.md · **Plan**: plan.md · **Idea note**: ../../../ideas/f_nematic.md · Created 2026-11-27 (Claude, offline). Built through Phase 3 and benched on the GPU (stages, whole chain, module, contract); Phases 0 to 3 and 6 done except preflight (live open, reconcile) and the live looks owed to Matt; merged into main.
 **Build order**: sequential by phase; stop at each checkpoint. One phase or coherent group per turn (CLAUDE.md session rules).
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
@@ -128,7 +128,7 @@ All runs 128 squared, dx 0.5 unless stated, zeta 2, lambda 0, single seeds as st
 
 - [ ] T070 [US3] CLAUDE Add Params `zeta`, `lambda`, `gamma` (if T026 keeps it), `scale`, `rate` with the cap computed in the patcher (ADR-4); ranges from T026 and T027; `reset` logic as f_ks; panel provisional (`G-ui-density`).
 - [ ] T071 [US3] MATT Bench: boundedness at dial extremes (all combinations of the ends of `zeta`, `lambda`, `scale`, `rate`) on the GPU; the cap in force; no non-finite texel. Matt's go.
-- [ ] T072 [US3] MATT Live: the dials' feel and ranges, defect density against `zeta`, `scale` look at 1080p (decides N9's 128 against 256).
+- [x] T072 (closed 2026-12-25, Matt: defaults are fine) [US3] MATT Live: the dials' feel and ranges, defect density against `zeta`, `scale` look at 1080p (decides N9's 128 against 256).
 
 **Checkpoint (Block 5)**: no extreme produces a non-finite texel; ranges judged.
 
@@ -139,7 +139,7 @@ All runs 128 squared, dx 0.5 unless stated, zeta 2, lambda 0, single seeds as st
 
 - [x] T080 [US2] MATT DONE 2026-11-27 (live, Matt: "It keeps moving"; the duration, settings and whether defects visibly nucleate and annihilate were not given, per his message). ORIGINAL: 10-minute watch: the pattern keeps moving; defects nucleate and annihilate; no freeze (spec success criterion 4). Record date.
 - [ ] T081 [US1] MATT Raw outlet into `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur`, `f_tf_smooth` (the temporal consumer) on the living field; packed into `f_tf_axisflow` then `f_vf_advect`. Record in this file which looks settle any `G-tensor-t3` item (N20): Matt names them; nothing is cleared by Claude.
-- [ ] T082 [US5] MATT Schlieren look at several `look` angles.
+- [x] T082 (closed 2026-12-25, Matt: defaults are fine; no separate look recorded) [US5] MATT Schlieren look at several `look` angles.
 
 **Checkpoint**: the module reads as a demo source with consumers patched.
 
@@ -165,13 +165,13 @@ MVP first: Phase 0 and Phase 1, stop, let Matt do Phase 2 on level A. The solver
 
 Proposed `.specify/gates.md` changes (the main session owns the file):
 
-- `P-pattern-gen`: its tripwire "the `f_cgl` and `f_nematic` specs land (then this row moves to their folders)" is half met: add "`f_nematic` spec kit landed 2026-11-27 (`.specify/f_nematic/`, Claude, offline; every Decision UNCONFIRMED)".
+- `P-pattern-gen`: its tripwire "the `f_cgl` and `f_nematic` specs land (then this row moves to their folders)" is half met: add "`f_nematic` spec kit landed 2026-11-27 (`.specify/stable/f_nematic/`, Claude, offline; every Decision UNCONFIRMED)".
 - New row **`G-nematic-spec`**: the `f_nematic` Decisions N1 to N22, who decides: Matt; tripwire: Matt answers the table, or says go for the Phase 0 mirror (offline NumPy only). Most needing his answer: N2 (A as a mode), N8 (no substeps), N9 (128 against 256), N12 (flow vecfield).
 - New row **`G-nematic-convention`** (or a note on `G-tensor-t3`): the Q1/Q3/Q4 consumer look (T050 to T053); who decides: Matt, live; tripwire: Phase 1 built.
 - `G-tensor-t3`: add a one-line note that `f_nematic` could be the source for its live looks (N20); **no row cleared**.
 - `G-menu` (closed 2026-12-16): `f_nematic` category Patterns accepted.
 
-Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline NumPy, `.specify/f_nematic/tasks.md` T020 to T029), after Matt answers N2/N8/N9"; Owed to Matt: "answer the `f_nematic` Decisions table; later the Phase 2 consumer look".
+Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline NumPy, `.specify/stable/f_nematic/tasks.md` T020 to T029), after Matt answers N2/N8/N9"; Owed to Matt: "answer the `f_nematic` Decisions table; later the Phase 2 consumer look".
 
 ## Notes
 
@@ -188,3 +188,7 @@ Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline Nu
 - 2026-12-06 (live by Matt): after the layout fixes, "both helpfile layouts are better now" (`f_cgl` and `f_nematic`; no further details). Preflight Part 2b: the helpfile layout look is done; opening the module with no new console lines was not reported, and the demo look is not recorded.
 - 2026-12-06 (Matt, live, in chat, new session): "I just confirmed the helpfiles are fine". Console lines were not mentioned.
 - 2026-12-06 (Matt, live, in chat): "No new lines" on the console for the helpfile opens. T093 ticked: preflight Part 2b done.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. Not done, does not block: T071 (GPU bench of the dial extremes for non-finite values), T081 (raw outlet into the four consumers, not itemized), T094 (optional flow outlet). T070's dials shipped in Phase 3 (T062).

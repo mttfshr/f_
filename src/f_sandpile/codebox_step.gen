@@ -1,4 +1,4 @@
-// f_sandpile step: the sand, float32, one texel per cell (.specify/f_sandpile/plan.md). The patcher runs four of
+// f_sandpile step: the sand, float32, one texel per cell (.specify/stable/f_sandpile/plan.md). The patcher runs four of
 // these in a row each frame; each applies one generation if one is still owed, and copies otherwise.
 // in1 = the `r draw` bang (not read), in2 = the state before this pass (cold), in3 = the maps (cold).
 //   state R = grains in the cell, a whole number

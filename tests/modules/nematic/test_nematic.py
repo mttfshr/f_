@@ -1,6 +1,6 @@
 """test_nematic.py -- tier-1 NumPy mirror tests for the not-yet-built f_nematic module.
 
-Spec .specify/f_nematic/spec.md, plan ADR-1 to ADR-5, tasks T020 to T029. Mirror only: no Max, no GPU.
+Spec .specify/stable/f_nematic/spec.md, plan ADR-1 to ADR-5, tasks T020 to T029. Mirror only: no Max, no GPU.
 
 Ground truth is independent of the mirror where it can be:
   - Emission (US1-1): hand-worked tensors for a director at 0 and at 45 degrees, trace 1, the

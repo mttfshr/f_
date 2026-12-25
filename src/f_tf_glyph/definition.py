@@ -1,6 +1,6 @@
 # f_tf_glyph patcher definition
 # Input to build/build_patcher.py
-# Spec: .specify/f_tf_glyph/{spec,plan,tasks}.md   Created: 2026-10-17
+# Spec: .specify/stable/f_tf_glyph/{spec,plan,tasks}.md   Created: 2026-10-17
 #
 # Single-pix processor (plan ADR-1): one stage does cell lookup -> ADR-2
 # decode -> ADR-6 gate -> closed-form ellipse draw -> tint. `driving_inlet`

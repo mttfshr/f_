@@ -16,7 +16,7 @@
 //   Where trace <= eps_trace (zero / direction-undefined tensor): axis UNSET
 //   (0, 0), coh 0, pres 0 -- never an atan2(0,0) artifact.
 //
-// DECODE IDIOM: .specify/f_tf_glyph/plan.md ADR-2 WITHOUT the gain divide (the Strength
+// DECODE IDIOM: .specify/stable/f_tf_glyph/plan.md ADR-2 WITHOUT the gain divide (the Strength
 // dial was removed 2026-10-29: axis and coherence are ratios and presence reads the
 // encoded trace, so dividing the tensormap's gain back out changed nothing but the
 // zero guard). Everything below is in ENCODED units (J * the tensormap's strength):

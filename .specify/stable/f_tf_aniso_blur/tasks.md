@@ -1,7 +1,7 @@
 # Tasks: f_tf_aniso_blur
 
-**Spec**: `.specify/f_tf_aniso_blur/spec.md`
-**Plan**: `.specify/f_tf_aniso_blur/plan.md`
+**Spec**: `.specify/stable/f_tf_aniso_blur/spec.md`
+**Plan**: `.specify/stable/f_tf_aniso_blur/plan.md`
 **Triage**: `ideas/f_tf_triage.md` (build order 4; per-consumer decode confirmed)
 **Hub**: `ideas/f_tensorfield.md`
 **Build order position**: 4 of the confirmed family order — smooth → glyph →
@@ -19,7 +19,7 @@ the bench to re-verify your own change; **ask before any bench run**. Tier-1
 ## Expected Output Layout
 
 ```
-.specify/f_tf_aniso_blur/
+.specify/stable/f_tf_aniso_blur/
   spec.md  plan.md  tasks.md      — done (this triad)
   codebox_aniso.gen               — Phase 1 (the ADR-2-chosen kernel; if the
                                     gate keeps both for a live comparison:
@@ -71,7 +71,7 @@ the ADR-2 gate compares implementations on the bench, not descriptions.
   straight-axis line integration with per-tap transverse offset ships;
   family (b) kept as a mirror function and the ADR-2 artifact data is
   recorded (see T010/A005 and plan ADR-2 addendum); gate PROVISIONAL-OPEN.
-- [x] T003 Read `.specify/f_tf_glyph/plan.md` ADR-2 (the canonical decode
+- [x] T003 Read `.specify/stable/f_tf_glyph/plan.md` ADR-2 (the canonical decode
   idiom; its tasks.md TG003 finalizes it) and the tensormap mirror
   `tests/modules/tf_tensormap/test_tf_tensormap.py` stage C function. Verify the idiom's decode
   lines against this spec's Field Architecture section: same closed forms.
@@ -291,7 +291,7 @@ ADR-2 with cost and compile facts.
   **not** add it to `DEFAULT` in `tests/bench.sh` until Matt says it is a
   regression gate.
   — DONE (file written, `CODEBOX` points at the real
-  `.specify/f_tf_aniso_blur/codebox_aniso.gen`); the benchdeps.DATA entry
+  `.specify/stable/f_tf_aniso_blur/codebox_aniso.gen`); the benchdeps.DATA entry
   is a shared-file edit — exact line recorded in REGISTRATION_NOTES.md
   (tests/toolchain/test_benchdeps.py's global check makes it a parent-registration
   item; not added to bench.sh DEFAULT).
@@ -328,7 +328,7 @@ defaults, the floor boundary, the corner-cut artifact.
   the floor boundary is invisible or acceptable; assess the straight-axis
   corner-cut artifact on genuinely curved contours (plan ADR-4's evidence
   for whether the curved question ever reopens).
-- [ ] T020 **DECISION GATE: lock defaults** — `strength_scale`, `length`,
+- [x] T020 (closed 2026-12-25, Matt: defaults are fine) **DECISION GATE: lock defaults** — `strength_scale`, `length`,
   `width_gate`, `floor`. Update spec.md Parameters with live values; close
   open questions 5 (and note the OQ7 ratio-vs-coherence answer if the look
   forced a switch).
@@ -349,7 +349,7 @@ values replaced. → Proceed to Phase 3.
   so no `outlet_source_override` gymnastics are expected — the driving_inlet
   pattern plus a second texture inlet.
   — done: all three read. The single-pix pattern used is glyph's built
-  definition (`.specify/f_tf_glyph/definition.py`, the built sibling):
+  definition (`.specify/stable/f_tf_glyph/definition.py`, the built sibling):
   `driving_inlet` True + one mod_inlet for the second texture + two
   vs_inState entries + bypass_mode "param". No outlet_source_override
   needed (the automatic primary->outlet wire IS the module's only outlet).
@@ -360,7 +360,7 @@ values replaced. → Proceed to Phase 3.
   them — decision recorded from the Phase 1 codebox reality, `bypass`). No
   signal_type novelty expected for the outlet (ordinary color texture; spec
   OQ1) — note what build_patcher does by default and why that's right.
-  — done, but at `.specify/f_tf_aniso_blur/definition.py` (the parent
+  — done, but at `.specify/stable/f_tf_aniso_blur/definition.py` (the parent
   build directive's path convention — the family's codeboxes live beside
   their triads; the codebox path is read via Path(__file__).parent, so no
   relocation is needed; recorded in REGISTRATION_NOTES.md). Params:
@@ -534,3 +534,7 @@ session in this build).
   the T019 wording.
 - Hard constraint: no script in this task list calls the Anthropic API.
 - Total tasks: 34
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt, chat, 2026-12-25: "move all the quick look modules to stable, the defaults are fine". He did not itemize a look per module. Ships as built: the line kernel (T015; read from the move, not said separately). No itemized look at T018 or T019. Other unticked boxes are build and registration steps, done or replaced.

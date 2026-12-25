@@ -1,6 +1,6 @@
 """
 test_tf_glyph.py -- tier-1 NumPy mirror of f_tf_glyph
-(.specify/f_tf_glyph/{spec,plan,tasks}.md, Phase 0 TG001-TG010).
+(.specify/stable/f_tf_glyph/{spec,plan,tasks}.md, Phase 0 TG001-TG010).
 
 Mirrors the single-stage codebox (codebox_glyph.gen) exactly as GenExpr:
 

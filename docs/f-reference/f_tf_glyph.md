@@ -1,7 +1,7 @@
 # f_tf_glyph
 
 **Type:** Processor (f_tensor consumer — the family's first tensor renderer)
-**Status:** Draft — tier-3 live judgment pending (helpfile judgment gate included). Tier-1 mirror green (14/14, 2026-10-17); tier-2 bench green 6/6 (2026-10-17); defaults provisional (tasks TG020); variant menu / debug tints unresolved for v2 (gates open).
+**Status:** In stable since 2026-12-25; defaults accepted by Matt (chat, that day; no itemized live look). Mirror 14/14 and bench 6/6, 2026-10-17. Ellipse only.
 
 ---
 
@@ -74,8 +74,7 @@ diagnoses on sight, but never wire it. Nothing mechanically sniffs the input.
 | `max_aspect` | 1-32 | 8 | Clamp so near-degenerate λ2 can't draw infinitely thin spikes. |
 | `bypass` | 0/1 | 0 | **Passthrough of the source texture** at the current pixel — not a neutral frame (glyph = passthrough per the family contract). |
 
-**Every default above is provisional**, pending the live judgment tier
-(tasks TG020). The shipped dial is named `glyph_scale` on the wire because the
+The defaults are accepted (Matt, 2026-12-25). The shipped dial is named `glyph_scale` on the wire because the
 codebox's internal identifier avoids the GenExpr `scale()` operator collision.
 
 ---
@@ -83,7 +82,7 @@ codebox's internal identifier avoids the GenExpr `scale()` operator collision.
 ## The decode idiom (plan ADR-2 — the family's citation target)
 
 `f_tf_sharpen`, `f_tf_aniso_blur` and `f_tf_hatch` copy this block verbatim
-with a citation comment (`plan ADR-2, .specify/f_tf_glyph/plan.md`); do not
+with a citation comment (`plan ADR-2, .specify/stable/f_tf_glyph/plan.md`); do not
 re-derive and do not extend the atan2 use beyond what this block contains.
 
 ```gen
@@ -146,7 +145,7 @@ stays open for tier-3 live judgment.
 
 ## Notes
 
-- Spec/plan/tasks: `.specify/f_tf_glyph/`. Tier-1 mirror:
+- Spec/plan/tasks: `.specify/stable/f_tf_glyph/`. Tier-1 mirror:
   `tests/modules/tf_glyph/test_tf_glyph.py` (14 tests, green 2026-10-17: λ1/λ2/θ vs
   `np.linalg.eigh` ≤ 1.2e-7 / 2.4e-7 rad, gain-free identity exact, mutation
   caught). Tier-2 bench: `tests/modules/tf_glyph/bench_tf_glyph.py` — **run and green 6/6
@@ -172,6 +171,13 @@ stays open for tier-3 live judgment.
 - The decode idiom's custodian is this module's plan ADR-2; guard its text.
 - Unconnected `jit.gl.pix` inlets read (0,0,0,1) (bench-verified 2026-10-07);
   for inlet 1 that lands on luma 0 → neutral white ink, as intended.
+
+## Provenance
+
+- **Used:** Kindlmann and others (2009), Delmarcelle and Hesselink (1993), and G'MIC's `-structuretensors` display: precedents for drawing one ellipse per tensor cell. `jit.fx.cf.kuwahara` (Cycling '74): precedent for decoding a tensor inside the pixel.
+- **License and notices:** none needed that we know of; methods and precedents, cited.
+- **Ours:** The closed-form ring and the decode as written here; no code taken from the above that we know of.
+- **How known:** recorded at the time (this doc's References and `package/credits.md`).
 
 ## References
 

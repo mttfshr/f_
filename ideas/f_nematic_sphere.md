@@ -10,7 +10,7 @@ axes: emergent, matter, field
 
 _History: ⚪ concept only, 2026-11-27 (Claude offline, docs only). Nothing built, simulated or tried in
 Max. Matt asked for this note and said f_nematic itself is to be left alone; this does not reopen
-`.specify/f_nematic/`. Names are placeholders._
+`.specify/stable/f_nematic/`. Names are placeholders._
 
 **Sources, and how far each was read.**
 - Doostmohammadi, Ignés-Mullol, Yeomans, Sagués, "Active nematics", Nat. Commun. 9:3246 (2018), the PDF

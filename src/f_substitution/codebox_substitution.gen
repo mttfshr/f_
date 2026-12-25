@@ -1,5 +1,5 @@
 // f_substitution: two symbols, each expanding into a 2 x 2 block at every level; computed per cell with no
-// memory (.specify/f_substitution/spec.md). A rule is one byte: bits 0-3 are A's block (top left, top right,
+// memory (.specify/stable/f_substitution/spec.md). A rule is one byte: bits 0-3 are A's block (top left, top right,
 // bottom left, bottom right), bits 4-7 are B's; a set bit means B. No bit operators here, so bits are floats.
 
 // bit k of the integer v

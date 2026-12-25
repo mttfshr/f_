@@ -36,7 +36,7 @@ otherwise), and, only when **Coh Floor** is raised, it ends strokes and blacks o
 direction is lost. There is no coherence-to-stroke-shape mapping (v1's `commit`/aspect is gone).
 
 The decode is per-consumer (no `f_tf_decode` module): the canonical idiom from
-`.specify/f_tf_glyph/plan.md` ADR-2, without dividing the tensormap's gain back out (axis and
+`.specify/stable/f_tf_glyph/plan.md` ADR-2, without dividing the tensormap's gain back out (axis and
 coherence are ratios; see Notes). Stateless: no feedback pass. Flicker mitigation lives upstream
 (see Upstream contract). Output is luma on black; color is downstream's job.
 
@@ -227,7 +227,7 @@ zero-tensor guard, since axis and coherence are ratios).
 ## References
 
 - `docs/f-reference/f_tensor_type.md` - the tensor encoding contract.
-- `.specify/f_tf_glyph/plan.md` ADR-2 - the canonical decode idiom (the basis of stage E1).
+- `.specify/stable/f_tf_glyph/plan.md` ADR-2 - the canonical decode idiom (the basis of stage E1).
 - `.specify/stable/f_tf_hatch/spec.md`, `plan.md` - the v2 design (line integral convolution of sparse
   impulses along the axis field; coherence as persistence).
 - `build/spec.md` ("render_dim") and `docs/f-reference/f_wc.md` - the Vsynth `r dim` pattern.

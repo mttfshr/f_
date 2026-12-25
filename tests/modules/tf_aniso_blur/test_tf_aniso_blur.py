@@ -1,6 +1,6 @@
 """
 test_tf_aniso_blur.py -- tier-1 NumPy mirror of the planned f_tf_aniso_blur
-consumer (.specify/f_tf_aniso_blur/{spec,plan,tasks}.md, Phase 0 T004-T010).
+consumer (.specify/stable/f_tf_aniso_blur/{spec,plan,tasks}.md, Phase 0 T004-T010).
 
 One codebox pass is mirrored end to end (plan ADR-1, single stage): decode the
 raw tensor (f_tf_tensormap outlet 0, f_tensor_type.md), closed-form eigen, the
@@ -43,7 +43,7 @@ Gate model (ADR-3):
   output equals the isotropic reference EXACTLY -- the fallback is isotropic
   blur, not an anisotropic kernel that happens to be nearly circular.
 
-Decode idiom: .specify/f_tf_glyph/plan.md ADR-2 (the family's canonical text),
+Decode idiom: .specify/stable/f_tf_glyph/plan.md ADR-2 (the family's canonical text),
 verified here against np.linalg.eigvalsh and the encode/decode round trip. No
 atan2 needed by this consumer: the axis lines are (diff, 2*Jxy)/root and its
 perp -- the doubled-angle identity the idiom records as tan(2*theta).

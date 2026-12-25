@@ -5,7 +5,7 @@ diffed against the NumPy mirror in tests/modules/tf_sharpen/tf_sharpen_mirror.py
 
 Recreated 2026-10-17: an earlier draft was deleted by a sibling session's
 file cleanup along with its own report (recorded in
-.specify/f_tf_smooth/BUILD_REPORT.md); this file restores it from the same
+.specify/stable/f_tf_smooth/BUILD_REPORT.md); this file restores it from the same
 template shape (bench_tf_axisflow.py), pointing at the codebox's current src/
 location.
 

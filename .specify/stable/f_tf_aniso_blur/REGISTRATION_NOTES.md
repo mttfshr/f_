@@ -2,7 +2,7 @@
 
 One section per shared file. These are the exact diff-style lines the parent
 should apply when integrating aniso_blur; this module owns nothing outside
-`.specify/f_tf_aniso_blur/`, `tests/modules/tf_aniso_blur/test_tf_aniso_blur.py`,
+`.specify/stable/f_tf_aniso_blur/`, `tests/modules/tf_aniso_blur/test_tf_aniso_blur.py`,
 `tests/modules/tf_aniso_blur/bench_tf_aniso_blur.py`, `docs/f-reference/f_tf_aniso_blur.md`.
 
 ## tests/lib/harness.py — SHARED, EDITED (one change, disclosed)
@@ -42,15 +42,15 @@ Tasks.md Phase 3 prose says `src/f_tf_aniso_blur/definition.py`; the
 family's built codeboxes/definitions landed in `.specify/f_tf_<module>/`
 (glyph did exactly this and recorded it). This module followed the built
 siblings: definition.py and codebox_aniso.gen live in
-`.specify/f_tf_aniso_blur/`. If the parent wants the `src/` convention,
+`.specify/stable/f_tf_aniso_blur/`. If the parent wants the `src/` convention,
 move `definition.py` + `codebox_aniso.gen` to `src/f_tf_aniso_blur/` — the
 definition reads its codebox via `Path(__file__).parent`, so no edit is
 needed; re-run the build command at the new path.
 
 ## Built artifact
 
-- definition.py: `.specify/f_tf_aniso_blur/definition.py`
-- codebox: `.specify/f_tf_aniso_blur/codebox_aniso.gen` (~77 statements —
+- definition.py: `.specify/stable/f_tf_aniso_blur/definition.py`
+- codebox: `.specify/stable/f_tf_aniso_blur/codebox_aniso.gen` (~77 statements —
   far under the ~450 whole-program / ~250-per-body ceilings)
 - built patcher: `package/patchers/f_tf_aniso_blur.maxpat` (JSON-valid,
   `json.load` VALID)

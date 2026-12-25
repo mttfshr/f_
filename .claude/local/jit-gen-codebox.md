@@ -61,7 +61,7 @@ what some Vsynth source comments imply (verified by observation, 2026-06-06).
 - Check a definition's control tokens against jit.gl.pix's attributes before
   the first build.
 - Tensor consumers: bias at the source (`atan2(y, x + 1e-7)`); see
-  `docs/f-reference/f_tensor_type.md` rules 5-6 and `.specify/f_tf_glyph/plan.md`
+  `docs/f-reference/f_tensor_type.md` rules 5-6 and `.specify/stable/f_tf_glyph/plan.md`
   ADR-2 amendment. `f_tensormap`'s stage C survives flat content with
   `mix(NaN, 0.5, iso_dir)` and stays as-is (verified and live-checked);
   `f_tf_glyph`'s `mix(NaN, 0.0, flag)` did not clear. Every new consumer uses
