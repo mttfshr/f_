@@ -3,7 +3,7 @@
 _Renamed 2026-11-22 from `f_vf_optical_flow` (Matt); title Lucas Kanade. The prefix `opticalflow` and the `#0_of_*` object names are unchanged._
 
 **Type:** Processor (f_vecfield generator, from source texture motion)
-**Status:** Functional, with known honest limitations (see Notes)
+**Status:** In stable since 2026-12-25, with known limits accepted by Matt (see Notes)
 
 ---
 
@@ -83,6 +83,9 @@ Confirmed directly against the exact failure case (a waveform generator at Angle
 ### Fast motion (untested)
 Single-scale LK is expected to break down on large frame-to-frame displacement — this is the standard trigger for a pyramidal (multi-scale) upgrade, deliberately out of scope for this build. This has not yet been explicitly tested against genuinely fast real motion; treat it as an expected-but-unconfirmed limitation rather than a verified one.
 
+### Confidence outlet (not rechecked)
+Checked on synthetic patterns only; not looked at by itself on a real scene since the masking and accumulation stages were added. Accepted as a limit, with fast motion (Matt, 2026-12-25).
+
 ### `det`'s real numeric range
 Never precisely measured analytically — `mask_lo`/`mask_hi` are live dials specifically so the useful range can be found empirically per-scene rather than assumed from a hardcoded threshold.
 
@@ -100,3 +103,12 @@ The initial build (per ADR-2) deliberately deferred masking — raw confidence s
 
 ### Confidence-aware compositing
 - Use out1's `x` channel directly as a luma-style mask to composite the source only where real motion was detected with confidence, independent of what out0's own masking already did to the vecfield itself
+
+---
+
+## Provenance
+
+- **Used:** Lucas and Kanade (1981), "An Iterative Image Registration Technique with an Application to Stereo Vision": the windowed least-squares solve. Shi and Tomasi (1994), "Good Features to Track": the aperture problem and structure tensor.
+- **License and notices:** none needed that we know of; published methods, cited.
+- **Ours:** the confidence-gated directional fill, the doubled-angle axis encoding, the masking and the accumulation stage; no source consulted that we know of.
+- **How known:** recorded in the helpfile and `package/credits.md`.

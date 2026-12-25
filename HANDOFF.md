@@ -8,7 +8,7 @@
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
-**Moving modules into stable (2026-12-25):** 17 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. **Next:** Matt's two decisions in A; Claude's offline work in B waits on a go. Owed: the `f_nematic` dial-extremes bench (T071).
+**Moving modules into stable (2026-12-25):** 18 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. **Next:** Matt's answer on `f_engrave`'s plate toggle (Picture / Plate, section A), then its mirror; Claude's offline work in B waits on a go. Owed: the `f_nematic` dial-extremes bench (T071).
 
 **Small open items**
 

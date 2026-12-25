@@ -124,7 +124,7 @@
                         270.0,
                         232.5
                     ],
-                    "text": "References\n\nLucas, B.D. & Kanade, T. (1981)\n\"An Iterative Image Registration Technique\nwith an Application to Stereo Vision\"\nProc. DARPA Image Understanding Workshop\n\nAperture problem / structure tensor:\nShi, J. & Tomasi, C. (1994)\n\"Good Features to Track\", IEEE CVPR\n\nConfidence-gated directional fill (Stage E) and\nthe double-angle ambiguous-axis encoding:\nderived in development -- not from any\nexternal source."
+                    "text": "References\n\nLucas, B.D. & Kanade, T. (1981)\n\"An Iterative Image Registration Technique\nwith an Application to Stereo Vision\"\nProc. DARPA Image Understanding Workshop\n\nAperture problem / structure tensor:\nShi, J. & Tomasi, C. (1994)\n\"Good Features to Track\", IEEE CVPR\n\nConfidence-gated directional fill (Stage E) and\nthe double-angle ambiguous-axis encoding:\nderived in development.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_lk.md"
                 }
             },
             {

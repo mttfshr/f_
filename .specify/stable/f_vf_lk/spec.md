@@ -1,7 +1,7 @@
 # Spec: f_vf_optical_flow
 
 _Created: 2026-07-17_
-_Status: Draft — not yet built_
+_Status: Built, in stable since 2026-12-25; see `tasks.md` and `docs/f-reference/f_vf_lk.md`_
 _Origin: `ideas/f_vf_optical_flow.md` — cheap frame-diff + `f_vf_fieldmap`
 approximation scratch-tested and ruled out for a specific structural
 reason (see idea file's Scratch test result section); real Lucas-Kanade

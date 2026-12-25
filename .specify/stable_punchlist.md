@@ -3,12 +3,11 @@
 _Written 2026-12-25 (Claude, offline) from each `tasks.md`, `gates.md` and a static `build/preflight.py` run per module. Nothing was opened in Max. Tick a line here and in the module's `tasks.md`; when a module's lines are all ticked, move it._
 
 Rule (Matt, 2026-12-25): a module that waits only on a helpfile check moves now. Moved that day: `f_bitfield`, `f_ca`, `f_cgl`, `f_gs`, `f_particles`, `f_rulerow`, `f_vf_stamp`, `f_vf_vorticity`, `f_wave_field`, `f_weave`.
-Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`.
+Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt).
 
 ## A. A decision from Matt
 
-- [ ] **`f_engrave`**: looks and helpfile passed. Is the Channels / Single plate toggle (T033a, T033b) wanted before stable, or parked? The preliminary gates (`G-print-prelim`) did not hold `f_halftone`.
-- [ ] **`f_vf_lk`**: Matt called it "NOT stable" in July; the known gaps (fast motion, confidence outlet) are parked in `P-optflow`. Accept them as documented limits? Then Claude adds provenance (RED).
+- [ ] **`f_engrave`**: looks and helpfile passed. Matt wants the plate toggle before stable (2026-12-25), but Revision 2 removed the channel plates it was written for. Open: build it as Picture / Plate instead (proposal at the end of its `tasks.md`)? The preliminary gates (`G-print-prelim`) did not hold `f_halftone`.
 
 ## B. Claude's work first
 
