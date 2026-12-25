@@ -571,5 +571,135 @@ def test_script_and_codeboxes_use_the_same_names():
         note(stage, f"{len(sent[str(o)])} numbers a frame, all known")
 
 
+# ---- the built patcher: who draws when, and at what size ----
+
+def patch():
+    p = json.loads((HERE.parents[2] / "package/patchers/f_soap.maxpat").read_text())["patcher"]
+    boxes, cords = {b["box"]["id"]: b["box"] for b in p["boxes"]}, {}
+    for ln in p["lines"]:
+        (a, o), (b, i) = ln["patchline"]["source"], ln["patchline"]["destination"]
+        cords.setdefault((a, o), []).append((b, i))
+    stage = {i: b["text"].split("#0_soap_")[1].split()[0] for i, b in boxes.items() if b.get("text", "").startswith("jit.gl.pix vsynth @name #0_soap_")}
+    return boxes, cords, stage
+
+
+def test_a_frame_of_the_patcher():
+    """Two frames, cord by cord. A stage draws when something reaches its inlet 0; its other inlets only take note of where to read."""
+    boxes, cords, stage = patch()
+    start = [i for i, b in boxes.items() if b.get("text") == "r draw"]
+    assert len(start) == 1 and len(stage) == 13, (start, stage)
+    for turned in (False, True):                        # the order of two cords from one outlet depends on where boxes sit: neither may matter
+        source, drawn, order, read = {}, {s: 0 for s in stage.values()}, [], {}
+
+        def send(box, outlet, what):
+            for b, i in (reversed if turned else list)(cords.get((box, outlet), [])):
+                arrive(b, i, what)
+
+        def arrive(b, i, what):
+            assert len(order) < 100, "a loop"
+            text = boxes[b].get("text", "")
+            if b in stage:
+                s = stage[b]
+                if what != "bang":
+                    source[s, i] = what
+                if i == 0:
+                    read[s] = {k: (v, drawn[v]) for (t, k), v in source.items() if t == s}
+                    drawn[s] += 1
+                    order.append(s)
+                    send(b, 0, s)
+            elif text.startswith("v8"):
+                order.append("script")
+            elif text.startswith("t b"):
+                for o in reversed(range(len(text.split()) - 1)):
+                    send(b, o, "bang")
+
+        for f in (1, 2):
+            order.clear()
+            send(start[0], 0, "bang")
+            check(f"frame {f}: order, and each stage once",
+                  bad(order == "script table vhold carry fx fy spec iy ix ohold hole fhold film look".split()), 0)
+        want = dict(vhold={1: ("ix", 1)}, carry={0: ("vhold", 2), 1: ("film", 1)}, ohold={1: ("hole", 1)}, hole={0: ("ohold", 2), 1: ("film", 1)},
+                    fhold={1: ("film", 1)}, film={0: ("fhold", 2), 1: ("ohold", 2), 2: ("hole", 2), 3: ("ix", 2)},
+                    look={1: ("film", 2), 2: ("table", 2), 3: ("ix", 2)})
+        for s, w in want.items():
+            check(f"{s} reads the right frame of the right stage", bad(read[s] == w), 0)
+
+
+def test_every_param_is_driven():
+    """By the script, the grid, a control or an inlet's flag. What is left over is a constant, named here."""
+    boxes, cords, stage = patch()
+    sent = node(WIDE, [16])["frames"][0]
+    js = next(i for i, b in boxes.items() if b.get("text") == "v8 f_soap.js")
+    got = {s: set() for s in stage.values()}
+    for o, params in sent.items():
+        for b, i in cords[js, int(o)]:
+            assert i == 0
+            got[stage[b]] |= set(params)
+    for (a, _), to in cords.items():
+        b = boxes[a]
+        for d, i in to:
+            if d not in stage or i != 0:
+                continue
+            if b["maxclass"] == "attrui":
+                got[stage[d]].add(b["attr"])
+            elif "param " in b.get("text", ""):
+                got[stage[d]] |= {t.split()[t.split().index("param") + 1] for t in b["text"].split(",") if "param" in t}
+    for s in got:
+        if s.endswith("hold"):
+            continue
+        have = {ln.split()[1].split("(")[0] for ln in box(f"dst_{s}" if s in ("fx", "fy", "iy", "ix") else s).splitlines() if ln.startswith("Param ")}
+        constant = {"carry": {"taps"}, "film": {"pic_taps"}}.get(s, set())
+        assert have - got[s] == constant and got[s] <= have, (s, "not driven:", have - got[s] - constant, "unknown:", got[s] - have)
+        note(s, f"{len(have)} Params")
+
+
+def test_the_patcher_sizes_its_stages():
+    """The script's `grid` through the message boxes, against the sizes the tests of the codeboxes use; and the sizes it is saved with."""
+    boxes, cords, stage = patch()
+    js = next(i for i, b in boxes.items() if b.get("text") == "v8 f_soap.js")
+    ids = {s: i for i, s in stage.items()}
+
+    def told(grid):
+        out = {}
+
+        def go(b, args):
+            text = boxes[b].get("text", "")
+            if text == "route grid":
+                nxt = args
+            elif text == "vexpr $i1 * 2":
+                nxt = [2 * a for a in args]
+            else:
+                assert boxes[b]["maxclass"] == "message", text
+                for part in text.split(","):
+                    k, *v = [str(args[int(w[1:]) - 1]) if w[0] == "$" else w for w in part.split()]
+                    for d, i in cords[b, 0]:
+                        assert i == 0
+                        out.setdefault(stage[d], {})[v[0] if k == "param" else k] = tuple(map(int, v)) if k == "dim" else int(v[1])
+                return
+            for d, _ in cords[b, 0]:
+                go(d, nxt)
+        for d, _ in cords[js, 4]:
+            go(d, grid)
+        return out
+
+    for aspect in (WIDE, 1., TALL):
+        w, h = m.shape(aspect)
+        mw, mh = m.modes(w, h)
+        flow, film = dict(grid_w=w, grid_h=h), dict(grid_w=2 * w, grid_h=2 * h)
+        want = dict(vhold=dict(dim=(w, h)), carry=dict(dim=(w, h), **flow), spec=dict(dim=(mw, mh), modes_w=mw, modes_h=mh, **flow),
+                    fx=dict(dim=(mw, h), axis_cells=w, modes_kept=mw), fy=dict(dim=(mw, mh), axis_cells=h, modes_kept=mh),
+                    iy=dict(dim=(mw, h), axis_cells=h, modes_kept=mh), ix=dict(dim=(w, h), axis_cells=w, modes_kept=mw),
+                    ohold=dict(dim=(2 * w, 2 * h)), fhold=dict(dim=(2 * w, 2 * h)), hole=dict(dim=(2 * w, 2 * h), **film),
+                    film=dict(dim=(2 * w, 2 * h), **film), look=film)
+        got = told([w, h, mw, mh])
+        for s in want:
+            assert got[s] == want[s], (s, got[s], want[s])
+        check(f"{w} x {h}: sizes and Params of {len(want)} stages", bad(got == want), 0)
+        if aspect == WIDE:
+            for s, n in want.items():
+                if "dim" in n:
+                    assert f"@dim {n['dim'][0]} {n['dim'][1]} " in boxes[ids[s]]["text"], (s, "is saved with another size")
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

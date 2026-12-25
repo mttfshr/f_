@@ -54,6 +54,8 @@ UNITS = {
     ("f_rt", "outlet 1"): ("converts", "rt/test_rt.py:test_velocity_outlet_encoding"),
     ("f_sandpile", "inlet 3"): ("converts", "sandpile/test_sandpile.py:test_maps"),
     ("f_singularities", "inlet 0"): ("frame", "counts turns around a point; stretching x changes no count"),
+    ("f_soap", "inlet 1"): ("converts", "soap/test_soap.py:test_field_inlet"),
+    ("f_soap", "outlet 2"): ("converts", "soap/test_soap.py:test_look"),
     ("f_tf_axisflow", "inlet 1"): ("converts", "tf_axisflow/test_tf_axisflow.py:test_reference_keeps_its_direction_on_a_wide_frame"),
     ("f_tf_axisflow", "outlet 0"): ("converts", "tf_axisflow/test_tf_axisflow.py:test_aspect_preserves_pixel_direction"),
     ("f_tf_strain", "inlet 0"): ("converts", "tf_strain/test_tf_strain.py:test_turning_is_not_strain_at_any_frame_shape"),

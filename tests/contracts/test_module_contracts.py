@@ -132,6 +132,21 @@ for _n in ("rain", "size", "grip", "wind", "land", "slip", "dry", "clear", "gust
     KNOWN_ISSUES[("f_rain", "unrouted", _n)] = (
         "drives the script (v8 f_rain.js), not a pix (src/f_rain/definition.py); "
         "the script is tested in tests/modules/rain/test_rain.py")
+for _n in ("tilt", "heal", "pop", "push", "pushsize", "restart"):
+    KNOWN_ISSUES[("f_soap", "unrouted", _n)] = (
+        "drives the script (v8 f_soap.js), not a pix (src/f_soap/definition.py); the script is tested in tests/modules/soap/test_soap.py")
+_SOAP_GRID = {"carry": "grid_w grid_h", "spec": "grid_w grid_h modes_w modes_h", "hole": "grid_w grid_h", "film": "grid_w grid_h", "look": "grid_h",
+              **{_s: "axis_cells modes_kept" for _s in ("fx", "fy", "iy", "ix")}}
+_SOAP_FRAME = {"carry": "frame_dt film_restart grav_x grav_y push_size " + " ".join(f"push_{_a}{_b}" for _a in "xyuv" for _b in "abcd"), "spec": "frame_dt",
+               "hole": "frame_dt film_restart close_speed hole_life ring_turn " + " ".join(f"{_a}{_b}" for _a in ("age_", "ring_", "hole_x", "hole_y") for _b in "abcd"),
+               "film": "frame_dt film_restart grav_x grav_y feed_clock start_seed age_a age_b age_c age_d"}
+for _list, _why in ((_SOAP_GRID, "set from the script's `grid` message on every new frame shape (message boxes in src/f_soap/definition.py), not by a control"),
+                    (_SOAP_FRAME, "sent by the script (v8 f_soap.js) every frame, not by a control")):
+    for _s, _names in _list.items():
+        for _n in _names.split():
+            KNOWN_ISSUES[("f_soap", "undriven", f"#0_soap_{_s}.{_n}")] = _why + "; checked in test_soap.py, test_every_param_is_driven"
+for _s, _n in (("carry", "taps"), ("film", "pic_taps")):
+    KNOWN_ISSUES[("f_soap", "undriven", f"#0_soap_{_s}.{_n}")] = "how finely an inlet is averaged down: a correctness setting, fixed at its default (as f_vf_fluid's taps)"
 KNOWN_ISSUES[("f_rain", "undriven", "#0_rain_pic.gw")] = (
     "set by the script (`param gw` from its outlet 7, with the stage's size) on every new frame shape, not by a control")
 for _n in ("frame_dt", "drop_size", "film_clear", "wipe_ax", "wipe_ay", "wipe_bx", "wipe_by", "wipe_r"):

@@ -64,7 +64,11 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `build/py.sh build/drift.py -v f_soap` -> no drift; the contract bench passes
 
-- [ ] T016 [US1 to US6] `src/f_soap/definition.py`: chain, three inlets, three outlets, messages, panel, bypass (`vsynth-bpatcher` skill first; panel order: menus, dials, number boxes). The `demo_soap` stub row in `README.md` in the same change.
+- [x] T016 [US1 to US6] `src/f_soap/definition.py`: chain, three inlets, three outlets, messages, panel, bypass (`vsynth-bpatcher` skill first; panel order: menus, dials, number boxes). The `demo_soap` stub row in `README.md` in the same change.
+  - **Built 2026-12-24 (Claude, offline); never opened in Max, that is T017.** No drift (`build/drift.py`). The stub row is in `.specify/demos/status.md`, where the table moved.
+  - **Checked cord by cord on the built patcher** (three new tests in `test_soap.py`): each stage draws once a frame, in order, whichever way Max sorts two cords from one outlet; each reads the right frame of the right stage; sizes and Params are right at 16:9, 1:1 and 9:16; every Param is driven. Contract, vecfield port, bench table, drift, render size, convention and layout tests pass.
+  - **Panel:** Light menu; dials Weight, Tilt, Drain, Feed, Heal; number boxes Hold, Force, Flow; Restart. Ranges are first guesses for T020. `pop`, `push`, `pushsize` are messages only, as in FR-004 and FR-005.
+  - **Red until T024, as for `f_faraday` at this stage:** `test_launch.py` and `test_generate_menu.py`, which want the README and menu rows.
 - [ ] T017 `tests/contracts/bench_modules.py` row and `tests/modules/soap/bench_soap_module.py`: moving within two seconds unconnected; `pop 0.5 0.5` leaves black at the center half a second later; bypass is right on all three outlets.
 - [ ] CHECKPOINT: commit.
 - [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
