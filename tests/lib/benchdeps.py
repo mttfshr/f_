@@ -69,7 +69,7 @@ DATA = {
     "bench_splitscreen": _MACHINERY + ["src/f_splitscreen/codebox_*.gen", "tests/modules/splitscreen/splitscreen_mirror.py"],
     "bench_faraday_module": _MODULE_BENCH + ["package/patchers/f_faraday.maxpat", "src/f_faraday/codebox_*.gen", "tests/modules/faraday/faraday_mirror.py"],
     "bench_faraday": _MACHINERY + ["src/f_faraday/codebox_*.gen", "tests/modules/faraday/faraday_mirror.py"],
-    "bench_soap": _MACHINERY + ["src/f_soap/codebox_*.gen", "tests/modules/soap/standins/*.gen"],
+    "bench_soap": _MACHINERY + ["src/f_soap/codebox_*.gen", "tests/modules/soap/*_mirror.py", "tests/modules/soap/test_soap.py", "tests/modules/soap/run_script.js", "package/javascript/f_soap.js"],
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
     "bench_engrave": _MACHINERY + ["src/f_engrave/codebox_*.gen", "tests/modules/engrave/engrave_mirror.py"],

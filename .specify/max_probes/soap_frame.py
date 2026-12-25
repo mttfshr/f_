@@ -1,5 +1,6 @@
 """
-soap_frame.py -- f_soap T008, second opinion: the eight heavy stages together in one frame, each once, at their own sizes.
+soap_frame.py -- f_soap T015: the eight heavy stages together in one frame, each once, at their own sizes. Real codeboxes since 2026-12-24;
+the first run (T008, soap_frame_result_1.txt) used stand-ins, in git before that date.
 
 Makes a scratch copy of the codebox bench (scratch/probes/soap_bench/, same ports) whose eight slots each hold a different
 stage, runs it at an unlocked frame rate, then closes it and opens the normal bench again. Nothing is extrapolated: the
@@ -16,13 +17,23 @@ import numpy as np
 import benchclient as bc
 import jxf
 import paths
-from bench_soap import code, flow, noise, flt
+from bench_soap import code as shipped, flow, flt
 from genjit import write_genjit
 
+HOLD = "out1 = nearest(in1, norm);"
+OPENING = {f"age_{k}": .2 for k in "abcd"}                    # four holes opening at once: the most work
 NORMAL = bc.BENCH_DIR
 HERE = paths.REPO / "scratch" / "probes" / "soap_bench"
 OUT = paths.REPO / "scratch" / "probes" / "soap_frame_result.txt"
 lines = []
+
+
+def code(stage):
+    return HOLD if stage == "hold" else shipped(stage)
+
+
+def noise(h, w, seed, lo=0.0, hi=1.0):
+    return np.random.default_rng(seed).uniform(lo, hi, (h, w, 4)).astype(np.float32)
 
 
 def say(s):
@@ -87,12 +98,11 @@ def scene(w, h, rw, rh):
     f, t = {"grid_w": w, "grid_h": h}, {"grid_w": tw, "grid_h": th}
     # inlet 0 comes from the slot before; inlets 1 to 5 are shared, so some stages read a larger texture than they will (never smaller)
     ins = [flow(h, w, 1), noise(th, tw, 2, 0, .8), noise(rh, rw, 3), noise(rh, rw, 4), flow(h, w, 5), flow(h, w, 6)]
-    hole = lambda n: ("hole", (tw, th), {**t, "ring_sets": n})
     heavy = [("carry", (w, h), {**f, "taps": 8}), ("fx", (w, h), {"axis_cells": w}), ("fy", (w, h), {"axis_cells": h}),
-             ("iy", (w, h), {"axis_cells": h}), ("ix", (w, h), {"axis_cells": w}), hole(2),
-             ("film", (tw, th), {**t, "pic_taps": 4}), ("look", (rw, rh), t)]
-    light = [("spec", (w, h), f), ("hold", (w, h), {}), ("hold", (tw, th), {}), ("hold", (tw, th), {}), ("table", (2048, 1), {})]
-    return ins, {"8 heavy stages": heavy, "same, 5 ring sets": heavy[:5] + [hole(5)] + heavy[6:], "7 without look": heavy[:7],
+             ("iy", (w, h), {"axis_cells": h}), ("ix", (w, h), {"axis_cells": w}), ("hole", (tw, th), {**t, **OPENING}),
+             ("film", (tw, th), {**t, **OPENING, "pic_taps": 4, "src_picture": 1}), ("look", (rw, rh), t)]
+    light = [("spec", (w, h), f), ("hold", (w, h), {}), ("hold", (tw, th), {}), ("hold", (tw, th), {}), ("table", (2048, 1), {"lamp_on": 0})]
+    return ins, {"8 heavy stages": heavy, "7 without hole": heavy[:5] + heavy[6:], "7 without look": heavy[:7],
                  "8, look first": heavy[7:] + heavy[:7], "look alone": heavy[7:], "2 looks": heavy[7:] * 2,
                  "4 looks": heavy[7:] * 4,
                  "5 light stages": light}

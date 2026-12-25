@@ -5,8 +5,18 @@
 // f_soap.js keeps the clocks: age under 0 on the frame of the pop (a small round hole is drawn), then half a second of opening, then closing
 // until hole_life, then nothing.
 // Opening: the smallest value on a ring of 16 reads, as wide as the edge moves in this frame. Closing: the largest on a ring 1.5 texels wide, and a
-// part of the way there. Every hole has a ring of its own size, 64 reads in all.
+// part of the way there. Every hole has a ring of its own size.
+// The reads are blended by hand: the ring's size changes from texel to texel, and there sample() stops blending (bench, 2026-12-24).
 // Thin film opens faster. Its thickness is read 0.035 ahead of the edge, past the rim (plan P-5a).
+blend(x, y, px, py) {
+	ix = floor(x);
+	iy = floor(y);
+	f = x - ix;
+	g = y - iy;
+	top = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode="clamp") * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode="clamp") * f;
+	low = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode="clamp") * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode="clamp") * f;
+	return top * (1 - g) + low * g;
+}
 thick(x, y, px, py) {
 	ix = floor(x);
 	iy = floor(y);
@@ -73,12 +83,12 @@ bb = pb;
 bc = pc;
 bd = pd;
 for (k = 0; k < 16; k += 1) {
-	cx = cos(ring_turn + k * 0.39269908) * px;
-	cy = sin(ring_turn + k * 0.39269908) * py;
-	ba = further(age_a, ba, sample(in1, vec(norm.x + ra * cx, norm.y + ra * cy), boundmode="clamp").x);
-	bb = further(age_b, bb, sample(in1, vec(norm.x + rb * cx, norm.y + rb * cy), boundmode="clamp").y);
-	bc = further(age_c, bc, sample(in1, vec(norm.x + rc * cx, norm.y + rc * cy), boundmode="clamp").z);
-	bd = further(age_d, bd, sample(in1, vec(norm.x + rd * cx, norm.y + rd * cy), boundmode="clamp").w);
+	cx = cos(ring_turn + k * 0.39269908);
+	cy = sin(ring_turn + k * 0.39269908);
+	ba = further(age_a, ba, dot(blend(gx + ra * cx, gy + ra * cy, px, py), vec(1, 0, 0, 0)));
+	bb = further(age_b, bb, dot(blend(gx + rb * cx, gy + rb * cy, px, py), vec(0, 1, 0, 0)));
+	bc = further(age_c, bc, dot(blend(gx + rc * cx, gy + rc * cy, px, py), vec(0, 0, 1, 0)));
+	bd = further(age_d, bd, dot(blend(gx + rd * cx, gy + rd * cy, px, py), vec(0, 0, 0, 1)));
 }
 
 x = (gx + 0.5) / long_side;

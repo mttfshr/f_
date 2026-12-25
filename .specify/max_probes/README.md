@@ -44,7 +44,7 @@ Sixth run (`attractor_result_6.txt`): everything passes, the figure draws, overe
 
 ## Soap cost (made and run by Claude 2026-12-23)
 
-`soap_frame.py` puts `f_soap`'s eight heavy stages in one frame and times it: a scratch copy of the codebox bench with a different codebox in each slot. It first checks that every stage's picture is there, and stops on a FAIL. Silent, about 5 minutes; the command is in its header. Result: `soap_frame_result_1.txt`, 4.15 ms at 1080p with the bench's own work included. The transforms are the module's; the other stages are stand-ins (`tests/modules/soap/standins/`).
+`soap_frame.py` puts `f_soap`'s eight heavy stages in one frame and times it: a scratch copy of the codebox bench with a different codebox in each slot. It first checks that every stage's picture is there, and stops on a FAIL. Silent, about 5 minutes; the command is in its header. Results, the bench's own work included: `soap_frame_result_1.txt`, 4.15 ms at 1080p with stand-ins for all but the transforms (2026-12-23); `soap_frame_result_2.txt`, 4.45 ms with the module's own codeboxes, a noisier run (2026-12-24).
 
 Why not `benchclient.measure` per stage: it shares the bench's own frame time (about 1.8 ms) out over the copies, so adding up many small stages came to 5.71 ms. The sign was a pass that read cheaper at twice the size.
 

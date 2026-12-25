@@ -28,11 +28,11 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 **P-2. Cost. Measured with stand-ins 2026-12-23 (T008, Claude, in Max, M3 Max): at most about 4.5 ms at 1080p;** a square frame costs a little less. `look` and the four transforms are most of it. The estimate it replaces: The four transforms read 29 million texels a frame at 256 x 144, against 67 million for `f_vf_fluid` at 256 x 256 (0.44 times). `f_vf_fluid` measured 2.49 ms in all (its reference doc), so the flow should take less than that. The hole and thickness stages do a few dozen reads per texel on 147,000 texels, and `look` about 20 at the render size. **Estimate: 2 to 3.5 ms at 1080p, inferred.** The 12 passes are not the problem by themselves; the limit is reads.
 
-**P-3. Not needed (T009, 2026-12-23).** If T015's real chain is over 5 ms, in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
+**P-3. Not needed so far (T009; T015: about 4.8 ms).** If the module (T017) is over 5 ms, in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
 
 **P-4. Grid follows the frame.** The long side has 256 flow cells and the other follows the frame's shape, so cells are square and holes round. All lengths are in long sides. The sum's length is a Param. A loop bound from a Param works at this size (T007, in Max).
 
-**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads. **Changed 2026-12-23 (Claude):** the script gives each hole its own opening speed, so one shared opening ring would not match it. Use four opening rings and one closing ring, 80 reads: .1 to .25 ms more (T008). **As written 2026-12-24 (T014): 64 reads,** since a hole is either opening or closing: one ring a hole, sized for what it is doing.
+**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads. **Changed 2026-12-23 (Claude):** the script gives each hole its own opening speed, so one shared opening ring would not match it. Use four opening rings and one closing ring, 80 reads: .1 to .25 ms more (T008). **As written 2026-12-24 (T014): 64 reads,** since a hole is either opening or closing: one ring a hole, sized for what it is doing. Each is blended by hand from four texels (T015), 256 texels in all.
 
 **P-5a. Opening speed** is read from the film 0.035 ahead of the edge, past the rim (T003). Reading it at the edge made the hole's size depend on the frame rate.
 
@@ -86,7 +86,7 @@ package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-re
 
 ## Risks
 
-- **Cost** was measured on stand-ins (P-2). The real `hole`, `film` and `look` may read more; T015 checks.
+- **Cost** is close to the limit: about 4.8 ms with the real codeboxes (T015, inferred from 4.45 measured plus .3). If the module goes over, P-3.
 - **The film is chaotic,** so the GPU and the mirror drift apart. The bench compares single steps and averages, not long runs.
 - **Six rounds of tuning** went into the script. A change of grid or time step may need more.
 - **Two feedback loops that feed each other.** The five-minute corner test runs on the mirror and again on the bench.

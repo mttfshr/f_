@@ -1,19 +1,11 @@
 """
-bench_soap.py -- f_soap Phase 1 (tasks.md T008): the four sine / cosine transforms on the GPU against exact answers, and
-what a whole frame would cost at 1080p.
+bench_soap.py -- f_soap's codeboxes (src/f_soap/codebox_*.gen) on the GPU against exact answers (transforms) and the mirror (T008, T015): each stage
+alone, then whole frames, every stage fed the one before it. The pictures the stages get are test_soap.py's.
 
-Only the transforms are the module's code (src/f_soap/codebox_dst_*.gen). Every other stage is a stand-in from standins/
-with the same texture reads and rough arithmetic; T015 repeats the cost with the real ones.
+The film is chaotic, so long runs are held to averages, not texels. The bench cannot loop a whole chain by itself: a frame is eight jobs.
+What a frame costs is measured elsewhere, all stages at once: .specify/max_probes/soap_frame.py.
 
-COST METHOD. A frame on the bench takes F + K * (a + b * s): F is the bench's own work, K the copies of the stage (4 or
-8), s how many times the module's texels each copy draws, with the same work per texel. Dividing one reading by K puts F
-into the answer: the first run (2026-12-23) did that and gave 5.71 ms, with copies "costing" .29 ms and one transform
-cheaper at twice the size. So each stage is timed at two K and three s, large enough to keep the GPU busy, twice each, and
-the three numbers are fitted. The stage costs a + b at the module's size. Printed: a, b, F and the fit's largest miss.
-The fits miss by up to 45%, so this is a rough split between stages (about 8 minutes). The firm number is all heavy
-stages in one frame: .specify/max_probes/soap_frame.py.
-
-Needs Max with tests/bench/bench.maxpat open.  Run: tests/bench.sh -q tests/modules/soap/bench_soap.py
+Needs Max with tests/bench/bench.maxpat open.  Run: tests/bench.sh -q tests/modules/soap/bench_soap.py   (--slow adds the long run)
 """
 GROUP = "regression"
 ORDER = 320
@@ -21,46 +13,47 @@ ORDER = 320
 import paths as _paths
 import shutil
 import sys
+import time
 
 import numpy as np
 
 import benchclient as bc
 import dst_mirror as dm
+import soap_mirror as m
+import test_soap as T
 from harness import check, note, run, slow
 
 SRC = _paths.REPO / "src" / "f_soap"
-STAND = _paths.REPO / "tests" / "modules" / "soap" / "standins"
 F32 = np.float32
-LIMIT_MS = 5.0                       # spec NF-001
 
 
 def code(stage):
-    p = SRC / f"codebox_dst_{stage}.gen"
-    return p.read_text() if p.exists() else (STAND / f"{stage}.gen").read_text()
+    return (SRC / (f"codebox_dst_{stage}.gen" if stage in ("fx", "fy", "iy", "ix") else f"codebox_{stage}.gen")).read_text()
 
 
-def gpu(stage, inputs, dim, params, outs=False):
-    out, r = bc.run_pass(code(stage), inputs, dim=dim, params=params, timeout_ms=30000, all_outputs=outs)
-    assert r["status"] == "ok" and out is not None, f"{stage}: {r['status']} {r['errors']} ({r['job_dir']})"
+def flt(p):
+    return {k: float(v) for k, v in p.items()}
+
+
+def gpu(stage, inputs, dim, outs=False, **params):
+    out, r = bc.run_pass(code(stage), [np.asarray(a, F32) for a in inputs], dim=dim, params=flt(params), timeout_ms=30000, all_outputs=outs)
+    assert r["status"] == "ok" and not r["errors"] and out is not None, f"{stage}: {r['status']} {r['errors']} ({r['job_dir']})"
+    shutil.rmtree(r["job_dir"], ignore_errors=True)
     return out
 
 
 def dst(stage, st):
     h, w = st.shape[:2]
-    return gpu(stage, [st.astype(F32)], (w, h), {"axis_cells": float(w if stage[1] == "x" else h)})
-
-
-def noise(h, w, seed, lo=0.0, hi=1.0):
-    return np.random.default_rng(seed).uniform(lo, hi, (h, w, 4)).astype(F32)
+    return gpu(stage, [st], (w, h), axis_cells=w if stage[1] == "x" else h)
 
 
 def flow(h, w, seed):
-    st = noise(h, w, seed, -1, 1)
+    st = np.random.default_rng(seed).uniform(-1, 1, (h, w, 4)).astype(F32)
     st[..., 2:] = 0
     return st
 
 
-# ---------------------------------------------------------------- the transforms are right
+# ---------------------------------------------------------------- the transforms
 
 def test_each_transform_against_the_exact_answer():
     for h, w in ((144, 256), (256, 144), (256, 256)):
@@ -81,119 +74,128 @@ def test_there_and_back():
         check(f"there and back at {w} x {h}, largest error", np.abs(t[..., :2] - st[..., :2]).max(), 1e-4)
 
 
-# ---------------------------------------------------------------- the stages, at any number of rows
+# ---------------------------------------------------------------- each stage against the mirror
 
-def stages(w, h, rw, rh):
-    """name -> (codebox, times per frame, f(scale) -> (inputs, dim, params)). w x h flow cells, rw x rh render size."""
-    tw, th = 2 * w, 2 * h
-    pic, black = noise(rh, rw, 1), np.zeros((rh, rw, 4), F32)
-    film, holes, fl, tab = noise(th, tw, 2, 0, .8), noise(th, tw, 3, -.02, .02), flow(h, w, 4), noise(1, 2048, 5)
-    tall = lambda a, s: np.repeat(a, s, 0)
-    wide = lambda a, s: np.repeat(a, s, 1)
-    fdim, tdim = {"grid_w": w, "grid_h": h}, {"grid_w": tw, "grid_h": th}
-    # The cheapest stages grow both ways, and their first input stays small: copies 2 to 8 read the big one before them.
-    split = lambda s: (2 ** (int(np.log2(s)) // 2), 2 ** ((int(np.log2(s)) + 1) // 2))        # s = columns x rows factor
-    size = lambda a, b, s: (a * split(s)[0], b * split(s)[1])
-    row = lambda d, s: {**d, "grid_h": d["grid_h"] * s}
-    out = {}
-    for k in ("fx", "ix"):
-        out[k] = (k, 1, lambda s: ([tall(fl, s)], (w, h * s), {"axis_cells": w}))
-    for k in ("fy", "iy"):
-        out[k] = (k, 1, lambda s: ([wide(fl, s)], (w * s, h), {"axis_cells": h}))
-    out["carry"] = ("carry", 1, lambda s: ([tall(fl, s), tall(film, s), pic], (w, h * s), {**row(fdim, s), "taps": 8}))
-    out["spec"] = ("spec", 1, lambda s: ([fl], size(w, h, s), dict(zip(("grid_w", "grid_h"), size(w, h, s)))))
-    out["hole, 2 rings"] = ("hole", 1, lambda s: ([tall(holes, s), tall(film, s)], (tw, th * s), {**row(tdim, s), "ring_sets": 2}))
-    out["hole, 5 rings"] = ("hole", 0, lambda s: ([tall(holes, s), tall(film, s)], (tw, th * s), {**row(tdim, s), "ring_sets": 5}))
-    out["film"] = ("film", 1, lambda s: ([tall(film, s), tall(holes, s), fl, pic], (tw, th * s), {**row(tdim, s), "pic_taps": 4}))
-    out["hold (flow)"] = ("hold", 1, lambda s: ([fl], size(w, h, s), {}))
-    out["hold (film size)"] = ("hold", 2, lambda s: ([film], size(tw, th, s), {}))
-    out["table"] = ("table", 1, lambda s: ([tab], (2048, s), {}))
-    out["look"] = ("look", 1, lambda s: ([black, film, holes, tab, fl], (rw, rh * s), tdim))
-    return out
+def apart(name, got, want, most, worst):
+    """99.9% of the texels, then all of them."""
+    e = np.abs(got - want)
+    check(f"{name}, 99.9% of texels", np.percentile(e, 99.9), most)
+    check(f"{name}, worst", e.max(), worst)
 
 
-def flt(p):
-    return {k: float(v) for k, v in p.items()}
+def test_carry():
+    for aspect in (T.WIDE, T.TALL):
+        s, _ = T.worked(aspect)
+        w, h = s.w, s.h
+        n, d = m.Numbers(dt=1 / 40, gx=.6, gy=-.8, spots=((.2, .1, .5, -.3), (.4, .3, -.8, .2), (.1, .4, 0., .6), (.5, .5, .3, .3)), pushsize=.07), m.Dials(weight=1.7, force=2.5)
+        p = dict(grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, grav_x=n.gx, grav_y=n.gy, force=d.force, taps=8, push_size=n.pushsize)
+        p.update({f"push_{q}{k}": v for k, q4 in zip("abcd", n.spots) for q, v in zip("xyuv", q4)})
+        f = .5 + T.soft(4 * h, 4 * w, 3, .4)
+        f[..., 2:] = (.5, 1)
+        black = m.texture(4 * h, 4 * w)
+        apart(f"{w} x {h}, empty inlet", gpu("carry", [s.flow, s.film, black], (w, h), **p), m.carry(s.flow, s.film, None, n, d), 5e-6, 2e-4)
+        apart("a vecfield", gpu("carry", [s.flow, s.film, f], (w, h), **p), m.carry(s.flow, s.film, f, n, d), 5e-4, 2e-3)       # shrinking reads the nearest texel
+        check("restart", np.abs(gpu("carry", [s.flow, s.film, f], (w, h), **{**p, "film_restart": 1})).max(), 0)
 
 
-def test_stand_ins_draw_and_use_every_input():
-    """A blank or shortened stand-in would cost nothing and prove nothing: change each input in turn, the picture must follow."""
-    for name, (box, _, make) in stages(256, 144, 640, 360).items():
-        if box in dm_keys():
-            continue
-        ins, dim, params = make(1)
-        base = gpu(box, ins, dim, flt(params), outs=True)
-        assert np.isfinite(base[0]).all() and base[0][..., :3].std() > 1e-4, f"{name}: blank or not finite"
-        for i in range(len(ins)):
-            if name == "look" and i == 0:
-                continue                                  # only sets the size
-            other = list(ins)
-            other[i] = ins[i][::-1, ::-1].copy()
-            new = gpu(box, other, dim, flt(params), outs=True)
-            moved = max(float(np.abs(a - b).max()) for a, b in zip(base, new) if a is not None and b is not None)
-            assert moved > 1e-6, f"{name}: input {i} is not read"
-        note(name, f"picture std {base[0][..., :3].std():.3f}, all {len(ins)} inputs read")
+def test_spec():
+    for aspect in (T.WIDE, T.TALL):
+        w, h = m.shape(aspect)
+        st = flow(h, w, 4)
+        check(f"spec at {w} x {h}", np.abs(gpu("spec", [st], (w, h), grid_w=w, grid_h=h, frame_dt=1 / 40) - m.spec(st, m.Numbers(dt=1 / 40))).max(), 1e-5)
 
 
-def dm_keys():
-    return ("fx", "fy", "iy", "ix")
+def test_hole():
+    for aspect in (T.WIDE, T.TALL):
+        s, n = T.worked(aspect)
+        w, h = 2 * s.w, 2 * s.h
+        p = dict(grid_w=w, grid_h=h, **T.params_of(n, "hole"))
+        got, want = gpu("hole", [s.holes, s.film], (w, h), **p), m.hole(s.holes, s.film, n)
+        assert np.abs(want - s.holes).max() > 1e-3
+        for o, name in enumerate(("gone", "closing", "opening", "just popped")):
+            apart(f"{w} x {h}, {name}", got[..., o], want[..., o], 5e-5, 5e-4)
+        check("restart", np.abs(gpu("hole", [s.holes, s.film], (w, h), **{**p, "film_restart": 1}) - F32(m.BAND)).max(), 1e-7)
+        broken = s.holes.copy()
+        broken[40:50, 40:50] = np.nan
+        check("not-a-number does not stay", T.bad(np.isfinite(gpu("hole", [broken, s.film], (w, h), **p)).all()), 0)
 
 
-# ---------------------------------------------------------------- cost
-
-def timed(box, make, s, k):
-    ins, dim, params = make(s)
-    r = bc.measure(code(box), ins, dim=dim, chain=k, params=flt(params), timeout_ms=40000)
-    assert r["status"] == "ok" and r["chain"] == k, f"{box}: {r['status']} {r['errors']}"
-    shutil.rmtree(r["job_dir"], ignore_errors=True)             # up to a few hundred MB each, nothing in it is needed
-    return r
-
-
-def cost(box, make):
-    """(ms at the module's size, text). Model and reasons: the header."""
-    s, last = 1, None
-    while True:
-        big = make(4 * s)[1]
-        if last and (max(big) > 16384 or big[0] * big[1] > 17e6):
-            return last["frame_ms_k0"] / 4 / (s // 2), f"<= upper bound, at {s // 2}x"
-        last = timed(box, make, s, 4)
-        if last["gpu_bound"]:
-            break
-        s *= 2
-    rows = []
-    plan = [(k, q) for q in (s, 2 * s, 4 * s) for k in (4, 8)]
-    for k, q in plan + plan[::-1]:
-        r = timed(box, make, q, k)
-        if r["gpu_bound"]:
-            rows.append((k, q, r["frame_ms"]))
-    m = np.array(rows, float)
-    a = np.stack([np.ones(len(m)), m[:, 0], m[:, 0] * m[:, 1]], 1)
-    wt = 1 / m[:, 2]                                            # relative misses, so the longest frames do not decide alone
-    f, per_pass, per_size = np.linalg.lstsq(a * wt[:, None], m[:, 2] * wt, rcond=None)[0]
-    miss = np.abs(a @ [f, per_pass, per_size] / m[:, 2] - 1).max()
-    return max(per_pass, 0) + per_size, f"a {per_pass:+.3f}, b {per_size:.3f}, F {f:.2f}, miss {miss:.0%}, s from {s}, {len(m)} runs"
+def test_film():
+    for aspect in (T.WIDE, T.TALL):
+        s, n = T.worked(aspect)
+        w, h = 2 * s.w, 2 * s.h
+        new, pic, d = m.hole(s.holes, s.film, n), np.clip(.5 + T.soft(h * 2, w * 2, 6, .5), 0, 1), m.Dials(drain=.8, feed=.9, hold=2.)
+        ins, p = (s.film, s.holes, new, s.flow, pic), dict(grid_w=w, grid_h=h, drain=d.drain, feed=d.feed, hold=d.hold, **T.params_of(n, "film"))
+        note("thickness moves by up to", f"{np.abs(m.film(*ins, n, d) - s.film).max():.3f}")
+        apart(f"{w} x {h}", gpu("film", ins, (w, h), src_picture=1, **p), m.film(*ins, n, d), 1e-4, 2e-3)
+        apart("no picture", gpu("film", ins, (w, h), src_picture=0, **p), m.film(*ins[:4], None, n, d), 1e-4, 2e-3)
+        check("restart", np.abs(gpu("film", ins, (w, h), **{**p, "film_restart": 1, "start_seed": 41.7})[..., 0] - m.start(w, h, 41.7)).max(), 1e-4)
 
 
-def frame(w, h, rw, rh, only=None):
-    total = 0.0
-    parts = {}
-    for name, (box, times, make) in stages(w, h, rw, rh).items():
-        if only and name not in only:
-            continue
-        ms, how = cost(box, make)
-        parts[name] = ms
-        total += times * ms
-        note(f"{name:17s} x{times}", f"{ms:.3f} ms  ({how})")
-    return total, parts
+def test_table():
+    for lamp in (0, 1):
+        got = gpu("table", [m.texture(1, m.STEPS)], (m.STEPS, 1), lamp_on=lamp)
+        check(f"table, lamp {lamp}", np.abs(got - m.table(lamp)).max(), 1e-4)
+
+
+def test_look():
+    for aspect, W, H in ((T.WIDE, 1280, 720), (T.TALL, 540, 960)):
+        s, _ = T.worked(aspect)
+        ins, p = (m.texture(H, W), s.film, s.holes, T.WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        for off in (0, 1):
+            got, want = gpu("look", ins, (W, H), outs=True, bypass_gate=off, **p), m.look(s.film, s.holes, T.WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
+            for name, a, b in zip(("color", "gray", "flow"), got, want):
+                apart(f"{W} x {H}, bypass {off}: {name}", a, b, 3e-3 if name == "color" else 1e-3, 3e-2 if name == "color" else 2e-3)
+
+
+# ---------------------------------------------------------------- whole frames
+
+def gpu_frame(st, f, w, h, field_tex, pic, **dials):
+    """One frame from the script's messages f. st: flow, film, holes."""
+    fl, thick, holes = st
+    a, b = dict(grid_w=w, grid_h=h), dict(grid_w=2 * w, grid_h=2 * h)
+    x = gpu("carry", [fl, thick, field_tex], (w, h), **a, **f["0"])
+    x = dst("fy", dst("fx", x))
+    x = gpu("spec", [x], (w, h), **a, **f["1"])
+    x = dst("ix", dst("iy", x))
+    new = gpu("hole", [holes, thick], (2 * w, 2 * h), **b, **f["2"])
+    return x, gpu("film", [thick, holes, new, x, pic], (2 * w, 2 * h), **b, **f["3"], **dials), new
+
+
+def test_twenty_frames_against_the_mirror():
+    s, _ = T.worked(T.WIDE)
+    s = T.copy(s)
+    s.holes = np.full_like(s.holes, m.BAND)
+    st, black, w, h = (s.flow, s.film, s.holes), m.texture(90, 160), s.w, s.h
+    t0, frames = time.time(), T.node(T.WIDE, [17, 16] * 30, {40: [["pop", .5, .5], ["push", .3, .5, .3, .1]], 50: [["pop", .6, .5]]})["frames"][40:60]
+    for f in frames:
+        st = gpu_frame(st, f, w, h, black, black)
+        s.step(T.numbers(f))
+    note("time a frame on the bench", f"{(time.time() - t0) / 20:.2f} s; share inside a hole {(st[2].min(-1) < 0).mean():.3f}, fastest {np.abs(st[0]).max():.2f}")
+    assert (st[2].min(-1) < 0).mean() > .02
+    for name, a, b, most in (("flow", st[0], s.flow, 1e-3), ("holes", st[2], s.holes, 5e-4), ("thickness", st[1], s.film, 5e-3)):
+        check(f"after 20 frames: {name}, 99.9% of texels", np.percentile(np.abs(a - b), 99.9), most)
 
 
 @slow
-def test_cost_of_a_frame():
-    total, p = frame(256, 144, 1920, 1080)
-    four = sum(p[k] for k in dm_keys())
-    note("four transforms", f"{four:.2f} ms")
-    note("with one opening ring per hole", f"{total + p['hole, 5 rings'] - p['hole, 2 rings']:.2f} ms")
-    check("sum of all stages at 1920 x 1080 (ms)", total, LIMIT_MS)
+def test_six_hundred_frames_with_a_pop_every_five_seconds():
+    """Half size, to get through it. Bounded, and the same averages as the mirror."""
+    s = m.Soap(long=128)
+    st, black, w, h = (s.flow, s.film, s.holes), m.texture(90, 160), s.w, s.h
+    at = {40 + 300 * k: [["pop", .3 + .4 * k, .5], ["push", .5, .5, .4, -.2]] for k in range(2)}
+    hi = sp = 0.
+    means = []
+    for i, f in enumerate(T.node(T.WIDE, [17, 17, 16] * 214, at)["frames"][40:640]):
+        st = gpu_frame(st, f, w, h, black, black)
+        s.step(T.numbers(f))
+        assert np.isfinite(st[0]).all() and np.isfinite(st[1]).all() and np.isfinite(st[2]).all(), f"not finite at frame {i}"
+        hi, sp = max(hi, st[1].max()), max(sp, np.abs(st[0]).max())
+        means.append((st[1][..., 0].mean(), s.film[..., 0].mean(), (st[0] ** 2).mean() ** .5, (s.flow ** 2).mean() ** .5))
+    a = np.array(means)
+    check("thickest (microns)", hi, 4)
+    check("fastest (long sides a second)", sp, 3)
+    check("mean thickness over the run, off by", abs(a[:, 0].mean() / a[:, 1].mean() - 1), .05)
+    check("mean speed over the run, off by", abs(a[:, 2].mean() / a[:, 3].mean() - 1), .15)
 
 
 if __name__ == "__main__":
