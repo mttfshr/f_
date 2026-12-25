@@ -24,7 +24,7 @@ It is not a curve editor (see References). At `edge_falloff` 0, the default, the
 ## Signal Chain
 
 ```
-in0 (texture + control) → routepass jit_gl_texture jit_matrix → jit.gl.pix @name tone_curve @type char → out0
+in0 (texture + control) → routepass jit_gl_texture jit_matrix → jit.gl.pix @name #0_tone_curve @type char → out0
 ```
 
 One inlet; the texture is required. There is no `vs_inState`, no `vs_black` fallback and no `r draw`, so the incoming texture is the only thing that triggers the pix: nothing connected means no output. `@type char` means 8-bit output, so a float input is quantized and clamped here.

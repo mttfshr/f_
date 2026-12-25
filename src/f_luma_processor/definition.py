@@ -19,11 +19,11 @@ _RAW = json.loads((_HERE / "raw_ui.json").read_text()) if (_HERE / "raw_ui.json"
 patcher = {
     "name":        "f_luma_processor",
     "prefix":      "luma",
-    "object_name": "luma_pix",
+    "object_name": "#0_luma_pix",
     "title":       "Luma Processor",
     "archetype":   "processor",
     "pix_type":    "char",
-    "pix_context": "drawto",        # jit.gl.pix @name luma_pix @drawto vsynth @type char
+    "pix_context": "drawto",        # jit.gl.pix @name #0_luma_pix @drawto vsynth @type char
     "route_bypass": True,           # the oldest modules route a `bypass 0/1` message to the toggle
     "route_reject_to_pix": True,    # ...and send what no route token claims to the pix
 

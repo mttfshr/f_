@@ -201,7 +201,7 @@ out3 = mix(vec(mag_out, mag_out, mag_out, 1.0), vec(0.0, 0.0, 0.0, 1.0), bypass_
 patcher = {
     "name":        "f_chladni",
     "prefix":      "chladni",
-    "object_name": "chladni_pix",
+    "object_name": "#0_chladni_pix",
     "title":       "Chladni",
     "archetype":   "generator",
 

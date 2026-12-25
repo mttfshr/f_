@@ -204,11 +204,11 @@
 					"patching_rect": [
 						30.0,
 						380.0,
-						200.0,
+						224.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfvorticity_pix @adapt 0 @dim 256 256 @type float32",
-					"varname": "vfvorticity_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfvorticity_pix @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_vfvorticity_pix"
 				}
 			},
 			{
@@ -493,7 +493,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfvorticity_pix::confinement",
+					"param_connect": "#0_vfvorticity_pix::confinement",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -687,7 +687,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfvorticity_pix::step_mode",
+					"param_connect": "#0_vfvorticity_pix::step_mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						102.0,
@@ -790,7 +790,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfvorticity_pix::step_n",
+					"param_connect": "#0_vfvorticity_pix::step_n",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,

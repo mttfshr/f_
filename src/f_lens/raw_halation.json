@@ -115,8 +115,8 @@
      220.0,
      22.0
     ],
-    "text": "jit.gl.pix vsynth @name lens_halation @type char",
-    "varname": "lens_halation"
+    "text": "jit.gl.pix vsynth @name #0_lens_halation @type char",
+    "varname": "#0_lens_halation"
    }
   }
  ],

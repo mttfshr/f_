@@ -31,11 +31,11 @@ patcher = {
     # Identity
     "name":        "f_channel_grader",
     "prefix":      "cg",
-    "object_name": "cg_pix",
+    "object_name": "#0_cg_pix",
     "title":       "Channel Grader",
     "archetype":   "processor",
     "pix_type":    "char",
-    "pix_context": "drawto",       # jit.gl.pix @name cg_pix @drawto vsynth @type char
+    "pix_context": "drawto",       # jit.gl.pix @name #0_cg_pix @drawto vsynth @type char
     "route_bypass": True,          # the oldest modules route a `bypass 0/1` message to the toggle
     "route_reject_to_pix": True,   # ...and send what no route token claims to the pix
 

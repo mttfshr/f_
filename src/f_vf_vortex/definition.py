@@ -1,7 +1,7 @@
 patcher = {
     "name":               "f_vf_vortex",
     "prefix":             "vf_vortex",
-    "object_name":        "vf_vortex_pix",
+    "object_name":        "#0_vf_vortex_pix",
     "title":              "Vortex",
     "archetype":          "source",
     # default render trigger (`r draw`): a pure generator, it does not read inlet 0 (Matt, 2026-11-06)

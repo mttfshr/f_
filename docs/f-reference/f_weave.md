@@ -56,7 +56,7 @@ A texture is tagged upstream with `prepend weight_tex` (or `irreg_tex`, `marklen
 | `src_potential`, `src_along`, `src_weight`, `src_irreg`, `src_marklen` | internal | — | Connected flags from the `vs_inState` of each inlet / tagged texture; not user-facing |
 | `bypass` | 0/1 | 0 | Outputs black |
 
-**Prefix:** `weave` — **Object name:** `weave_pix`
+**Prefix:** `weave` — **Object name:** `#0_weave_pix`
 
 ---
 

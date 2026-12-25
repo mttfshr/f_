@@ -1,7 +1,7 @@
 patcher = {
     "name":               "f_vf_fieldmap",
     "prefix":             "fieldmap",
-    "object_name":        "fieldmap_pix",
+    "object_name":        "#0_fieldmap_pix",
     "title":              "Fieldmap",
     "archetype":          "processor",
     "pix_type":           "float32",

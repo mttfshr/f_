@@ -49,7 +49,7 @@ Site position inlets (`vsc_center_ctrl`-driven, injected post-build at indices 5
 | `curl_amt` | 0–1 | 0.0 | Global curl modulation depth (inlet 4) |
 | `bypass` | 0/1 | 0 | Outputs the neutral field (0.5, 0.5, 0.5, 1.0) |
 
-**Prefix:** `vf_vortex_multi` — **Object name:** `vf_vortex_multi_pix`
+**Prefix:** `vf_vortex_multi` — **Object name:** `#0_vf_vortex_multi_pix`
 
 ---
 

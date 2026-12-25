@@ -31,7 +31,7 @@ split_pix (@type float32) out1 (Y channel, grayscale) → out1
 | `bipolar` | menu (Unipolar/Bipolar) | Unipolar | Unipolar: passthrough 0–1 (raw stored encoding). Bipolar: remap to -1–1 (decoded signed value). |
 | `bypass` | 0/1 | 0 | Both outlets pass the source vecfield texture through unchanged (not split). |
 
-**Prefix:** `split` — **Object name:** `split_pix`
+**Prefix:** `split` — **Object name:** `#0_split_pix`
 
 ---
 

@@ -281,8 +281,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfwarp_pix @type char",
-					"varname": "vfwarp_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfwarp_pix @type char",
+					"varname": "#0_vfwarp_pix"
 				}
 			},
 			{
@@ -655,7 +655,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfwarp_pix::gain",
+					"param_connect": "#0_vfwarp_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -754,7 +754,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfwarp_pix::mix_pct",
+					"param_connect": "#0_vfwarp_pix::mix_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,

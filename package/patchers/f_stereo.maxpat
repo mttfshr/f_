@@ -210,8 +210,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name stereo_pix @type char",
-					"varname": "stereo_pix"
+					"text": "jit.gl.pix vsynth @name #0_stereo_pix @type char",
+					"varname": "#0_stereo_pix"
 				}
 			},
 			{
@@ -497,7 +497,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stereo_pix::lon",
+					"param_connect": "#0_stereo_pix::lon",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -600,7 +600,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stereo_pix::lat",
+					"param_connect": "#0_stereo_pix::lat",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -703,7 +703,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stereo_pix::spin",
+					"param_connect": "#0_stereo_pix::spin",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -806,7 +806,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stereo_pix::proj",
+					"param_connect": "#0_stereo_pix::proj",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,

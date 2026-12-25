@@ -250,8 +250,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name split_pix @type float32",
-					"varname": "split_pix"
+					"text": "jit.gl.pix vsynth @name #0_split_pix @type float32",
+					"varname": "#0_split_pix"
 				}
 			},
 			{
@@ -531,7 +531,7 @@
 						"",
 						""
 					],
-					"param_connect": "split_pix::bipolar",
+					"param_connect": "#0_split_pix::bipolar",
 					"parameter_enable": 1,
 					"patching_rect": [
 						30.0,

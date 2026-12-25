@@ -44,7 +44,7 @@ out1 = mix(effect_out, sample(in1, norm), bypass);"""
 patcher = {
     "name":        "f_mobius",
     "prefix":      "mob",
-    "object_name": "mob_pix",
+    "object_name": "#0_mob_pix",
     "title":       "Möbius",
     "archetype":   "processor",
     "pix_type":    "char",

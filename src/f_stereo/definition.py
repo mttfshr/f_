@@ -11,7 +11,7 @@ from pathlib import Path
 patcher = {
     "name":               "f_stereo",
     "prefix":             "stereo",
-    "object_name":        "stereo_pix",
+    "object_name":        "#0_stereo_pix",
     "title":              "Stereo Projection",
     "archetype":          "processor",
     "pix_type":           "char",

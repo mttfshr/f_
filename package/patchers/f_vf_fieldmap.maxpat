@@ -208,8 +208,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name fieldmap_pix @type float32",
-					"varname": "fieldmap_pix"
+					"text": "jit.gl.pix vsynth @name #0_fieldmap_pix @type float32",
+					"varname": "#0_fieldmap_pix"
 				}
 			},
 			{
@@ -494,7 +494,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "fieldmap_pix::gain",
+					"param_connect": "#0_fieldmap_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -598,7 +598,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "fieldmap_pix::scale",
+					"param_connect": "#0_fieldmap_pix::scale",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -702,7 +702,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "fieldmap_pix::rotate",
+					"param_connect": "#0_fieldmap_pix::rotate",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -806,7 +806,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "fieldmap_pix::thresh",
+					"param_connect": "#0_fieldmap_pix::thresh",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,

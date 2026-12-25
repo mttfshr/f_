@@ -1,7 +1,7 @@
 patcher = {
     "name":               "f_weave",
     "prefix":             "weave",
-    "object_name":        "weave_pix",
+    "object_name":        "#0_weave_pix",
     "title":              "Weave",
     # Two optional inlets (Matt, 2026-11-01; the vecfield inlet 2 was retired the same day): 0 = across scalar, 1 = along
     # scalar. Both optional: with nothing connected weave draws straight lines at `angle`. driving_inlet makes

@@ -336,8 +336,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name lens_pix @type char",
-					"varname": "lens_pix"
+					"text": "jit.gl.pix vsynth @name #0_lens_pix @type char",
+					"varname": "#0_lens_pix"
 				}
 			},
 			{
@@ -846,7 +846,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::aberration",
+					"param_connect": "#0_lens_pix::aberration",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -1068,7 +1068,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::distortion",
+					"param_connect": "#0_lens_pix::distortion",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -1270,7 +1270,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::transmission",
+					"param_connect": "#0_lens_pix::transmission",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1472,7 +1472,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::aberration_mod",
+					"param_connect": "#0_lens_pix::aberration_mod",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1578,7 +1578,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::distortion_mod",
+					"param_connect": "#0_lens_pix::distortion_mod",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1684,7 +1684,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::transmission_mod",
+					"param_connect": "#0_lens_pix::transmission_mod",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,
@@ -1790,7 +1790,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::surface_mod",
+					"param_connect": "#0_lens_pix::surface_mod",
 					"parameter_enable": 1,
 					"patching_rect": [
 						478.5,
@@ -1896,7 +1896,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::ghost",
+					"param_connect": "#0_lens_pix::ghost",
 					"parameter_enable": 1,
 					"patching_rect": [
 						550.5,
@@ -1994,7 +1994,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::ghost_count",
+					"param_connect": "#0_lens_pix::ghost_count",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,
@@ -2091,7 +2091,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::ghost_spacing",
+					"param_connect": "#0_lens_pix::ghost_spacing",
 					"parameter_enable": 1,
 					"patching_rect": [
 						694.5,
@@ -2293,7 +2293,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::halation",
+					"param_connect": "#0_lens_pix::halation",
 					"parameter_enable": 1,
 					"patching_rect": [
 						766.5,
@@ -2397,7 +2397,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "lens_pix::halation_threshold",
+					"param_connect": "#0_lens_pix::halation_threshold",
 					"parameter_enable": 1,
 					"patching_rect": [
 						838.5,
@@ -2645,8 +2645,8 @@
 						220.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name lens_halation @type char",
-					"varname": "lens_halation"
+					"text": "jit.gl.pix vsynth @name #0_lens_halation @type char",
+					"varname": "#0_lens_halation"
 				}
 			},
 			{

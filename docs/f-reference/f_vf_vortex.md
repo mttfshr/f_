@@ -42,7 +42,7 @@ vortex_pix (@type float32) → out0
 | `curl_amt` | 0–1 | 0.0 | curl modulation depth (inlet 4) |
 | `bypass` | 0/1 | 0 | Native bypass: passes the input through (inlet 0 to the outlet) |
 
-**Prefix:** `vf_vortex` — **Object name:** `vf_vortex_pix`
+**Prefix:** `vf_vortex` — **Object name:** `#0_vf_vortex_pix`
 
 ---
 

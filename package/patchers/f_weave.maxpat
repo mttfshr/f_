@@ -339,8 +339,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name weave_pix @adapt 0 @dim 256 256 @type char",
-					"varname": "weave_pix"
+					"text": "jit.gl.pix vsynth @name #0_weave_pix @adapt 0 @dim 256 256 @type char",
+					"varname": "#0_weave_pix"
 				}
 			},
 			{
@@ -850,7 +850,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::density",
+					"param_connect": "#0_weave_pix::density",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -948,7 +948,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::angle",
+					"param_connect": "#0_weave_pix::angle",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,
@@ -1039,7 +1039,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::weight",
+					"param_connect": "#0_weave_pix::weight",
 					"parameter_enable": 1,
 					"patching_rect": [
 						182.0,
@@ -1130,7 +1130,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::marklen",
+					"param_connect": "#0_weave_pix::marklen",
 					"parameter_enable": 1,
 					"patching_rect": [
 						254.0,
@@ -1227,7 +1227,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::offset",
+					"param_connect": "#0_weave_pix::offset",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1325,7 +1325,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::phase",
+					"param_connect": "#0_weave_pix::phase",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1416,7 +1416,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::softness",
+					"param_connect": "#0_weave_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1508,7 +1508,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::variant",
+					"param_connect": "#0_weave_pix::variant",
 					"parameter_enable": 1,
 					"patching_rect": [
 						534.0,
@@ -1607,7 +1607,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::irreg",
+					"param_connect": "#0_weave_pix::irreg",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,
@@ -1704,7 +1704,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::nscale",
+					"param_connect": "#0_weave_pix::nscale",
 					"parameter_enable": 1,
 					"patching_rect": [
 						694.5,
@@ -1802,7 +1802,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::weight_m",
+					"param_connect": "#0_weave_pix::weight_m",
 					"parameter_enable": 1,
 					"patching_rect": [
 						758.0,
@@ -1900,7 +1900,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::irreg_m",
+					"param_connect": "#0_weave_pix::irreg_m",
 					"parameter_enable": 1,
 					"patching_rect": [
 						830.0,
@@ -1998,7 +1998,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "weave_pix::marklen_m",
+					"param_connect": "#0_weave_pix::marklen_m",
 					"parameter_enable": 1,
 					"patching_rect": [
 						902.0,
@@ -2097,7 +2097,7 @@
 						"",
 						""
 					],
-					"param_connect": "weave_pix::mmode",
+					"param_connect": "#0_weave_pix::mmode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						969.0,

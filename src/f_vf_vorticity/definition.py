@@ -1,13 +1,7 @@
 patcher = {
     "name":               "f_vf_vorticity",
     "prefix":             "vfvorticity",
-    # 2026-10-15: tried "#0_vfvorticity_pix" here on a theory that duplicate bpatcher
-    # instances were colliding on a flat jit.gl.pix @name in the same Jitter GL context.
-    # REVERTED same day -- made a single instance stop working entirely (worse than the
-    # original bug, which at least passed the vecfield through). The #0-substitution
-    # theory is not confirmed and needs more diagnosis before touching this again; see
-    # HANDOFF.md / Matt for the live symptom this was chasing.
-    "object_name":        "vfvorticity_pix",
+    "object_name":        "#0_vfvorticity_pix",
     "title":              "Vorticity",
     "archetype":          "processor",
     "in_type": "vec",

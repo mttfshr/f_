@@ -38,7 +38,7 @@ When in1 is unconnected, vs_inState delivers vs_black; `src_vecfield` system par
 | `color_shift` | 0–20 | 0.0 | Chromatic separation along streak direction. 0 = none. |
 | `bypass` | 0/1 | 0 | out0 passes source; out1 (isolated streak layer) passes the **source**, not black, per the 2026-10-05 all-outlets-passthrough rule. |
 
-**Prefix:** `vfstreak` — **Object name:** `vfstreak_pix`
+**Prefix:** `vfstreak` — **Object name:** `#0_vfstreak_pix`
 
 ---
 

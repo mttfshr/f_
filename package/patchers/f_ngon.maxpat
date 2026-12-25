@@ -207,8 +207,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name ngon_pix",
-					"varname": "ngon_pix"
+					"text": "jit.gl.pix vsynth @name #0_ngon_pix",
+					"varname": "#0_ngon_pix"
 				}
 			},
 			{
@@ -312,8 +312,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -344,8 +344,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -493,7 +493,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "ngon_pix::n_mirrors",
+					"param_connect": "#0_ngon_pix::n_mirrors",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -597,7 +597,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "ngon_pix::rotation",
+					"param_connect": "#0_ngon_pix::rotation",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -695,7 +695,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "ngon_pix::scale",
+					"param_connect": "#0_ngon_pix::scale",
 					"parameter_enable": 1,
 					"patching_rect": [
 						182.0,

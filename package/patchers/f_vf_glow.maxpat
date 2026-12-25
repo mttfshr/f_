@@ -321,8 +321,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfglow_pix @type char",
-					"varname": "vfglow_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfglow_pix @type char",
+					"varname": "#0_vfglow_pix"
 				}
 			},
 			{
@@ -733,7 +733,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::radius",
+					"param_connect": "#0_vfglow_pix::radius",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -831,7 +831,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::falloff",
+					"param_connect": "#0_vfglow_pix::falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,
@@ -922,7 +922,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::gain",
+					"param_connect": "#0_vfglow_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						182.0,
@@ -1013,7 +1013,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::mix_pct",
+					"param_connect": "#0_vfglow_pix::mix_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
 						254.0,
@@ -1104,7 +1104,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::color_mix",
+					"param_connect": "#0_vfglow_pix::color_mix",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -1195,7 +1195,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfglow_pix::direction",
+					"param_connect": "#0_vfglow_pix::direction",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,

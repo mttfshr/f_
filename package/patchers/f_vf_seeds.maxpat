@@ -304,11 +304,11 @@
 					"patching_rect": [
 						30.0,
 						380.0,
-						208.0,
+						232.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_search_a @adapt 0 @dim 256 256 @type float32",
-					"varname": "vfseeds_search_a"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_search_a @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_vfseeds_search_a"
 				}
 			},
 			{
@@ -479,13 +479,13 @@
 						]
 					},
 					"patching_rect": [
-						258.0,
+						282.0,
 						380.0,
-						208.0,
+						232.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_search_b @adapt 0 @dim 256 256 @type float32",
-					"varname": "vfseeds_search_b"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_search_b @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_vfseeds_search_b"
 				}
 			},
 			{
@@ -838,11 +838,11 @@
 					"patching_rect": [
 						30.0,
 						430.0,
-						200.0,
+						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_merge @adapt 0 @dim 256 256 @type float32",
-					"varname": "vfseeds_merge"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_merge @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_vfseeds_merge"
 				}
 			},
 			{
@@ -1077,11 +1077,11 @@
 					"patching_rect": [
 						30.0,
 						480.0,
-						208.0,
+						232.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_render_1 @adapt 0 @dim 256 256",
-					"varname": "vfseeds_render_1"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_render_1 @adapt 0 @dim 256 256",
+					"varname": "#0_vfseeds_render_1"
 				}
 			},
 			{
@@ -1314,13 +1314,13 @@
 						]
 					},
 					"patching_rect": [
-						258.0,
+						282.0,
 						480.0,
-						208.0,
+						232.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_render_2 @adapt 0 @dim 256 256",
-					"varname": "vfseeds_render_2"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_render_2 @adapt 0 @dim 256 256",
+					"varname": "#0_vfseeds_render_2"
 				}
 			},
 			{
@@ -1524,11 +1524,11 @@
 					"patching_rect": [
 						30.0,
 						530.0,
-						216.0,
+						240.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfseeds_composite @adapt 0 @dim 256 256",
-					"varname": "vfseeds_composite"
+					"text": "jit.gl.pix vsynth @name #0_vfseeds_composite @adapt 0 @dim 256 256",
+					"varname": "#0_vfseeds_composite"
 				}
 			},
 			{

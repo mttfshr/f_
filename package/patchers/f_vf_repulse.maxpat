@@ -208,8 +208,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name repulse_pix @type float32",
-					"varname": "repulse_pix"
+					"text": "jit.gl.pix vsynth @name #0_repulse_pix @type float32",
+					"varname": "#0_repulse_pix"
 				}
 			},
 			{
@@ -488,7 +488,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "repulse_pix::gain",
+					"param_connect": "#0_repulse_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						38.0,
@@ -585,7 +585,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "repulse_pix::reach",
+					"param_connect": "#0_repulse_pix::reach",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -689,7 +689,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "repulse_pix::threshold",
+					"param_connect": "#0_repulse_pix::threshold",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -788,7 +788,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "repulse_pix::mode",
+					"param_connect": "#0_repulse_pix::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						246.0,

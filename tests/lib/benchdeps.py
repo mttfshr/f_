@@ -167,6 +167,7 @@ DATA = {
     "bench_vf_lbm_module": _MODULE_BENCH + ["package/patchers/f_vf_lbm.maxpat", "src/f_vf_lbm/codebox_*.gen"],
     "bench_mirror_findings_probes": _MACHINERY + ["src/f_stereo/codebox_v1.gen", "src/f_luma_processor/codebox_luma_processor.gen", "src/f_chladni/definition.py"],
     "bench_modules": _MODULE_BENCH,            # plus one patcher per module, see PER_MODULE
+    "bench_two_copies": _MODULE_BENCH + ["package/patchers/f_vf_vortex.maxpat", "package/patchers/f_weave.maxpat"],
     "bench_fluid_module": _MODULE_BENCH + ["package/patchers/f_vf_fluid.maxpat"] + _FLUID_CODEBOXES,
     "bench_caustic_codebox": _MACHINERY + _CAUSTIC,
     "bench_caustic_sheets": _MODULE_BENCH + _CAUSTIC + ["tests/bench/caustic_sheets_standalone.maxpat"],

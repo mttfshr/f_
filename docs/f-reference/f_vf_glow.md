@@ -50,7 +50,7 @@ When in1 is unconnected, vs_inState delivers vs_black; raw field value near (0,0
 | `direction` | 0–2 | 0 | 0 = bidirectional, 1 = forward only (trail), 2 = backward only (lead). |
 | `bypass` | 0/1 | 0 | Panel toggle only: it drives the codebox Param `bypass_gate`. The route has no `bypass` selector, so a `bypass` message does nothing. out0 and out1 both pass the source (2026-10-05 all-outlets-passthrough rule). The 48-step loop still runs at full cost while bypassed (see Notes). |
 
-**Prefix:** `vfglow` — **Object name:** `vfglow_pix`
+**Prefix:** `vfglow` — **Object name:** `#0_vfglow_pix`
 
 ---
 

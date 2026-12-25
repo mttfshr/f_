@@ -109,7 +109,7 @@ out1 = mix(effect_out, sample(in1, uv), bypass);
 patcher = {
     "name":        "f_lens",
     "prefix":      "lens",
-    "object_name": "lens_pix",
+    "object_name": "#0_lens_pix",
     "title":       "Lens",
     "archetype":   "processor",
     "pix_type":    "char",

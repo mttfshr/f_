@@ -304,8 +304,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name chladni_pix @type float32",
-					"varname": "chladni_pix"
+					"text": "jit.gl.pix vsynth @name #0_chladni_pix @type float32",
+					"varname": "#0_chladni_pix"
 				}
 			},
 			{
@@ -622,7 +622,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::note",
+					"param_connect": "#0_chladni_pix::note",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -720,7 +720,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::amp",
+					"param_connect": "#0_chladni_pix::amp",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,
@@ -811,7 +811,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::dishradius",
+					"param_connect": "#0_chladni_pix::dishradius",
 					"parameter_enable": 1,
 					"patching_rect": [
 						182.0,
@@ -902,7 +902,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::reflectamt",
+					"param_connect": "#0_chladni_pix::reflectamt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						254.0,
@@ -999,7 +999,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::linesharpness",
+					"param_connect": "#0_chladni_pix::linesharpness",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1103,7 +1103,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::ph0",
+					"param_connect": "#0_chladni_pix::ph0",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,
@@ -1201,7 +1201,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::spread",
+					"param_connect": "#0_chladni_pix::spread",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1292,7 +1292,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::mode",
+					"param_connect": "#0_chladni_pix::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						542.0,
@@ -1383,7 +1383,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::view_mode",
+					"param_connect": "#0_chladni_pix::view_mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,
@@ -1474,7 +1474,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "chladni_pix::gain",
+					"param_connect": "#0_chladni_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						686.0,

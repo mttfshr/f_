@@ -5,7 +5,7 @@ _HERE = Path(__file__).resolve().parent
 patcher = {
     "name":               "f_vf_streak",
     "prefix":             "vfstreak",
-    "object_name":        "vfstreak_pix",
+    "object_name":        "#0_vfstreak_pix",
     "title":              "Streak",
     "archetype":          "processor",
     "pix_type":           "char",

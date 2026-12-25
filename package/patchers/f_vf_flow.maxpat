@@ -206,8 +206,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfflow_pix @type float32",
-					"varname": "vfflow_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfflow_pix @type float32",
+					"varname": "#0_vfflow_pix"
 				}
 			},
 			{
@@ -492,7 +492,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfflow_pix::angle",
+					"param_connect": "#0_vfflow_pix::angle",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -596,7 +596,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfflow_pix::spread",
+					"param_connect": "#0_vfflow_pix::spread",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,

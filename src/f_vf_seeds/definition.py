@@ -189,17 +189,17 @@ patcher = {
     },
 
     "pix_chain": [
-        {"id": "1a", "name": "vfseeds_search_a", "gen_code": _search(_SALTS_A), "n_inlets": 1, "n_outlets": 3,
+        {"id": "1a", "name": "#0_vfseeds_search_a", "gen_code": _search(_SALTS_A), "n_inlets": 1, "n_outlets": 3,
          "pix_attrs": F32, "primary": False},
-        {"id": "1b", "name": "vfseeds_search_b", "gen_code": _search(_SALTS_B), "n_inlets": 1, "n_outlets": 3,
+        {"id": "1b", "name": "#0_vfseeds_search_b", "gen_code": _search(_SALTS_B), "n_inlets": 1, "n_outlets": 3,
          "pix_attrs": F32, "primary": False},
-        {"id": "1c", "name": "vfseeds_merge", "gen": "codebox_seeds_merge.gen", "n_inlets": 7, "n_outlets": 3,
+        {"id": "1c", "name": "#0_vfseeds_merge", "gen": "codebox_seeds_merge.gen", "n_inlets": 7, "n_outlets": 3,
          "pix_attrs": F32, "primary": False},
-        {"id": "render_1", "name": "vfseeds_render_1", "gen": "codebox_seeds_render.gen", "n_inlets": 5,
+        {"id": "render_1", "name": "#0_vfseeds_render_1", "gen": "codebox_seeds_render.gen", "n_inlets": 5,
          "n_outlets": 1, "pix_attrs": DEF, "primary": False},
-        {"id": "render_2", "name": "vfseeds_render_2", "gen": "codebox_seeds_render.gen", "n_inlets": 5,
+        {"id": "render_2", "name": "#0_vfseeds_render_2", "gen": "codebox_seeds_render.gen", "n_inlets": 5,
          "n_outlets": 1, "pix_attrs": DEF, "primary": False},
-        {"id": "4", "name": "vfseeds_composite", "gen": "codebox_seeds_composite.gen", "n_inlets": 3,
+        {"id": "4", "name": "#0_vfseeds_composite", "gen": "codebox_seeds_composite.gen", "n_inlets": 3,
          "n_outlets": 2, "pix_attrs": DEF, "primary": True},
     ],
     "pix_wires": [

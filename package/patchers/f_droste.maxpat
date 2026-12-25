@@ -209,8 +209,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name droste_pix @type char",
-					"varname": "droste_pix"
+					"text": "jit.gl.pix vsynth @name #0_droste_pix @type char",
+					"varname": "#0_droste_pix"
 				}
 			},
 			{
@@ -495,7 +495,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "droste_pix::zoom",
+					"param_connect": "#0_droste_pix::zoom",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -598,7 +598,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "droste_pix::n_arms",
+					"param_connect": "#0_droste_pix::n_arms",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -701,7 +701,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "droste_pix::twist",
+					"param_connect": "#0_droste_pix::twist",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -804,7 +804,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "droste_pix::rotation",
+					"param_connect": "#0_droste_pix::rotation",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,

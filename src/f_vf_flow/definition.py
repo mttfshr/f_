@@ -18,7 +18,7 @@ _HERE = Path(__file__).resolve().parent
 patcher = {
     "name":               "f_vf_flow",
     "prefix":             "vfflow",
-    "object_name":        "vfflow_pix",
+    "object_name":        "#0_vfflow_pix",
     "title":              "Flow",
     "archetype":          "processor",
     "pix_type":           "float32",

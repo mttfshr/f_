@@ -1,7 +1,7 @@
 patcher = {
     "name":               "f_vf_repulse",
     "prefix":             "repulse",
-    "object_name":        "repulse_pix",
+    "object_name":        "#0_repulse_pix",
     "title":              "Repulse",
     "archetype":          "processor",
     "pix_type":           "float32",

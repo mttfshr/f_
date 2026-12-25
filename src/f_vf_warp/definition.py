@@ -28,7 +28,7 @@ patcher = {
     # worth adding; discuss architecture before touching CODEBOX below.
     # See ideas/gpu_gems_research.md's Ch 19 entry for the full note.
     "prefix":             "vfwarp",
-    "object_name":        "vfwarp_pix",
+    "object_name":        "#0_vfwarp_pix",
     "title":              "Warp",
     "archetype":          "processor",
     "pix_type":           "char",

@@ -335,8 +335,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name stipple_pix @adapt 0 @dim 256 256",
-					"varname": "stipple_pix"
+					"text": "jit.gl.pix vsynth @name #0_stipple_pix @adapt 0 @dim 256 256",
+					"varname": "#0_stipple_pix"
 				}
 			},
 			{
@@ -722,7 +722,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::freq",
+					"param_connect": "#0_stipple_pix::freq",
 					"parameter_enable": 1,
 					"patching_rect": [
 						38.0,
@@ -819,7 +819,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::coarseness",
+					"param_connect": "#0_stipple_pix::coarseness",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -923,7 +923,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::anisotropy",
+					"param_connect": "#0_stipple_pix::anisotropy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1027,7 +1027,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::angle",
+					"param_connect": "#0_stipple_pix::angle",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1125,7 +1125,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::zoom",
+					"param_connect": "#0_stipple_pix::zoom",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -1222,7 +1222,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::threshold",
+					"param_connect": "#0_stipple_pix::threshold",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,
@@ -1320,7 +1320,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::colorize",
+					"param_connect": "#0_stipple_pix::colorize",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1411,7 +1411,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::along_phase",
+					"param_connect": "#0_stipple_pix::along_phase",
 					"parameter_enable": 1,
 					"patching_rect": [
 						542.0,
@@ -1502,7 +1502,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::across_phase",
+					"param_connect": "#0_stipple_pix::across_phase",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,
@@ -1593,7 +1593,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::softness",
+					"param_connect": "#0_stipple_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
 						686.0,
@@ -1684,7 +1684,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "stipple_pix::follow",
+					"param_connect": "#0_stipple_pix::follow",
 					"parameter_enable": 1,
 					"patching_rect": [
 						758.0,

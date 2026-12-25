@@ -47,9 +47,9 @@ _MASONRY_NOTE = ("dead mod-matrix cell: declared, never read by the codebox (the
                  "noted in .specify/plan.md 'Infrastructure: f_util_matrix' and "
                  "ideas/f_util_mod_texture.md); resolves with the mod-texture convention decision")
 KNOWN_ISSUES = {
-    ("f_vf_seeds", "undriven", "vfseeds_search_a.active_blend"): _SEEDS_NOTE,
-    ("f_vf_seeds", "undriven", "vfseeds_search_a.sentinel"): _SEEDS_NOTE,
-    ("f_vf_seeds", "undriven", "vfseeds_search_b.sentinel"): _SEEDS_NOTE,
+    ("f_vf_seeds", "undriven", "#0_vfseeds_search_a.active_blend"): _SEEDS_NOTE,
+    ("f_vf_seeds", "undriven", "#0_vfseeds_search_a.sentinel"): _SEEDS_NOTE,
+    ("f_vf_seeds", "undriven", "#0_vfseeds_search_b.sentinel"): _SEEDS_NOTE,
 }
 _KS_NOTE = ("documented in src/f_ks/codebox_pass.gen header: {} is a fixed solver constant that stays a Param "
             "only so the bench can vary it (tests/modules/ks/bench_ks.py); it is not a performable "

@@ -44,7 +44,7 @@ vfwarp_pix                → out1 (warped layer, unmixed; equals the unwarped s
 | `mix_pct` | 0–100% | 100.0 | Dry/wet crossfade on the composite outlet (out0): 0 = source, 100 = fully warped. New 2026-10-19; 100 keeps the previous behavior. Rendered as `live.numbox`; internal Param named `mix_pct` to avoid colliding with the codebox's `mix()` operator. The warped-layer outlet (out1) is not mixed. |
 | `bypass` | 0/1 | 0 | Toggle only (the route has no `bypass` selector, so a `bypass 1` message does nothing). Passes the unwarped source through on both outlets (drives codebox Param `bypass_gate`, not the native `@bypass`) |
 
-**Prefix:** `vfwarp` — **Object name:** `vfwarp_pix`
+**Prefix:** `vfwarp` — **Object name:** `#0_vfwarp_pix`
 
 ---
 

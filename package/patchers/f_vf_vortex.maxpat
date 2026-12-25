@@ -348,11 +348,11 @@
 					"patching_rect": [
 						30.0,
 						380.0,
-						200.0,
+						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vf_vortex_pix @type float32",
-					"varname": "vf_vortex_pix"
+					"text": "jit.gl.pix vsynth @name #0_vf_vortex_pix @type float32",
+					"varname": "#0_vf_vortex_pix"
 				}
 			},
 			{
@@ -801,7 +801,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::cx",
+					"param_connect": "#0_vf_vortex_pix::cx",
 					"parameter_enable": 1,
 					"patching_rect": [
 						38.0,
@@ -892,7 +892,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::cy",
+					"param_connect": "#0_vf_vortex_pix::cy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,
@@ -989,7 +989,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::convergence",
+					"param_connect": "#0_vf_vortex_pix::convergence",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1093,7 +1093,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::curl",
+					"param_connect": "#0_vf_vortex_pix::curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1191,7 +1191,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::falloff",
+					"param_connect": "#0_vf_vortex_pix::falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -1282,7 +1282,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::cx_amt",
+					"param_connect": "#0_vf_vortex_pix::cx_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1373,7 +1373,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::cy_amt",
+					"param_connect": "#0_vf_vortex_pix::cy_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1464,7 +1464,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::convergence_amt",
+					"param_connect": "#0_vf_vortex_pix::convergence_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						542.0,
@@ -1555,7 +1555,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_pix::curl_amt",
+					"param_connect": "#0_vf_vortex_pix::curl_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,

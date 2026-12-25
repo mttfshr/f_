@@ -1,7 +1,7 @@
 patcher = {
     "name":               "f_vf_split",
     "prefix":             "split",
-    "object_name":        "split_pix",
+    "object_name":        "#0_split_pix",
     "title":              "VF Split",
     "archetype":          "processor",
     "in_type": "vec",

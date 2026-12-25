@@ -12,7 +12,7 @@ patcher = {
     # Identity
     "name":                "f_stipple",
     "prefix":              "stipple",
-    "object_name":         "stipple_pix",
+    "object_name":         "#0_stipple_pix",
     "title":               "Stipple",
 
     # Archetype: "source", "processor", or "dual"

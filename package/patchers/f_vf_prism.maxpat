@@ -397,8 +397,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfprism_pix @type char",
-					"varname": "vfprism_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfprism_pix @type char",
+					"varname": "#0_vfprism_pix"
 				}
 			},
 			{
@@ -915,7 +915,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::reach",
+					"param_connect": "#0_vfprism_pix::reach",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -1019,7 +1019,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::spread",
+					"param_connect": "#0_vfprism_pix::spread",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -1123,7 +1123,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::threshold",
+					"param_connect": "#0_vfprism_pix::threshold",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1221,7 +1221,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::threshold_width",
+					"param_connect": "#0_vfprism_pix::threshold_width",
 					"parameter_enable": 1,
 					"patching_rect": [
 						254.0,
@@ -1312,7 +1312,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::feather",
+					"param_connect": "#0_vfprism_pix::feather",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -1403,7 +1403,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::gain",
+					"param_connect": "#0_vfprism_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1494,7 +1494,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfprism_pix::mix_pct",
+					"param_connect": "#0_vfprism_pix::mix_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,

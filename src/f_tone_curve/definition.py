@@ -19,11 +19,11 @@ _RAW = json.loads((_HERE / "raw_ui.json").read_text()) if (_HERE / "raw_ui.json"
 patcher = {
     "name":        "f_tone_curve",
     "prefix":      "tone",
-    "object_name": "tone_curve",
+    "object_name": "#0_tone_curve",
     "title":       "Tone Curve",
     "archetype":   "processor",
     "pix_type":    "char",
-    "pix_context": "drawto",        # jit.gl.pix @name tone_curve @drawto vsynth @type char
+    "pix_context": "drawto",        # jit.gl.pix @name #0_tone_curve @drawto vsynth @type char
     "route_bypass": True,           # the oldest modules route a `bypass 0/1` message to the toggle
     "route_reject_to_pix": True,    # ...and send what no route token claims to the pix
 

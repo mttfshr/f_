@@ -212,7 +212,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix @name luma_pix @drawto vsynth @type char",
+					"text": "jit.gl.pix @name #0_luma_pix @drawto vsynth @type char",
 					"varname": "jit.gl.pix_AA"
 				}
 			},
@@ -317,8 +317,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -349,8 +349,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						244.0,
 						5.0,
 						5.0
 					],

@@ -46,7 +46,7 @@ out1 = mix(effect_out, sample(in1, norm), bypass);
 patcher = {
     "name":        "f_ngon",
     "prefix":      "ngon",
-    "object_name": "ngon_pix",
+    "object_name": "#0_ngon_pix",
     "title":       "Ngon",
     "archetype":   "processor",
 

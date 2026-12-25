@@ -41,7 +41,7 @@ fieldmap_pix (@type float32) → out0 (f_vecfield)
 | `thresh` | −2–2 | 0.0 | Suppresses the field (outputs neutral 0.5) below this center-pixel luma threshold. Luma is 0–1, so values below 0 never suppress and values above 1 suppress everywhere. |
 | `bypass` | 0/1 | 0 | Panel toggle only: it drives the codebox Param `bypass_gate`, which mixes the output to the neutral field (0.5, 0.5, 0.5, 1). The route has no `bypass` selector, so a `bypass` message does nothing. Native `@bypass` is not used (migrated 2026-11-06). |
 
-**Prefix:** `fieldmap` — **Object name:** `fieldmap_pix`
+**Prefix:** `fieldmap` — **Object name:** `#0_fieldmap_pix`
 
 ---
 

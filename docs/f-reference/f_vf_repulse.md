@@ -37,7 +37,7 @@ Pure processor: single texture inlet, single vecfield outlet, no feedback/textur
 | `mode` | menu (0–3) | 0 | Accumulation mode — Cancel / Max / Abs Add / Turbulent. |
 | `bypass` | 0/1 | 0 | Passes a neutral vecfield through unchanged (per codebox `mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass)`). |
 
-**Prefix:** `repulse` — **Object name:** `repulse_pix`
+**Prefix:** `repulse` — **Object name:** `#0_repulse_pix`
 
 ---
 

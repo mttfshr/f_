@@ -37,7 +37,7 @@ patcher = {
     # Identity
     "name":        "f_droste",
     "prefix":      "droste",
-    "object_name": "droste_pix",
+    "object_name": "#0_droste_pix",
     "title":       "Droste",
 
     # Archetype

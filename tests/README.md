@@ -302,7 +302,9 @@ stem. The old-path to new-path table for the 2026-10-18 move is `.specify/test_b
   `package/docs/*.maxref.xml` are current and match their patchers).
 - `contracts/` -- cross-module checks of every shipped bpatcher: `test_module_contracts` (offline route -> attrui ->
   Param wiring from the patch JSON, plus per-pix checks), `test_bench_expect` (the bypass-expectation table), and
-  `bench_modules` (live, on the module bench; `--changed` runs only the modules whose patcher changed).
+  `bench_modules` (live, on the module bench; `--changed` runs only the modules whose patcher changed), and
+  `bench_two_copies` (live: two copies of a module in one patch, each with working dials; `TWO_COPIES=f_a,f_b` names
+  the modules). Its offline half, for every patcher, is `build/test_pix_names.py` (no fixed `jit.gl.*` name).
 - `modules/<m>/` -- one directory per module or experiment with its own verification, about 90 of them. Most hold
   `<m>_mirror.py` (the NumPy mirror), `test_<m>.py` (tier 1), `bench_<m>.py` (tier 2) and sometimes
   `bench_<m>_module.py` (the built module in Vsynth's render context) or `bench_<m>_cost.py`. `ls tests/modules` is the

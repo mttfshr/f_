@@ -290,8 +290,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vfstreak_pix @type char",
-					"varname": "vfstreak_pix"
+					"text": "jit.gl.pix vsynth @name #0_vfstreak_pix @type char",
+					"varname": "#0_vfstreak_pix"
 				}
 			},
 			{
@@ -658,7 +658,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfstreak_pix::gain",
+					"param_connect": "#0_vfstreak_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						38.0,
@@ -749,7 +749,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfstreak_pix::mix_pct",
+					"param_connect": "#0_vfstreak_pix::mix_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
 						110.0,
@@ -846,7 +846,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfstreak_pix::length",
+					"param_connect": "#0_vfstreak_pix::length",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -944,7 +944,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfstreak_pix::falloff",
+					"param_connect": "#0_vfstreak_pix::falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						254.0,
@@ -1035,7 +1035,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vfstreak_pix::color_shift",
+					"param_connect": "#0_vfstreak_pix::color_shift",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,

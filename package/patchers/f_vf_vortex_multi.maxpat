@@ -356,11 +356,11 @@
 					"patching_rect": [
 						30.0,
 						380.0,
-						232.0,
+						256.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name vf_vortex_multi_pix @type float32",
-					"varname": "vf_vortex_multi_pix"
+					"text": "jit.gl.pix vsynth @name #0_vf_vortex_multi_pix @type float32",
+					"varname": "#0_vf_vortex_multi_pix"
 				}
 			},
 			{
@@ -815,7 +815,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s1_cx",
+					"param_connect": "#0_vf_vortex_multi_pix::s1_cx",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -919,7 +919,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s1_cy",
+					"param_connect": "#0_vf_vortex_multi_pix::s1_cy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -1023,7 +1023,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s1_conv",
+					"param_connect": "#0_vf_vortex_multi_pix::s1_conv",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1127,7 +1127,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s1_curl",
+					"param_connect": "#0_vf_vortex_multi_pix::s1_curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1231,7 +1231,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s2_cx",
+					"param_connect": "#0_vf_vortex_multi_pix::s2_cx",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1335,7 +1335,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s2_cy",
+					"param_connect": "#0_vf_vortex_multi_pix::s2_cy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,
@@ -1439,7 +1439,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s2_conv",
+					"param_connect": "#0_vf_vortex_multi_pix::s2_conv",
 					"parameter_enable": 1,
 					"patching_rect": [
 						478.5,
@@ -1543,7 +1543,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s2_curl",
+					"param_connect": "#0_vf_vortex_multi_pix::s2_curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						550.5,
@@ -1647,7 +1647,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s3_cx",
+					"param_connect": "#0_vf_vortex_multi_pix::s3_cx",
 					"parameter_enable": 1,
 					"patching_rect": [
 						622.5,
@@ -1751,7 +1751,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s3_cy",
+					"param_connect": "#0_vf_vortex_multi_pix::s3_cy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						694.5,
@@ -1855,7 +1855,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s3_conv",
+					"param_connect": "#0_vf_vortex_multi_pix::s3_conv",
 					"parameter_enable": 1,
 					"patching_rect": [
 						766.5,
@@ -1959,7 +1959,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::s3_curl",
+					"param_connect": "#0_vf_vortex_multi_pix::s3_curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						838.5,
@@ -2063,7 +2063,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::falloff",
+					"param_connect": "#0_vf_vortex_multi_pix::falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						910.5,
@@ -2167,7 +2167,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::cx_amt",
+					"param_connect": "#0_vf_vortex_multi_pix::cx_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						982.5,
@@ -2271,7 +2271,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::cy_amt",
+					"param_connect": "#0_vf_vortex_multi_pix::cy_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1054.5,
@@ -2375,7 +2375,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::conv_amt",
+					"param_connect": "#0_vf_vortex_multi_pix::conv_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1126.5,
@@ -2479,7 +2479,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "vf_vortex_multi_pix::curl_amt",
+					"param_connect": "#0_vf_vortex_multi_pix::curl_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1198.5,

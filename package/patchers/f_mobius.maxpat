@@ -210,8 +210,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name mob_pix @type char",
-					"varname": "mob_pix"
+					"text": "jit.gl.pix vsynth @name #0_mob_pix @type char",
+					"varname": "#0_mob_pix"
 				}
 			},
 			{
@@ -496,7 +496,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "mob_pix::cx",
+					"param_connect": "#0_mob_pix::cx",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -599,7 +599,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "mob_pix::cy",
+					"param_connect": "#0_mob_pix::cy",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -702,7 +702,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "mob_pix::rotate",
+					"param_connect": "#0_mob_pix::rotate",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -805,7 +805,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "mob_pix::zoom",
+					"param_connect": "#0_mob_pix::zoom",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -908,7 +908,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "mob_pix::invert",
+					"param_connect": "#0_mob_pix::invert",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,

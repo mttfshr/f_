@@ -63,4 +63,4 @@
 - **Wyman color fit:** its constants stay, with credit (T022).
 - **Done:** reference doc, credits, README and menu (Solvers), helpfile, `f_demo_soap`. Preflight 8 ok, 0 RED, 1 exempt, 4 owed (T025).
 - **Closed on Matt's go** (T023, T026): "Helpfile's good, move it".
-- **Found:** two copies of `f_vf_vortex` cannot share a render: its pix name has no `#0_`. 22 more patchers are named the same way (read from the files, not tried).
+- **Found:** two copies of `f_vf_vortex` cannot share a render: its pix name has no `#0_`. 22 more patchers are named the same way (read from the files, not tried). Fixed the same day (`build_cleanup/T034`): 25 patchers, two copies of each benched; `f_masonry` and paused `f_vf_chroma` left. Offline guard: `tests/build/test_pix_names.py`.

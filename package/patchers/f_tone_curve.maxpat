@@ -212,7 +212,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix @name tone_curve @drawto vsynth @type char",
+					"text": "jit.gl.pix @name #0_tone_curve @drawto vsynth @type char",
 					"varname": "jit.gl.pix_AA"
 				}
 			},

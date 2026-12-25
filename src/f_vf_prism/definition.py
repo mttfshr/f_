@@ -5,7 +5,7 @@ _HERE = Path(__file__).resolve().parent
 patcher = {
     "name":               "f_vf_prism",
     "prefix":             "vfprism",
-    "object_name":        "vfprism_pix",
+    "object_name":        "#0_vfprism_pix",
     "title":              "Prism",
     "archetype":          "processor",
     "pix_type":           "char",

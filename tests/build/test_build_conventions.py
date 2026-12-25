@@ -721,7 +721,7 @@ def test_f_channel_grader_builds_from_its_definition_as_it_ships():
     top = {b["box"]["id"]: b["box"] for b in p["boxes"]}
     pix = top[bp.OBJ_PIX]
     _eq("the pix text is the old @drawto form, and its varname is the re-created one",
-        (pix["text"], pix["varname"]), ("jit.gl.pix @name cg_pix @drawto vsynth @type char", "jit.gl.pix_AA"))
+        (pix["text"], pix["varname"]), ("jit.gl.pix @name #0_cg_pix @drawto vsynth @type char", "jit.gl.pix_AA"))
     dials = {b["varname"]: b for b in top.values() if b["maxclass"] == "live.dial"}
     _eq("12 dials, all bound to that varname", (len(dials), {b["param_connect"].split("::")[0] for b in dials.values()}),
         (12, {"jit.gl.pix_AA"}))
@@ -899,7 +899,7 @@ def test_f_lens_builds_from_its_definition_as_it_ships():
         [t for t in route["text"].split() if t in ("tilt", "tilt_axis", "tilt_pos", "slope", "mode")], [])
     _eq("two pix: the primary lens pix and the raw halation pix",
         sorted(b["text"] for b in top.values() if str(b.get("text", "")).startswith("jit.gl.pix")),
-        ["jit.gl.pix vsynth @name lens_halation @type char", "jit.gl.pix vsynth @name lens_pix @type char"])
+        ["jit.gl.pix vsynth @name #0_lens_halation @type char", "jit.gl.pix vsynth @name #0_lens_pix @type char"])
     cords = {(tuple(ln["patchline"]["source"]), tuple(ln["patchline"]["destination"])) for ln in p["lines"]}
     _eq("the chain is lens pix -> halation -> outlet (no direct pix -> outlet cord)",
         (((bp.OBJ_PIX, 0), ("obj-raw-17", 0)) in cords, (("obj-raw-17", 0), (bp.OBJ_OUTLET, 0)) in cords,

@@ -62,7 +62,7 @@ vfprism_pix (@type char) out3 → outlet 2: dispersion vecfield (8-bit)
 | `width`, `height` | internal | — | The render size, for the frame's shape (`render_dim`) |
 | `bypass` | 0/1 | 0 | Toggle only, through `bypass_gate` (see Bypass above) |
 
-**Prefix:** `vfprism` — **Object name:** `vfprism_pix`
+**Prefix:** `vfprism` — **Object name:** `#0_vfprism_pix`
 
 ---
 

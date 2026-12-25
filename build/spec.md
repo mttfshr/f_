@@ -39,7 +39,9 @@ patcher = {
     # Identity
     "name":               str,   # e.g. "f_stipple" — used for output filename
     "prefix":             str,   # e.g. "stipple" — used for autopattr varname (<prefix>_autopattr) and passed into pix_box
-    "object_name":        str,   # e.g. "stipple_pix" — @name on jit.gl.pix
+    "object_name":        str,   # e.g. "#0_stipple_pix" — @name on jit.gl.pix. Always with `#0_`: names are
+                                  # shared by the whole render context, so a fixed one breaks a second copy
+                                  # (tests/build/test_pix_names.py)
     "title":              str,   # e.g. "Stipple" — display name in presentation
 
     # Archetype — determines signal flow pattern
@@ -313,7 +315,7 @@ patcher = {
     "pix_chain": [
         {
             "id":       str,   # symbolic ID used in pix_wires references
-            "name":     str,   # literal @name string on jit.gl.pix — author decides
+            "name":     str,   # literal @name string on jit.gl.pix, starting `#0_` (see object_name)
             "gen":      str,   # "pass" for identity gen, or filename relative to
                                # src/f_<name>/ for a codebox file
             "n_inlets": int,   # number of gen inlets (in 1, in 2, ...)

@@ -32,7 +32,7 @@ patcher = {
     # Identity
     "name":                "f_grain",
     "prefix":              "grain",
-    "object_name":         "grain_pix",
+    "object_name":         "#0_grain_pix",
     "title":               "Grain",
 
     # Archetype: vs_inState gates src_mode

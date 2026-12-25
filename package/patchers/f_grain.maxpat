@@ -331,8 +331,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name grain_pix @adapt 0 @dim 256 256 @type char",
-					"varname": "grain_pix"
+					"text": "jit.gl.pix vsynth @name #0_grain_pix @adapt 0 @dim 256 256 @type char",
+					"varname": "#0_grain_pix"
 				}
 			},
 			{
@@ -435,8 +435,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1567.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -467,8 +467,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1567.5,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -653,7 +653,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::density",
+					"param_connect": "#0_grain_pix::density",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -756,7 +756,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::gain",
+					"param_connect": "#0_grain_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -859,7 +859,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::persistence",
+					"param_connect": "#0_grain_pix::persistence",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -944,7 +944,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::fade",
+					"param_connect": "#0_grain_pix::fade",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1047,7 +1047,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::size",
+					"param_connect": "#0_grain_pix::size",
 					"parameter_enable": 1,
 					"patching_rect": [
 						406.5,
@@ -1150,7 +1150,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::size_var",
+					"param_connect": "#0_grain_pix::size_var",
 					"parameter_enable": 1,
 					"patching_rect": [
 						478.5,
@@ -1253,7 +1253,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::shape",
+					"param_connect": "#0_grain_pix::shape",
 					"parameter_enable": 1,
 					"patching_rect": [
 						550.5,
@@ -1356,7 +1356,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::softness",
+					"param_connect": "#0_grain_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
 						622.5,
@@ -1459,7 +1459,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::jitter",
+					"param_connect": "#0_grain_pix::jitter",
 					"parameter_enable": 1,
 					"patching_rect": [
 						694.5,
@@ -1563,7 +1563,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::ch_diverge",
+					"param_connect": "#0_grain_pix::ch_diverge",
 					"parameter_enable": 1,
 					"patching_rect": [
 						766.5,
@@ -1666,7 +1666,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::luma_gate",
+					"param_connect": "#0_grain_pix::luma_gate",
 					"parameter_enable": 1,
 					"patching_rect": [
 						838.5,
@@ -1770,7 +1770,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::displace",
+					"param_connect": "#0_grain_pix::displace",
 					"parameter_enable": 1,
 					"patching_rect": [
 						910.5,
@@ -1867,7 +1867,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "grain_pix::mix_pct",
+					"param_connect": "#0_grain_pix::mix_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
 						974.0,

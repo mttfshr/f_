@@ -37,7 +37,7 @@ vfflow_pix (@type float32) out0 → out0 (f_vecfield)
 | `spread` | 0–1 | 0.5 | How much the input texture perturbs direction — 0=uniform, 1=full rotation |
 | `bypass` | 0/1 | 0 | The toggle only (the route has no `bypass` selector). Drives `bypass_gate`: outputs a neutral vecfield (0.5, 0.5) |
 
-**Prefix:** `vfflow` — **Object name:** `vfflow_pix`
+**Prefix:** `vfflow` — **Object name:** `#0_vfflow_pix`
 
 ---
 
