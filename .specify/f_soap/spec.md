@@ -1,6 +1,6 @@
 # Spec: f_soap (a draining soap film you can stir, tilt, blow on and pop)
 
-_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** The four transforms are written and run in Max, with a cost test (Claude, 2026-12-23); the mirror and the script are written and pass offline (2026-12-24, `tasks.md` T010 to T012); the module is not built; Matt has judged an offline clip only._
+_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** The four transforms are written and run in Max, with a cost test (Claude, 2026-12-23); the mirror, the script and the other six codeboxes are written and pass offline (2026-12-24, `tasks.md` T010 to T014); the module is not built; Matt has judged an offline clip only._
 _Idea note: `ideas/thin_film.md`. Script: `ideas/soap_film_spike.py`._
 
 A film of soapy water stands in a frame. Thick parts sink, thin parts rise, and its color comes from how thick it is. It keeps

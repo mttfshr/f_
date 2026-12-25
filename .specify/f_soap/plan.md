@@ -32,7 +32,7 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 **P-4. Grid follows the frame.** The long side has 256 flow cells and the other follows the frame's shape, so cells are square and holes round. All lengths are in long sides. The sum's length is a Param. A loop bound from a Param works at this size (T007, in Max).
 
-**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads. **Changed 2026-12-23 (Claude):** the script gives each hole its own opening speed, so one shared opening ring would not match it. Use four opening rings and one closing ring, 80 reads: .1 to .25 ms more (T008).
+**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads. **Changed 2026-12-23 (Claude):** the script gives each hole its own opening speed, so one shared opening ring would not match it. Use four opening rings and one closing ring, 80 reads: .1 to .25 ms more (T008). **As written 2026-12-24 (T014): 64 reads,** since a hole is either opening or closing: one ring a hole, sized for what it is doing.
 
 **P-5a. Opening speed** is read from the film 0.035 ahead of the edge, past the rim (T003). Reading it at the edge made the hole's size depend on the frame rate.
 

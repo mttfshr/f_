@@ -1,0 +1,92 @@
+// codebox_hole.gen -- f_soap: four holes, one a channel. Each channel is the distance to that hole's edge in long sides, below 0 inside, held to
+// 0.02 either way. Mirror: tests/modules/soap/soap_mirror.hole(). grid_w x grid_h, twice the flow's cells, float32.
+//
+// Inlets in order: these distances one frame ago; thickness of the last frame.
+// f_soap.js keeps the clocks: age under 0 on the frame of the pop (a small round hole is drawn), then half a second of opening, then closing
+// until hole_life, then nothing.
+// Opening: the smallest value on a ring of 16 reads, as wide as the edge moves in this frame. Closing: the largest on a ring 1.5 texels wide, and a
+// part of the way there. Every hole has a ring of its own size, 64 reads in all.
+// Thin film opens faster. Its thickness is read 0.035 ahead of the edge, past the rim (plan P-5a).
+thick(x, y, px, py) {
+	ix = floor(x);
+	iy = floor(y);
+	f = x - ix;
+	g = y - iy;
+	top = nearest(in2, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode="clamp").x * (1 - f) + nearest(in2, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode="clamp").x * f;
+	low = nearest(in2, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode="clamp").x * (1 - f) + nearest(in2, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode="clamp").x * f;
+	return top * (1 - g) + low * g;
+}
+radius(age, p, dx, dy, gx, gy, px, py, reach, travel) {
+	far = switch(p < 0.0196, (0.035 - p) * reach, 0) / (sqrt(dx * dx + dy * dy) + 0.000000001);
+	hs = thick(gx + far * dx, gy + far * dy, px, py);
+	return switch(age < 0.5, 0.145 * clamp(sqrt(0.4 / max(hs, 0.05)), 0.8, 1.4) * travel, 1.5);
+}
+further(age, b, v) {
+	return switch(age < 0.5, min(b, v), max(b, v));
+}
+settle(age, p, b, x, y, hx, hy, rate, life) {
+	circle = clamp(sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) - 0.008, 0 - 0.02, 0.02);
+	shut = switch(age <= life, min(p + (b - p) * rate, 0.02), 0.02);
+	v = switch(age < 0, circle, switch(age < 0.5, b, shut));
+	return switch(abs(v) < 1e30, v, 0.02);
+}
+Param grid_w(512);
+Param grid_h(288);
+Param frame_dt(0.0166667);
+Param film_restart(0);
+Param age_a(10000);
+Param age_b(10000);
+Param age_c(10000);
+Param age_d(10000);
+Param hole_xa(0);
+Param hole_ya(0);
+Param hole_xb(0);
+Param hole_yb(0);
+Param hole_xc(0);
+Param hole_yc(0);
+Param hole_xd(0);
+Param hole_yd(0);
+Param close_speed(0.0256667);
+Param hole_life(5.3);
+Param ring_turn(0);
+
+long_side = max(grid_w, grid_h);
+travel = frame_dt * long_side;
+px = 1 / grid_w;
+py = 1 / grid_h;
+gx = floor(norm.x * grid_w);
+gy = floor(norm.y * grid_h);
+pa = nearest(in1, norm).x;
+pb = nearest(in1, norm).y;
+pc = nearest(in1, norm).z;
+pd = nearest(in1, norm).w;
+// slopes: away from each hole
+sx = nearest(in1, vec(norm.x + px, norm.y), boundmode="clamp") - nearest(in1, vec(norm.x - px, norm.y), boundmode="clamp");
+sy = nearest(in1, vec(norm.x, norm.y + py), boundmode="clamp") - nearest(in1, vec(norm.x, norm.y - py), boundmode="clamp");
+ra = radius(age_a, pa, dot(sx, vec(1, 0, 0, 0)), dot(sy, vec(1, 0, 0, 0)), gx, gy, px, py, long_side, travel);
+rb = radius(age_b, pb, dot(sx, vec(0, 1, 0, 0)), dot(sy, vec(0, 1, 0, 0)), gx, gy, px, py, long_side, travel);
+rc = radius(age_c, pc, dot(sx, vec(0, 0, 1, 0)), dot(sy, vec(0, 0, 1, 0)), gx, gy, px, py, long_side, travel);
+rd = radius(age_d, pd, dot(sx, vec(0, 0, 0, 1)), dot(sy, vec(0, 0, 0, 1)), gx, gy, px, py, long_side, travel);
+
+ba = pa;
+bb = pb;
+bc = pc;
+bd = pd;
+for (k = 0; k < 16; k += 1) {
+	cx = cos(ring_turn + k * 0.39269908) * px;
+	cy = sin(ring_turn + k * 0.39269908) * py;
+	ba = further(age_a, ba, sample(in1, vec(norm.x + ra * cx, norm.y + ra * cy), boundmode="clamp").x);
+	bb = further(age_b, bb, sample(in1, vec(norm.x + rb * cx, norm.y + rb * cy), boundmode="clamp").y);
+	bc = further(age_c, bc, sample(in1, vec(norm.x + rc * cx, norm.y + rc * cy), boundmode="clamp").z);
+	bd = further(age_d, bd, sample(in1, vec(norm.x + rd * cx, norm.y + rd * cy), boundmode="clamp").w);
+}
+
+x = (gx + 0.5) / long_side;
+y = (gy + 0.5) / long_side;
+rate = close_speed * travel / 1.5;
+va = settle(age_a, pa, ba, x, y, hole_xa, hole_ya, rate, hole_life);
+vb = settle(age_b, pb, bb, x, y, hole_xb, hole_yb, rate, hole_life);
+vc = settle(age_c, pc, bc, x, y, hole_xc, hole_yc, rate, hole_life);
+vd = settle(age_d, pd, bd, x, y, hole_xd, hole_yd, rate, hole_life);
+fresh = switch(film_restart >= 0.5, 1, 0);
+out1 = vec(mix(va, 0.02, fresh), mix(vb, 0.02, fresh), mix(vc, 0.02, fresh), mix(vd, 0.02, fresh));

@@ -1,5 +1,5 @@
 """
-test_soap.py -- f_soap offline (tasks T010 to T013): soap_mirror.py against the script Matt judged (reference.npz, from make_reference.py), the
+test_soap.py -- f_soap offline (tasks T010 to T014): soap_mirror.py against the script Matt judged (reference.npz, from make_reference.py), the
 spec's limits on the mirror, and the shipped script (package/javascript/f_soap.js, run in Node) against its Python twin, and the shipped codeboxes' own text, run
 in NumPy, against the mirror.  Nothing here runs Max.
 
@@ -431,10 +431,105 @@ def test_spec_codebox():
         check(f"spec at {w} x {h}", np.abs(got - want).max(), 2e-6)
 
 
+def params_of(n, stage):
+    """The script's messages for the hole and film stages, from the mirror's Numbers."""
+    p = dict(frame_dt=n.dt, film_restart=n.restart, **{f"age_{k}": v for k, v in zip("abcd", n.ages)})
+    if stage == "hole":
+        p.update(close_speed=n.close, hole_life=n.life, ring_turn=n.turn, **{f"hole_{q}{k}": v for k, s in zip("abcd", n.at) for q, v in zip("xy", s)})
+    else:
+        p.update(grav_x=n.gx, grav_y=n.gy, feed_clock=n.clock, start_seed=n.seed)
+    return p
+
+
+@lru_cache(None)
+def worked(aspect):
+    """A film with four holes in it: one opening over a closing one, one whole again, one popped on the next frame."""
+    s = m.Soap(aspect)
+    s.film = s.film + soft(2 * s.h, 2 * s.w, 9, .05) * (1, 0, 0, 0)
+    s.flow = m.transform("ix", m.transform("iy", m.spec(m.transform("fy", m.transform("fx", soft(s.h, s.w, 8, .5))), m.Numbers())))
+    c = m.Clock(aspect, tilt=30., heal=.5)
+    for i in range(80):
+        if i in (0, 40, 70):
+            c.pop(*{0: (.3, .5), 40: (.6, .4), 70: (.63, .45)}[i])
+        s.step(c.frame(1 / 60))
+    c.pop(.8, .7)
+    return s, c.frame(1 / 45)
+
+
+def test_hole_codebox():
+    for aspect in (WIDE, 1., TALL):
+        s, n = worked(aspect)
+        w, h = 2 * s.w, 2 * s.h
+        want = m.hole(s.holes, s.film, n)
+        got = run_gen(box("hole"), w, h, s.holes, s.film, grid_w=w, grid_h=h, **params_of(n, "hole"))[0]
+        note(f"{w} x {h}, ages {np.round(n.ages, 2)}: each channel moves by up to", str(np.abs(want - s.holes).max((0, 1)).round(4)))
+        assert (np.abs(want - s.holes).max((0, 1))[1:] > 1e-4).all(), "a hole stands still"
+        check("hole", np.abs(got - want).max(), 2e-6)
+        broken = s.holes.copy()
+        broken[40:50, 40:50] = np.nan
+        check("not-a-number does not stay", bad(np.isfinite(run_gen(box("hole"), w, h, broken, s.film, grid_w=w, grid_h=h, **params_of(n, "hole"))[0]).all()), 0)
+        check("restart", np.abs(run_gen(box("hole"), w, h, s.holes, s.film, grid_w=w, grid_h=h, **{**params_of(n, "hole"), "film_restart": 1})[0] - m.F32(m.BAND)).max(), 0)
+
+
+def test_film_codebox():
+    for aspect in (WIDE, 1., TALL):
+        s, n = worked(aspect)
+        w, h = 2 * s.w, 2 * s.h
+        new, pic, d = m.hole(s.holes, s.film, n), np.clip(.5 + soft(h * 2, w * 2, 6, .5), 0, 1), m.Dials(drain=.8, feed=.9, hold=2.)
+        ins, p = (s.film, s.holes, new, s.flow), dict(grid_w=w, grid_h=h, drain=d.drain, feed=d.feed, hold=d.hold, **params_of(n, "film"))
+        want = m.film(s.film, s.holes, new, s.flow, pic, n, d)
+        note(f"{w} x {h}: thickness moves by up to", f"{np.abs(want - s.film).max():.3f}")
+        for on, name, want in ((1, "film", want), (0, "no picture", m.film(s.film, s.holes, new, s.flow, None, n, d))):
+            e = np.abs(run_gen(box("film"), w, h, *ins, pic, src_picture=on, **p)[0] - want)[..., 0]
+            check(f"{name}, all but 1 texel in 10,000", np.percentile(e, 99.99), 2e-5)
+            # liquid that comes from right on a cell's border: rounding decides which four neighbors hold it (one such texel seen, 7e-5)
+            check(f"{name}, worst texel", e.max(), 2e-4)
+        check("restart", np.abs(run_gen(box("film"), w, h, *ins, pic, **{**p, "film_restart": 1, "start_seed": 41.7})[0][..., 0] - m.start(w, h, 41.7)).max(), 1e-5)
+
+
+def test_table_codebox():
+    for lamp in (0, 1):
+        check(f"table, lamp {lamp}", np.abs(run_gen(box("table"), m.STEPS, 1, lamp_on=lamp)[0] - m.table(lamp)).max(), 2e-5)
+
+
+def test_look_codebox():
+    for aspect, W, H in ((WIDE, 1280, 720), (TALL, 540, 960)):
+        s, _ = worked(aspect)
+        ins, p = (m.texture(H, W), s.film, s.holes, WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        for off in (0, 1):
+            got, want = run_gen(box("look"), W, H, *ins, bypass_gate=off, **p), m.look(s.film, s.holes, WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
+            for name, a, b in zip(("color", "gray", "flow"), got, want):
+                check(f"{W} x {H}, bypass {off}: {name}", np.abs(a - b).max(), 1e-3 if name == "color" else 2e-6)
+
+
+def test_the_whole_chain_from_the_shipped_files():
+    """Forty frames, every stage from its own .gen file (the transforms from dst_mirror.py), numbers from the shipped script."""
+    s = m.Soap(long=64)
+    w, h = s.w, s.h
+    flow, thick, holes = s.flow, s.film, s.holes
+    frames = node(WIDE, [17, 16] * 45, {40: [["pop", .5, .5]], 45: [["push", .3, .5, .3, .1]], 60: [["pop", .6, .5]]})["frames"][40:80]
+    for f in frames:
+        n = numbers(f)
+        s.step(n)
+        st = run_gen(box("carry"), w, h, flow, thick, m.texture(90, 160), grid_w=w, grid_h=h, **f["0"])[0]
+        for k in ("fx", "fy"):
+            st = m.transform(k, st)
+        st = run_gen(box("spec"), w, h, st, grid_w=w, grid_h=h, **f["1"])[0]
+        for k in ("iy", "ix"):
+            st = m.transform(k, st)
+        new = run_gen(box("hole"), 2 * w, 2 * h, holes, thick, grid_w=2 * w, grid_h=2 * h, **f["2"])[0]
+        thick = run_gen(box("film"), 2 * w, 2 * h, thick, holes, new, st, m.texture(90, 160), grid_w=2 * w, grid_h=2 * h, **f["3"])[0]
+        flow, holes = st, new
+    note("fastest, and share of the frame inside a hole", f"{np.abs(flow).max():.2f}, {(holes.min(-1) < 0).mean():.3f}")
+    assert np.abs(flow).max() > .1 and (holes.min(-1) < 0).mean() > .01
+    for name, a, b in (("flow", flow, s.flow), ("holes", holes, s.holes), ("thickness", thick, s.film)):
+        check(f"after 40 frames: {name}", np.abs(a - b).max(), 1e-3)
+
+
 def test_script_and_codeboxes_use_the_same_names():
     """A message to a Param that does not exist does nothing in Max but print an error."""
     sent = node(WIDE, [17])["frames"][0]
-    for o, stage in enumerate(("carry", "spec")):
+    for o, stage in enumerate(("carry", "spec", "hole", "film")):
         missing = set(sent[str(o)]) - set(python(box(stage))[1])
         assert not missing, f"{stage} has no Param {missing}"
         note(stage, f"{len(sent[str(o)])} numbers a frame, all known")

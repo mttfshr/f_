@@ -1,0 +1,176 @@
+// codebox_film.gen -- f_soap: the film's thickness in microns, in R. Carried by the flow, drained, fed at the edges, thinned by a picture, and
+// pushed aside by opening holes. Mirror: tests/modules/soap/soap_mirror.film(). grid_w x grid_h, twice the flow's cells, float32.
+//
+// Inlets in order: thickness of the last frame; hole distances of the last frame; hole distances of this frame; this frame's flow; the picture
+// at the render size (src_picture 1 when one is connected).
+// One set of 16 reads does both the carrying (Catmull-Rom, held between the four nearest) and the slight spreading.
+// Draining: Monier et al. 2025, thinning as thickness to the 5/2. Swept liquid piles up into a rim of at most 1 micron.
+// Feed: six fixed sines a stream, moved by feed_clock (f_soap.js wraps it every 200 pi seconds, where all of them repeat).
+row(ix, y, px, a, b, c, d) {
+	return a * nearest(in1, vec((ix - 0.5) * px, y), boundmode="clamp").x + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode="clamp").x + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode="clamp").x + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode="clamp").x;
+}
+thick(x, y, px, py) {
+	ix = floor(x);
+	iy = floor(y);
+	f = x - ix;
+	g = y - iy;
+	top = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode="clamp").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode="clamp").x * f;
+	low = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode="clamp").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode="clamp").x * f;
+	return top * (1 - g) + low * g;
+}
+// speed the opening edge gives the film here; the same thickness ahead as in the hole stage
+edge_push(p, dx, dy, r, gx, gy, px, py, reach) {
+	far = (0.035 - p) * reach / r;
+	hs = thick(gx + far * dx, gy + far * dy, px, py);
+	return 0.145 * clamp(sqrt(0.4 / max(hs, 0.05)), 0.8, 1.4) * exp(0 - max(p, 0) / 0.012);
+}
+counts(age, p, low) {
+	return switch(age >= 0, 1, 0) * switch(age < 0.5, 1, 0) * switch(p < 0.0196, 1, 0) * switch(p < low, 1, 0);
+}
+thick_streams(z, clock) {
+	return clamp(0.5 * (sin(14.451326 * z + 0.4 + 0.31 * clock) + sin(25.761060 * z + 2.9 - 0.74 * clock) + sin(37.070793 * z + 5.1 + 1.12 * clock) + sin(51.522120 * z + 1.7 - 0.47 * clock) + sin(67.230083 * z + 3.8 + 0.88 * clock) + sin(84.194683 * z + 0.9 - 1.05 * clock)) - 0.1, 0, 1);
+}
+thin_streams(z, clock) {
+	return clamp(0.5 * (sin(18.221237 * z + 4.4 - 0.63 * clock) + sin(23.247786 * z + 1.2 + 0.97 * clock) + sin(41.469023 * z + 3.3 - 0.28 * clock) + sin(49.637164 * z + 5.7 + 1.17 * clock) + sin(70.999994 * z + 0.2 - 0.91 * clock) + sin(80.424772 * z + 2.4 + 0.52 * clock)) - 0.1, 0, 1);
+}
+fed(q, far, along, up, band, amount, clock) {
+	k = switch(far < 0.12, exp(0 - far / band), 0) * amount * abs(up);
+	s = switch(up > 0, thick_streams(along, clock), thin_streams(along, clock));
+	return q + k * s * (switch(up > 0, 0.6, 0.05) - q);
+}
+fresh_film(x, y, down, seed) {
+	waves = sin(6.2831853 * (3.1 * x - 1.4 * y) + 1.13 * seed) + sin(6.2831853 * (-4.2 * x + 2.3 * y) + 2.37 * seed) + sin(6.2831853 * (1.7 * x + 4.6 * y) + 3.71 * seed) + sin(6.2831853 * (4.8 * x + 0.8 * y) + 4.93 * seed) + sin(6.2831853 * (-2.6 * x - 3.9 * y) + 5.59 * seed) + sin(6.2831853 * (0.9 * x - 2.8 * y) + 6.17 * seed) + sin(6.2831853 * (-3.7 * x + 1.1 * y) + 7.43 * seed) + sin(6.2831853 * (2.2 * x + 3.4 * y) + 8.89 * seed);
+	return clamp(0.05 + 0.45 * down + 0.02 * waves, 0.03, 2);
+}
+Param grid_w(512);
+Param grid_h(288);
+Param frame_dt(0.0166667);
+Param film_restart(0);
+Param start_seed(0);
+Param feed_clock(0);
+Param grav_x(0);
+Param grav_y(1);
+Param drain(0.5);
+Param feed(0.5);
+Param hold(1.5);
+Param src_picture(0);
+Param pic_taps(4);
+Param age_a(10000);
+Param age_b(10000);
+Param age_c(10000);
+Param age_d(10000);
+
+long_side = max(grid_w, grid_h);
+px = 1 / grid_w;
+py = 1 / grid_h;
+gx = floor(norm.x * grid_w);
+gy = floor(norm.y * grid_h);
+
+// the push of the opening edges; where holes overlap, the innermost one counts
+sx = nearest(in2, vec(norm.x + px, norm.y), boundmode="clamp") - nearest(in2, vec(norm.x - px, norm.y), boundmode="clamp");
+sy = nearest(in2, vec(norm.x, norm.y + py), boundmode="clamp") - nearest(in2, vec(norm.x, norm.y - py), boundmode="clamp");
+wx = 0;
+wy = 0;
+squeeze = 0;
+low = 0.02;
+p = nearest(in2, norm).x;
+dx = dot(sx, vec(1, 0, 0, 0));
+dy = dot(sy, vec(1, 0, 0, 0));
+r = sqrt(dx * dx + dy * dy) + 0.000000001;
+on = counts(age_a, p, low);
+push = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);
+wx = mix(wx, push * dx / r, on);
+wy = mix(wy, push * dy / r, on);
+squeeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);
+low = min(low, nearest(in3, norm).x);
+p = nearest(in2, norm).y;
+dx = dot(sx, vec(0, 1, 0, 0));
+dy = dot(sy, vec(0, 1, 0, 0));
+r = sqrt(dx * dx + dy * dy) + 0.000000001;
+on = counts(age_b, p, low);
+push = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);
+wx = mix(wx, push * dx / r, on);
+wy = mix(wy, push * dy / r, on);
+squeeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);
+low = min(low, nearest(in3, norm).y);
+p = nearest(in2, norm).z;
+dx = dot(sx, vec(0, 0, 1, 0));
+dy = dot(sy, vec(0, 0, 1, 0));
+r = sqrt(dx * dx + dy * dy) + 0.000000001;
+on = counts(age_c, p, low);
+push = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);
+wx = mix(wx, push * dx / r, on);
+wy = mix(wy, push * dy / r, on);
+squeeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);
+low = min(low, nearest(in3, norm).z);
+p = nearest(in2, norm).w;
+dx = dot(sx, vec(0, 0, 0, 1));
+dy = dot(sy, vec(0, 0, 0, 1));
+r = sqrt(dx * dx + dy * dy) + 0.000000001;
+on = counts(age_d, p, low);
+push = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);
+wx = mix(wx, push * dx / r, on);
+wy = mix(wy, push * dy / r, on);
+squeeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);
+low = min(low, nearest(in3, norm).w);
+
+// where this liquid was one frame ago, in texels
+fx = gx - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").x + wx);
+fy = gy - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").y + wy);
+ix = floor(fx);
+iy = floor(fy);
+f = fx - ix;
+g = fy - iy;
+a = f * f - 0.5 * f - 0.5 * f * f * f;
+b = 1 - 2.5 * f * f + 1.5 * f * f * f;
+c = 0.5 * f + 2 * f * f - 1.5 * f * f * f;
+d = 0.5 * f * f * f - 0.5 * f * f;
+ya = (iy - 0.5) * py;
+yb = (iy + 0.5) * py;
+yc = (iy + 1.5) * py;
+yd = (iy + 2.5) * py;
+q = (g * g - 0.5 * g - 0.5 * g * g * g) * row(ix, ya, px, a, b, c, d) + (1 - 2.5 * g * g + 1.5 * g * g * g) * row(ix, yb, px, a, b, c, d) + (0.5 * g + 2 * g * g - 1.5 * g * g * g) * row(ix, yc, px, a, b, c, d) + (0.5 * g * g * g - 0.5 * g * g) * row(ix, yd, px, a, b, c, d);
+n00 = nearest(in1, vec((ix + 0.5) * px, yb), boundmode="clamp").x;
+n10 = nearest(in1, vec((ix + 1.5) * px, yb), boundmode="clamp").x;
+n01 = nearest(in1, vec((ix + 0.5) * px, yc), boundmode="clamp").x;
+n11 = nearest(in1, vec((ix + 1.5) * px, yc), boundmode="clamp").x;
+q = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));
+q = max(q, min(q * (1 + frame_dt * min(squeeze, 20)), 1));
+
+// spreading: the five-point sum at the same place, as straight-line weights on the same 16 texels
+mid = row(ix, yb, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * (1 - g) + row(ix, yc, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * g;
+rim = row(ix, ya, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yb, px, 0, 1 - f, f, 0) * g + row(ix, yc, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yd, px, 0, 1 - f, f, 0) * g;
+q = q + frame_dt * 0.000004 * long_side * long_side * (mid + rim);
+
+// draining
+h = max(q, 0);
+q = q - frame_dt * drain * 0.25 * h * h * sqrt(h);
+
+// feed: thick liquid from the edges that face up, thin patches from those that face down; the band widens with the film's height along gravity
+x = (gx + 0.5) / long_side;
+y = (gy + 0.5) / long_side;
+wide = grid_w / long_side;
+high = grid_h / long_side;
+band = 0.012 * (abs(grav_x) * wide + abs(grav_y) * high) / 0.5625;
+amount = frame_dt * 8 * feed;
+q = fed(q, y, x, grav_y, band, amount, feed_clock);
+q = fed(q, high - y, x, 0 - grav_y, band, amount, feed_clock);
+q = fed(q, x, y, grav_x, band, amount, feed_clock);
+q = fed(q, wide - x, y, 0 - grav_x, band, amount, feed_clock);
+
+// picture: bright = warm = thin
+lum = 0;
+for (j = 0; j < pic_taps; j += 1) {
+	oy = ((j + 0.5) / pic_taps - 0.5) * py;
+	for (i = 0; i < pic_taps; i += 1) {
+		lum += dot(sample(in5, vec(norm.x + ((i + 0.5) / pic_taps - 0.5) * px, norm.y + oy), boundmode="clamp"), vec(0.2126, 0.7152, 0.0722, 0));
+	}
+}
+lum = lum / (pic_taps * pic_taps);
+lum = clamp(switch(abs(lum) < 1e30, lum, 0), 0, 1);
+q = q + switch(src_picture >= 0.5, 1, 0) * (1 - exp(0 - hold * frame_dt)) * (0.65 - 0.6 * lum - q);
+
+// new film inside the holes
+q = q + switch(low < 0, 1 - pow(0.7, frame_dt * 60), 0) * (0.04 - q);
+q = switch(abs(q) < 1e30, clamp(q, 0, 4), 0.3);
+out1 = vec(switch(film_restart >= 0.5, fresh_film(x, y, norm.y, start_seed), q), 0, 0, 0);
