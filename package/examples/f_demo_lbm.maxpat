@@ -392,14 +392,14 @@
             {
                 "patchline": {
                     "destination": [ "obj-4", 0 ],
-                    "order": 0,
+                    "order": 1,
                     "source": [ "obj-9", 0 ]
                 }
             },
             {
                 "patchline": {
                     "destination": [ "obj-8", 0 ],
-                    "order": 1,
+                    "order": 0,
                     "source": [ "obj-9", 0 ]
                 }
             }
@@ -523,6 +523,12 @@
             "obj-7::obj-41": [ "f_module_8_file", "live.menu", 0 ],
             "obj-7::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
             "obj-7::obj-45": [ "f_module_9_file", "live.menu", 0 ],
+            "obj-7::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
+            "obj-7::obj-49": [ "f_module_10_file", "live.menu", 0 ],
+            "obj-7::obj-52": [ "f_module_11_disp", "live.menu", 0 ],
+            "obj-7::obj-53": [ "f_module_11_file", "live.menu", 0 ],
+            "obj-7::obj-56": [ "f_module_12_disp", "live.menu", 0 ],
+            "obj-7::obj-57": [ "f_module_12_file", "live.menu", 0 ],
             "obj-7::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-7::obj-9": [ "f_module_0_file", "live.menu", 0 ],
             "obj-8::obj-20": [ "omega", "omega", 0 ],
