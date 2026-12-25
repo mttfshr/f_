@@ -1,7 +1,7 @@
 # Tasks: f_vf_seeds — Evolution 2 (Multi-Owner Overlap)
 
-**Spec**: `.specify/f_vf_seeds/spec.md` (Evolution 2 section)
-**Plan**: `.specify/f_vf_seeds/plan.md` (ADR 6/7/8)
+**Spec**: `.specify/stable/f_vf_seeds/spec.md` (Evolution 2 section)
+**Plan**: `.specify/stable/f_vf_seeds/plan.md` (ADR 6/7/8)
 **Build order**: Sequential. Complete each phase's scratch proof before the next.
 **Scratch location**: `~/Vsynth/patterns/`
 **Note**: No user-story split — this is one technical feature (a 4-stage
@@ -12,7 +12,7 @@ render pipeline), so phases substitute for stories. Task IDs still sequential.
 ## Expected Source Layout (new files, once promoted)
 
 ```
-.specify/f_vf_seeds/
+.specify/stable/f_vf_seeds/
   codebox_seeds_search.gen      — Stage 1: 9/18-candidate search + top-2 select
   codebox_seeds_render.gen      — Stage 2/3: per-rank downstream render (used twice)
   codebox_seeds_composite.gen   — Stage 4: rank1-over-rank2 alpha composite
@@ -102,10 +102,11 @@ plan.md's Complexity Notes.
 - [x] T012 Regression check: `field_priority=0`, full 4-stage chain wired
       — visually identical to Evolution 1.5's shipped single-codebox output
       **Reconciled 2026-12-25:** covered by the production regression T025 (2026-07-05).
-- [ ] T013 Overlap check: crank `field_priority`/`field_gain` — rank2
+- [x] T013 Overlap check: crank `field_priority`/`field_gain` — rank2
       should visibly show through where rank1's own shape doesn't cover;
       no hard rectangles (the original symptom this whole thread started
       from)
+      **2026-12-25:** no hard rectangles, after the fix under "Known Bug". **Live, Matt:** the numbered look passed ("It passes").
 - [x] T014 fps measurement at target performance resolution(s) — record
       plainly, no framing, same discipline as Evolution 1's Phase 2
       measurement
@@ -281,13 +282,13 @@ end of Phase 3 (is the cost acceptable at all, before bombing adds more).
 
 # Tasks: f_vf_seeds — Evolution 3 (Color-Driving Texture)
 
-**Spec**: `.specify/f_vf_seeds/spec.md` (Evolution 3 section)
-**Plan**: `.specify/f_vf_seeds/plan.md` (ADR 9)
+**Spec**: `.specify/stable/f_vf_seeds/spec.md` (Evolution 3 section)
+**Plan**: `.specify/stable/f_vf_seeds/plan.md` (ADR 9)
 **Build order**: Sequential. Complete each phase's scratch proof before
 the next.
 **Scratch location**: `~/Vsynth/patterns/`
 **Origin note**: This work originated as a separate module attempt
-(`.specify/f_vf_seeds/dither_grain_*.md`) that was folded in here 2026-07-21 once it
+(`.specify/stable/f_vf_seeds/dither_grain_*.md`) that was folded in here 2026-07-21 once it
 became clear the overlap-legibility problem it kept hitting was already
 solved by this module's own Evolution 2. See that directory's spec.md
 "Architecture Pivot" section for the full history if useful context.
@@ -424,7 +425,7 @@ into the shared skill reference. → Phase 3.
       **still pending**
       **Reconciled 2026-12-25:** the reference doc has inlet 3 and `color_mode`; the line about the `f_dither_grain` thread was added to its Provenance today.
 - [x] T048 Retired 2026-12-13 (Matt's go): the old `f_dither_grain` files moved out of `paused/` to
-      `.specify/f_vf_seeds/dither_grain_*.md`, kept as history.
+      `.specify/stable/f_vf_seeds/dither_grain_*.md`, kept as history.
 
 **Checkpoint:** Evolution 3 shipped and confirmed live in Max; docs and
 `f_dither_grain` retired.
@@ -450,7 +451,7 @@ those, they don't block each other.
 
 ## Known Bug: concentric rectangles at nonzero `field_priority` (confirmed 2026-07-22, cause found and fixed 2026-12-25)
 
-### Cause and fix (Claude, offline, 2026-12-25; benched, not yet seen live)
+### Cause and fix (Claude, offline, 2026-12-25; benched; passed Matt's live look)
 
 **Cause:** the priority line in the search stage (1a, 1b). It was `mix(d, -mag * field_gain, field_priority)`: `d` is a
 squared distance of about 0.01 between neighboring seeds, `mag * field_gain` is several tenths, so the field term decided.
@@ -477,7 +478,8 @@ both signs of gain, square and 16:9 (`test_nine_cells_are_enough`). The extreme 
 search codebox compiles and matches the mirror on square and 16:9), `bench_vf_seeds_module.py` 2/2, `bench_modules.py` for
 `f_vf_seeds` 2/2.
 
-**Owed:** Matt's live look (`scratch/seeds_looks.maxpat`, numbered 1 to 7; built by `scratch/build_seeds_looks.py`).
+**Live, Matt, 2026-12-25:** "It passes" on `scratch/seeds_looks.maxpat` (looks 1 to 7, the helpfile among them; built by
+`scratch/build_seeds_looks.py`). Module moved to stable.
 
 ### The 2026-07-22 record (history)
 

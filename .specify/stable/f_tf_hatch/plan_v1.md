@@ -460,7 +460,7 @@ in spec OQ6.
 
 ### Phase 5: definition.py and build
 Read the two `pix_chain` precedents first (`.specify/f_tf_tensormap/definition.py`,
-`.specify/f_vf_seeds/definition.py` — the second for params reaching non-primary
+`.specify/stable/f_vf_seeds/definition.py` — the second for params reaching non-primary
 stages), write `definition.py`, build, validate JSON, register in the modules menu,
 drift check, contract tests + `bench_modules` BYPASS row. Exit: loads in Vsynth,
 neutral on unconnected/bypass, drift-clean.

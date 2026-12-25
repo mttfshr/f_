@@ -9,7 +9,7 @@
 // term; ships with range_tiers [0.2, 0.8, 1.5] in definition.py (per-field
 // empirically-tested windows: Flow/Repulse/Vortex respectively) as a pure
 // UI menu convenience, same mechanism as f_vf_advect's dt/injection — no
-// codebox-side range logic. Full history: .specify/f_vf_seeds/spec.md,
+// codebox-side range logic. Full history: .specify/stable/f_vf_seeds/spec.md,
 // plan.md. Source: GPU Gems Ch. 20 ("Texture Bombing") — Voronoi mode and
 // texture-bombing mode are the same reduction loop, differing only in
 // what feeds `priority`.

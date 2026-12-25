@@ -244,7 +244,7 @@ signed `dx`/`dy` offsets.
 - **Used:**
   - "Texture Bombing", GPU Gems chapter 20: multiple samples per cell and the cell-scale formula, adapted and partly reverted.
 - **Also ours:** the color driving inlet came out of our earlier `f_dither_grain` attempt
-  (`.specify/f_vf_seeds/dither_grain_spec.md`).
+  (`.specify/stable/f_vf_seeds/dither_grain_spec.md`).
 - **License and notices:** Cited; NVIDIA's terms were not examined. The sine hash is a common idiom.
 - **Ours:** The selection-based placement model.
 - **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

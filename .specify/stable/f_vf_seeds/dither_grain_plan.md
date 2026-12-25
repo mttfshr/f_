@@ -10,7 +10,7 @@
 ---
 
 _Date: 2026-07-21_
-_Spec: .specify/f_vf_seeds/dither_grain_spec.md_
+_Spec: .specify/stable/f_vf_seeds/dither_grain_spec.md_
 
 ---
 

@@ -4,11 +4,11 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**In progress: `f_vf_seeds`,** the mask rectangles are fixed offline (2026-12-25; cause in its `tasks.md`, "Known Bug"). Benched green. Owed: Matt's live look, then T013 and the move to stable. Everything else is committed; pushed up to `0e708a17` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
+**In progress: nothing half done.** Everything else is committed; pushed up to `0e708a17` (2026-12-25). mattfisher.io is pushed (`875bcb3`).
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
-**Moving modules into stable (2026-12-25):** 25 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. `f_engrave` followed once its new Plate mode passed Matt's look, then `f_chladni`, `f_luma_processor` and `f_channel_grader`, then `f_hue_processor` (number boxes and strip now set the same band; passed Matt's look), then `f_ks` and `f_vf_repulse` (bypass now neutral). **Next:** `f_sirds` and `f_vf_seeds`, the last two in the punchlist's section B. Owed: the `f_nematic` dial-extremes bench (T071).
+**Moving modules into stable (2026-12-25):** 25 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. `f_engrave` followed once its new Plate mode passed Matt's look, then `f_chladni`, `f_luma_processor` and `f_channel_grader`, then `f_hue_processor` (number boxes and strip now set the same band; passed Matt's look), then `f_ks` and `f_vf_repulse` (bypass now neutral). `f_vf_seeds` followed (field priority no longer breaks the marks; passed Matt's look). **Next:** `f_sirds`, the last in the punchlist's section B. Owed: the `f_nematic` dial-extremes bench (T071).
 
 **Small open items**
 

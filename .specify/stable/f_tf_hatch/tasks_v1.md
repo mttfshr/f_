@@ -288,7 +288,7 @@ hatch look on real chains.
 ## Phase 4: definition.py and build
 
 - [x] T023 **(read 2026-10-17: .specify/f_tf_tensormap/definition.py + src/f_tf_tensormap/definition.py (built form: pix_chain/pix_wires, outlet_source_override + raw_lines, params reaching non-primary nodes via pix_target); src/f_vf_seeds/definition.py (outlet_source {outlet: [node, outlet]}, inlet_fanout, gen_code templates); src/f_vf_optical_flow/definition.py (the raw_lines id form). BUILD FACTS CONFIRMED, not assumed: definition.py lives in src/<name>/ AND the built patcher package/patchers/<name>.maxpat via `python3 build/build_patcher.py src/<name>/definition.py`; codebox gen paths resolve relative to the definition.py's own directory (CODEBOX_DIR); the build's chain_id formulas: primary = obj-5, supports = obj-50+... (chain_id_base(n_ui_params)); outlet 0 = obj-2, outlet 1 = obj-201; `outlet_source` is the validated {outlet_i: [node, node_outlet]} form (outlet_source_override + raw_lines is the pre-outlet_source alternative; f_tf_hatch uses outlet_source -- no raw object mid-chain); `pix_target` (str or list) + `pix_shared_attrui` fan params to support stages; bypass_mode "param" + bypass_target ["e3"])** **Read, don't assume:** `.specify/f_tf_tensormap/definition.py` and
-      `.specify/f_vf_seeds/definition.py`: `pix_chain`/`pix_wires`,
+      `.specify/stable/f_vf_seeds/definition.py`: `pix_chain`/`pix_wires`,
       `outlet_source_override` + `raw_lines`, and how a param reaches nodes that are
       not the primary (tensormap fans `radius` to two stages; seeds' params reach
       multiple search stages). Also confirm where codebox files are actually expected

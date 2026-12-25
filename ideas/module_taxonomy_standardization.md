@@ -22,7 +22,7 @@ genuinely different things depending on the module:
 
 `build_patcher.py` had no way to distinguish these — it assumed every
 `archetype="source"` + `mod_inlets` module was the first kind. Fixed with
-an opt-in `driving_inlet` flag (see `.specify/f_vf_seeds/plan.md` ADR 5),
+an opt-in `driving_inlet` flag (see `.specify/stable/f_vf_seeds/plan.md` ADR 5),
 scoped to just this one bug rather than a general schema rework.
 
 ## The broader question, not resolved here

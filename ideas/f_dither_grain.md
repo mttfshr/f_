@@ -184,14 +184,14 @@ running.
 
 ## History: status
 
-Superseded 2026-07-21: folded into `f_vf_seeds` as Evolution 3 (color-driving texture, shipped). A draft spec exists at `.specify/f_vf_seeds/dither_grain_spec.md` (kept as history only); never scratch-tested on its own, not scheduled.
+Superseded 2026-07-21: folded into `f_vf_seeds` as Evolution 3 (color-driving texture, shipped). A draft spec exists at `.specify/stable/f_vf_seeds/dither_grain_spec.md` (kept as history only); never scratch-tested on its own, not scheduled.
 
 ## History: former INDEX.md entry
 
 Moved here 2026-12-13, as written; the header at the top is current.
 
 ⏸ SUPERSEDED 2026-07-21 — folded into
-`f_vf_seeds` as Evolution 3 (shipped); `.specify/f_vf_seeds/dither_grain_*.md` is history only.
+`f_vf_seeds` as Evolution 3 (shipped); `.specify/stable/f_vf_seeds/dither_grain_*.md` is history only.
 (The 10-11 gates digest still listed its T001/T002 as blocking; its tasks file says
 superseded.) Ordered dithering reframed
 as an `f_grain`-family processor: per-cell hue selection via a `t` vs.

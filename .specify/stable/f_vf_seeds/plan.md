@@ -1,7 +1,7 @@
 # Implementation Plan: f_vf_seeds — Priority-Generalized Selection
 
 **Date:** 2026-07-04
-**Spec:** `.specify/f_vf_seeds/spec.md`
+**Spec:** `.specify/stable/f_vf_seeds/spec.md`
 
 ---
 
@@ -22,7 +22,7 @@ touched.
 ## Technical Context
 
 **Environment:** Max 9, Vsynth package, jit.gl.pix gen subpatcher
-**Build system:** `tools/build_patcher.py` + `.specify/f_vf_seeds/definition.py`
+**Build system:** `tools/build_patcher.py` + `.specify/stable/f_vf_seeds/definition.py`
 **Existing production files:** `codebox_seeds.gen`, `definition.py`,
 `patchers/f_vf_seeds.maxpat` (already built and registered)
 **Scratch location:** `~/Vsynth/patterns/`
@@ -305,9 +305,9 @@ Goal: confirmed scratch mechanism becomes the shipped module.
 
 - [ ] Update `codebox_seeds.gen` with confirmed mechanism and resolved
       normalization constant
-- [ ] Update `.specify/f_vf_seeds/definition.py` — add `field_priority`
+- [ ] Update `.specify/stable/f_vf_seeds/definition.py` — add `field_priority`
       param to the param list
-- [ ] Run `tools/build_patcher.py .specify/f_vf_seeds/definition.py
+- [ ] Run `tools/build_patcher.py .specify/stable/f_vf_seeds/definition.py
       patchers/f_vf_seeds.maxpat`
 - [ ] Validate JSON: `python3 -c "import json;
       json.load(open('patchers/f_vf_seeds.maxpat'))"`
@@ -632,7 +632,7 @@ value silently doesn't arrive, remains the only real proof.
 ## Evolution 3 — Color-Driving Texture (Hue-Dithered Marks)
 
 **Date:** 2026-07-21
-**Spec:** `.specify/f_vf_seeds/spec.md` (Evolution 3 section)
+**Spec:** `.specify/stable/f_vf_seeds/spec.md` (Evolution 3 section)
 
 ### Summary
 
@@ -646,7 +646,7 @@ problem and was folded in rather than duplicated.
 ### ADR 9 — Fold into `f_vf_seeds` as Evolution 3, not a new module
 
 **Context:** `f_dither_grain` (separate conversational thread, see
-`.specify/f_vf_seeds/dither_grain_spec.md`'s Architecture Pivot section) built its
+`.specify/stable/f_vf_seeds/dither_grain_spec.md`'s Architecture Pivot section) built its
 own nearest/second-nearest search, jitter, and vecfield-driven size/shape
 mechanism from scratch, attempting to make grain size legible in a
 full-color composite. Every attempt hit the same wall: revealing a

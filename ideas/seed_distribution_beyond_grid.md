@@ -85,7 +85,7 @@ parameter on the existing approach.
   9-candidate search halves + a top-2 merge, not a literal `k=0..N`
   loop as originally imagined here). Full architecture, empirical
   findings, and open questions: `docs/f-reference/f_vf_seeds.md`,
-  `.specify/f_vf_seeds/spec.md` (Evolution 2), `.specify/f_vf_seeds/plan.md`
+  `.specify/stable/f_vf_seeds/spec.md` (Evolution 2), `.specify/stable/f_vf_seeds/plan.md`
   (ADR 7/8 + addenda). One correction to this bullet's own prediction:
   the `sqrt(N)` density compensation described above was actually built,
   then **removed** — it made the resulting `bomb` control read as a
