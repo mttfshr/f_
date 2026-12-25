@@ -104,7 +104,7 @@
 | `vs_chroma_key` | 1 | Color-based keying; threshold, smooth, color picker |
 | `vs_clr_xtrct` | 1 | Color extract/isolate |
 | `vs_comparator` | 1 | Threshold comparison op |
-| `vs_crssfade` | 1 | 2-inlet crossfade |
+| `vs_crssfade` | 1 | 2-inlet crossfade: `mix(in1, in2, fd)`, no `@type` set, so it follows its input: a float32 tensor comes through looking the same as with `jit.fx.tr.xfade @type float32` (Claude, in Max, screenshots, 2026-12-24). |
 | `vs_fader` | 1 | Level control |
 | `vs_luma_key` | 1 | **2 inlets.** Luma-based keying with threshold and smooth |
 | `vs_quad_crossfader` | 1 | XY joystick-controlled 4-source crossfade |

@@ -110,7 +110,7 @@ Keying ones differ: `chromakey` (`color` rgba, `tol`, `fade`, `invert`, `mode`, 
 
 | Object | Kind | Attributes |
 |---|---|---|
-| `tr.xfade` | pix | `xfade` (outside 0–1 allowed, per the docs) |
+| `tr.xfade` | pix | `xfade` (outside 0–1 allowed, per the docs). With no `@type`, a float32 tensor looked the same as with `@type float32` (Claude, in Max, screenshots, 2026-12-24) |
 | `tr.dissolve` | slab | `amt`, `fade`, `freq` |
 | `tr.gridwipe` | slab | `wipe` (2), `fade` (2), `scale` (2), `origin` (2), `invert` |
 | `tr.shrinkwipe` | slab | `wipe` (2), `fade` (2), `scale` (2), `invert` |

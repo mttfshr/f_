@@ -1,6 +1,6 @@
 # Spec: f_tf_mix (blend two tensor fields)
 
-_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Shader written and tested offline; no module, nothing run in Max. Stopped at success criterion 3 for Matt: `tasks.md` T006.**_
+_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Shader written and tested offline; no module. Vsynth's and Max's crossfades tried in Max (T005b). Stopped at success criterion 3 for Matt: `tasks.md` T006.**_
 _Backlog entry: `f_tf_mix` in `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`._
 
 Two tensors in, one out. Fade from a hand-set grain to a live picture's edges and the marks turn from one to the other.
@@ -29,6 +29,7 @@ directionality unchanged) fixes most of it. **Not tested:** Fill, any picture, M
 ## Overlap check
 
 - `jit.fx.tr.xfade`: a plain fade between the two textures (`docs/max-reference/jit_fx_vs_ideas.md`, inferred). It would match Blend with Level off. Not leveling, Fill, or safe unconnected inlets.
+- `vs_crssfade` (Vsynth): the same fade, with a slider; missed here until Matt asked, 2026-12-24. Keeps tensors as well as the float32 stock object (`tasks.md` T005b).
 - `jit.fx.co.additive`: adds the stored numbers, so the 0.5 that means zero becomes 1. Wrong for tensors.
 - `f_tf_smooth`: blends one tensor with its own past.
 - `f_vf_mix` (idea, parked): the vecfield twin. See Gates.
@@ -78,7 +79,7 @@ directionality unchanged) fixes most of it. **Not tested:** Fill, any picture, M
 
 1. Ends, halfway angles and one-side-connected cases match the formula within the bench tolerance.
 2. Fill shows no hard line between A's area and B's on a real picture.
-3. Matt prefers Fill to a stock crossfade for chain B. **If he doesn't, use `jit.fx.tr.xfade` and don't build this.**
+3. Matt prefers Fill to a stock crossfade for chain B. **If he doesn't, use `vs_crssfade` and don't build this.**
 
 ## Edge cases
 

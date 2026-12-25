@@ -19,8 +19,16 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Waiting on T006, Matt's
   | 1000 | 0.1 / 2.8 | 0.0 / 1.2 |
 
   At the default the two look nearly alike, because strong edges outweigh B by themselves. Fill is clearly better at Strength 10, a little cleaner
-  at 1000. The crossfade here is the arithmetic; `jit.fx.tr.xfade` itself has not been run on a tensor.
-- [ ] T006 **Matt decides (spec, success criterion 3):** build it, or use the stock crossfade and don't.
+  at 1000. The crossfade here is the arithmetic; the real objects are in T005b.
+- [x] T005b Real crossfades in Max, 2026-12-24 (Claude, from screenshots on one movie, 54 to 59 fps, 640 render). `vs_crssfade` (Vsynth; a plain
+  `mix`, no `@type` set), `jit.fx.tr.xfade` as it comes and `jit.fx.tr.xfade @type float32` give the same Hatch picture: stock as it comes against
+  float32 at slider 0 and 0.5, `vs_crssfade` against float32 at 0.5 and 0.92, mean difference 3.2 to 3.8 of 255 in the screenshots, against 51 to 64
+  for a 6 px shift. So neither visibly clips a tensor; values were not read back. **`vs_crssfade` is the one to use** (Matt asked why not a Vsynth mixer).
+  Not usable for tensors: `vs_alpha_blend`, `_2`, `vs_mixer_3`, `_3_avg`, `vs_quad_crossfader`, `vs_blendmode_mixer` are `@type char` (read in their
+  patchers), which would clip strong edges (inferred). `vs_mixer_6`, `_fdbk`, `_spat` were not read. With Strength at 4.67 and the slider at 0.5,
+  Author nearly wipes out the picture's edges: the balance follows Strength as well as the slider, the T005 result seen live.
+  Patch for Matt: `spike/crossfade_test.maxpat` (`vs_crssfade` on the left, the picture's edges alone on the right).
+- [ ] T006 **Matt decides (spec, success criterion 3):** build it, or use `vs_crssfade` and don't. Look at `spike/crossfade_test.maxpat` first.
 
 ## Phase 2: module, only if T006 says build
 - [ ] T007 Bench file, registered in `tests/lib/benchdeps.py`; run it: GPU against the mirror, NF-001 cost at 1080p.

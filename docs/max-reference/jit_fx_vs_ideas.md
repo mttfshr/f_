@@ -123,7 +123,7 @@ Offline, Claude, from this file and `jit_fx.md`; nothing run in Max. Twenty-two 
    rate does a given value give? (Decides `f_deflicker` step 2, `f_adapt`, vecfield smooth.)
 2. `an.mean` on a 1×1 target after a known gradient: exact, and what type does it return
    for a float32 input? (Decides whether `f_deflicker` can skip building the reduction.)
-3. `tr.xfade` / `co.average` on two vecfield textures: float32 preserved? Output equals
+3. `tr.xfade` / `co.average` on two vecfield textures: float32 preserved? (`tr.xfade` on two tensors: yes by eye, not read back, Claude, in Max, 2026-12-24; vecfields and `co.average` not tried.) Output equals
    the expected linear mix? (Decides the simple case of `f_vf_mix`.)
 4. `repos` with a block-constant vector texture, `mode 0`: does it reproduce a nearest-sample
    displacement? (Decides whether `f_mosh` needs its own predict pass.)
