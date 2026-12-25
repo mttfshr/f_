@@ -180,6 +180,7 @@ DATA = {
     "bench_tf_strain": _MACHINERY + ["src/f_tf_strain/codebox_*.gen"],
     "bench_tf_author": _MACHINERY + ["src/f_tf_author/codebox_*.gen"],
     "bench_tf_blend": _MACHINERY + ["src/f_tf_blend/codebox_*.gen"],
+    "bench_stipple": _MACHINERY + ["src/f_stipple/codebox_*.gen", "tests/modules/stipple/codebox_before_follow.gen"],
 }
 PER_MODULE = {"bench_modules"}                 # also tracked per patcher in package/patchers/
 

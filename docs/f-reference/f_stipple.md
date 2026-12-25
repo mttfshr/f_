@@ -1,6 +1,6 @@
 # f_stipple — Bpatcher Spec
 
-_Last updated: 2026-12-24 (tensor inlet and Follow added, offline by Claude; not yet run in Max). Before that: 2026-11-06, stable preflight, offline by Claude_
+_Last updated: 2026-12-24 (tensor inlet and Follow added, by Claude; benched in Max the same day, not yet looked at live). Before that: 2026-11-06, stable preflight, offline by Claude_
 _Status: Working_
 
 ## Concept
@@ -86,7 +86,7 @@ Displaced-source output (the third outlet, codebox `out3`) resamples the input a
 
 The mix by `anisotropy` stays; only its second hash changes. Each pixel draws three fixed random numbers and picks one hash: today's `h_parallel` (chance 1 - `follow`), else lines along the tensor (chance = the tensor's directionality), else one random phase per pixel. The lines run in one of the two nearest of 16 fixed directions, the nearer one more often. Every candidate is `fract(sin(.))`, so the values are spread alike whichever is picked: that is why density holds. Averaging two patterns instead would thin the dots. The lines are drawn in pixels, so their angle is right on any frame shape. An empty inlet is told by content (all zeros is not a tensor). Reasons: `.specify/stable/f_stipple/plan_tensor.md`.
 
-Offline, 640 x 360: at most 5.6 degrees off the tensor, 2.8 on average (`tests/modules/stipple/test_stipple_follow.py`).
+On the GPU at 640 x 360: at most 5.6 degrees off the tensor, 2.8 on average; under 1 ms at 1080p (`tests/modules/stipple/bench_stipple.py`, 2026-12-24).
 
 ## Loose Threads
 
