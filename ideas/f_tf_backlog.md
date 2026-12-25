@@ -15,7 +15,7 @@ remove an entry when it ships or is killed. Live status and open questions:
 
 **2026-12-24: three entries have draft specs**, on Matt's ask, which sets aside their entry conditions below:
 `f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/stable/f_tf_strain/`), `f_tf_authored` is
-`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is now `f_tf_blend`, `.specify/f_tf_blend/spec.md` (built, all four modes kept).
+`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is now `f_tf_blend`, `.specify/stable/f_tf_blend/spec.md` (built, closed).
 Decisions on both were accepted by Matt the same day.
 
 **Nothing in the confirmed build order remains (2026-10-17).** Smooth, glyph, sharpen, aniso_blur and hatch
@@ -32,7 +32,7 @@ killed: the platform audit found no shipped duplicate of anything in the catalog
 
 ### `f_tf_mix` — defer until chain B is being assembled
 
-_Built 2026-12-24 as `f_tf_blend`, with blend modes and no crossfade: `.specify/f_tf_blend/spec.md`. The text below is the older record._
+_Built 2026-12-24 as `f_tf_blend`, with blend modes and no crossfade: `.specify/stable/f_tf_blend/spec.md`. The text below is the older record._
 
 Tensor-space crossfade of two tensor sources. Morphs through intermediate angles correctly;
 blending vecfields gives mush. Also lets a smoothed or sharpened authored field be mixed into a

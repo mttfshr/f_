@@ -1,6 +1,6 @@
 # Tasks: f_tf_blend
 
-_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documented; closing waits on Matt, T015.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
+_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Closed 2026-12-24 (T015).** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
 
 ## Phase 1: numbers and the stop test
 - [x] T001 **Tiers decided:** mirror yes (exact answers exist), bench yes (four inlets, cost), live yes (look, moving picture).
@@ -72,4 +72,14 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documen
   rows against the shader, with the claims run on the mirror. Fixed: a garbled Provenance line; what one tensor alone does; In 1's sign in Direction; soft spots in B; the mixer
   missing from the doc's references. Found: Master hardly shows in Hatch or Glyph at their defaults (from their code), now in the doc, helpfile and hint.
   Helpfile seen in Max after the fixes, nothing clipped, without a render (Claude, from a screenshot). Matt: "Keep the 90° turn" (spec D7).
-- [ ] T015 Fresh-context review if Matt wants it, then move to `stable/` on his go.
+- [x] T015 Preflight, then move to `stable/`.
+  Part 1: 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_blend`, 2026-12-24, Claude). The owed ones: sources without a link are our own docs, the installed Vsynth
+  package and model memory (read by Claude); Matt's looks at the module and at the helpfile are not recorded.
+  Part 2a: reviewed offline by Claude (fresh context, one Sonnet run), 2026-12-24: R1 pass, R2 concern, R3 concern, R4 concern, R5 concern; advisory, Matt decides.
+  R2: the helpfile used "In 1" and "In 2" for both inlets and dials, didn't say what feeds the inlets or what Level does, and "flat" could mean featureless. Fixed.
+  R3: README and helpfile read as finished while the module was open; closing settles it. R4: the doc's References left Add out of our own modes. Fixed.
+  R5: the spec said Level holds the output under 1 (2 in Add) and was surer than the doc about aniso blur; fixed, with six unclear sentences in the doc.
+  Not covered: Max behavior, patcher contents. The review predates these fixes. Helpfile layout seen in Max after them (Claude, from a screenshot, no render).
+  Part 2c, panel checked by Claude from the definition, 2026-12-24: no mismatch. The mixer's three dials on the first row (spec D5, Matt), two menus below.
+  **Closed 2026-12-24 (Matt: "Merge, then close Blend").** Never tried in Max: Level off, a live camera, Master in Hatch and Glyph, Blend into `f_tf_smooth` or
+  `f_tf_aniso_blur`. Not rerun: the benches after the last text edits (comments and hints only).

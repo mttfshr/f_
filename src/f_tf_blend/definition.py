@@ -1,5 +1,5 @@
 # f_tf_blend patcher definition
-# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/f_tf_blend/.  Created 2026-12-24.
+# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/stable/f_tf_blend/.  Created 2026-12-24.
 #
 # Two tensors in, one out: B blended onto A by Fill, Add, Direction or Turn.  The tensor sibling of f_blend.  One stage:
 #   r draw -> blend (in 1);  inlet 0, tensor A and messages -> vs_inState -> blend (in 2);  inlet 1, tensor B -> vs_inState -> (in 3);
@@ -23,7 +23,7 @@ patcher = {
     "draw_triggers": ["blend"],
     "mod_inlets": [
         {"type": "tensor", "label": "tensor B, raw: the layer (none = A alone)", "fanout": [["blend", 2]]},
-        {"type": "texture", "label": "picture for In 2 (optional): bright = full, black = A alone", "fanout": [["blend", 3]], "state_param": "src_pic"},
+        {"type": "texture", "label": "picture that scales the In 2 dial (optional): bright = full, black = A alone", "fanout": [["blend", 3]], "state_param": "src_pic"},
     ],
 
     "render_dim": {"size_stages": ["blend"]},
@@ -49,10 +49,10 @@ patcher = {
         {"name": "mode", "type": "menu", "options": ["Fill", "Add", "Direction", "Turn"], "default": 0, "label": "Mode",
          "hint": "Fill: B shows where A is weak or has no direction. Add: both pull on the lines. "
                  "Direction: A's strength with B's direction; raise Floor in Hatch to about 0.5 to see A's shapes. "
-                 "Turn: A's lines are turned by the angle of B's; flat B lines turn nothing"},
+                 "Turn: A's lines are turned by the angle of B's; horizontal B lines turn nothing"},
         {"name": "level", "type": "menu", "options": ["Off", "On"], "default": 1, "label": "Level",
          "hint": "On: brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. "
-                 "Direction doesn't change. Off: strengths as they come"},
+                 "The lines keep their angle. Off: strengths as they come"},
         {"name": "src_pic", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
     ],

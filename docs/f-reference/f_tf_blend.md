@@ -9,7 +9,7 @@
 
 Combines two **line fields** into one, before any strokes are drawn. A is the base, usually a picture's edges from `f_tf_tensormap`. B is the layer, usually a field set by hand in `f_tf_author`. The mode says how B changes A. The dials are the ones on Vsynth's `vs_blendmode_mixer`: In 1 and In 2 set how much of each side goes in, and Master sets the strength of the result.
 
-Use it to put grain on a picture's flat walls, bend a whole picture around a point, cut a figure out of another field's strokes, or turn a picture's own strokes. For a plain fade on one slider, use Vsynth's `vs_crssfade`; it carries tensors. Add with Level off does the same by hand, with In 1 down as In 2 goes up.
+Use it to put grain on a picture's flat walls, bend a whole picture around a point, cut a figure out of another field's strokes, or turn a picture's own strokes. For a plain fade on one slider, use Vsynth's `vs_crssfade`; it carries tensors. You can also fade by hand here: in Add, with Level off, turn In 1 down as In 2 goes up.
 
 ---
 
@@ -32,7 +32,7 @@ One stage, stateless, at the render size.
 | 2 | Direction | A's strength with B's lines | A figure cut out of B's strokes. Raise Floor in `f_tf_hatch` to about 0.5 |
 | 3 | Turn | A, with its lines turned by the angle of B's | Swirling a picture's strokes around B's points. Fine detail and faces get lost |
 
-**Turn starts from flat.** Where B's lines are flat, A doesn't change; where they lie at 30 degrees, A's lines turn by 30. With no points on in Author, its Angle turns the whole picture's strokes together.
+**Turn counts from horizontal.** Where B's lines are horizontal, A doesn't change; where they lie at 30 degrees, A's lines turn by 30. With all four points set to Off in Author, its Angle turns the whole picture's strokes together.
 
 ---
 
@@ -44,7 +44,7 @@ One stage, stateless, at the render size.
 | `in2` | -1 to 1 | 1 | Amount of B; at 0, A alone. Below 0 its lines turn by 90 degrees. A picture on inlet 2 scales it from place to place. |
 | `master` | 0-1 | 1 | Strength of the result. How much it shows depends on the next module; see Notes for Hatch and Glyph. |
 | `mode` | Fill, Add, Direction, Turn (0-3) | Fill | How B changes A. |
-| `level` | Off, On (0-1) | On | Brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. Direction and directionality don't change. |
+| `level` | Off, On (0-1) | On | Brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. The angle of the lines, and how one-directional they are, stay the same. |
 | `bypass` | 0/1 | 0 | A passes through. |
 
 **Prefix:** `tfblend` - **Type:** `@type float32`. The names above are the messages inlet 0 takes, except `bypass`, which is the panel switch only. Inside the patcher `in1`, `in2` and `master` are `lvl_a`, `lvl_b` and `lvl_out`.
@@ -83,7 +83,7 @@ A tensor is kept as its strength t = Jxx + Jyy and a pair (p, q) = (Jxx - Jyy, 2
 - **Fill:** A's hold is In 1 times its leveled strength times its directionality, taken through a smooth step from 0.1 to 0.5. B gets the rest. With In 1 at 0, B is everywhere. This uses leveled strength even with Level off.
 - **Add:** t, p and q of the two sides are summed.
 - **Direction:** A's t, with B's (p, q) divided by B's t.
-- **Turn:** A's pair times B's as complex numbers, with flat lines counted as no turn. No angle is ever read back, so there is no seam.
+- **Turn:** A's pair times B's as complex numbers, with horizontal lines counted as no turn. No angle is ever read back, so there is no seam.
 
 Direction and Turn act only as far as B has strength, up to 1, so where B is masked off A stays as it is.
 
@@ -105,12 +105,12 @@ In Turn, send `angle` to `f_tf_author` from an LFO: the picture's strokes swivel
 
 ## Notes and limits
 
-- **Master hardly shows in Hatch or Glyph at their defaults.** They draw full marks above a threshold. With Hatch's Floor at 0.1, a strength-1 field (leveled) stays bright until Master is about 0.03; at Floor 0.5 it fades between about 0.75 and 0.25. Glyph's marks go all at once, near 0.1. (Worked out from their code, not tried in Max.)
+- **Master hardly shows in Hatch or Glyph at their defaults.** They draw full marks above a threshold. With Hatch's Floor at 0.1 and Level on, a source of strength 1, such as Author, stays bright until Master is about 0.03; at Floor 0.5 it fades between about 0.75 and 0.25. Glyph's marks go all at once, near 0.1. (Worked out from their code, not tried in Max.)
 - **Where B is strong but has no direction,** such as the soft spot at an Author point, Direction and Turn leave A with none either.
 - **Direction with Hatch's Floor at its default (0.1) looks almost like B alone.** Hatch hides only the weakest areas there. Near 0.5 A's shapes appear.
 - **Crossed lines of equal strength cancel in Add.** They leave strength with no direction: circles in `f_tf_glyph`. In 2 part-way in Direction and Turn can do the same.
 - **In 2 at 0 with Level on is A leveled,** not A as it came in. For A itself, turn Level off or use Bypass.
-- **With Level on, strength never passes 1 in Fill, Direction and Turn, or 2 in Add.** A module with a strength dial, such as `f_tf_aniso_blur`, may want it at 1 (inferred, not tried).
+- **With Level on, strength never passes 1 in Fill, Direction and Turn, or 2 in Add.** If the next module has a strength dial, as `f_tf_aniso_blur` does, try that dial at 1 (inferred, not tried).
 - **With Level off, the balance follows each source's own strength.** `f_tf_tensormap` goes far above 1 on strong edges at its default, and `f_tf_author` puts out 1.
 - **If Fill flickers** where a noisy picture is near the switch, put `f_tf_smooth` on A first (not tried).
 - Not tried by Claude in Max: Level off, a live camera.
@@ -121,17 +121,17 @@ In Turn, send `angle` to `f_tf_author` from an LFO: the picture's strokes swivel
 
 - Averaging tensors part by part, and adding angles by multiplying doubled angles: from memory, not checked against a source.
 - The In 1, In 2 and Master dials follow Vsynth's `vs_blendmode_mixer`.
-- Level, Fill, Direction and Turn as used here were worked out here; no source consulted that we know of. No code was taken from other implementations.
+- Level and the four modes as used here were worked out here; no source consulted that we know of. No code was taken from other implementations.
 
 ---
 
 ## Source Files
 
-`src/f_tf_blend/{definition.py,codebox_blend.gen}`, `package/patchers/f_tf_blend.maxpat`. Spec, plan, tasks: `.specify/f_tf_blend/`. Tests: `tests/modules/tf_blend/`. Demo: `package/examples/f_demo_tf_blend.maxpat`.
+`src/f_tf_blend/{definition.py,codebox_blend.gen}`, `package/patchers/f_tf_blend.maxpat`. Spec, plan, tasks: `.specify/stable/f_tf_blend/`. Tests: `tests/modules/tf_blend/`. Demo: `package/examples/f_demo_tf_blend.maxpat`.
 
 ## Provenance
 
 - **Used:** model memory for averaging tensors part by part and for multiplying doubled angles. This library's own `f_blend` (base and layer) and `f_tensor_type.md` (formats). Vsynth's `vs_blendmode_mixer`, read in the installed package, for the three dials, their ranges and layout.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the 90-degree meaning of a negative amount, Level, the four modes as written here, the reach by B's strength and the codebox; no source consulted that we know of.
-- **How known:** recorded at the time (2026-12-24), in `.specify/f_tf_blend/spec.md`.
+- **How known:** recorded at the time (2026-12-24), in `.specify/stable/f_tf_blend/spec.md`.

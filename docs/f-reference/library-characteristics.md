@@ -83,6 +83,7 @@ Data flow (structure-tensor chain):
 - Scalar texture (e.g. `vs_wfg_3` or bfg noise) → `f_tf_tensormap` (raw tensor + packed).
 - any vecfield → `f_tf_strain` (raw tensor + packed, from where the flow stretches).
 - nothing patched in → `f_tf_author` (raw tensor + packed, set by hand with an angle and up to four points).
+- two raw tensors → `f_tf_blend` (raw tensor + packed: fill gaps, add, borrow direction, or turn one's lines by the other's).
 - raw tensor → `f_tf_smooth` (temporal one-pole smoothing for stability, opposite axes reinforce).
 - smoothed raw tensor → `f_tf_sharpen` (eigengap exaggeration; axis untouched, trace fixed).
 - result → `f_tf_glyph`: one oriented ellipse per grid cell, sized by eigenvalue ratio, gated on trace; doubles as the family's debug view.

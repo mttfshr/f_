@@ -104,7 +104,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nin1 [-1 – 1]\nin2 [-1 – 1]\nmaster [0 – 1]\nmode [0 – 3]\n0 = Fill, 1 = Add,\n2 = Direction, 3 = Turn\nlevel [0 / 1]\n\nBelow 0, In 1 or In 2 turns that side's\nlines by 90 degrees.\nMaster fades best in Hatch with Floor\nnear 0.5.",
+					"text": "External Control Messages\n\nin1 [-1 – 1]\nin2 [-1 – 1]\nmaster [0 – 1]\nmode [0 – 3]\n0 = Fill, 1 = Add,\n2 = Direction, 3 = Turn\nlevel [0 / 1]: evens out A and B first\n\nThe In 1 dial is the amount of A, In 2 of B.\nBelow 0, that side's lines turn 90 degrees.\nMaster fades best in Hatch with Floor\nnear 0.5.",
 					"fontsize": 12.0
 				}
 			},
@@ -233,7 +233,7 @@
 						0.0,
 						0.0
 					],
-					"text": "Fill: B in the gaps, where A is\nweak or has no direction.\n\nAdd: both pull on the lines.\n\nDirection: A's strength, B's lines.\nRaise Floor in Hatch to about\n0.5 to see A's shapes.\n\nTurn: A's lines turned by the\nangle of B's. Flat B lines turn\nnothing; try Author's Angle.",
+					"text": "Fill: B in the gaps, where A is\nweak or has no direction.\n\nAdd: both pull on the lines.\n\nDirection: A's strength, B's lines.\nRaise Floor in Hatch to about\n0.5 to see A's shapes.\n\nTurn: A's lines turned by the\nangle of B's. Horizontal B lines\nturn nothing; try the Angle\ndial in Author.",
 					"fontsize": 12.0
 				}
 			},
@@ -247,7 +247,7 @@
 						655.0,
 						225.0,
 						205.0,
-						150.0
+						210.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -257,7 +257,7 @@
 						0.0,
 						0.0
 					],
-					"text": "Needs a running Vsynth render.\nIn 0: tensor A, the base.\nIn 1: tensor B, the layer.\nIn 2: optional picture that scales\nthe In 2 dial; black = A alone.\nOut 0: tensor, for Hatch or Glyph.\nOut 1: packed tensor, for\nAxis Flow. Not a vecfield.",
+					"text": "Needs a running Vsynth render.\n\nInlet 0: A, the base. A raw tensor,\nhere a picture through\nf_tf_tensormap (Map).\nInlet 1: B, the layer. Here\nf_tf_author (Author).\nInlet 2: optional picture that\nscales the In 2 dial;\nblack = A alone.\nOutlet 0: tensor, for f_tf_hatch\nor f_tf_glyph.\nOutlet 1: packed tensor, for\nf_tf_axisflow. Not a vecfield.",
 					"fontsize": 12.0
 				}
 			},

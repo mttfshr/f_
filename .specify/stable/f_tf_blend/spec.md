@@ -1,7 +1,7 @@
 # Spec: f_tf_blend (blend two tensor fields)
 
 _Created 2026-12-24 as `f_tf_mix`; rewritten the same day (Claude) when Matt chose it: "Build f_tf_blend", with Fill, Add, Direction and Turn.
-**Status: built, benched and documented; Matt keeps all four modes (`tasks.md` T011). Not closed (T015).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
+**Status: built, benched and documented; Matt keeps all four modes (`tasks.md` T011). Closed 2026-12-24 on Matt's go (T015).** The first draft, a crossfade with Fill, is `git show a2a9997c:.specify/f_tf_mix/spec.md`._
 _Backlog entry: `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`. Sibling for pictures: `f_blend`._
 
 Two line fields in, one out. A is the base, usually a picture's edges. B is the layer, usually a hand-set field.
@@ -20,7 +20,7 @@ The mode says how B changes A, and three dials as on `vs_blendmode_mixer`, In 1,
 | Fill | A where it is strong and directional, B elsewhere, with a soft change between | grain on flat walls and empty sky |
 | Add | A plus B; crossed lines cancel to no direction | bending a whole picture around B |
 | Direction | A's strength, B's direction and directionality | a figure cut out of B's strokes |
-| Turn | A, with its lines turned by the angle of B's. Flat B lines turn nothing | swirling a picture's own strokes |
+| Turn | A, with its lines turned by the angle of B's. Horizontal B lines turn nothing | swirling a picture's own strokes |
 
 ## Overlap check
 
@@ -69,7 +69,7 @@ The mode says how B changes A, and three dials as on `vs_blendmode_mixer`, In 1,
 - **Master with Hatch at its default Floor** stays bright until about 0.03, because Hatch draws full marks above Floor. It fades from about 0.75 to 0.25 at Floor 0.5 (from the code).
 - **Direction at Hatch's default Floor (0.1)** looks almost like B alone. Floor near 0.5 shows A's shapes.
 - **Lines at 90 degrees, equal strength, in Add:** no direction. In 2 part-way in Direction and Turn can do the same.
-- **Level turns every strength into 0 to 1,** so consumers with a strength dial, such as `f_tf_aniso_blur`, want it at 1.
+- **Level brings each side's strength into 0 to 1,** so the output stays under 1, or under 2 in Add. Consumers with a strength dial, such as `f_tf_aniso_blur`, may want it at 1 (inferred, not tried).
 - **Flicker in Fill** where a noisy picture is near the switch: put `f_tf_smooth` on A first. Not tested.
 
 ## Out of scope for v1
@@ -95,4 +95,4 @@ Agree and Differ (specks on both test pictures, T005c), a crossfade mode, the mi
 - Idea notes: `ideas/f_tf_backlog.md`, `ideas/shared_tensor_vecfield_operators.md`, `ideas/f_vf_mix.md`. Ours. Took: idea, the empty-inlet rule.
 - `docs/f-reference/f_tensor_type.md`, `f_blend`, `docs/max-reference/jit_fx_vs_ideas.md`. Ours. Took: conventions, base and layer layout, overlap.
 - `vs_blendmode_mixer.maxpat` and `vs_bm_add`, `_avg`, `_max.genjit`, installed Vsynth package, read 2026-12-24. Took: the three dials, their ranges and layout. No code copied.
-- Averaging tensors part by part, and adding angles by multiplying doubled angles: from model memory, not checked. Level, Fill, Direction and Turn as used here were worked out here; no source consulted that we know of.
+- Averaging tensors part by part, and adding angles by multiplying doubled angles: from model memory, not checked. Level and the four modes as used here were worked out here; no source consulted that we know of.
