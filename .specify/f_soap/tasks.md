@@ -87,6 +87,10 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - **Cost:** old and new timed in turn at 1080p, no mask, no holes: 1.83 and 2.19 ms a copy, so about .4 more, mask or not. The full table ran slower than T017's (the old patcher did too): at most 3.9 ms, square, four holes.
   - At a hard mask edge a cell of the wall can be .25 off the mirror: shrinking reads the nearest texel.
   - **Not looked at:** gray masks and thin shapes as pictures (their numbers match the mirror); a mask unplugged live. **Left for later (Matt):** the streaks behind a moving mask.
+- [x] T017c Gray masks (Matt, 2026-12-25). Gray was multiplied in every frame, so .4 froze the film, and light gray fed new film all over. **Done 2026-12-25 (Claude, offline and in Max):** drag by time; only near black feeds and holds.
+  - Speed as a share of white's, in Max: .8 gives .69, .4 gives .21, .1 gives .05. Offline .4 at 30 frames a second is within 8% of 60. The black wall holds as before: flow in it 19% of the speed inside, 18% before (mirror, disc).
+  - Offline 32 of 32 (`tests/logs/20261225-003055-offline.log`); codeboxes 10 of 10 (`20261225-004211-bench.log`); module: load, mask, gray, Drain and Feed, 4 of 4 (`20261225-003618-soap-gray-bench.log`). The other module tests and the cost were not rerun: no reads were added.
+  - Test patch for T018 to T020: `scratch/soap_looks.maxpat` (not in git); its camera parts and layout are not checked.
 - [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
 - [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
 - [ ] T020 **[Matt]** [US5, US6] A mask on inlet 3 (still, then slow); live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.

@@ -33,6 +33,7 @@ STEPS = 2048                                           # of the color table
 PUSH_GAIN, PUSH_RATE, PUSH_MOST, SPOTS = 10., 120., 10., 4      # Clock.push
 CLOCK_WRAP = 200 * np.pi
 REACH, SHARE = (.003, .008, .016, .03), (.35, .3, .22, .13)        # how far up and down gravity a wall feeds the film, long sides, and how much
+GRAY = 4.                                              # drag of a gray mask, a second: GRAY (1 - m) / m, so .8 adds 1, .4 adds 6 and black stops the film
 # six sines a stream: cycles per long side, phase, radians a second. Row 0 the thick feed, row 1 the thin patches
 FREQ = np.array([[2.3, 4.1, 5.9, 8.2, 10.7, 13.4], [2.9, 3.7, 6.6, 7.9, 11.3, 12.8]])
 PHASE = np.array([[.4, 2.9, 5.1, 1.7, 3.8, .9], [4.4, 1.2, 3.3, 5.7, .2, 2.4]])
@@ -148,11 +149,12 @@ def wall(mask, w, h, n, taps=4):
         return rgba(one, zero, zero, one)
     nx, ny, _, _ = grid(h, w)
     long = max(w, h)
+    solid = lambda x, y: 1 - np.minimum(4 * bright(sample(mask, x, y, oob="clamp")), 1)     # gray is not wall: only near black feeds
     up, down = zero, zero
     for r, s in zip(REACH, SHARE):
         dx, dy = F32(r * n.gx * long / w), F32(r * n.gy * long / h)
-        up = up + F32(s) * (1 - bright(sample(mask, nx - dx, ny - dy, oob="clamp")))
-        down = down + F32(s) * (1 - bright(sample(mask, nx + dx, ny + dy, oob="clamp")))
+        up = up + F32(s) * solid(nx - dx, ny - dy)
+        down = down + F32(s) * solid(nx + dx, ny + dy)
     return rgba(bright(averaged(mask, w, h, taps)), up, down, one)
 
 
@@ -183,10 +185,11 @@ def carry(flow, film, field_tex, n, d, taps=8, walls=None):
     for sx, sy, vx, vy in n.spots:
         e = np.exp(((x - F32(sx)) ** 2 + (y - F32(sy)) ** 2) / F32(-2 * n.pushsize ** 2))
         u, v = u + F32(vx) * e, v + F32(vy) * e
-    if walls is not None:                                                    # nothing moves inside a wall
+    if walls is not None:                                                    # nothing moves inside a wall; gray drags, as much at any frame rate
         a = walls[..., 0]
         c = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
-        u, v = u * c, v * c
+        keep = np.where(c > .001, np.exp(F32(-n.dt * GRAY) * (1 - c) / np.maximum(c, F32(.001))), 0).astype(F32)
+        u, v = u * keep, v * keep
     return rgba(u, v)
 
 
@@ -293,7 +296,8 @@ def film(old, before, holes, flow, picture, n, d, taps=4, walls=None):
             squeeze = np.where(on, np.where(p > 0, push / F32(FADE), 0), squeeze)
         low = np.minimum(low, holes[..., o])
     room = np.ones((h, w), F32) if walls is None else walls[..., 0]
-    x, y = ix - step * (uv[..., 0] + wx) * room, iy - step * (uv[..., 1] + wy) * room
+    free = np.minimum(room * 4, 1)                                                       # gray has slowed the flow already; only near black is the film held
+    x, y = ix - step * (uv[..., 0] + wx) * free, iy - step * (uv[..., 1] + wy) * free
     t = old[..., :1]
     q = smooth(t, x, y)[..., 0]
     q = np.maximum(q, np.minimum(q * (1 + dt * np.minimum(squeeze, 20)), 1))           # swept liquid piles up, to 1 micron

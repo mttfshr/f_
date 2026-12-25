@@ -587,6 +587,7 @@ def test_the_wall_holds():
         s, c = m.Soap(long=128, d=m.Dials(drain=0, feed=0)), m.Clock(rnd=np.random.default_rng(2).random)
         a = m.wall(mask, 2 * s.w, 2 * s.h, c.frame(0))[..., 0]
         t = copy(s)
+        inside, wall, v = (a > .99)[::2, ::2], (a < .01)[::2, ::2], []
         for i in range(480):
             n = c.frame(1 / 60)
             s.step(n, mask=mask)
@@ -595,15 +596,17 @@ def test_the_wall_holds():
                 if i == 59:
                     check("a white mask is no mask", max(np.abs(s.film - t.film).max(), np.abs(s.flow - t.flow).max()), 1e-4)
                     break
+            if i > 240 and i % 20 == 0 and name == "shape":
+                q = np.hypot(s.flow[..., 0], s.flow[..., 1])
+                v.append((q[inside].mean(), q[wall].mean()))
             if i == 10:
                 first = s.film[..., 0][a > .99].mean()
         if name == "white":
             continue
         check("mean thickness inside, change in 8 s", abs(s.film[..., 0][a > .99].mean() / first - 1), .05)
-        inside, wall = (a > .99)[::2, ::2], (a < .01)[::2, ::2]
-        v = np.hypot(s.flow[..., 0], s.flow[..., 1])
-        note("speed inside and in the wall", (round(float(v[inside].mean()), 4), round(float(v[wall].mean()), 4)))
-        check("the wall stands still, share of the speed inside", v[wall].mean() / v[inside].mean(), .25)
+        v = np.mean(v, 0)
+        note("speed inside and in the wall, 4 s", v.round(5).tolist())
+        check("the wall stands still, share of the speed inside", v[1] / v[0], .25)
         b, n = copy(s), c.frame(1 / 60)
         b.d = m.Dials(drain=0, feed=1)
         s.step(n, mask=mask)
@@ -612,6 +615,27 @@ def test_the_wall_holds():
         y = (np.mgrid[:2 * s.h, :2 * s.w][0] + .5) / (2 * s.h)
         assert gain[a > .99].max() > .005, "nothing runs in"
         note("share of the feed that lands in the shape's top and bottom", round(float((gain * (a > .5))[(y < .4) | (y > .6)].sum() / (gain * (a > .5)).sum()), 3))
+
+
+def test_gray_slows_the_film():
+    """Half the cells, the whole frame one gray, 5 s: the lighter the faster, and as much at 30 frames a second as at 60."""
+    speed = {}
+    for gray, fps in ((1., 60), (.8, 60), (.4, 60), (.4, 30), (.1, 60)):
+        s, c, v = m.Soap(long=128), m.Clock(rnd=np.random.default_rng(2).random), []
+        mask = np.full((8, 8, 4), gray, m.F32)
+        for i in range(5 * fps):
+            s.step(c.frame(1 / fps), mask=mask)
+            if i > 2 * fps:
+                v.append(np.sqrt((s.flow ** 2).mean()))
+        speed[gray, fps] = np.mean(v) * min(4 * gray, 1)            # what the film is carried at
+    r = {k: float(v / speed[1., 60]) for k, v in speed.items()}
+    note("speed as a share of white's", {k: round(v, 3) for k, v in r.items()})
+    check(".8 is no faster than white", r[.8, 60], 1.05)
+    check(".8 still moves well (.4 over it)", .4 / r[.8, 60], 1)
+    check(".4 is slower than .8", r[.4, 60] / r[.8, 60], .7)
+    check(".4 still moves (.05 over it)", .05 / r[.4, 60], 1)
+    check(".1 is slower than .4", r[.1, 60] / r[.4, 60], .5)
+    check("30 frames a second against 60", abs(r[.4, 30] / r[.4, 60] - 1), .2)
 
 
 def test_the_whole_chain_from_the_shipped_files():

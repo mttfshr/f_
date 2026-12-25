@@ -3,13 +3,13 @@
 //
 // Inlets in order: a bang (nothing is read there); the mask, any size (src_mask 1 when one is connected).
 // R = the mask averaged down over mask_taps x mask_taps reads. G and B = how much of what lies just above and just below along gravity is wall:
-// thick film runs in from the first and thin patches from the second, as at the frame's own edges. With no mask: all film, no wall.
+// thick film runs in from the first and thin patches from the second, as at the frame's own edges; gray over a quarter is not wall and feeds nothing. With no mask: all film, no wall.
 bright(c) {
 	l = dot(c, vec(0.2126, 0.7152, 0.0722, 0));
 	return clamp(switch(abs(l) < 1e30, l, 0), 0, 1);
 }
 far(x, y) {
-	return 1 - bright(sample(in2, vec(x, y), boundmode="clamp"));
+	return 1 - min(4 * bright(sample(in2, vec(x, y), boundmode="clamp")), 1);
 }
 Param grid_w(512);
 Param grid_h(288);

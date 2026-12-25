@@ -248,6 +248,21 @@ def test_mask_on_inlet_3():
     check("a pop opens inside", yes(black(out["hole"]).sum() > 1000), 0)
 
 
+def test_gray_mask_slows_the_film():
+    v = {}
+    for gray in (1., .8, .4, .1):
+        mask = np.full((64, 64, 4), gray, np.float32)
+        mask[..., 3] = 1
+        out = play([([["flow", 4], ["restart"]], 180, None)] + [([], 40, f"s{i}") for i in range(5)], [mask], wrapper=copies(1, mask=True))
+        # outlet 2 is dimmed by the mask as the picture is: taken out again. Near black (under .25) the film moves slower than the flow
+        v[gray] = np.mean([np.sqrt((flow(o) ** 2).mean()) for o in out.values()]) / 4 / gray * min(4 * gray, 1)
+    r = {k: float(x / v[1.]) for k, x in v.items()}
+    note("speed as a share of white's", {k: round(x, 3) for k, x in r.items()})
+    for light, dark, most in ((1., .8, 1.), (.8, .4, .7), (.4, .1, .5)):
+        check(f"{dark} is slower than {light}", r[dark] / r[light], most)
+    check(".4 still moves (.05 over it)", .05 / r[.4], 1)
+
+
 def test_two_copies():
     o = play([([["pop", .5, .5]], 30, "a")], wrapper=two_copies())["a"]
     check("the popped copy is black at the center", around(light(o), .5, .5, .03).max(), 0)

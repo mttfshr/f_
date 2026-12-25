@@ -118,10 +118,11 @@ low = min(low, nearest(in3, norm).w);
 // the wall
 w4 = nearest(in6, norm);
 room = dot(w4, vec(1, 0, 0, 0));
+free = min(room * 4, 1);          // gray has slowed the flow already; only near black is the film held
 
 // where this liquid was one frame ago, in texels
-fx = gx - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").x + wx) * room;
-fy = gy - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").y + wy) * room;
+fx = gx - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").x + wx) * free;
+fy = gy - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").y + wy) * free;
 ix = floor(fx);
 iy = floor(fy);
 f = fx - ix;

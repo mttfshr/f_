@@ -166,9 +166,15 @@ def test_wall():
         mask, d, p = T.shape_mask(4 * w, 4 * h), m.Dials(drain=.8, feed=.9), dict(grid_w=2 * w, grid_h=2 * h)
         walls, black, g = m.wall(mask, 2 * w, 2 * h, n), m.texture(8, 8), dict(grav_x=n.gx, grav_y=n.gy)
         smooth = np.clip(.5 + T.soft(4 * h, 4 * w, 5, .5), 0, 1)
-        apart(f"{w} x {h}: wall, soft mask", gpu("wall", [black, smooth], (2 * w, 2 * h), **p, **g, src_mask=1), m.wall(smooth, 2 * w, 2 * h, n), 1e-2, 3e-2)
-        # shrinking reads the nearest texel, not a blend: at a sharp edge a read can be half a step off, and .35 of G or B hangs on one read
-        apart("wall, sharp mask", gpu("wall", [black, mask], (2 * w, 2 * h), **p, **g, src_mask=1), walls, .2, .36)
+        apart(f"{w} x {h}: wall, soft mask", gpu("wall", [black, smooth], (2 * w, 2 * h), **p, **g, src_mask=1), m.wall(smooth, 2 * w, 2 * h, n), 4e-2, .12)      # G and B take 4 times the brightness, and so 4 times its reading error
+        # A sharp edge: a read may take a neighbor of the texel it is at. So every value lies between those of a mask one texel smaller and one larger
+        got = gpu("wall", [black, mask], (2 * w, 2 * h), **p, **g, src_mask=1)
+        near = np.stack([np.roll(mask, (j, i), (0, 1)) for j in (-1, 0, 1) for i in (-1, 0, 1)])        # the shape is clear of the frame's edges
+        less, more = m.wall(near.min(0), 2 * w, 2 * h, n), m.wall(near.max(0), 2 * w, 2 * h, n)
+        lo, hi = np.minimum(less, more), np.maximum(less, more)
+        check("wall, sharp mask: past what one texel can do", np.maximum(lo - got, got - hi).max(), 2e-2)
+        apart("wall, sharp mask, where film can be", got[..., 0], walls[..., 0], .15, .3)
+        note("wall, sharp mask, the feed, off by: mean, worst", (f"{np.abs(got - walls)[..., 1:3].mean():.1e}", f"{np.abs(got - walls)[..., 1:3].max():.2f}"))
         check("nothing connected: no wall", np.abs(gpu("wall", [black, black], (2 * w, 2 * h), **p, **g, src_mask=0) - T.no_wall(2 * w, 2 * h)).max(), 0)
         apart("carry", gpu("carry", [s.flow, s.film, black, walls], (w, h), grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, force=1, taps=8, film_restart=0, push_size=.03,
                                  **{f"push_{q}{k}": 0 for q in "xyuv" for k in "abcd"}, **g), m.carry(s.flow, s.film, None, n, d, walls=walls), 5e-6, 2e-4)
