@@ -61,6 +61,9 @@ are per directory: `f_sirds/T001`.
   `vs_output`. Matt: `scratch/sirds_looks.maxpat` (local), looks 1 to 7.
   **Matt, 2026-12-25:** "all pass in that it's working but this particular
   setup isn't really doing the effect well" (see T006).
+  **Matt, 2026-12-25, after T006:** "Looks right" (the look patch). Not yet
+  said: whether the helpfile opens with nothing clipped and no new console
+  lines (preflight's second `livelook` line).
 
 - [x] **T003 (fixed 2026-11-22, Claude: the paths in `docs/f-reference/f_sirds.md`, `build_sirds.py` and `definition.py` now say `src/f_sirds/`) — convention/docs: `docs/f-reference/f_sirds.md`'s Build section
   points at a path that doesn't exist.** It documents the source of truth
