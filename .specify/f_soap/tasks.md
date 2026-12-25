@@ -91,10 +91,11 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - Speed as a share of white's, in Max: .8 gives .69, .4 gives .21, .1 gives .05. Offline .4 at 30 frames a second is within 8% of 60. The black wall holds as before: flow in it 19% of the speed inside, 18% before (mirror, disc).
   - Offline 32 of 32 (`tests/logs/20261225-003055-offline.log`); codeboxes 10 of 10 (`20261225-004211-bench.log`); module: load, mask, gray, Drain and Feed, 4 of 4 (`20261225-003618-soap-gray-bench.log`). The other module tests and the cost were not rerun: no reads were added.
   - Test patch for T018 to T020: `scratch/soap_looks.maxpat` (not in git); its camera parts and layout are not checked.
-- [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
-- [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
-- [ ] T020 **[Matt]** [US5, US6] A mask on inlet 3 (still, then slow); live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.
-- [ ] T021 Two copies in one patch; 9:16. Tuning goes back into `src/f_soap/` and the mirror; tests rerun. Commit.
+- [x] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
+- [x] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
+- [x] T020 **[Matt]** [US5, US6] A mask on inlet 3 (still, then slow); live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.
+  - **T018 to T020 done 2026-12-25 (Matt, live, in `scratch/soap_looks.maxpat`):** "all looks are good". He asked for no changes, so ranges, defaults and panel stay as built.
+- [x] T021 Two copies in one patch; 9:16. Tuning goes back into `src/f_soap/` and the mirror; tests rerun. Commit. 2026-12-25: nothing to tune; two copies and 720 x 1280 pass in the module bench (Claude, in Max, `tests/logs/20261224-233339-bench.log`).
 
 ## Phase 5: close-out
 
