@@ -318,7 +318,7 @@
 							},
 							{
 								"box": {
-									"code": "// last frame's result, on inlet 1; the bang on inlet 0 draws the copy\nout1 = nearest(in2, norm);\n",
+									"code": "// codebox_wall.gen -- f_soap: the mask on inlet 3 as a wall the film cannot leave. White holds film, black is wall, gray slows the film. (plan P-18)\n// Mirror: tests/modules/soap/soap_mirror.wall(). grid_w x grid_h, the film's cells, float32.\n//\n// Inlets in order: a bang (nothing is read there); the mask, any size (src_mask 1 when one is connected).\n// R = the mask averaged down over mask_taps x mask_taps reads. G and B = how much of what lies just above and just below along gravity is wall:\n// thick film runs in from the first and thin patches from the second, as at the frame's own edges. With no mask: all film, no wall.\nbright(c) {\n\tl = dot(c, vec(0.2126, 0.7152, 0.0722, 0));\n\treturn clamp(switch(abs(l) < 1e30, l, 0), 0, 1);\n}\nfar(x, y) {\n\treturn 1 - bright(sample(in2, vec(x, y), boundmode=\"clamp\"));\n}\nParam grid_w(512);\nParam grid_h(288);\nParam grav_x(0);\nParam grav_y(1);\nParam mask_taps(4);\nParam src_mask(0);\n\non = switch(src_mask >= 0.5, 1, 0);\nlong_side = max(grid_w, grid_h);\ndx = grav_x * long_side / grid_w;\ndy = grav_y * long_side / grid_h;\nup = 0.35 * far(norm.x - 0.003 * dx, norm.y - 0.003 * dy) + 0.3 * far(norm.x - 0.008 * dx, norm.y - 0.008 * dy) + 0.22 * far(norm.x - 0.016 * dx, norm.y - 0.016 * dy) + 0.13 * far(norm.x - 0.03 * dx, norm.y - 0.03 * dy);\ndown = 0.35 * far(norm.x + 0.003 * dx, norm.y + 0.003 * dy) + 0.3 * far(norm.x + 0.008 * dx, norm.y + 0.008 * dy) + 0.22 * far(norm.x + 0.016 * dx, norm.y + 0.016 * dy) + 0.13 * far(norm.x + 0.03 * dx, norm.y + 0.03 * dy);\n\ntn = mask_taps * on;\ntotal = vec(0, 0, 0, 0);\nfor (j = 0; j < tn; j += 1) {\n\toy = ((j + 0.5) / mask_taps - 0.5) / grid_h;\n\tfor (i = 0; i < tn; i += 1) {\n\t\ttotal = total + sample(in2, vec(norm.x + ((i + 0.5) / mask_taps - 0.5) / grid_w, norm.y + oy), boundmode=\"clamp\");\n\t}\n}\nroom = bright(total * (1 / (mask_taps * mask_taps)));\nout1 = vec(mix(1, room, on), up * on, down * on, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -398,15 +398,164 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_soap_vhold @adapt 0 @dim 256 144 @type float32",
-					"varname": "#0_soap_vhold"
+					"text": "jit.gl.pix vsynth @name #0_soap_wall @adapt 0 @dim 512 288 @type float32",
+					"varname": "#0_soap_wall"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-52",
 					"maxclass": "newobj",
-					"numinlets": 3,
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// last frame's result, on inlet 1; the bang on inlet 0 draws the copy\nout1 = nearest(in2, norm);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						730.0,
+						200.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_soap_vhold @adapt 0 @dim 256 144 @type float32",
+					"varname": "#0_soap_vhold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
+					"maxclass": "newobj",
+					"numinlets": 4,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -485,13 +634,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_carry.gen -- f_soap: the flow carries itself, then weight, the vecfield and the pushes are added.\n// Mirror: tests/modules/soap/soap_mirror.carry(). grid_w x grid_h, float32. R = u, G = v, long sides a second, y down.\n//\n// Inlets in order: flow of the last frame; thickness of the last frame (twice the grid); the pushing f_vecfield at the render size.\n// Carrying reads 16 texels by hand (Catmull-Rom), held between the four nearest so it cannot overshoot; edges are clamped.\n// Weight: film thicker than 0.3 micron sinks, thinner rises, along gravity.\n// Vecfield: averaged down over taps x taps reads, as in f_vf_fluid. A real one has 0.5 in blue and an empty inlet 0, so an empty inlet does\n// nothing. It counts in frame widths and heights, the push is on screen: hence grid_w / long_side and grid_h / long_side.\n// Pushes: four round spots from f_soap.js, places in long sides, speeds to add on this frame.\nrowq(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in1, vec((ix - 0.5) * px, y), boundmode=\"clamp\") + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode=\"clamp\") + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode=\"clamp\") + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode=\"clamp\");\n}\nspot(x, y, sx, sy, size) {\n\treturn exp(0 - ((x - sx) * (x - sx) + (y - sy) * (y - sy)) / (2 * size * size));\n}\nParam grid_w(256);\nParam grid_h(144);\nParam frame_dt(0.0166667);\nParam film_restart(0);\nParam weight(1);\nParam grav_x(0);\nParam grav_y(1);\nParam force(1);\nParam taps(8);\nParam push_size(0.03);\nParam push_xa(0);\nParam push_ya(0);\nParam push_ua(0);\nParam push_va(0);\nParam push_xb(0);\nParam push_yb(0);\nParam push_ub(0);\nParam push_vb(0);\nParam push_xc(0);\nParam push_yc(0);\nParam push_uc(0);\nParam push_vc(0);\nParam push_xd(0);\nParam push_yd(0);\nParam push_ud(0);\nParam push_vd(0);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\ngx = floor(norm.x * grid_w);\ngy = floor(norm.y * grid_h);\n\n// where this liquid was one frame ago, in texels\nfx = gx - frame_dt * long_side * nearest(in1, norm).x;\nfy = gy - frame_dt * long_side * nearest(in1, norm).y;\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nga = g * g - 0.5 * g - 0.5 * g * g * g;\ngb = 1 - 2.5 * g * g + 1.5 * g * g * g;\ngc = 0.5 * g + 2 * g * g - 1.5 * g * g * g;\ngd = 0.5 * g * g * g - 0.5 * g * g;\nq = ga * rowq(ix, (iy - 0.5) * py, px, a, b, c, d) + gb * rowq(ix, (iy + 0.5) * py, px, a, b, c, d) + gc * rowq(ix, (iy + 1.5) * py, px, a, b, c, d) + gd * rowq(ix, (iy + 2.5) * py, px, a, b, c, d);\nn00 = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode=\"clamp\");\nn10 = nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode=\"clamp\");\nn01 = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode=\"clamp\");\nn11 = nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode=\"clamp\");\nq = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));\n\n// weight: the four thickness texels of this cell\nxl = (gx + 0.25) * px;\nxr = (gx + 0.75) * px;\nyt = (gy + 0.25) * py;\nyb = (gy + 0.75) * py;\nhc = (nearest(in2, vec(xl, yt)).x + nearest(in2, vec(xr, yt)).x + nearest(in2, vec(xl, yb)).x + nearest(in2, vec(xr, yb)).x) * 0.25;\npull = frame_dt * 0.5 * weight * (hc - 0.3) / max(hc, 0.3);\n\n// the vecfield\ngate = switch(abs(sample(in3, norm, boundmode=\"clamp\").z - 0.5) < 0.25, 1, 0);\ntn = max(1, floor(taps));\ntotal = vec(0, 0, 0, 0);\nfor (j = 0; j < tn; j += 1) {\n\toy = ((j + 0.5) / tn - 0.5) * py;\n\tfor (i = 0; i < tn; i += 1) {\n\t\tox = ((i + 0.5) / tn - 0.5) * px;\n\t\ttotal = total + sample(in3, vec(norm.x + ox, norm.y + oy), boundmode=\"clamp\");\n\t}\n}\nwx = dot(total, vec(1, 0, 0, 0)) / (tn * tn) - 0.5;\nwy = dot(total, vec(0, 1, 0, 0)) / (tn * tn) - 0.5;\nwx = switch(abs(wx) < 1e30, wx, 0) * gate * 2 * frame_dt * force * grid_w / long_side;\nwy = switch(abs(wy) < 1e30, wy, 0) * gate * 2 * frame_dt * force * grid_h / long_side;\n\n// the pushes\nx = (gx + 0.5) / long_side;\ny = (gy + 0.5) / long_side;\nea = spot(x, y, push_xa, push_ya, push_size);\neb = spot(x, y, push_xb, push_yb, push_size);\nec = spot(x, y, push_xc, push_yc, push_size);\ned = spot(x, y, push_xd, push_yd, push_size);\nax = push_ua * ea + push_ub * eb + push_uc * ec + push_ud * ed;\nay = push_va * ea + push_vb * eb + push_vc * ec + push_vd * ed;\n\nout1 = (q + vec(pull * grav_x + wx + ax, pull * grav_y + wy + ay, 0, 0)) * switch(film_restart >= 0.5, 0, 1);\n",
+									"id": "gen-obj-12",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										196.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 4"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_carry.gen -- f_soap: the flow carries itself, then weight, the vecfield and the pushes are added.\n// Mirror: tests/modules/soap/soap_mirror.carry(). grid_w x grid_h, float32. R = u, G = v, long sides a second, y down.\n//\n// Inlets in order: flow of the last frame; thickness of the last frame (twice the grid); the pushing f_vecfield at the render size;\n// the wall (twice the grid, R = 1 where film can be): nothing moves inside it.\n// Carrying reads 16 texels by hand (Catmull-Rom), held between the four nearest so it cannot overshoot; edges are clamped.\n// Weight: film thicker than 0.3 micron sinks, thinner rises, along gravity.\n// Vecfield: averaged down over taps x taps reads, as in f_vf_fluid. A real one has 0.5 in blue and an empty inlet 0, so an empty inlet does\n// nothing. It counts in frame widths and heights, the push is on screen: hence grid_w / long_side and grid_h / long_side.\n// Pushes: four round spots from f_soap.js, places in long sides, speeds to add on this frame.\nrowq(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in1, vec((ix - 0.5) * px, y), boundmode=\"clamp\") + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode=\"clamp\") + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode=\"clamp\") + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode=\"clamp\");\n}\nspot(x, y, sx, sy, size) {\n\treturn exp(0 - ((x - sx) * (x - sx) + (y - sy) * (y - sy)) / (2 * size * size));\n}\nParam grid_w(256);\nParam grid_h(144);\nParam frame_dt(0.0166667);\nParam film_restart(0);\nParam weight(1);\nParam grav_x(0);\nParam grav_y(1);\nParam force(1);\nParam taps(8);\nParam push_size(0.03);\nParam push_xa(0);\nParam push_ya(0);\nParam push_ua(0);\nParam push_va(0);\nParam push_xb(0);\nParam push_yb(0);\nParam push_ub(0);\nParam push_vb(0);\nParam push_xc(0);\nParam push_yc(0);\nParam push_uc(0);\nParam push_vc(0);\nParam push_xd(0);\nParam push_yd(0);\nParam push_ud(0);\nParam push_vd(0);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\ngx = floor(norm.x * grid_w);\ngy = floor(norm.y * grid_h);\n\n// where this liquid was one frame ago, in texels\nfx = gx - frame_dt * long_side * nearest(in1, norm).x;\nfy = gy - frame_dt * long_side * nearest(in1, norm).y;\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nga = g * g - 0.5 * g - 0.5 * g * g * g;\ngb = 1 - 2.5 * g * g + 1.5 * g * g * g;\ngc = 0.5 * g + 2 * g * g - 1.5 * g * g * g;\ngd = 0.5 * g * g * g - 0.5 * g * g;\nq = ga * rowq(ix, (iy - 0.5) * py, px, a, b, c, d) + gb * rowq(ix, (iy + 0.5) * py, px, a, b, c, d) + gc * rowq(ix, (iy + 1.5) * py, px, a, b, c, d) + gd * rowq(ix, (iy + 2.5) * py, px, a, b, c, d);\nn00 = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode=\"clamp\");\nn10 = nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode=\"clamp\");\nn01 = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode=\"clamp\");\nn11 = nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode=\"clamp\");\nq = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));\n\n// weight: the four thickness texels of this cell\nxl = (gx + 0.25) * px;\nxr = (gx + 0.75) * px;\nyt = (gy + 0.25) * py;\nyb = (gy + 0.75) * py;\nhc = (nearest(in2, vec(xl, yt)).x + nearest(in2, vec(xr, yt)).x + nearest(in2, vec(xl, yb)).x + nearest(in2, vec(xr, yb)).x) * 0.25;\npull = frame_dt * 0.5 * weight * (hc - 0.3) / max(hc, 0.3);\n\n// the vecfield\ngate = switch(abs(sample(in3, norm, boundmode=\"clamp\").z - 0.5) < 0.25, 1, 0);\ntn = max(1, floor(taps));\ntotal = vec(0, 0, 0, 0);\nfor (j = 0; j < tn; j += 1) {\n\toy = ((j + 0.5) / tn - 0.5) * py;\n\tfor (i = 0; i < tn; i += 1) {\n\t\tox = ((i + 0.5) / tn - 0.5) * px;\n\t\ttotal = total + sample(in3, vec(norm.x + ox, norm.y + oy), boundmode=\"clamp\");\n\t}\n}\nwx = dot(total, vec(1, 0, 0, 0)) / (tn * tn) - 0.5;\nwy = dot(total, vec(0, 1, 0, 0)) / (tn * tn) - 0.5;\nwx = switch(abs(wx) < 1e30, wx, 0) * gate * 2 * frame_dt * force * grid_w / long_side;\nwy = switch(abs(wy) < 1e30, wy, 0) * gate * 2 * frame_dt * force * grid_h / long_side;\n\n// the pushes\nx = (gx + 0.5) / long_side;\ny = (gy + 0.5) / long_side;\nea = spot(x, y, push_xa, push_ya, push_size);\neb = spot(x, y, push_xb, push_yb, push_size);\nec = spot(x, y, push_xc, push_yc, push_size);\ned = spot(x, y, push_xd, push_yd, push_size);\nax = push_ua * ea + push_ub * eb + push_uc * ec + push_ud * ed;\nay = push_va * ea + push_vb * eb + push_vc * ec + push_vd * ed;\n\n// the wall: the four texels of this cell\nroom = (nearest(in4, vec(xl, yt)).x + nearest(in4, vec(xr, yt)).x + nearest(in4, vec(xl, yb)).x + nearest(in4, vec(xr, yb)).x) * 0.25;\n\nout1 = room * (q + vec(pull * grav_x + wx + ax, pull * grav_y + wy + ay, 0, 0)) * switch(film_restart >= 0.5, 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 3,
+									"numinlets": 4,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -560,6 +727,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										3
+									],
+									"source": [
+										"gen-obj-12",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -583,7 +762,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -702,7 +881,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -821,7 +1000,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -940,7 +1119,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1059,7 +1238,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1178,7 +1357,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1327,7 +1506,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1476,7 +1655,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1625,9 +1804,9 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-62",
 					"maxclass": "newobj",
-					"numinlets": 5,
+					"numinlets": 6,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -1742,13 +1921,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_film.gen -- f_soap: the film's thickness in microns, in R; in G the distance to the nearest hole's edge, for the look stage. Carried by the flow, drained, fed at the edges, thinned by a picture, and\n// pushed aside by opening holes. Mirror: tests/modules/soap/soap_mirror.film(). grid_w x grid_h, twice the flow's cells, float32.\n//\n// Inlets in order: thickness of the last frame; hole distances of the last frame; hole distances of this frame; this frame's flow; the picture\n// at the render size (src_picture 1 when one is connected).\n// One set of 16 reads does both the carrying (Catmull-Rom, held between the four nearest) and the slight spreading.\n// Draining: Monier et al. 2025, thinning as thickness to the 5/2. Swept liquid piles up into a rim of at most 1 micron.\n// Feed: six fixed sines a stream, moved by feed_clock (f_soap.js wraps it every 200 pi seconds, where all of them repeat).\nrow(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in1, vec((ix - 0.5) * px, y), boundmode=\"clamp\").x + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode=\"clamp\").x + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode=\"clamp\").x + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode=\"clamp\").x;\n}\nthick(x, y, px, py) {\n\tix = floor(x);\n\tiy = floor(y);\n\tf = x - ix;\n\tg = y - iy;\n\ttop = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode=\"clamp\").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode=\"clamp\").x * f;\n\tlow = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode=\"clamp\").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode=\"clamp\").x * f;\n\treturn top * (1 - g) + low * g;\n}\n// speed the opening edge gives the film here; the same thickness ahead as in the hole stage\nedge_push(p, dx, dy, r, gx, gy, px, py, reach) {\n\tfar = (0.035 - p) * reach / r;\n\ths = thick(gx + far * dx, gy + far * dy, px, py);\n\treturn 0.145 * clamp(sqrt(0.4 / max(hs, 0.05)), 0.8, 1.4) * exp(0 - max(p, 0) / 0.012);\n}\ncounts(age, p, low) {\n\treturn switch(age >= 0, 1, 0) * switch(age < 0.5, 1, 0) * switch(p < 0.0196, 1, 0) * switch(p < low, 1, 0);\n}\nthick_streams(z, clock) {\n\treturn clamp(0.5 * (sin(14.451326 * z + 0.4 + 0.31 * clock) + sin(25.761060 * z + 2.9 - 0.74 * clock) + sin(37.070793 * z + 5.1 + 1.12 * clock) + sin(51.522120 * z + 1.7 - 0.47 * clock) + sin(67.230083 * z + 3.8 + 0.88 * clock) + sin(84.194683 * z + 0.9 - 1.05 * clock)) - 0.1, 0, 1);\n}\nthin_streams(z, clock) {\n\treturn clamp(0.5 * (sin(18.221237 * z + 4.4 - 0.63 * clock) + sin(23.247786 * z + 1.2 + 0.97 * clock) + sin(41.469023 * z + 3.3 - 0.28 * clock) + sin(49.637164 * z + 5.7 + 1.17 * clock) + sin(70.999994 * z + 0.2 - 0.91 * clock) + sin(80.424772 * z + 2.4 + 0.52 * clock)) - 0.1, 0, 1);\n}\nfed(q, far, along, up, band, amount, clock) {\n\tk = switch(far < 0.12, exp(0 - far / band), 0) * amount * abs(up);\n\ts = switch(up > 0, thick_streams(along, clock), thin_streams(along, clock));\n\treturn q + k * s * (switch(up > 0, 0.6, 0.05) - q);\n}\nfresh_film(x, y, down, seed) {\n\twaves = sin(6.2831853 * (3.1 * x - 1.4 * y) + 1.13 * seed) + sin(6.2831853 * (-4.2 * x + 2.3 * y) + 2.37 * seed) + sin(6.2831853 * (1.7 * x + 4.6 * y) + 3.71 * seed) + sin(6.2831853 * (4.8 * x + 0.8 * y) + 4.93 * seed) + sin(6.2831853 * (-2.6 * x - 3.9 * y) + 5.59 * seed) + sin(6.2831853 * (0.9 * x - 2.8 * y) + 6.17 * seed) + sin(6.2831853 * (-3.7 * x + 1.1 * y) + 7.43 * seed) + sin(6.2831853 * (2.2 * x + 3.4 * y) + 8.89 * seed);\n\treturn clamp(0.05 + 0.45 * down + 0.02 * waves, 0.03, 2);\n}\nParam grid_w(512);\nParam grid_h(288);\nParam frame_dt(0.0166667);\nParam film_restart(0);\nParam start_seed(0);\nParam feed_clock(0);\nParam grav_x(0);\nParam grav_y(1);\nParam drain(0.5);\nParam feed(0.5);\nParam hold(1.5);\nParam src_picture(0);\nParam pic_taps(4);\nParam age_a(10000);\nParam age_b(10000);\nParam age_c(10000);\nParam age_d(10000);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\ngx = floor(norm.x * grid_w);\ngy = floor(norm.y * grid_h);\n\n// the push of the opening edges; where holes overlap, the innermost one counts\nsx = nearest(in2, vec(norm.x + px, norm.y), boundmode=\"clamp\") - nearest(in2, vec(norm.x - px, norm.y), boundmode=\"clamp\");\nsy = nearest(in2, vec(norm.x, norm.y + py), boundmode=\"clamp\") - nearest(in2, vec(norm.x, norm.y - py), boundmode=\"clamp\");\nwx = 0;\nwy = 0;\nsqueeze = 0;\nlow = 0.02;\np = nearest(in2, norm).x;\ndx = dot(sx, vec(1, 0, 0, 0));\ndy = dot(sy, vec(1, 0, 0, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_a, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).x);\np = nearest(in2, norm).y;\ndx = dot(sx, vec(0, 1, 0, 0));\ndy = dot(sy, vec(0, 1, 0, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_b, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).y);\np = nearest(in2, norm).z;\ndx = dot(sx, vec(0, 0, 1, 0));\ndy = dot(sy, vec(0, 0, 1, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_c, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).z);\np = nearest(in2, norm).w;\ndx = dot(sx, vec(0, 0, 0, 1));\ndy = dot(sy, vec(0, 0, 0, 1));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_d, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).w);\n\n// where this liquid was one frame ago, in texels\nfx = gx - frame_dt * long_side * (sample(in4, norm, boundmode=\"clamp\").x + wx);\nfy = gy - frame_dt * long_side * (sample(in4, norm, boundmode=\"clamp\").y + wy);\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nya = (iy - 0.5) * py;\nyb = (iy + 0.5) * py;\nyc = (iy + 1.5) * py;\nyd = (iy + 2.5) * py;\nq = (g * g - 0.5 * g - 0.5 * g * g * g) * row(ix, ya, px, a, b, c, d) + (1 - 2.5 * g * g + 1.5 * g * g * g) * row(ix, yb, px, a, b, c, d) + (0.5 * g + 2 * g * g - 1.5 * g * g * g) * row(ix, yc, px, a, b, c, d) + (0.5 * g * g * g - 0.5 * g * g) * row(ix, yd, px, a, b, c, d);\nn00 = nearest(in1, vec((ix + 0.5) * px, yb), boundmode=\"clamp\").x;\nn10 = nearest(in1, vec((ix + 1.5) * px, yb), boundmode=\"clamp\").x;\nn01 = nearest(in1, vec((ix + 0.5) * px, yc), boundmode=\"clamp\").x;\nn11 = nearest(in1, vec((ix + 1.5) * px, yc), boundmode=\"clamp\").x;\nq = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));\nq = max(q, min(q * (1 + frame_dt * min(squeeze, 20)), 1));\n\n// spreading: the five-point sum at the same place, as straight-line weights on the same 16 texels\nmid = row(ix, yb, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * (1 - g) + row(ix, yc, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * g;\nrim = row(ix, ya, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yb, px, 0, 1 - f, f, 0) * g + row(ix, yc, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yd, px, 0, 1 - f, f, 0) * g;\nq = q + frame_dt * 0.000004 * long_side * long_side * (mid + rim);\n\n// draining\nh = max(q, 0);\nq = q - frame_dt * drain * 0.25 * h * h * sqrt(h);\n\n// feed: thick liquid from the edges that face up, thin patches from those that face down; the band widens with the film's height along gravity\nx = (gx + 0.5) / long_side;\ny = (gy + 0.5) / long_side;\nwide = grid_w / long_side;\nhigh = grid_h / long_side;\nband = 0.012 * (abs(grav_x) * wide + abs(grav_y) * high) / 0.5625;\namount = frame_dt * 8 * feed;\nq = fed(q, y, x, grav_y, band, amount, feed_clock);\nq = fed(q, high - y, x, 0 - grav_y, band, amount, feed_clock);\nq = fed(q, x, y, grav_x, band, amount, feed_clock);\nq = fed(q, wide - x, y, 0 - grav_x, band, amount, feed_clock);\n\n// picture: bright = warm = thin\ntn = pic_taps * switch(src_picture >= 0.5, 1, 0);\nlum = 0;\nfor (j = 0; j < tn; j += 1) {\n\toy = ((j + 0.5) / pic_taps - 0.5) * py;\n\tfor (i = 0; i < tn; i += 1) {\n\t\tlum += dot(sample(in5, vec(norm.x + ((i + 0.5) / pic_taps - 0.5) * px, norm.y + oy), boundmode=\"clamp\"), vec(0.2126, 0.7152, 0.0722, 0));\n\t}\n}\nlum = lum / (pic_taps * pic_taps);\nlum = clamp(switch(abs(lum) < 1e30, lum, 0), 0, 1);\nq = q + switch(src_picture >= 0.5, 1, 0) * (1 - exp(0 - hold * frame_dt)) * (0.65 - 0.6 * lum - q);\n\n// new film inside the holes\nq = q + switch(low < 0, 1 - pow(0.7, frame_dt * 60), 0) * (0.04 - q);\nq = switch(abs(q) < 1e30, clamp(q, 0, 4), 0.3);\nfresh = switch(film_restart >= 0.5, 1, 0);\nout1 = vec(switch(fresh > 0.5, fresh_film(x, y, norm.y, start_seed), q), mix(low, 0.02, fresh), 0, 0);\n",
+									"id": "gen-obj-14",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										312.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 6"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_film.gen -- f_soap: the film's thickness in microns, in R; in G the distance to the nearest hole's edge, for the look stage. Carried by the flow, drained, fed at the edges, thinned by a picture, and\n// pushed aside by opening holes. Mirror: tests/modules/soap/soap_mirror.film(). grid_w x grid_h, twice the flow's cells, float32.\n//\n// Inlets in order: thickness of the last frame; hole distances of the last frame; hole distances of this frame; this frame's flow; the picture\n// at the render size (src_picture 1 when one is connected); the wall (R = 1 where film can be, G and B = wall just above and just below).\n// Inside a wall a fresh film waits, so that a mask that moves does not uncover nothing.\n// One set of 16 reads does both the carrying (Catmull-Rom, held between the four nearest) and the slight spreading.\n// Draining: Monier et al. 2025, thinning as thickness to the 5/2. Swept liquid piles up into a rim of at most 1 micron.\n// Feed: six fixed sines a stream, moved by feed_clock (f_soap.js wraps it every 200 pi seconds, where all of them repeat).\nrow(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in1, vec((ix - 0.5) * px, y), boundmode=\"clamp\").x + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode=\"clamp\").x + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode=\"clamp\").x + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode=\"clamp\").x;\n}\nthick(x, y, px, py) {\n\tix = floor(x);\n\tiy = floor(y);\n\tf = x - ix;\n\tg = y - iy;\n\ttop = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode=\"clamp\").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode=\"clamp\").x * f;\n\tlow = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode=\"clamp\").x * (1 - f) + nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode=\"clamp\").x * f;\n\treturn top * (1 - g) + low * g;\n}\n// speed the opening edge gives the film here; the same thickness ahead as in the hole stage\nedge_push(p, dx, dy, r, gx, gy, px, py, reach) {\n\tfar = (0.035 - p) * reach / r;\n\ths = thick(gx + far * dx, gy + far * dy, px, py);\n\treturn 0.145 * clamp(sqrt(0.4 / max(hs, 0.05)), 0.8, 1.4) * exp(0 - max(p, 0) / 0.012);\n}\ncounts(age, p, low) {\n\treturn switch(age >= 0, 1, 0) * switch(age < 0.5, 1, 0) * switch(p < 0.0196, 1, 0) * switch(p < low, 1, 0);\n}\nthick_streams(z, clock) {\n\treturn clamp(0.5 * (sin(14.451326 * z + 0.4 + 0.31 * clock) + sin(25.761060 * z + 2.9 - 0.74 * clock) + sin(37.070793 * z + 5.1 + 1.12 * clock) + sin(51.522120 * z + 1.7 - 0.47 * clock) + sin(67.230083 * z + 3.8 + 0.88 * clock) + sin(84.194683 * z + 0.9 - 1.05 * clock)) - 0.1, 0, 1);\n}\nthin_streams(z, clock) {\n\treturn clamp(0.5 * (sin(18.221237 * z + 4.4 - 0.63 * clock) + sin(23.247786 * z + 1.2 + 0.97 * clock) + sin(41.469023 * z + 3.3 - 0.28 * clock) + sin(49.637164 * z + 5.7 + 1.17 * clock) + sin(70.999994 * z + 0.2 - 0.91 * clock) + sin(80.424772 * z + 2.4 + 0.52 * clock)) - 0.1, 0, 1);\n}\nfed(q, far, along, up, band, amount, clock) {\n\tk = switch(far < 0.12, exp(0 - far / band), 0) * amount * abs(up);\n\ts = switch(up > 0, thick_streams(along, clock), thin_streams(along, clock));\n\treturn q + k * s * (switch(up > 0, 0.6, 0.05) - q);\n}\nfresh_film(x, y, down, seed) {\n\twaves = sin(6.2831853 * (3.1 * x - 1.4 * y) + 1.13 * seed) + sin(6.2831853 * (-4.2 * x + 2.3 * y) + 2.37 * seed) + sin(6.2831853 * (1.7 * x + 4.6 * y) + 3.71 * seed) + sin(6.2831853 * (4.8 * x + 0.8 * y) + 4.93 * seed) + sin(6.2831853 * (-2.6 * x - 3.9 * y) + 5.59 * seed) + sin(6.2831853 * (0.9 * x - 2.8 * y) + 6.17 * seed) + sin(6.2831853 * (-3.7 * x + 1.1 * y) + 7.43 * seed) + sin(6.2831853 * (2.2 * x + 3.4 * y) + 8.89 * seed);\n\treturn clamp(0.05 + 0.45 * down + 0.02 * waves, 0.03, 2);\n}\nParam grid_w(512);\nParam grid_h(288);\nParam frame_dt(0.0166667);\nParam film_restart(0);\nParam start_seed(0);\nParam feed_clock(0);\nParam grav_x(0);\nParam grav_y(1);\nParam drain(0.5);\nParam feed(0.5);\nParam hold(1.5);\nParam src_picture(0);\nParam pic_taps(4);\nParam age_a(10000);\nParam age_b(10000);\nParam age_c(10000);\nParam age_d(10000);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\ngx = floor(norm.x * grid_w);\ngy = floor(norm.y * grid_h);\n\n// the push of the opening edges; where holes overlap, the innermost one counts\nsx = nearest(in2, vec(norm.x + px, norm.y), boundmode=\"clamp\") - nearest(in2, vec(norm.x - px, norm.y), boundmode=\"clamp\");\nsy = nearest(in2, vec(norm.x, norm.y + py), boundmode=\"clamp\") - nearest(in2, vec(norm.x, norm.y - py), boundmode=\"clamp\");\nwx = 0;\nwy = 0;\nsqueeze = 0;\nlow = 0.02;\np = nearest(in2, norm).x;\ndx = dot(sx, vec(1, 0, 0, 0));\ndy = dot(sy, vec(1, 0, 0, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_a, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).x);\np = nearest(in2, norm).y;\ndx = dot(sx, vec(0, 1, 0, 0));\ndy = dot(sy, vec(0, 1, 0, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_b, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).y);\np = nearest(in2, norm).z;\ndx = dot(sx, vec(0, 0, 1, 0));\ndy = dot(sy, vec(0, 0, 1, 0));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_c, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).z);\np = nearest(in2, norm).w;\ndx = dot(sx, vec(0, 0, 0, 1));\ndy = dot(sy, vec(0, 0, 0, 1));\nr = sqrt(dx * dx + dy * dy) + 0.000000001;\non = counts(age_d, p, low);\npush = edge_push(p, dx, dy, r, gx, gy, px, py, long_side);\nwx = mix(wx, push * dx / r, on);\nwy = mix(wy, push * dy / r, on);\nsqueeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);\nlow = min(low, nearest(in3, norm).w);\n\n// the wall\nw4 = nearest(in6, norm);\nroom = dot(w4, vec(1, 0, 0, 0));\n\n// where this liquid was one frame ago, in texels\nfx = gx - frame_dt * long_side * (sample(in4, norm, boundmode=\"clamp\").x + wx) * room;\nfy = gy - frame_dt * long_side * (sample(in4, norm, boundmode=\"clamp\").y + wy) * room;\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nya = (iy - 0.5) * py;\nyb = (iy + 0.5) * py;\nyc = (iy + 1.5) * py;\nyd = (iy + 2.5) * py;\nq = (g * g - 0.5 * g - 0.5 * g * g * g) * row(ix, ya, px, a, b, c, d) + (1 - 2.5 * g * g + 1.5 * g * g * g) * row(ix, yb, px, a, b, c, d) + (0.5 * g + 2 * g * g - 1.5 * g * g * g) * row(ix, yc, px, a, b, c, d) + (0.5 * g * g * g - 0.5 * g * g) * row(ix, yd, px, a, b, c, d);\nn00 = nearest(in1, vec((ix + 0.5) * px, yb), boundmode=\"clamp\").x;\nn10 = nearest(in1, vec((ix + 1.5) * px, yb), boundmode=\"clamp\").x;\nn01 = nearest(in1, vec((ix + 0.5) * px, yc), boundmode=\"clamp\").x;\nn11 = nearest(in1, vec((ix + 1.5) * px, yc), boundmode=\"clamp\").x;\nq = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));\nq = max(q, min(q * (1 + frame_dt * min(squeeze, 20)), 1));\n\n// spreading: the five-point sum at the same place, as straight-line weights on the same 16 texels\nmid = row(ix, yb, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * (1 - g) + row(ix, yc, px, 1 - f, f - 4 * (1 - f), 1 - f - 4 * f, f) * g;\nrim = row(ix, ya, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yb, px, 0, 1 - f, f, 0) * g + row(ix, yc, px, 0, 1 - f, f, 0) * (1 - g) + row(ix, yd, px, 0, 1 - f, f, 0) * g;\nq = q + frame_dt * 0.000004 * long_side * long_side * (mid + rim);\n\n// draining\nh = max(q, 0);\nq = q - frame_dt * drain * 0.25 * h * h * sqrt(h);\n\n// feed: thick liquid from the edges that face up, thin patches from those that face down; the band widens with the film's height along gravity\nx = (gx + 0.5) / long_side;\ny = (gy + 0.5) / long_side;\nwide = grid_w / long_side;\nhigh = grid_h / long_side;\nband = 0.012 * (abs(grav_x) * wide + abs(grav_y) * high) / 0.5625;\namount = frame_dt * 8 * feed;\nq = fed(q, y, x, grav_y, band, amount, feed_clock);\nq = fed(q, high - y, x, 0 - grav_y, band, amount, feed_clock);\nq = fed(q, x, y, grav_x, band, amount, feed_clock);\nq = fed(q, wide - x, y, 0 - grav_x, band, amount, feed_clock);\n// and the same from the edges of the wall\nalong = x * grav_y - y * grav_x;\nq = q + amount * dot(w4, vec(0, 1, 0, 0)) * thick_streams(along, feed_clock) * (0.6 - q);\nq = q + amount * dot(w4, vec(0, 0, 1, 0)) * thin_streams(along, feed_clock) * (0.05 - q);\n\n// picture: bright = warm = thin\ntn = pic_taps * switch(src_picture >= 0.5, 1, 0);\nlum = 0;\nfor (j = 0; j < tn; j += 1) {\n\toy = ((j + 0.5) / pic_taps - 0.5) * py;\n\tfor (i = 0; i < tn; i += 1) {\n\t\tlum += dot(sample(in5, vec(norm.x + ((i + 0.5) / pic_taps - 0.5) * px, norm.y + oy), boundmode=\"clamp\"), vec(0.2126, 0.7152, 0.0722, 0));\n\t}\n}\nlum = lum / (pic_taps * pic_taps);\nlum = clamp(switch(abs(lum) < 1e30, lum, 0), 0, 1);\nq = q + switch(src_picture >= 0.5, 1, 0) * (1 - exp(0 - hold * frame_dt)) * (0.65 - 0.6 * lum - q);\n\n// new film inside the holes\nq = q + switch(low < 0, 1 - pow(0.7, frame_dt * 60), 0) * (0.04 - q);\nq = switch(abs(q) < 1e30, clamp(q, 0, 4), 0.3);\nfresh = switch(film_restart >= 0.5, 1, 0);\nout1 = vec(switch(max(fresh, switch(room < 0.02, 1, 0)) > 0.5, fresh_film(x, y, norm.y, start_seed), q), mix(low, 0.02, fresh), 0, 0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 5,
+									"numinlets": 6,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -1841,6 +2038,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										5
+									],
+									"source": [
+										"gen-obj-14",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -1853,7 +2062,7 @@
 						]
 					},
 					"patching_rect": [
-						30.0,
+						250.0,
 						730.0,
 						200.0,
 						22.0
@@ -1866,7 +2075,7 @@
 				"box": {
 					"id": "obj-5",
 					"maxclass": "newobj",
-					"numinlets": 4,
+					"numinlets": 5,
 					"numoutlets": 4,
 					"outlettype": [
 						"jit_gl_texture",
@@ -1965,13 +2174,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_look.gen -- f_soap: what comes out, at the render size. First the film in color, second its thickness as gray (2 microns is white),\n// third the flow as an f_vecfield. Mirror: tests/modules/soap/soap_mirror.look().\n//\n// Inlets in order: anything of the render size (it only sets the size); the film (thickness, and distance to the nearest\n// hole's edge); the color table; the flow.\n// grid_w x grid_h are the film's cells. Thickness and distances are read with a smooth 16-point curve: color changes fast with thickness, so\n// straight lines between cells would show as creases (plan P-9). The hole's edge is one film cell wide on either side.\n// The flow leaves in frame widths and heights a second times flow_gain; past full length the whole arrow is shortened, so it keeps its direction.\n// Bypass: black, black, no flow.\nrowt(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in2, vec((ix - 0.5) * px, y), boundmode=\"clamp\") + b * nearest(in2, vec((ix + 0.5) * px, y), boundmode=\"clamp\") + c * nearest(in2, vec((ix + 1.5) * px, y), boundmode=\"clamp\") + d * nearest(in2, vec((ix + 2.5) * px, y), boundmode=\"clamp\");\n}\nParam grid_w(512);\nParam grid_h(288);\nParam flow_gain(1);\nParam bypass_gate(0);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nga = g * g - 0.5 * g - 0.5 * g * g * g;\ngb = 1 - 2.5 * g * g + 1.5 * g * g * g;\ngc = 0.5 * g + 2 * g * g - 1.5 * g * g * g;\ngd = 0.5 * g * g * g - 0.5 * g * g;\nya = (iy - 0.5) * py;\nyb = (iy + 0.5) * py;\nyc = (iy + 1.5) * py;\nyd = (iy + 2.5) * py;\np = ga * rowt(ix, ya, px, a, b, c, d) + gb * rowt(ix, yb, px, a, b, c, d) + gc * rowt(ix, yc, px, a, b, c, d) + gd * rowt(ix, yd, px, a, b, c, d);\nh = clamp(dot(p, vec(1, 0, 0, 0)), 0, 4);\nlow = dot(p, vec(0, 1, 0, 0));\nedge = clamp(0.5 + low * long_side * 0.5, 0, 1);\n\n// color: straight line between the table's two nearest texels, then linear light to screen values\nat = h * 511.75;\ni = floor(at);\nnear = nearest(in3, vec((i + 0.5) / 2048, 0.5), boundmode=\"clamp\");\nnext = nearest(in3, vec((i + 1.5) / 2048, 0.5), boundmode=\"clamp\");\ncol = pow(clamp(mix(near, next, at - i) * edge, 0, 1), vec(0.45454545, 0.45454545, 0.45454545, 1));\n\nu = sample(in4, norm, boundmode=\"clamp\").x * flow_gain * long_side / grid_w;\nv = sample(in4, norm, boundmode=\"clamp\").y * flow_gain * long_side / grid_h;\nfull = max(1, max(abs(u), abs(v)));\nlive = switch(bypass_gate >= 0.5, 0, 1);\ngray = min(h * 0.5, 1) * live;\nout1 = col * vec(live, live, live, 0) + vec(0, 0, 0, 1);\nout2 = vec(gray, gray, gray, 1);\nout3 = vec(0.5 + 0.5 * live * u / full, 0.5 + 0.5 * live * v / full, 0.5, 1);\n",
+									"id": "gen-obj-13",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										254.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 5"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_look.gen -- f_soap: what comes out, at the render size. First the film in color, second its thickness as gray (2 microns is white),\n// third the flow as an f_vecfield. Mirror: tests/modules/soap/soap_mirror.look().\n//\n// Inlets in order: anything of the render size (it only sets the size); the film (thickness, and distance to the nearest\n// hole's edge); the color table; the flow; the mask, any size (src_mask 1 when one is connected), which cuts all three pictures sharp.\n// grid_w x grid_h are the film's cells. Thickness and distances are read with a smooth 16-point curve: color changes fast with thickness, so\n// straight lines between cells would show as creases (plan P-9). The hole's edge is one film cell wide on either side.\n// The flow leaves in frame widths and heights a second times flow_gain; past full length the whole arrow is shortened, so it keeps its direction.\n// Bypass: black, black, no flow.\nrowt(ix, y, px, a, b, c, d) {\n\treturn a * nearest(in2, vec((ix - 0.5) * px, y), boundmode=\"clamp\") + b * nearest(in2, vec((ix + 0.5) * px, y), boundmode=\"clamp\") + c * nearest(in2, vec((ix + 1.5) * px, y), boundmode=\"clamp\") + d * nearest(in2, vec((ix + 2.5) * px, y), boundmode=\"clamp\");\n}\nParam grid_w(512);\nParam grid_h(288);\nParam flow_gain(1);\nParam src_mask(0);\nParam bypass_gate(0);\n\nlong_side = max(grid_w, grid_h);\npx = 1 / grid_w;\npy = 1 / grid_h;\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nix = floor(fx);\niy = floor(fy);\nf = fx - ix;\ng = fy - iy;\na = f * f - 0.5 * f - 0.5 * f * f * f;\nb = 1 - 2.5 * f * f + 1.5 * f * f * f;\nc = 0.5 * f + 2 * f * f - 1.5 * f * f * f;\nd = 0.5 * f * f * f - 0.5 * f * f;\nga = g * g - 0.5 * g - 0.5 * g * g * g;\ngb = 1 - 2.5 * g * g + 1.5 * g * g * g;\ngc = 0.5 * g + 2 * g * g - 1.5 * g * g * g;\ngd = 0.5 * g * g * g - 0.5 * g * g;\nya = (iy - 0.5) * py;\nyb = (iy + 0.5) * py;\nyc = (iy + 1.5) * py;\nyd = (iy + 2.5) * py;\np = ga * rowt(ix, ya, px, a, b, c, d) + gb * rowt(ix, yb, px, a, b, c, d) + gc * rowt(ix, yc, px, a, b, c, d) + gd * rowt(ix, yd, px, a, b, c, d);\nh = clamp(dot(p, vec(1, 0, 0, 0)), 0, 4);\nlow = dot(p, vec(0, 1, 0, 0));\nedge = clamp(0.5 + low * long_side * 0.5, 0, 1);\n\nlight = dot(sample(in5, norm, boundmode=\"clamp\"), vec(0.2126, 0.7152, 0.0722, 0));\nlight = clamp(switch(abs(light) < 1e30, light, 0), 0, 1);\ncut = mix(1, light, switch(src_mask >= 0.5, 1, 0));\n\n// color: straight line between the table's two nearest texels, then linear light to screen values\nat = h * 511.75;\ni = floor(at);\nnear = nearest(in3, vec((i + 0.5) / 2048, 0.5), boundmode=\"clamp\");\nnext = nearest(in3, vec((i + 1.5) / 2048, 0.5), boundmode=\"clamp\");\ncol = pow(clamp(mix(near, next, at - i) * (edge * cut), 0, 1), vec(0.45454545, 0.45454545, 0.45454545, 1));\n\nu = sample(in4, norm, boundmode=\"clamp\").x * cut * flow_gain * long_side / grid_w;\nv = sample(in4, norm, boundmode=\"clamp\").y * cut * flow_gain * long_side / grid_h;\nfull = max(1, max(abs(u), abs(v)));\nlive = switch(bypass_gate >= 0.5, 0, 1);\ngray = min(h * 0.5, 1) * cut * live;\nout1 = col * vec(live, live, live, 0) + vec(0, 0, 0, 1);\nout2 = vec(gray, gray, gray, 1);\nout3 = vec(0.5 + 0.5 * live * u / full, 0.5 + 0.5 * live * v / full, 0.5, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 4,
+									"numinlets": 5,
 									"numoutlets": 3,
 									"outlettype": [
 										"",
@@ -2077,6 +2304,18 @@
 									],
 									"source": [
 										"gen-obj-12",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										4
+									],
+									"source": [
+										"gen-obj-13",
 										0
 									]
 								}
@@ -2535,6 +2774,44 @@
 			},
 			{
 				"box": {
+					"id": "obj-106",
+					"maxclass": "inlet",
+					"comment": "mask: white holds the film, black is wall (optional)",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						600.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-107",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						600.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-105",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2549,6 +2826,24 @@
 						22.0
 					],
 					"text": "prepend param src_picture"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-108",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						600.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_mask"
 				}
 			},
 			{
@@ -3523,8 +3818,9 @@
 					"id": "obj-raw-11",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"bang",
 						"bang",
 						"bang",
 						"bang",
@@ -3535,10 +3831,10 @@
 					"patching_rect": [
 						130.0,
 						1142.0,
-						120.0,
+						135.0,
 						22.0
 					],
-					"text": "t b b b b b b"
+					"text": "t b b b b b b b"
 				}
 			},
 			{
@@ -3546,8 +3842,9 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 5,
+					"numoutlets": 6,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -3759,7 +4056,7 @@
 						320.0,
 						22.0
 					],
-					"text": "dim $1 $2"
+					"text": "dim $1 $2, param grid_w $1, param grid_h $2"
 				}
 			},
 			{
@@ -3777,7 +4074,7 @@
 						320.0,
 						22.0
 					],
-					"text": "dim $1 $2, param grid_w $1, param grid_h $2"
+					"text": "dim $1 $2"
 				}
 			},
 			{
@@ -3795,7 +4092,7 @@
 						320.0,
 						22.0
 					],
-					"text": "dim $1 $2"
+					"text": "dim $1 $2, param grid_w $1, param grid_h $2"
 				}
 			},
 			{
@@ -3813,7 +4110,7 @@
 						320.0,
 						22.0
 					],
-					"text": "dim $1 $2, param grid_w $1, param grid_h $2"
+					"text": "dim $1 $2"
 				}
 			},
 			{
@@ -3828,6 +4125,24 @@
 					"patching_rect": [
 						870.0,
 						1472.0,
+						320.0,
+						22.0
+					],
+					"text": "dim $1 $2, param grid_w $1, param grid_h $2"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-32",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						870.0,
+						1502.0,
 						320.0,
 						22.0
 					],
@@ -4177,7 +4492,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-53",
 						2
 					]
 				}
@@ -4201,7 +4516,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						4
 					]
 				}
@@ -4225,7 +4540,79 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-106",
+						0
+					],
+					"destination": [
+						"obj-107",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-107",
+						0
+					],
+					"destination": [
+						"obj-51",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-107",
+						0
+					],
+					"destination": [
+						"obj-5",
+						4
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-107",
+						1
+					],
+					"destination": [
+						"obj-108",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-108",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-108",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -4257,18 +4644,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-52",
 						0
 					],
@@ -4333,7 +4708,19 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-52",
 						1
 					]
 				}
@@ -4341,11 +4728,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-58",
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						3
 					]
 				}
@@ -4353,7 +4740,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-58",
 						0
 					],
 					"destination": [
@@ -4365,11 +4752,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
+						"obj-59",
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-60",
 						0
 					]
 				}
@@ -4377,11 +4764,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
+						"obj-59",
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						1
 					]
 				}
@@ -4389,11 +4776,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
+						"obj-60",
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-59",
 						1
 					]
 				}
@@ -4401,11 +4788,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
+						"obj-60",
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						2
 					]
 				}
@@ -4413,23 +4800,47 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-61",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-53",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
 						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-60",
 						1
 					]
 				}
@@ -4437,31 +4848,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-52",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-59",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
+						"obj-62",
 						0
 					],
 					"destination": [
@@ -4479,6 +4866,30 @@
 					"destination": [
 						"obj-5",
 						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-53",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-62",
+						5
 					]
 				}
 			},
@@ -4609,7 +5020,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-53",
 						0
 					]
 				}
@@ -4657,7 +5068,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						0
 					]
 				}
@@ -4693,7 +5104,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						0
 					]
 				}
@@ -4741,7 +5152,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
 						0
 					]
 				}
@@ -4777,7 +5188,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-53",
 						0
 					]
 				}
@@ -4858,7 +5269,7 @@
 				"patchline": {
 					"source": [
 						"obj-raw-11",
-						5
+						6
 					],
 					"destination": [
 						"obj-raw-1",
@@ -4885,7 +5296,7 @@
 						1
 					],
 					"destination": [
-						"obj-60",
+						"obj-61",
 						0
 					]
 				}
@@ -4897,7 +5308,7 @@
 						2
 					],
 					"destination": [
-						"obj-58",
+						"obj-59",
 						0
 					]
 				}
@@ -4909,7 +5320,7 @@
 						3
 					],
 					"destination": [
-						"obj-51",
+						"obj-52",
 						0
 					]
 				}
@@ -4919,6 +5330,18 @@
 					"source": [
 						"obj-raw-11",
 						4
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-11",
+						5
 					],
 					"destination": [
 						"obj-50",
@@ -4933,7 +5356,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-53",
 						0
 					]
 				}
@@ -4945,7 +5368,7 @@
 						1
 					],
 					"destination": [
-						"obj-55",
+						"obj-56",
 						0
 					]
 				}
@@ -4957,7 +5380,7 @@
 						2
 					],
 					"destination": [
-						"obj-59",
+						"obj-60",
 						0
 					]
 				}
@@ -4969,7 +5392,19 @@
 						3
 					],
 					"destination": [
-						"obj-61",
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-1",
+						5
+					],
+					"destination": [
+						"obj-51",
 						0
 					]
 				}
@@ -5029,30 +5464,6 @@
 						0
 					],
 					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-13",
-						0
-					],
-					"destination": [
-						"obj-raw-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-21",
-						0
-					],
-					"destination": [
 						"obj-52",
 						0
 					]
@@ -5065,7 +5476,7 @@
 						0
 					],
 					"destination": [
-						"obj-raw-22",
+						"obj-raw-21",
 						0
 					]
 				}
@@ -5073,7 +5484,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-22",
+						"obj-raw-21",
 						0
 					],
 					"destination": [
@@ -5089,7 +5500,7 @@
 						0
 					],
 					"destination": [
-						"obj-raw-23",
+						"obj-raw-22",
 						0
 					]
 				}
@@ -5097,7 +5508,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-23",
+						"obj-raw-22",
 						0
 					],
 					"destination": [
@@ -5113,7 +5524,7 @@
 						0
 					],
 					"destination": [
-						"obj-raw-24",
+						"obj-raw-23",
 						0
 					]
 				}
@@ -5121,7 +5532,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-24",
+						"obj-raw-23",
 						0
 					],
 					"destination": [
@@ -5137,6 +5548,30 @@
 						0
 					],
 					"destination": [
+						"obj-raw-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-24",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-13",
+						0
+					],
+					"destination": [
 						"obj-raw-25",
 						0
 					]
@@ -5149,7 +5584,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-57",
 						0
 					]
 				}
@@ -5173,7 +5608,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-58",
 						0
 					]
 				}
@@ -5197,7 +5632,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-51",
 						0
 					]
 				}
@@ -5290,6 +5725,30 @@
 				"patchline": {
 					"source": [
 						"obj-raw-31",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-14",
+						0
+					],
+					"destination": [
+						"obj-raw-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-32",
 						0
 					],
 					"destination": [

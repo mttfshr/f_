@@ -2,7 +2,8 @@
 // pushed aside by opening holes. Mirror: tests/modules/soap/soap_mirror.film(). grid_w x grid_h, twice the flow's cells, float32.
 //
 // Inlets in order: thickness of the last frame; hole distances of the last frame; hole distances of this frame; this frame's flow; the picture
-// at the render size (src_picture 1 when one is connected).
+// at the render size (src_picture 1 when one is connected); the wall (R = 1 where film can be, G and B = wall just above and just below).
+// Inside a wall a fresh film waits, so that a mask that moves does not uncover nothing.
 // One set of 16 reads does both the carrying (Catmull-Rom, held between the four nearest) and the slight spreading.
 // Draining: Monier et al. 2025, thinning as thickness to the 5/2. Swept liquid piles up into a rim of at most 1 micron.
 // Feed: six fixed sines a stream, moved by feed_clock (f_soap.js wraps it every 200 pi seconds, where all of them repeat).
@@ -114,9 +115,13 @@ wy = mix(wy, push * dy / r, on);
 squeeze = mix(squeeze, switch(p > 0, push / 0.012, 0), on);
 low = min(low, nearest(in3, norm).w);
 
+// the wall
+w4 = nearest(in6, norm);
+room = dot(w4, vec(1, 0, 0, 0));
+
 // where this liquid was one frame ago, in texels
-fx = gx - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").x + wx);
-fy = gy - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").y + wy);
+fx = gx - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").x + wx) * room;
+fy = gy - frame_dt * long_side * (sample(in4, norm, boundmode="clamp").y + wy) * room;
 ix = floor(fx);
 iy = floor(fy);
 f = fx - ix;
@@ -157,6 +162,10 @@ q = fed(q, y, x, grav_y, band, amount, feed_clock);
 q = fed(q, high - y, x, 0 - grav_y, band, amount, feed_clock);
 q = fed(q, x, y, grav_x, band, amount, feed_clock);
 q = fed(q, wide - x, y, 0 - grav_x, band, amount, feed_clock);
+// and the same from the edges of the wall
+along = x * grav_y - y * grav_x;
+q = q + amount * dot(w4, vec(0, 1, 0, 0)) * thick_streams(along, feed_clock) * (0.6 - q);
+q = q + amount * dot(w4, vec(0, 0, 1, 0)) * thin_streams(along, feed_clock) * (0.05 - q);
 
 // picture: bright = warm = thin
 tn = pic_taps * switch(src_picture >= 0.5, 1, 0);
@@ -175,4 +184,4 @@ q = q + switch(src_picture >= 0.5, 1, 0) * (1 - exp(0 - hold * frame_dt)) * (0.6
 q = q + switch(low < 0, 1 - pow(0.7, frame_dt * 60), 0) * (0.04 - q);
 q = switch(abs(q) < 1e30, clamp(q, 0, 4), 0.3);
 fresh = switch(film_restart >= 0.5, 1, 0);
-out1 = vec(switch(fresh > 0.5, fresh_film(x, y, norm.y, start_seed), q), mix(low, 0.02, fresh), 0, 0);
+out1 = vec(switch(max(fresh, switch(room < 0.02, 1, 0)) > 0.5, fresh_film(x, y, norm.y, start_seed), q), mix(low, 0.02, fresh), 0, 0);

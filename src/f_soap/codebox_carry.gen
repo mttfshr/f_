@@ -1,7 +1,8 @@
 // codebox_carry.gen -- f_soap: the flow carries itself, then weight, the vecfield and the pushes are added.
 // Mirror: tests/modules/soap/soap_mirror.carry(). grid_w x grid_h, float32. R = u, G = v, long sides a second, y down.
 //
-// Inlets in order: flow of the last frame; thickness of the last frame (twice the grid); the pushing f_vecfield at the render size.
+// Inlets in order: flow of the last frame; thickness of the last frame (twice the grid); the pushing f_vecfield at the render size;
+// the wall (twice the grid, R = 1 where film can be): nothing moves inside it.
 // Carrying reads 16 texels by hand (Catmull-Rom), held between the four nearest so it cannot overshoot; edges are clamped.
 // Weight: film thicker than 0.3 micron sinks, thinner rises, along gravity.
 // Vecfield: averaged down over taps x taps reads, as in f_vf_fluid. A real one has 0.5 in blue and an empty inlet 0, so an empty inlet does
@@ -102,4 +103,7 @@ ed = spot(x, y, push_xd, push_yd, push_size);
 ax = push_ua * ea + push_ub * eb + push_uc * ec + push_ud * ed;
 ay = push_va * ea + push_vb * eb + push_vc * ec + push_vd * ed;
 
-out1 = (q + vec(pull * grav_x + wx + ax, pull * grav_y + wy + ay, 0, 0)) * switch(film_restart >= 0.5, 0, 1);
+// the wall: the four texels of this cell
+room = (nearest(in4, vec(xl, yt)).x + nearest(in4, vec(xr, yt)).x + nearest(in4, vec(xl, yb)).x + nearest(in4, vec(xr, yb)).x) * 0.25;
+
+out1 = room * (q + vec(pull * grav_x + wx + ax, pull * grav_y + wy + ay, 0, 0)) * switch(film_restart >= 0.5, 0, 1);

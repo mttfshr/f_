@@ -8,11 +8,13 @@ popped, pushed, tilted, blown on by a vecfield and thinned by a picture. A gener
             (places run 0 to 1 from the top left; dx dy is how far the hand moved, 1 = the whole frame)
   inlet 1   vecfield, optional: pushes the film
   inlet 2   picture, optional: its bright parts thin the film
+  inlet 3   mask, optional: white holds film, black is a wall it cannot leave; new film runs in from the shape's own edges
   outlet 0  the film in color;  outlet 1 its thickness, gray;  outlet 2 its flow as an f_vecfield
 
 One frame, set off by `r draw`, in this order:
     1  package/javascript/f_soap.js sends the frame's numbers (it draws nothing)
     2  table: thickness to color
+    2b wall: the mask on inlet 3 at the film's cells, for carry and film
     3  vhold -> carry -> fx -> fy -> spec -> iy -> ix     the flow, 256 cells along the long side
     4  ohold -> hole                                      how far each place is from the edge of each of four holes, twice the cells
     5  fhold -> film                                      the thickness, twice the cells
@@ -61,6 +63,7 @@ patcher = {
     "mod_inlets": [
         {"type": "vec", "label": "vecfield: pushes the film (optional)", "fanout": [["carry", 2]]},
         {"label": "picture: its bright parts thin the film (optional)", "fanout": [["film", 4]], "state_param": "src_picture", "state_nodes": ["film"]},
+        {"label": "mask: white holds the film, black is wall (optional)", "fanout": [["wall", 1], ["look", 4]], "state_param": "src_mask", "state_nodes": ["wall", "look"]},
     ],
 
     "presentation_width":  190,
@@ -81,6 +84,7 @@ patcher = {
         {"name": "bypass", "type": "bypass"},
 
         {"name": "src_picture", "type": "internal"},
+        {"name": "src_mask", "type": "internal"},
         {"name": "bypass_gate", "type": "internal"},
     ],
 
@@ -90,14 +94,15 @@ patcher = {
 
     "pix_chain": [
         _stage("table", 2048, 1),
+        _stage("wall", 512, 288, n_in=2),
         _hold("vhold", 256, 144),
-        _stage("carry", 256, 144, n_in=3),
+        _stage("carry", 256, 144, n_in=4),
         _dft("fx", 128, 144), _dft("fy", 128, 72), _stage("spec", 128, 72), _dft("iy", 128, 144), _dft("ix", 256, 144),
         _hold("ohold", 512, 288),
         _stage("hole", 512, 288, n_in=2),
         _hold("fhold", 512, 288),
-        _stage("film", 512, 288, n_in=5),
-        _stage("look", 640, 640, n_in=4, n_out=3),
+        _stage("film", 512, 288, n_in=6),
+        _stage("look", 640, 640, n_in=5, n_out=3),
     ],
     "pix_wires": [
         ["vhold", 0, "carry", 0], ["carry", 0, "fx", 0], ["fx", 0, "fy", 0], ["fy", 0, "spec", 0], ["spec", 0, "iy", 0], ["iy", 0, "ix", 0],
@@ -107,6 +112,7 @@ patcher = {
         ["fhold", 0, "film", 0],
         ["film", 0, "fhold", 1], ["film", 0, "carry", 1], ["film", 0, "hole", 1], ["film", 0, "look", 1],
         ["table", 0, "look", 2],
+        ["wall", 0, "carry", 3], ["wall", 0, "film", 5],
     ],
 }
 
@@ -119,9 +125,9 @@ _BASE = max(50, 20 + 3 * len(_UI) + 2)
 _PIX = {n: f"obj-{_BASE + i}" for i, n in enumerate(s["id"] for s in patcher["pix_chain"] if not s["primary"])}
 _PIX["look"] = "obj-5"
 _ROUTE = "obj-4"
-_FRAME = ("look", "fhold", "ohold", "vhold", "table")          # outlets 0 to 4 of the trigger, which fires its last outlet first; 5 is the script
+_FRAME = ("look", "fhold", "ohold", "vhold", "wall", "table")          # outlets 0 to 5 of the trigger, which fires its last outlet first; 6 is the script
 
-# What each stage makes of `grid`: $1 $2 = the flow's cells, $3 $4 = the waves kept (for the last five: $1 $2 = the film's cells)
+# What each stage makes of `grid`: $1 $2 = the flow's cells, $3 $4 = the waves kept (for the last six: $1 $2 = the film's cells)
 _GRID = {
     "vhold": "dim $1 $2",
     "carry": "dim $1 $2, param grid_w $1, param grid_h $2",
@@ -132,6 +138,7 @@ _GRID = {
     "ix":    "dim $1 $2, param axis_cells $1, param modes_kept $3",
 }
 _FILM_GRID = {
+    "wall":  "dim $1 $2, param grid_w $1, param grid_h $2",
     "ohold": "dim $1 $2",
     "hole":  "dim $1 $2, param grid_w $1, param grid_h $2",
     "fhold": "dim $1 $2",
@@ -170,8 +177,8 @@ _ALL_GRID = [*_GRID.items(), *_FILM_GRID.items()]
 patcher["raw_boxes"] = [
     # one frame
     _obj(10, "r draw", 0, 1, [500, 270, 50, 22], ["bang"]),
-    _obj(_ORDER, "t b b b b b b", 1, 6, [500, 300, 120, 22], ["bang"] * 6),
-    _obj(_JS, "v8 f_soap.js", 1, 5, [500, 400, 300, 22]),
+    _obj(_ORDER, "t b b b b b b b", 1, 7, [500, 300, 135, 22], ["bang"] * 7),
+    _obj(_JS, "v8 f_soap.js", 1, 6, [500, 400, 300, 22]),
     # the grid
     _obj(12, "r dim", 0, 1, [660, 300, 40, 22]),
     _obj(13, "route grid", 2, 2, [900, 440, 70, 22]),
@@ -188,9 +195,10 @@ patcher["raw_boxes"] = [
          fontname="Ableton Sans Light", fontsize=9.5, textjustification=1, varname="lbl_restart"),
 ]
 patcher["raw_lines"] = [
-    _line(10, 0, _ORDER, 0), _line(_ORDER, 5, _JS, 0),
+    _line(10, 0, _ORDER, 0), _line(_ORDER, 6, _JS, 0),
     *[_line(_ORDER, i, _PIX[s], 0) for i, s in enumerate(_FRAME)],
     *[_line(_JS, i, _PIX[s], 0) for i, s in enumerate(("carry", "spec", "hole", "film"))],
+    _line(_JS, 5, _PIX["wall"], 0),
     _line(12, 0, _JS, 0), _line(_JS, 4, 13, 0), _line(13, 0, 14, 0),
     *[x for i, (s, _) in enumerate(_ALL_GRID) for x in (_line(14 if s in _FILM_GRID else 13, 0, 20 + i, 0), _line(20 + i, 0, _PIX[s], 0))],
     *[x for i, n in enumerate(_SENT) for x in (_line(_widget(n), 0, 40 + i, 0), _line(40 + i, 0, _JS, 0))],

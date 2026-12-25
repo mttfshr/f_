@@ -1,0 +1,37 @@
+// codebox_wall.gen -- f_soap: the mask on inlet 3 as a wall the film cannot leave. White holds film, black is wall, gray slows the film. (plan P-18)
+// Mirror: tests/modules/soap/soap_mirror.wall(). grid_w x grid_h, the film's cells, float32.
+//
+// Inlets in order: a bang (nothing is read there); the mask, any size (src_mask 1 when one is connected).
+// R = the mask averaged down over mask_taps x mask_taps reads. G and B = how much of what lies just above and just below along gravity is wall:
+// thick film runs in from the first and thin patches from the second, as at the frame's own edges. With no mask: all film, no wall.
+bright(c) {
+	l = dot(c, vec(0.2126, 0.7152, 0.0722, 0));
+	return clamp(switch(abs(l) < 1e30, l, 0), 0, 1);
+}
+far(x, y) {
+	return 1 - bright(sample(in2, vec(x, y), boundmode="clamp"));
+}
+Param grid_w(512);
+Param grid_h(288);
+Param grav_x(0);
+Param grav_y(1);
+Param mask_taps(4);
+Param src_mask(0);
+
+on = switch(src_mask >= 0.5, 1, 0);
+long_side = max(grid_w, grid_h);
+dx = grav_x * long_side / grid_w;
+dy = grav_y * long_side / grid_h;
+up = 0.35 * far(norm.x - 0.003 * dx, norm.y - 0.003 * dy) + 0.3 * far(norm.x - 0.008 * dx, norm.y - 0.008 * dy) + 0.22 * far(norm.x - 0.016 * dx, norm.y - 0.016 * dy) + 0.13 * far(norm.x - 0.03 * dx, norm.y - 0.03 * dy);
+down = 0.35 * far(norm.x + 0.003 * dx, norm.y + 0.003 * dy) + 0.3 * far(norm.x + 0.008 * dx, norm.y + 0.008 * dy) + 0.22 * far(norm.x + 0.016 * dx, norm.y + 0.016 * dy) + 0.13 * far(norm.x + 0.03 * dx, norm.y + 0.03 * dy);
+
+tn = mask_taps * on;
+total = vec(0, 0, 0, 0);
+for (j = 0; j < tn; j += 1) {
+	oy = ((j + 0.5) / mask_taps - 0.5) / grid_h;
+	for (i = 0; i < tn; i += 1) {
+		total = total + sample(in2, vec(norm.x + ((i + 0.5) / mask_taps - 0.5) / grid_w, norm.y + oy), boundmode="clamp");
+	}
+}
+room = bright(total * (1 / (mask_taps * mask_taps)));
+out1 = vec(mix(1, room, on), up * on, down * on, 1);

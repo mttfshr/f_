@@ -30,6 +30,19 @@ WHITE = m.table(0)
 POP_AT = 300                                            # frame of the pop in the Heal runs
 
 
+def no_wall(w, h):
+    return m.wall(None, w, h, None)
+
+
+def shape_mask(w, h):
+    """A disc with a bite of gray and a slot, sharp, in a frame of any shape."""
+    _, _, x, y = m.grid(h, w)
+    long = max(w, h)
+    x, y = (x + .5 - w / 2) / long, (y + .5 - h / 2) / long
+    a = np.where(np.hypot(x, y) < .24, 1., 0.) * np.where((abs(x) < .02) & (y > 0), 0, 1) * np.where(x > .15, .4, 1)
+    return m.rgba(*[a.astype(m.F32)] * 3)
+
+
 def bad(cond):
     return 0.0 if cond else 1.0
 
@@ -412,13 +425,13 @@ def test_carry_codebox():
         d, n = m.Dials(weight=1.7, force=2.5), m.Numbers(dt=1 / 40, gx=.6, gy=-.8, spots=spots, pushsize=.07)
         params = dict(grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, grav_x=n.gx, grav_y=n.gy, force=d.force, taps=8, push_size=n.pushsize)
         params.update({f"push_{q}{k}": v for k, s in zip("abcd", spots) for q, v in zip("xyuv", s)})
-        got = run_gen(box("carry"), w, h, flow, thick, field_tex, **params)[0]
+        got = run_gen(box("carry"), w, h, flow, thick, field_tex, no_wall(2 * w, 2 * h), **params)[0]
         want = m.carry(flow, thick, field_tex, n, d)
         note(f"{w} x {h}: flow changes by up to", f"{np.abs(want - flow).max():.2f}")
         check("carry", np.abs(got - want).max(), 5e-6)
         black = m.texture(3 * h, 3 * w)
-        check("empty inlet", np.abs(run_gen(box("carry"), w, h, flow, thick, black, **params)[0] - m.carry(flow, thick, None, n, d)).max(), 5e-6)
-        check("restart", np.abs(run_gen(box("carry"), w, h, flow, thick, field_tex, **params, film_restart=1)[0]).max(), 0)
+        check("empty inlet", np.abs(run_gen(box("carry"), w, h, flow, thick, black, no_wall(2 * w, 2 * h), **params)[0] - m.carry(flow, thick, None, n, d)).max(), 5e-6)
+        check("restart", np.abs(run_gen(box("carry"), w, h, flow, thick, field_tex, no_wall(2 * w, 2 * h), **params, film_restart=1)[0]).max(), 0)
 
 
 def test_spec_codebox():
@@ -517,11 +530,11 @@ def test_film_codebox():
         want = m.film(s.film, s.holes, new, s.flow, pic, n, d)
         note(f"{w} x {h}: thickness moves by up to", f"{np.abs(want - s.film).max():.3f}")
         for on, name, want in ((1, "film", want), (0, "no picture", m.film(s.film, s.holes, new, s.flow, None, n, d))):
-            e = np.abs(run_gen(box("film"), w, h, *ins, pic, src_picture=on, **p)[0] - want).max(-1)
+            e = np.abs(run_gen(box("film"), w, h, *ins, pic, no_wall(w, h), src_picture=on, **p)[0] - want).max(-1)
             check(f"{name}, all but 1 texel in 10,000", np.percentile(e, 99.99), 2e-5)
             # liquid that comes from right on a cell's border: rounding decides which four neighbors hold it (one such texel seen, 7e-5)
             check(f"{name}, worst texel", e.max(), 2e-4)
-        check("restart", np.abs(run_gen(box("film"), w, h, *ins, pic, **{**p, "film_restart": 1, "start_seed": 41.7})[0][..., 0] - m.start(w, h, 41.7)).max(), 1e-5)
+        check("restart", np.abs(run_gen(box("film"), w, h, *ins, pic, no_wall(w, h), **{**p, "film_restart": 1, "start_seed": 41.7})[0][..., 0] - m.start(w, h, 41.7)).max(), 1e-5)
 
 
 def test_table_codebox():
@@ -532,11 +545,73 @@ def test_table_codebox():
 def test_look_codebox():
     for aspect, W, H in ((WIDE, 1280, 720), (TALL, 540, 960)):
         s, _ = worked(aspect)
-        ins, p = (m.texture(H, W), s.film, WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        ins, p = (m.texture(H, W), s.film, WHITE, s.flow, m.texture(8, 8)), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
         for off in (0, 1):
             got, want = run_gen(box("look"), W, H, *ins, bypass_gate=off, **p), m.look(s.film, WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
             for name, a, b in zip(("color", "gray", "flow"), got, want):
                 check(f"{W} x {H}, bypass {off}: {name}", np.abs(a - b).max(), 1e-3 if name == "color" else 2e-6)
+
+
+def test_wall_codeboxes():
+    """Every stage that reads the mask, against the mirror, in a wide, a square and a tall frame."""
+    for aspect in (WIDE, 1., TALL):
+        s, n = worked(aspect)
+        w, h = s.w, s.h
+        mask, d = shape_mask(4 * w, 4 * h), m.Dials(drain=.8, feed=.9)
+        walls = m.wall(mask, 2 * w, 2 * h, n)
+        p = dict(grid_w=2 * w, grid_h=2 * h)
+        assert all(walls[..., k].max() > .5 for k in range(3)) and walls[..., 0].min() == 0
+        got = run_gen(box("wall"), 2 * w, 2 * h, m.texture(1, 1), mask, **p, grav_x=n.gx, grav_y=n.gy, src_mask=1)[0]
+        check(f"{w} x {h}: wall", np.abs(got - walls).max(), 2e-5)
+        got = run_gen(box("wall"), 2 * w, 2 * h, m.texture(1, 1), m.texture(1, 1), **p, grav_x=n.gx, grav_y=n.gy, src_mask=0)[0]
+        check("nothing connected: no wall", np.abs(got - no_wall(2 * w, 2 * h)).max(), 0)
+        want = m.carry(s.flow, s.film, None, n, d, walls=walls)
+        got = run_gen(box("carry"), w, h, s.flow, s.film, m.texture(8, 8), walls, grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, grav_x=n.gx, grav_y=n.gy)[0]
+        check("carry", np.abs(got - want).max(), 5e-6)
+        new = m.hole(s.holes, s.film, n)
+        want = m.film(s.film, s.holes, new, s.flow, None, n, d, walls=walls)
+        got = run_gen(box("film"), 2 * w, 2 * h, s.film, s.holes, new, s.flow, m.texture(8, 8), walls, **p, drain=d.drain, feed=d.feed, **params_of(n, "film"))[0]
+        e = np.abs(got - want).max(-1)
+        check("film, all but 1 texel in 10,000", np.percentile(e, 99.99), 2e-5)
+        check("film, worst texel", e.max(), 2e-4)
+        W, H = 3 * w, 3 * h
+        got = run_gen(box("look"), W, H, m.texture(H, W), s.film, WHITE, s.flow, mask, **p, src_mask=1)
+        for name, a, b in zip(("color", "gray", "flow"), got, m.look(s.film, WHITE, s.flow, W, H, d, mask=mask)):
+            # a dark texel's screen value is a 1 / 2.2 power: a rounding step near 0 is a large one there
+            check(f"look: {name}", np.abs(a - b).max(), 1e-3 if name == "color" else 2e-6)
+
+
+def test_the_wall_holds():
+    """Half the cells, a shape in a wide frame, 8 s with Drain and Feed at 0: nothing runs out; then Feed brings film in from the shape's own top."""
+    for name, mask in (("white", np.ones((288, 512, 4), m.F32)), ("shape", shape_mask(512, 288))):
+        s, c = m.Soap(long=128, d=m.Dials(drain=0, feed=0)), m.Clock(rnd=np.random.default_rng(2).random)
+        a = m.wall(mask, 2 * s.w, 2 * s.h, c.frame(0))[..., 0]
+        t = copy(s)
+        for i in range(480):
+            n = c.frame(1 / 60)
+            s.step(n, mask=mask)
+            if name == "white" and i < 60:
+                t.step(n)
+                if i == 59:
+                    check("a white mask is no mask", max(np.abs(s.film - t.film).max(), np.abs(s.flow - t.flow).max()), 1e-4)
+                    break
+            if i == 10:
+                first = s.film[..., 0][a > .99].mean()
+        if name == "white":
+            continue
+        check("mean thickness inside, change in 8 s", abs(s.film[..., 0][a > .99].mean() / first - 1), .05)
+        inside, wall = (a > .99)[::2, ::2], (a < .01)[::2, ::2]
+        v = np.hypot(s.flow[..., 0], s.flow[..., 1])
+        note("speed inside and in the wall", (round(float(v[inside].mean()), 4), round(float(v[wall].mean()), 4)))
+        check("the wall stands still, share of the speed inside", v[wall].mean() / v[inside].mean(), .25)
+        b, n = copy(s), c.frame(1 / 60)
+        b.d = m.Dials(drain=0, feed=1)
+        s.step(n, mask=mask)
+        b.step(n, mask=mask)
+        gain = np.abs(b.film[..., 0] - s.film[..., 0])
+        y = (np.mgrid[:2 * s.h, :2 * s.w][0] + .5) / (2 * s.h)
+        assert gain[a > .99].max() > .005, "nothing runs in"
+        note("share of the feed that lands in the shape's top and bottom", round(float((gain * (a > .5))[(y < .4) | (y > .6)].sum() / (gain * (a > .5)).sum()), 3))
 
 
 def test_the_whole_chain_from_the_shipped_files():
@@ -548,13 +623,13 @@ def test_the_whole_chain_from_the_shipped_files():
     for f in frames:
         n = numbers(f)
         s.step(n)
-        st = run_gen(box("carry"), w, h, flow, thick, m.texture(90, 160), grid_w=w, grid_h=h, **f["0"])[0]
+        st = run_gen(box("carry"), w, h, flow, thick, m.texture(90, 160), no_wall(2 * w, 2 * h), grid_w=w, grid_h=h, **f["0"])[0]
         mw, mh = m.modes(w, h)
         st = run_gen(box("dst_fy"), mw, mh, run_gen(box("dst_fx"), mw, h, st, axis_cells=w, modes_kept=mw)[0], axis_cells=h, modes_kept=mh)[0]
         st = run_gen(box("spec"), mw, mh, st, grid_w=w, grid_h=h, modes_w=mw, modes_h=mh, **f["1"])[0]
         st = run_gen(box("dst_ix"), w, h, run_gen(box("dst_iy"), mw, h, st, axis_cells=h, modes_kept=mh)[0], axis_cells=w, modes_kept=mw)[0]
         new = run_gen(box("hole"), 2 * w, 2 * h, holes, thick, grid_w=2 * w, grid_h=2 * h, **f["2"])[0]
-        thick = run_gen(box("film"), 2 * w, 2 * h, thick, holes, new, st, m.texture(90, 160), grid_w=2 * w, grid_h=2 * h, **f["3"])[0]
+        thick = run_gen(box("film"), 2 * w, 2 * h, thick, holes, new, st, m.texture(90, 160), no_wall(2 * w, 2 * h), grid_w=2 * w, grid_h=2 * h, **f["3"])[0]
         flow, holes = st, new
     note("fastest, and share of the frame inside a hole", f"{np.abs(flow).max():.2f}, {(holes.min(-1) < 0).mean():.3f}")
     assert np.abs(flow).max() > .1 and (holes.min(-1) < 0).mean() > .01
@@ -565,7 +640,9 @@ def test_the_whole_chain_from_the_shipped_files():
 def test_script_and_codeboxes_use_the_same_names():
     """A message to a Param that does not exist does nothing in Max but print an error."""
     sent = node(WIDE, [17])["frames"][0]
-    for o, stage in enumerate(("carry", "spec", "hole", "film")):
+    for o, stage in enumerate(("carry", "spec", "hole", "film", None, "wall")):
+        if stage is None:                                # outlet 4 is the grid
+            continue
         missing = set(sent[str(o)]) - set(python(box(stage))[1])
         assert not missing, f"{stage} has no Param {missing}"
         note(stage, f"{len(sent[str(o)])} numbers a frame, all known")
@@ -587,7 +664,7 @@ def test_a_frame_of_the_patcher():
     """Two frames, cord by cord. A stage draws when something reaches its inlet 0; its other inlets only take note of where to read."""
     boxes, cords, stage = patch()
     start = [i for i, b in boxes.items() if b.get("text") == "r draw"]
-    assert len(start) == 1 and len(stage) == 13, (start, stage)
+    assert len(start) == 1 and len(stage) == 14, (start, stage)
     for turned in (False, True):                        # the order of two cords from one outlet depends on where boxes sit: neither may matter
         source, drawn, order, read = {}, {s: 0 for s in stage.values()}, [], {}
 
@@ -617,9 +694,9 @@ def test_a_frame_of_the_patcher():
             order.clear()
             send(start[0], 0, "bang")
             check(f"frame {f}: order, and each stage once",
-                  bad(order == "script table vhold carry fx fy spec iy ix ohold hole fhold film look".split()), 0)
-        want = dict(vhold={1: ("ix", 1)}, carry={0: ("vhold", 2), 1: ("film", 1)}, ohold={1: ("hole", 1)}, hole={0: ("ohold", 2), 1: ("film", 1)},
-                    fhold={1: ("film", 1)}, film={0: ("fhold", 2), 1: ("ohold", 2), 2: ("hole", 2), 3: ("ix", 2)},
+                  bad(order == "script table wall vhold carry fx fy spec iy ix ohold hole fhold film look".split()), 0)
+        want = dict(vhold={1: ("ix", 1)}, carry={0: ("vhold", 2), 1: ("film", 1), 3: ("wall", 2)}, ohold={1: ("hole", 1)}, hole={0: ("ohold", 2), 1: ("film", 1)},
+                    fhold={1: ("film", 1)}, film={0: ("fhold", 2), 1: ("ohold", 2), 2: ("hole", 2), 3: ("ix", 2), 5: ("wall", 2)},
                     look={1: ("film", 2), 2: ("table", 2), 3: ("ix", 2)})
         for s, w in want.items():
             check(f"{s} reads the right frame of the right stage", bad(read[s] == w), 0)
@@ -648,7 +725,7 @@ def test_every_param_is_driven():
         if s.endswith("hold"):
             continue
         have = {ln.split()[1].split("(")[0] for ln in box(f"dst_{s}" if s in ("fx", "fy", "iy", "ix") else s).splitlines() if ln.startswith("Param ")}
-        constant = {"carry": {"taps"}, "film": {"pic_taps"}}.get(s, set())
+        constant = {"carry": {"taps"}, "film": {"pic_taps"}, "wall": {"mask_taps"}}.get(s, set())
         assert have - got[s] == constant and got[s] <= have, (s, "not driven:", have - got[s] - constant, "unknown:", got[s] - have)
         note(s, f"{len(have)} Params")
 
@@ -689,7 +766,7 @@ def test_the_patcher_sizes_its_stages():
         want = dict(vhold=dict(dim=(w, h)), carry=dict(dim=(w, h), **flow), spec=dict(dim=(mw, mh), modes_w=mw, modes_h=mh, **flow),
                     fx=dict(dim=(mw, h), axis_cells=w, modes_kept=mw), fy=dict(dim=(mw, mh), axis_cells=h, modes_kept=mh),
                     iy=dict(dim=(mw, h), axis_cells=h, modes_kept=mh), ix=dict(dim=(w, h), axis_cells=w, modes_kept=mw),
-                    ohold=dict(dim=(2 * w, 2 * h)), fhold=dict(dim=(2 * w, 2 * h)), hole=dict(dim=(2 * w, 2 * h), **film),
+                    ohold=dict(dim=(2 * w, 2 * h)), fhold=dict(dim=(2 * w, 2 * h)), hole=dict(dim=(2 * w, 2 * h), **film), wall=dict(dim=(2 * w, 2 * h), **film),
                     film=dict(dim=(2 * w, 2 * h), **film), look=film)
         got = told([w, h, mw, mh])
         for s in want:

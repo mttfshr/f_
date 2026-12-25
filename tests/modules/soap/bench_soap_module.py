@@ -3,7 +3,7 @@ bench_soap_module.py -- the built f_soap in the live module bench (tasks.md T017
 patcher does around the chain: the script, the order of a frame, the messages, both inlets, the grid on a new frame shape.
 
 Checked: with nothing connected the film moves within two seconds of loading and after Restart; Light; a pop leaves black where it was asked for,
-round, and closes; push, Tilt, Drain and Feed; a vecfield and a picture; 1280 x 720; two copies do not affect each other; what a copy costs.
+round, and closes; push, Tilt, Drain and Feed; a vecfield, a picture and a mask; 1280 x 720; two copies do not affect each other; what a copy costs.
 Bypass is in tests/contracts/bench_modules.py.  The film starts at random, so nothing is compared pixel by pixel.
 
 Needs Max with tests/bench/bench_module.maxpat open and Vsynth performance patches closed.
@@ -42,7 +42,7 @@ def two_copies():
     """Copy 1 gets the messages, copy 2 nothing; copy 2's color is captured as 4."""
     w = mb.make_wrapper("f_soap.maxpat", 1, 3)["patcher"]
     w["boxes"] += [
-        {"box": {"id": "mod2", "maxclass": "bpatcher", "name": "f_soap.maxpat", "numinlets": 3, "numoutlets": 3,
+        {"box": {"id": "mod2", "maxclass": "bpatcher", "name": "f_soap.maxpat", "numinlets": 4, "numoutlets": 3,
                  "varname": "bench_module2", "patching_rect": [500.0, 60.0, 300.0, 200.0]}},
         {"box": {"id": "sout4", "maxclass": "newobj", "text": "s bench_mout4", "numinlets": 1, "numoutlets": 0,
                  "patching_rect": [600.0, 280.0, 160.0, 22.0]}}]
@@ -50,13 +50,23 @@ def two_copies():
     return {"patcher": w}
 
 
-def copies(k):
-    """k copies, all of them getting the messages; only the first is looked at."""
+def disc(n=N, r=.3):
+    """A sharp white disc in the middle, on black"""
+    j, i = (np.mgrid[:n, :n] + .5) / n - .5
+    return np.concatenate([np.repeat((np.hypot(i, j) < r).astype(np.float32)[..., None], 3, 2), np.ones((n, n, 1), np.float32)], 2)
+
+
+def copies(k, mask=False):
+    """k copies, all of them getting the messages, and the second texture on inlet 3 if mask; only the first is looked at."""
     w = mb.make_wrapper("f_soap.maxpat", 1, 3)["patcher"]
     for i in range(2, k + 1):
-        w["boxes"].append({"box": {"id": f"mod{i}", "maxclass": "bpatcher", "name": "f_soap.maxpat", "numinlets": 3, "numoutlets": 3,
+        w["boxes"].append({"box": {"id": f"mod{i}", "maxclass": "bpatcher", "name": "f_soap.maxpat", "numinlets": 4, "numoutlets": 3,
                                    "varname": f"bench_module{i}", "patching_rect": [20.0 + 60 * i, 400.0, 50.0, 50.0]}})
         w["lines"].append({"patchline": {"source": ["rin1", 0], "destination": [f"mod{i}", 0]}})
+    if mask:
+        w["boxes"].append({"box": {"id": "rin2", "maxclass": "newobj", "text": "r bench_min2", "numinlets": 0, "numoutlets": 1, "outlettype": [""],
+                                   "patching_rect": [110.0, 20.0, 85.0, 22.0]}})
+        w["lines"] += [{"patchline": {"source": ["rin2", 0], "destination": [i, 3]}} for i in ("mod", *(f"mod{i}" for i in range(2, k + 1)))]
     return {"patcher": w}
 
 
@@ -208,6 +218,36 @@ def test_another_frame_shape():
         check(f"{s}: round", abs(w / max(h, 1) - 1), .15)
 
 
+def test_mask_on_inlet_3():
+    w, mask = copies(1, mask=True), disc()
+    out = play([([["drain", 0], ["feed", 0], ["restart"]], 60, "start"), ([], 420, "held"), ([["drain", .5], ["feed", .5]], 240, "fed"), ([], 60, "later"),
+                ([["tilt", 180], ["restart"]], 240, "turned"), ([["tilt", 0], ["pop", .5, .5]], 24, "hole"), ([["pop", .1, .1]], 24, "outside")], [mask], wrapper=w)
+    j, i = (np.mgrid[:N, :N] + .5) / N - .5
+    q = np.hypot(i, j)
+    inside, wall = q < .29, q > .31
+    for s, o in out.items():
+        check(f"{s}: nothing outside the shape on any outlet", max(light(o)[wall].max(), o[THICK][..., :3].max(-1)[wall].max(), np.abs(flow(o))[wall].max()), 1e-6)
+    a, b = (2 * out[s][THICK][..., 0][inside].mean() for s in ("start", "held"))
+    note("mean thickness inside, microns, just after a start and 7 s later, Drain and Feed 0", (round(a, 3), round(b, 3)))
+    check("it does not leak: change", abs(b / a - 1), .05)
+    moved = np.sqrt(((light(out["fed"]) - light(out["later"]))[inside] ** 2).mean()) / light(out["fed"])[inside].std()
+    note("change over a second, in contrasts", round(moved, 2))
+    check("the film inside moves (.2 over the change)", .2 / moved, 1)
+    speed = lambda o, where: np.hypot(*np.moveaxis(flow(o), -1, 0))[where].mean()
+    note("mean speed in the middle and along the edge", (round(speed(out["fed"], q < .2), 4), round(speed(out["fed"], (q > .28) & (q < .298)), 4)))
+    # thick film runs in where the shape's edge is above: at the top, and after turning over at the bottom
+    top, low = inside & (q > .27) & (j < -.15), inside & (q > .27) & (j > .15)
+    for s, first, second in (("fed", top, low), ("turned", low, top)):
+        t = 2 * out[s][THICK][..., 0]
+        a, b = t[first].max(), t[second].min()
+        note(f"{s}: thickest at the edge on top, thinnest at the one below", (round(a, 3), round(b, 3)))
+        check(f"{s}: thick film at the edge on top (.4 over it)", .4 / a, 1)
+        check(f"{s}: thin film at the edge below", b, .2)
+    black = lambda o: (light(o) == 0) & (q < .15)
+    note("pixels of a hole in the middle", int(black(out["hole"]).sum()))
+    check("a pop opens inside", yes(black(out["hole"]).sum() > 1000), 0)
+
+
 def test_two_copies():
     o = play([([["pop", .5, .5]], 30, "a")], wrapper=two_copies())["a"]
     check("the popped copy is black at the center", around(light(o), .5, .5, .03).max(), 0)
@@ -220,11 +260,11 @@ def test_cost():
     """NF-001.  Frames come no faster than the display (8.3 ms at 120 Hz), so one copy cannot be timed: what 16 copies take over 8 can."""
     pops = [["heal", 10]] + [["pop", x, y] for x in (.25, .75) for y in (.3, .7)]
     for size in ((1920, 1080), (1080, 1080)):
-        for name, first in (("no holes", []), ("four holes", pops)):
+        for name, first in (("no holes", []), ("four holes", pops), ("four holes and a mask", pops)):
             ms = {}
             for k in (8, 16):
                 r = play([dict(vsctl=[["dim", *size], ["fps", 1000]], params=[], wait=240), dict(params=first, wait=60)] + [dict(mark=f"t{i}", wait=60) for i in range(6)],
-                         wrapper=copies(k), restore=SQUARE, raw=True)
+                         inputs=[disc()] if "mask" in name else (), wrapper=copies(k, "mask" in name), restore=SQUARE, raw=True)
                 t = [(r[f"t{i + 1}"]["ms"] - r[f"t{i}"]["ms"]) / (r[f"t{i + 1}"]["frame"] - r[f"t{i}"]["frame"]) for i in range(5)]
                 ms[k] = np.median(t)
                 note(f"{size[0]} x {size[1]}, {name}, {k} copies: ms a frame, middle, least, most", (round(np.median(t), 2), round(min(t), 2), round(max(t), 2)))

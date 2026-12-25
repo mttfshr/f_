@@ -81,10 +81,15 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - **Looks right:** film feeds from the shape's own edges and follows Tilt; pops are cut by the edge and close.
   - **Weak spot:** a moving mask leaves streaks where it uncovers film, and does not push the film along.
   - Slower inside a shape: about half the full frame's speed (.019 to .024 against .037).
-- [ ] T017b Build it: mirror and tests, codeboxes (`wall` new; `carry`, `film`, `look`), inlet 3, bench, cost against 5 ms. Not checked yet: gray masks, wide frames, thin shapes.
+- [x] T017b Build it: mirror and tests, codeboxes (`wall` new; `carry`, `film`, `look`), inlet 3, bench, cost against 5 ms. **Done 2026-12-24 (Claude, offline and in Max).**
+  - Offline 31 of 31 (`tests/logs/20261224-232806-offline.log`); codeboxes 10 of 10 (`20261224-233239-bench.log`); module 11 of 11 (`20261224-233339-bench.log`); contract 2 of 2 (`20261224-234833-bench.log`).
+  - **In Max, a sharp disc, square frame:** nothing outside it on any outlet; mean thickness inside changes 1% in 7 s with Drain and Feed 0; thick film comes in at its top edge, and at its bottom edge at Tilt 180; pops open inside.
+  - **Cost:** old and new timed in turn at 1080p, no mask, no holes: 1.83 and 2.19 ms a copy, so about .4 more, mask or not. The full table ran slower than T017's (the old patcher did too): at most 3.9 ms, square, four holes.
+  - At a hard mask edge a cell of the wall can be .25 off the mirror: shrinking reads the nearest texel.
+  - **Not looked at:** gray masks and thin shapes as pictures (their numbers match the mirror); a mask unplugged live. **Left for later (Matt):** the streaks behind a moving mask.
 - [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
 - [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
-- [ ] T020 **[Matt]** [US5, US6] Live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.
+- [ ] T020 **[Matt]** [US5, US6] A mask on inlet 3 (still, then slow); live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.
 - [ ] T021 Two copies in one patch; 9:16. Tuning goes back into `src/f_soap/` and the mirror; tests rerun. Commit.
 
 ## Phase 5: close-out

@@ -2,7 +2,7 @@
 // third the flow as an f_vecfield. Mirror: tests/modules/soap/soap_mirror.look().
 //
 // Inlets in order: anything of the render size (it only sets the size); the film (thickness, and distance to the nearest
-// hole's edge); the color table; the flow.
+// hole's edge); the color table; the flow; the mask, any size (src_mask 1 when one is connected), which cuts all three pictures sharp.
 // grid_w x grid_h are the film's cells. Thickness and distances are read with a smooth 16-point curve: color changes fast with thickness, so
 // straight lines between cells would show as creases (plan P-9). The hole's edge is one film cell wide on either side.
 // The flow leaves in frame widths and heights a second times flow_gain; past full length the whole arrow is shortened, so it keeps its direction.
@@ -13,6 +13,7 @@ rowt(ix, y, px, a, b, c, d) {
 Param grid_w(512);
 Param grid_h(288);
 Param flow_gain(1);
+Param src_mask(0);
 Param bypass_gate(0);
 
 long_side = max(grid_w, grid_h);
@@ -41,18 +42,22 @@ h = clamp(dot(p, vec(1, 0, 0, 0)), 0, 4);
 low = dot(p, vec(0, 1, 0, 0));
 edge = clamp(0.5 + low * long_side * 0.5, 0, 1);
 
+light = dot(sample(in5, norm, boundmode="clamp"), vec(0.2126, 0.7152, 0.0722, 0));
+light = clamp(switch(abs(light) < 1e30, light, 0), 0, 1);
+cut = mix(1, light, switch(src_mask >= 0.5, 1, 0));
+
 // color: straight line between the table's two nearest texels, then linear light to screen values
 at = h * 511.75;
 i = floor(at);
 near = nearest(in3, vec((i + 0.5) / 2048, 0.5), boundmode="clamp");
 next = nearest(in3, vec((i + 1.5) / 2048, 0.5), boundmode="clamp");
-col = pow(clamp(mix(near, next, at - i) * edge, 0, 1), vec(0.45454545, 0.45454545, 0.45454545, 1));
+col = pow(clamp(mix(near, next, at - i) * (edge * cut), 0, 1), vec(0.45454545, 0.45454545, 0.45454545, 1));
 
-u = sample(in4, norm, boundmode="clamp").x * flow_gain * long_side / grid_w;
-v = sample(in4, norm, boundmode="clamp").y * flow_gain * long_side / grid_h;
+u = sample(in4, norm, boundmode="clamp").x * cut * flow_gain * long_side / grid_w;
+v = sample(in4, norm, boundmode="clamp").y * cut * flow_gain * long_side / grid_h;
 full = max(1, max(abs(u), abs(v)));
 live = switch(bypass_gate >= 0.5, 0, 1);
-gray = min(h * 0.5, 1) * live;
+gray = min(h * 0.5, 1) * cut * live;
 out1 = col * vec(live, live, live, 0) + vec(0, 0, 0, 1);
 out2 = vec(gray, gray, gray, 1);
 out3 = vec(0.5 + 0.5 * live * u / full, 0.5 + 0.5 * live * v / full, 0.5, 1);

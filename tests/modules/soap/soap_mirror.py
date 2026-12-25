@@ -1,5 +1,6 @@
 """soap_mirror.py -- tier-1 NumPy mirror of f_soap (spec, plan: .specify/f_soap/; T010). Float32, one function per codebox, in plan order:
 
+  wall                                       2W x 2H    the mask on inlet 3 as a wall: R = 1 where film can be, G / B = wall just above / below
   carry -> fx -> fy -> spec -> iy -> ix      flow, W x H cells (long side 256)      R = u, G = v, long sides a second, y down
   hole                                       2W x 2H    one hole a channel: distance to its edge, under 0 inside, held to +-BAND
   film                                       2W x 2H    R = thickness in microns, G = distance to the nearest hole's edge
@@ -31,6 +32,7 @@ DT_MAX = 1 / 30
 STEPS = 2048                                           # of the color table
 PUSH_GAIN, PUSH_RATE, PUSH_MOST, SPOTS = 10., 120., 10., 4      # Clock.push
 CLOCK_WRAP = 200 * np.pi
+REACH, SHARE = (.003, .008, .016, .03), (.35, .3, .22, .13)        # how far up and down gravity a wall feeds the film, long sides, and how much
 # six sines a stream: cycles per long side, phase, radians a second. Row 0 the thick feed, row 1 the thin patches
 FREQ = np.array([[2.3, 4.1, 5.9, 8.2, 10.7, 13.4], [2.9, 3.7, 6.6, 7.9, 11.3, 12.8]])
 PHASE = np.array([[.4, 2.9, 5.1, 1.7, 3.8, .9], [4.4, 1.2, 3.3, 5.7, .2, 2.4]])
@@ -133,9 +135,30 @@ def averaged(tex, w, h, taps):
     return s / F32(taps * taps)
 
 
+# ------------------------------------------------------------------ the mask on inlet 3
+
+def bright(tex):
+    return np.clip(finite(tex[..., :3] @ np.array([.2126, .7152, .0722], F32), 0), 0, 1)
+
+
+def wall(mask, w, h, n, taps=4):
+    """w x h: the film's cells. mask: any size, white = film, or None: no wall anywhere (P-18)."""
+    one, zero = np.ones((h, w), F32), np.zeros((h, w), F32)
+    if mask is None:
+        return rgba(one, zero, zero, one)
+    nx, ny, _, _ = grid(h, w)
+    long = max(w, h)
+    up, down = zero, zero
+    for r, s in zip(REACH, SHARE):
+        dx, dy = F32(r * n.gx * long / w), F32(r * n.gy * long / h)
+        up = up + F32(s) * (1 - bright(sample(mask, nx - dx, ny - dy, oob="clamp")))
+        down = down + F32(s) * (1 - bright(sample(mask, nx + dx, ny + dy, oob="clamp")))
+    return rgba(bright(averaged(mask, w, h, taps)), up, down, one)
+
+
 # ------------------------------------------------------------------ flow
 
-def carry(flow, film, field_tex, n, d, taps=8):
+def carry(flow, film, field_tex, n, d, taps=8, walls=None):
     """The flow carries itself, then: weight, the vecfield on inlet 1 (None: empty), the script's pushes."""
     h, w = flow.shape[:2]
     if n.restart:
@@ -160,6 +183,10 @@ def carry(flow, film, field_tex, n, d, taps=8):
     for sx, sy, vx, vy in n.spots:
         e = np.exp(((x - F32(sx)) ** 2 + (y - F32(sy)) ** 2) / F32(-2 * n.pushsize ** 2))
         u, v = u + F32(vx) * e, v + F32(vy) * e
+    if walls is not None:                                                    # nothing moves inside a wall
+        a = walls[..., 0]
+        c = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+        u, v = u * c, v * c
     return rgba(u, v)
 
 
@@ -244,7 +271,7 @@ def start(w, h, seed):
     return np.clip(F32(.05) + F32(.45) * ny + F32(.02) * s, F32(.03), F32(2))
 
 
-def film(old, before, holes, flow, picture, n, d, taps=4):
+def film(old, before, holes, flow, picture, n, d, taps=4, walls=None):
     """old: thickness; before, holes: edge distances of the last frame and of this one; picture: render size, or None."""
     h, w = old.shape[:2]
     long = max(w, h)
@@ -265,7 +292,8 @@ def film(old, before, holes, flow, picture, n, d, taps=4):
             wx, wy = np.where(on, push * ax, wx), np.where(on, push * ay, wy)
             squeeze = np.where(on, np.where(p > 0, push / F32(FADE), 0), squeeze)
         low = np.minimum(low, holes[..., o])
-    x, y = ix - step * (uv[..., 0] + wx), iy - step * (uv[..., 1] + wy)
+    room = np.ones((h, w), F32) if walls is None else walls[..., 0]
+    x, y = ix - step * (uv[..., 0] + wx) * room, iy - step * (uv[..., 1] + wy) * room
     t = old[..., :1]
     q = smooth(t, x, y)[..., 0]
     q = np.maximum(q, np.minimum(q * (1 + dt * np.minimum(squeeze, 20)), 1))           # swept liquid piles up, to 1 micron
@@ -279,11 +307,16 @@ def film(old, before, holes, flow, picture, n, d, taps=4):
     for far, along, up in ((Y, X, n.gy), (high - Y, X, -n.gy), (X, Y, n.gx), (wide - X, Y, -n.gx)):
         k = np.where(far < .12, np.exp(far / F32(-band)), 0) * F32(n.dt * 8 * d.feed * abs(up))
         q = q + k * streams(along, n.clock, 0 if up > 0 else 1) * (F32(.6 if up > 0 else .05) - q)
+    if walls is not None:                                                               # the same from the walls' own edges
+        along = X * F32(n.gy) - Y * F32(n.gx)
+        q = q + F32(n.dt * 8 * d.feed) * walls[..., 1] * streams(along, n.clock, 0) * (F32(.6) - q)
+        q = q + F32(n.dt * 8 * d.feed) * walls[..., 2] * streams(along, n.clock, 1) * (F32(.05) - q)
     if picture is not None:                                                             # bright = warm = thin
         lum = averaged(picture, w, h, taps)[..., :3] @ np.array([.2126, .7152, .0722], F32)
         q = q + F32(1 - np.exp(-d.hold * n.dt)) * (F32(.65) - F32(.6) * np.clip(finite(lum, 0), 0, 1) - q)
     q = np.where(low < 0, q + F32(1 - .7 ** (n.dt * 60)) * (F32(.04) - q), q)           # new film in the hole
-    return rgba(np.clip(finite(q, .3), 0, 4), low)
+    q = np.clip(finite(q, .3), 0, 4)
+    return rgba(np.where(room < F32(.02), start(w, h, n.seed), q), low)                  # fresh film waits inside a wall, in case it moves
 
 
 # ------------------------------------------------------------------ color
@@ -308,7 +341,7 @@ def table(lamp):
     return store_float32(np.concatenate([np.clip(c, 0, 1), np.ones((STEPS, 1))], 1))[None]
 
 
-def look(old, tab, flow, w, h, d, bypass=False):
+def look(old, tab, flow, w, h, d, bypass=False, mask=None):
     """(film in color, thickness as gray, flow as a vecfield) at the render size w x h."""
     one, zero = np.ones((h, w), F32), np.zeros((h, w), F32)
     if bypass:
@@ -319,14 +352,16 @@ def look(old, tab, flow, w, h, d, bypass=False):
     both = smooth(old[..., :2], x, y, held=False)
     t = np.clip(both[..., 0], 0, 4)
     edge = np.clip(F32(.5) + both[..., 1] * F32(max(gw, gh) / 2), 0, 1)
+    cut = one if mask is None else bright(sample(mask, nx, ny, oob="clamp"))
     tp = t * F32((STEPS - 1) / 4)
-    c = linear(tab, tp, zero)[..., :3] * edge[..., None]
+    c = linear(tab, tp, zero)[..., :3] * (edge * cut)[..., None]
     c = np.clip(c, 0, 1) ** F32(1 / 2.2)
     long, uv = max(flow.shape[:2]), sample(flow, nx, ny, oob="clamp")
-    u, v = uv[..., 0] * F32(d.flow * long / flow.shape[1]), uv[..., 1] * F32(d.flow * long / flow.shape[0])     # frame widths, heights a second
+    u, v = cut * uv[..., 0] * F32(d.flow * long / flow.shape[1]), cut * uv[..., 1] * F32(d.flow * long / flow.shape[0])     # frame widths, heights a second
     m = np.maximum(1, np.maximum(np.abs(u), np.abs(v)))
     g = t * F32(.5)                                                                      # 2 microns is white
-    return rgba(c[..., 0], c[..., 1], c[..., 2], one), rgba(np.minimum(g, 1), np.minimum(g, 1), np.minimum(g, 1), one), \
+    g = np.minimum(g, 1) * cut
+    return rgba(c[..., 0], c[..., 1], c[..., 2], one), rgba(g, g, g, one), \
         rgba(F32(.5) + F32(.5) * u / m, F32(.5) + F32(.5) * v / m, one / 2, one)
 
 
@@ -344,13 +379,14 @@ class Soap:
         s.flow, s.holes = texture(s.h, s.w), np.full((2 * s.h, 2 * s.w, 4), F32(BAND))
         s.film = rgba(start(2 * s.w, 2 * s.h, s.seed), np.full((2 * s.h, 2 * s.w), F32(BAND)))
 
-    def step(s, n, field_tex=None, picture=None):
-        st = carry(s.flow, s.film, field_tex, n, s.d)
+    def step(s, n, field_tex=None, picture=None, mask=None):
+        walls = None if mask is None else wall(mask, 2 * s.w, 2 * s.h, n)
+        st = carry(s.flow, s.film, field_tex, n, s.d, walls=walls)
         mw, mh = modes(s.w, s.h)
         st = spec(transform("fy", transform("fx", st, mw), mh), n, s.w, s.h)
         st = transform("ix", transform("iy", st, s.h), s.w)
         new = hole(s.holes, s.film, n)
-        s.film = film(s.film, s.holes, new, st, picture, n, s.d)
+        s.film = film(s.film, s.holes, new, st, picture, n, s.d, walls=walls)
         s.flow, s.holes = st, new
         return s
 

@@ -10,12 +10,13 @@
 //      2 to hole: frame_dt, film_restart, age_a .. age_d (seconds since the pop; -1 on the frame of the pop), hole_xa hole_ya .. hole_yd (long
 //        sides), ring_a .. ring_d (16, or 0 where there is no hole to read), close_speed, hole_life, ring_turn
 //      3 to film: frame_dt, film_restart, age_a .. age_d, grav_x, grav_y, feed_clock, start_seed
+//      5 to wall: grav_x, grav_y
 //      4 on every new shape: grid W H MW MH, the flow's cells (long side 256) and the waves kept each way; the film has twice the cells each way
 //
 // Its Python twin is Clock in tests/modules/soap/soap_mirror.py.
 autowatch = 1;
 inlets = 1;
-outlets = 5;
+outlets = 6;
 
 const LONG = 256, MODES = 128, HOLES = 4, SPOTS = 4;
 const SLOWEST = 1 / 30;                              // a frame counts as at most this
@@ -110,7 +111,7 @@ function bang() {
     warm -= dt; again = false;
     for (let o = 0; o < 4; o++) send(o, "frame_dt", dt);
     for (const o of [0, 2, 3]) send(o, "film_restart", start);
-    for (const o of [0, 3]) { send(o, "grav_x", gx); send(o, "grav_y", gy); }
+    for (const o of [0, 3, 5]) { send(o, "grav_x", gx); send(o, "grav_y", gy); }
     send(0, "push_size", p.pushsize);
     for (let i = 0; i < SPOTS; i++) sendSpot(LETTER[i], n.spots[i] || [0, 0, 0, 0]);
     for (let i = 0; i < HOLES; i++) sendHole(LETTER[i], n.ages[i], n.hx[i], n.hy[i]);

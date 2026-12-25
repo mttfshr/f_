@@ -101,9 +101,9 @@ def test_carry():
         f = .5 + T.soft(4 * h, 4 * w, 3, .4)
         f[..., 2:] = (.5, 1)
         black = m.texture(4 * h, 4 * w)
-        apart(f"{w} x {h}, empty inlet", gpu("carry", [s.flow, s.film, black], (w, h), **p), m.carry(s.flow, s.film, None, n, d), 5e-6, 2e-4)
-        apart("a vecfield", gpu("carry", [s.flow, s.film, f], (w, h), **p), m.carry(s.flow, s.film, f, n, d), 5e-4, 2e-3)       # shrinking reads the nearest texel
-        check("restart", np.abs(gpu("carry", [s.flow, s.film, f], (w, h), **{**p, "film_restart": 1})).max(), 0)
+        apart(f"{w} x {h}, empty inlet", gpu("carry", [s.flow, s.film, black, T.no_wall(2 * w, 2 * h)], (w, h), **p), m.carry(s.flow, s.film, None, n, d), 5e-6, 2e-4)
+        apart("a vecfield", gpu("carry", [s.flow, s.film, f, T.no_wall(2 * w, 2 * h)], (w, h), **p), m.carry(s.flow, s.film, f, n, d), 5e-4, 2e-3)       # shrinking reads the nearest texel
+        check("restart", np.abs(gpu("carry", [s.flow, s.film, f, T.no_wall(2 * w, 2 * h)], (w, h), **{**p, "film_restart": 1})).max(), 0)
 
 
 def test_spec():
@@ -135,10 +135,11 @@ def test_film():
         w, h = 2 * s.w, 2 * s.h
         new, pic, d = m.hole(s.holes, s.film, n), np.clip(.5 + T.soft(h * 2, w * 2, 6, .5), 0, 1), m.Dials(drain=.8, feed=.9, hold=2.)
         ins, p = (s.film, s.holes, new, s.flow, pic), dict(grid_w=w, grid_h=h, drain=d.drain, feed=d.feed, hold=d.hold, **T.params_of(n, "film"))
+        gin = (*ins, T.no_wall(w, h))
         note("thickness moves by up to", f"{np.abs(m.film(*ins, n, d) - s.film).max():.3f}")
-        apart(f"{w} x {h}", gpu("film", ins, (w, h), src_picture=1, **p), m.film(*ins, n, d), 1e-4, 2e-3)
-        apart("no picture", gpu("film", ins, (w, h), src_picture=0, **p), m.film(*ins[:4], None, n, d), 1e-4, 2e-3)
-        check("restart", np.abs(gpu("film", ins, (w, h), **{**p, "film_restart": 1, "start_seed": 41.7})[..., 0] - m.start(w, h, 41.7)).max(), 1e-4)
+        apart(f"{w} x {h}", gpu("film", gin, (w, h), src_picture=1, **p), m.film(*ins, n, d), 1e-4, 2e-3)
+        apart("no picture", gpu("film", gin, (w, h), src_picture=0, **p), m.film(*ins[:4], None, n, d), 1e-4, 2e-3)
+        check("restart", np.abs(gpu("film", gin, (w, h), **{**p, "film_restart": 1, "start_seed": 41.7})[..., 0] - m.start(w, h, 41.7)).max(), 1e-4)
 
 
 def test_table():
@@ -150,11 +151,34 @@ def test_table():
 def test_look():
     for aspect, W, H in ((T.WIDE, 1280, 720), (T.TALL, 540, 960)):
         s, _ = T.worked(aspect)
-        ins, p = (m.texture(H, W), s.film, T.WHITE, s.flow), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
+        ins, p = (m.texture(H, W), s.film, T.WHITE, s.flow, m.texture(8, 8)), dict(grid_w=2 * s.w, grid_h=2 * s.h, flow_gain=6.)
         for off in (0, 1):
-            got, want = gpu("look", ins, (W, H), outs=True, bypass_gate=off, **p), m.look(s.film, T.WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
+            got, want = gpu("look", ins, (W, H), outs=True, bypass_gate=off, src_mask=0, **p), m.look(s.film, T.WHITE, s.flow, W, H, m.Dials(flow=6.), bypass=bool(off))
             for name, a, b in zip(("color", "gray", "flow"), got, want):
                 apart(f"{W} x {H}, bypass {off}: {name}", a, b, 3e-3 if name == "color" else 1e-3, 3e-2 if name == "color" else 2e-3)
+
+
+def test_wall():
+    """Every stage that reads the mask, with one"""
+    for aspect in (T.WIDE, T.TALL):
+        s, n = T.worked(aspect)
+        w, h = s.w, s.h
+        mask, d, p = T.shape_mask(4 * w, 4 * h), m.Dials(drain=.8, feed=.9), dict(grid_w=2 * w, grid_h=2 * h)
+        walls, black, g = m.wall(mask, 2 * w, 2 * h, n), m.texture(8, 8), dict(grav_x=n.gx, grav_y=n.gy)
+        smooth = np.clip(.5 + T.soft(4 * h, 4 * w, 5, .5), 0, 1)
+        apart(f"{w} x {h}: wall, soft mask", gpu("wall", [black, smooth], (2 * w, 2 * h), **p, **g, src_mask=1), m.wall(smooth, 2 * w, 2 * h, n), 1e-2, 3e-2)
+        # shrinking reads the nearest texel, not a blend: at a sharp edge a read can be half a step off, and .35 of G or B hangs on one read
+        apart("wall, sharp mask", gpu("wall", [black, mask], (2 * w, 2 * h), **p, **g, src_mask=1), walls, .2, .36)
+        check("nothing connected: no wall", np.abs(gpu("wall", [black, black], (2 * w, 2 * h), **p, **g, src_mask=0) - T.no_wall(2 * w, 2 * h)).max(), 0)
+        apart("carry", gpu("carry", [s.flow, s.film, black, walls], (w, h), grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, force=1, taps=8, film_restart=0, push_size=.03,
+                                 **{f"push_{q}{k}": 0 for q in "xyuv" for k in "abcd"}, **g), m.carry(s.flow, s.film, None, n, d, walls=walls), 5e-6, 2e-4)
+        new = m.hole(s.holes, s.film, n)
+        apart("film", gpu("film", [s.film, s.holes, new, s.flow, black, walls], (2 * w, 2 * h), **p, drain=d.drain, feed=d.feed, hold=d.hold, src_picture=0, **T.params_of(n, "film")),
+              m.film(s.film, s.holes, new, s.flow, None, n, d, walls=walls), 1e-4, 2e-3)
+        W, H = 4 * w, 4 * h                              # the mask's own size, so its texels are read as they are
+        got = gpu("look", [m.texture(H, W), s.film, T.WHITE, s.flow, mask], (W, H), outs=True, bypass_gate=0, flow_gain=1, src_mask=1, **p)
+        for name, a, b in zip(("color", "gray", "flow"), got, m.look(s.film, T.WHITE, s.flow, W, H, d, mask=mask)):
+            apart(f"look: {name}", a, b, 3e-3 if name == "color" else 1e-3, 3e-2 if name == "color" else 2e-3)
 
 
 # ---------------------------------------------------------------- whole frames
@@ -163,13 +187,13 @@ def gpu_frame(st, f, w, h, field_tex, pic, **dials):
     """One frame from the script's messages f. st: flow, film, holes."""
     fl, thick, holes = st
     a, b = dict(grid_w=w, grid_h=h), dict(grid_w=2 * w, grid_h=2 * h)
-    x = gpu("carry", [fl, thick, field_tex], (w, h), **a, **f["0"])
+    x = gpu("carry", [fl, thick, field_tex, T.no_wall(2 * w, 2 * h)], (w, h), **a, **f["0"])
     mw, mh = m.modes(w, h)
     x = dst("fy", dst("fx", x, mw), mh)
     x = gpu("spec", [x], (mw, mh), **a, modes_w=mw, modes_h=mh, **f["1"])
     x = dst("ix", dst("iy", x, h), w)
     new = gpu("hole", [holes, thick], (2 * w, 2 * h), **b, **f["2"])
-    return x, gpu("film", [thick, holes, new, x, pic], (2 * w, 2 * h), **b, **f["3"], **dials), new
+    return x, gpu("film", [thick, holes, new, x, pic, T.no_wall(2 * w, 2 * h)], (2 * w, 2 * h), **b, **f["3"], **dials), new
 
 
 def test_twenty_frames_against_the_mirror():
