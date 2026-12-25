@@ -1,7 +1,7 @@
 # f_vf_repulse
 
 **Type:** Processor (texture in, f_vecfield out)
-**Status:** Working. Open: a cost figure, a bench of the new bypass, and Matt's sign-off. _Last updated 2026-12-25; ports count from 0._
+**Status:** Working. Open: Matt's sign-off. _Last updated 2026-12-25; ports count from 0._
 
 ---
 
@@ -78,8 +78,9 @@ Luma weighting is Rec. 601 (`0.299R + 0.587G + 0.114B`).
 ## Notes
 
 - A previously-planned `f_vf_dilate` module (sobel + dilate propagation) is not needed for this use case — deprioritized per spec.md, though it remains specced as potentially useful for spreading other vecfields (vortex, fieldmap) rather than texture-driven repulsion specifically. Confirmed still unbuilt (`patchers/` has no `f_vf_dilate.maxpat`; `.specify/f_vf_dilate/` has spec/tasks only, no definition.py).
-- **Bypass gives a neutral field since 2026-12-25 (Matt).** Before that the toggle drove Max's native `@bypass`, which skips the shader, so the picture passed through and was read as a push downstream. Neutral was intended since 2026-06-18. Tested offline; not yet run in Max.
+- **Bypass gives a neutral field since 2026-12-25 (Matt).** Before that the toggle drove Max's native `@bypass`, which skips the shader, so the picture passed through and was read as a push downstream. Neutral was intended since 2026-06-18. Confirmed in Max by the contract bench the same day (`tests/logs/20261225-125852-bench.log`).
 - **The field is slightly zoomed against the picture.** The remap above reads each point up to `reach` closer to the center: no shift at the center, a shift of `reach` at the frame's edge (read from the shader, 2026-12-25).
+- **Cost:** at most 0.75 ms at 1920 x 1080, any mode (an upper bound; `tests/logs/20261225-125915-bench.log`).
 - Two instances feeding one field, the original reason for the module, are recorded as not tested (notes of 2026-06-18); no later test is on record.
 - See `docs/f-reference/f_vecfield_type.md` for the f_vecfield type contract.
 
