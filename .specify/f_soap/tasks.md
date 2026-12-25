@@ -102,6 +102,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 **Verify**: command: `build/py.sh build/preflight.py f_soap` -> no RED
 
 - [ ] T022 `docs/f-reference/f_soap.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit from the script's header: Monier et al. (both papers), Petit et al., Wyman et al., and Stam through `f_vf_fluid`. Check the Wyman paper's no-derivatives license against using its constants before release.
+  - **License checked 2026-12-25 (Claude, from the paper and the legal texts; a reading, not legal advice): the constants stay, with credit.** The paper is CC BY-ND 3.0 (page 11), which covers "this document". We use one published formula (equation 2 and its fitted numbers) written in our own GenExpr. US copyright does not extend to a procedure or method (17 USC 102(b)), and the license limits no use that is free from copyright (section 2). The paper offers the fits as a replacement for tables in people's code.
+  - Not used: its C listing (equation 4, other numbers) and its C++ supplement (not opened, its license not checked). Do not copy its text, figures or listing into the docs.
+  - For the docs: level Yellow; credit "color matching fit: Wyman, Sloan and Shirley 2013, equation 2", with the link https://jcgt.org/published/0002/02/01/. No file in `package/licenses/`.
 - [ ] T023 `package/help/f_soap.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
 - [ ] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
 - [ ] T025 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.

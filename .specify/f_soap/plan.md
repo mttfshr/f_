@@ -101,4 +101,6 @@ package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-re
 
 - `spec.md`; `ideas/soap_film_spike.py`; `src/f_vf_fluid/` (definition, `carry`, `spec`, `enc` and transform codeboxes) and `docs/f-reference/f_vf_fluid.md`; `docs/f-reference/f_rt.md`; `.specify/gates.md` (`G-edge-wrap`), read 2026-12-23. Took: chain, code to start from, measured cost.
 - That a cosine averaged over a range has an exact formula: textbook math, from model memory.
+- Simple Analytic Approximations to the CIE XYZ Color Matching Functions (Wyman, Sloan, Shirley), https://jcgt.org/published/0002/02/01/paper.pdf, read 2026-12-25 (license, equation 2, listing). License: CC BY-ND 3.0. Took: constants (equation 2); not its code.
+- 17 USC 102, https://www.law.cornell.edu/uscode/text/17/102, and CC BY-ND 3.0 legal code, https://creativecommons.org/licenses/by-nd/3.0/legalcode, read 2026-12-25. License: not checked. Took: facts (what copyright and the license cover).
 - The type II sine and cosine transforms and their inverses (T007): textbook formulas, from model memory, checked against SciPy to 1e-12.
