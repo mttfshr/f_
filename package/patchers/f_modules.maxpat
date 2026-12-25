@@ -247,6 +247,7 @@
                                 "Pendulum Field",
                                 "Rayleigh-Taylor \u2207",
                                 "Rivalry",
+                                "Soap \u2207",
                                 "Wave Field \u2207",
                                 "Wilson-Cowan"
                             ],
@@ -255,7 +256,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -299,6 +300,7 @@
                                 "pendulum_field",
                                 "rt",
                                 "rivalry",
+                                "soap",
                                 "wave_field",
                                 "wc"
                             ],
@@ -307,7 +309,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

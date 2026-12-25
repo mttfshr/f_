@@ -64,6 +64,7 @@ straight from the instability, and a "how wild" dial. [memory]
 |---|---|---|
 | `f_ks` | Kuramoto–Sivashinsky | Yes, chaotic, no forcing |
 | `f_faraday` | Swift–Hohenberg type, pitch-scaled (Faraday waves) | No, stands only while driven (Loudness above 0.2) |
+| `f_soap` | Flow driven by the film's own thickness, with draining and feed | Yes, while Weight and Feed are above 0 |
 | `f_wc` | Wilson–Cowan neural field (excitatory/inhibitory populations) | Yes, kept alive by a pulse |
 | `f_wave_field` | Linear wave / plate equation with dispersion | No, needs a strike or force |
 | `f_vf_ch` | Cahn–Hilliard phase field | Coarsens; no, unless fed |

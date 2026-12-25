@@ -59,6 +59,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 | `f_pendulum_field` | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials |
 | `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |
 | `f_rt` | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward |
+| `f_soap` | Draining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out |
 | `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
 | `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
 | `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |

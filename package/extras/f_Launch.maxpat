@@ -909,7 +909,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_ch",
+									"text": "f_soap",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -934,7 +934,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_ch.maxhelp"
+									"text": "loadunique f_soap.maxhelp"
 								}
 							},
 							{
@@ -949,7 +949,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out",
+									"text": "Draining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -962,60 +962,6 @@
 							{
 								"box": {
 									"id": "obj-39",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_vf_ch_thumb.png",
-									"patching_rect": [
-										800.0,
-										620.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										726.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-40",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										620.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										726.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-41",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1032,7 +978,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_fluid",
+									"text": "f_vf_ch",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -1044,7 +990,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-42",
+									"id": "obj-40",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1057,12 +1003,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_fluid.maxhelp"
+									"text": "loadunique f_vf_ch.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-43",
+									"id": "obj-41",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1072,7 +1018,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow",
+									"text": "Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1084,7 +1030,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-44",
+									"id": "obj-42",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1092,7 +1038,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_vf_fluid_thumb.png",
+									"pic": "f_vf_ch_thumb.png",
 									"patching_rect": [
 										800.0,
 										680.0,
@@ -1110,7 +1056,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-45",
+									"id": "obj-43",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -1138,35 +1084,54 @@
 							},
 							{
 								"box": {
-									"id": "obj-46",
-									"maxclass": "comment",
+									"id": "obj-44",
+									"maxclass": "textbutton",
 									"numinlets": 1,
-									"numoutlets": 0,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
 									"patching_rect": [
 										20.0,
 										740.0,
 										150.0,
-										20.0
+										22.0
 									],
-									"text": "f_vf_lbm",
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
+									"text": "f_vf_fluid",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										885.0,
+										883.0,
 										210.0,
-										20.0
+										22.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-47",
+									"id": "obj-45",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										768.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_fluid.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-46",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1176,25 +1141,19 @@
 										150.0,
 										20.0
 									],
-									"text": "Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out",
+									"text": "Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										885.0,
 										720.0,
 										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-48",
+									"id": "obj-47",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1202,7 +1161,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_vf_lbm_thumb.png",
+									"pic": "f_vf_fluid_thumb.png",
 									"patching_rect": [
 										800.0,
 										740.0,
@@ -1220,54 +1179,63 @@
 							},
 							{
 								"box": {
-									"id": "obj-49",
-									"maxclass": "textbutton",
+									"id": "obj-48",
+									"maxclass": "ubutton",
 									"numinlets": 1,
-									"numoutlets": 3,
+									"numoutlets": 4,
 									"outlettype": [
-										"",
+										"bang",
+										"bang",
 										"",
 										"int"
 									],
 									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"patching_rect": [
+										880.0,
+										740.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										862.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-49",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										800.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_wave_field",
+									"text": "f_vf_lbm",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										951.0,
+										953.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-50",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										828.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_wave_field.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-51",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1277,13 +1245,45 @@
 										150.0,
 										20.0
 									],
-									"text": "Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"text": "Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										953.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-51",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_vf_lbm_thumb.png",
+									"patching_rect": [
+										800.0,
+										800.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										930.0,
+										64.0,
+										64.0
 									]
 								}
 							},
@@ -1306,7 +1306,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wc",
+									"text": "f_wave_field",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -1331,7 +1331,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wc.maxhelp"
+									"text": "loadunique f_wave_field.maxhelp"
 								}
 							},
 							{
@@ -1346,7 +1346,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"text": "Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1359,6 +1359,75 @@
 							{
 								"box": {
 									"id": "obj-55",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										920.0,
+										150.0,
+										22.0
+									],
+									"text": "f_wc",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										1087.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-56",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										948.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_wc.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-57",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										920.0,
+										150.0,
+										20.0
+									],
+									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										1089.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-58",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1369,14 +1438,14 @@
 									"pic": "f_wc_thumb.png",
 									"patching_rect": [
 										800.0,
-										860.0,
+										920.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										998.0,
+										1066.0,
 										64.0,
 										64.0
 									]
@@ -1384,7 +1453,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-56",
+									"id": "obj-59",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -1397,14 +1466,14 @@
 									"parameter_enable": 0,
 									"patching_rect": [
 										880.0,
-										860.0,
+										920.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										998.0,
+										1066.0,
 										64.0,
 										64.0
 									]
@@ -1412,7 +1481,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-57",
+									"id": "obj-60",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1441,7 +1510,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-58",
+									"id": "obj-61",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1459,7 +1528,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-59",
+									"id": "obj-62",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1744,35 +1813,47 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-39",
+										0
+									],
+									"destination": [
+										"obj-40",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-40",
 										0
 									],
 									"destination": [
-										"obj-37",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-41",
-										0
-									],
-									"destination": [
-										"obj-42",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-42",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-43",
+										0
+									],
+									"destination": [
+										"obj-40",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-44",
+										0
+									],
+									"destination": [
+										"obj-45",
 										0
 									]
 								}
@@ -1784,31 +1865,19 @@
 										0
 									],
 									"destination": [
-										"obj-42",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-49",
-										0
-									],
-									"destination": [
-										"obj-50",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-50",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-48",
+										0
+									],
+									"destination": [
+										"obj-45",
 										0
 									]
 								}
@@ -1840,11 +1909,23 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-55",
+										0
+									],
+									"destination": [
+										"obj-56",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-56",
 										0
 									],
 									"destination": [
-										"obj-53",
+										"obj-1",
 										0
 									]
 								}
@@ -1852,23 +1933,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-57",
-										0
-									],
-									"destination": [
-										"obj-58",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-58",
-										0
-									],
-									"destination": [
 										"obj-59",
+										0
+									],
+									"destination": [
+										"obj-56",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-60",
+										0
+									],
+									"destination": [
+										"obj-61",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-61",
+										0
+									],
+									"destination": [
+										"obj-62",
 										0
 									]
 								}

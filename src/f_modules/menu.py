@@ -64,6 +64,7 @@ CATEGORIES = [
         ("Pendulum Field", "pendulum_field", N),
         ("Rayleigh-Taylor", "rt", V),
         ("Rivalry", "rivalry", N),
+        ("Soap", "soap", V),
         ("Wave Field", "wave_field", V),
         ("Wilson-Cowan", "wc", N),
     ]),

@@ -3,6 +3,15 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-24: f_faraday, built and closed
+
+- **Built from its mirror to close-out in one day** (T006 to T021, `.specify/stable/f_faraday/tasks.md`): eight codeboxes, the patcher, reference doc, helpfile, menu under ∇ Fields (Matt).
+- **Matt, live:** "looks pass -- defaults are good as is".
+- **Benches in Max:** codeboxes 9 of 9 (`tests/logs/20261224-153925-bench.log`), module 6 of 6 (`20261224-160646-bench.log`), contract 2 of 2 (`20261224-155140-bench.log`).
+- **Cost at 1080p:** one copy adds 1.9 ms a frame, two add 5.5 and hold 60.
+- **Preflight:** 10 ok, 0 RED, 3 owed, all three answered (T020).
+- **A new patcher needs its README row at once:** without one the launcher and reference-page tests fail.
+
 ## 2026-12-24: docs revision pass
 
 - **Done** (`docs_refresh` D15, commits `53af7f96` to `c5d57d3f` and the one with this entry): README and general docs read against the repo and corrected, offline.
