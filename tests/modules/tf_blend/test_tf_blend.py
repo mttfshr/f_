@@ -52,10 +52,10 @@ def full(t):
     return np.broadcast_to(t, (H, W, 4)).astype(F)
 
 
-def test_mix_zero_is_a():
+def test_in2_zero_is_a():
     a, b = noise(1), noise(2)
     for mode, name in enumerate(m.NAMES):
-        check(f"{name} at 0, Level off: A exactly", np.abs(go(a, b, mode=mode, mix=0, level=0)[0] - a).max(), 1e-5)
+        check(f"{name} at 0, Level off: A exactly", np.abs(go(a, b, mode=mode, in2=0, level=0)[0] - a).max(), 1e-5)
 
 
 def test_level():
@@ -70,9 +70,10 @@ def test_level():
 def test_one_side_patched():
     a = noise(3)
     for mode, name in enumerate(m.NAMES):
-        for k in (0., 30., 100.):
-            for which, pair in (("A", (a, None)), ("B", (None, a))):
-                check(f"{name}, Mix {k}, only {which}", np.abs(go(*pair, mode=mode, mix=k, level=0)[0] - a).max(), 1e-5)
+        for k in (0., .3, 1.):
+            check(f"{name}, only A, In 2 at {k}", np.abs(go(a, None, mode=mode, in2=k, level=0)[0] - a).max(), 1e-5)
+            check(f"{name}, only B, In 1 at {k}", np.abs(go(None, a, mode=mode, in1=k, level=0)[0] - a).max(), 1e-5)
+            check(f"{name}, only B, In 2 at {k}", np.abs(go(None, a, mode=mode, in2=k, level=0)[0] - (ZERO + (a - ZERO) * [k, k, k, 1])).max(), 1e-5)
         raw, pack = go(None, None, mode=mode)
         check(f"{name}, nothing patched: neutral", max(np.abs(raw - ZERO).max(), np.abs(pack - [.5, .5, 0, 0]).max()), 0)
 
@@ -89,7 +90,7 @@ def test_fill():
 
 def test_add():
     a, b = noise(4), noise(5)
-    got = go(a, b, mode=m.ADD, mix=50, level=0)[0]
+    got = go(a, b, mode=m.ADD, in2=.5, level=0)[0]
     check("Add", np.abs(got - (a + (b - ZERO) * .5))[..., :3].max(), 1e-4)
     check("equal, 60 apart: 30", off(axis(go(even(1, 0), even(1, 60), mode=m.ADD)[0]), 30), 1e-3)
     check("equal at 90 degrees: no direction", go(even(1, 0), even(1, 90), mode=m.ADD)[1][..., 3].max(), 1e-6)
@@ -119,35 +120,66 @@ def test_weak_b_acts_less():
     for mode in (m.DIRECTION, m.TURN):
         check(f"{m.NAMES[mode]}: a zero B leaves A alone", np.abs(go(a, full(ZERO), mode=mode, level=0)[0] - a).max(), 1e-5)
         half = go(a, even(.5, 30), mode=mode, level=0)[0]
-        check(f"{m.NAMES[mode]}: strength 0.5 is Mix 50", np.abs(half - go(a, even(1, 30), mode=mode, mix=50, level=0)[0]).max(), 2e-5)
+        check(f"{m.NAMES[mode]}: strength 0.5 is In 2 at 0.5", np.abs(half - go(a, even(1, 30), mode=mode, in2=.5, level=0)[0]).max(), 2e-5)
         check(f"{m.NAMES[mode]}: strength 9 is strength 1", np.abs(go(a, even(9, 30), mode=mode)[0] - go(a, even(1, 30), mode=mode)[0]).max(), 1e-5)
+
+
+def scaled(t, k):
+    return (ZERO + (t - ZERO) * [k, k, k, 1]).astype(F)
+
+
+def test_mixer_dials():
+    """In 1, In 2 and Master as in vs_blendmode_mixer: each side by its amount, then the result."""
+    a, b = noise(4), noise(5)
+    for mode, name in enumerate(m.NAMES):
+        whole = go(a, b, mode=mode, in1=.7, in2=.6)[0]
+        check(f"{name}: Master 0.4", np.abs(go(a, b, mode=mode, in1=.7, in2=.6, master=.4)[0] - scaled(whole, .4)).max(), 1e-5)
+        check(f"{name}: Master 0 is neutral", np.abs(go(a, b, mode=mode, master=0)[0] - ZERO).max(), 1e-6)
+        check(f"{name}: In 1 with In 2 at 0", np.abs(go(a, b, mode=mode, in1=.3, in2=0, level=0)[0] - scaled(a, .3)).max(), 1e-5)
+        for which in ("in1", "in2"):
+            lo, hi = (go(a, b, mode=mode, **{which: v})[0] for v in (-1e-4, 1e-4))
+            check(f"{name}: no jump as {which} crosses 0", np.abs(lo - hi).max(), 1e-3)
+    got = go(a, b, mode=m.ADD, in1=.5, in2=.25, level=0)[0]
+    check("Add is In 1 * A + In 2 * B", np.abs(got - (scaled(a, .5) + scaled(b, .25) - ZERO))[..., :3].max(), 1e-4)
+    check("Fill with In 1 at 0 is B alone", np.abs(go(a, b, in1=0, level=0)[0] - b).max(), 1e-5)
+
+
+def test_negative_turns_90():
+    a, b = even(2, 20, .8), even(1, 50, .8)
+    for mode, name in enumerate(m.NAMES):
+        check(f"{name}: In 1 at -1, alone", off(axis(go(a, None, mode=mode, in1=-1)[0]), 110), 1e-2)
+        check(f"{name}: In 2 at -1, alone", off(axis(go(None, b, mode=mode, in2=-1)[0]), 140), 1e-2)
+    check("Direction: In 2 at -1 is across B", off(axis(go(a, b, mode=m.DIRECTION, in2=-1)[0]), 140), 1e-2)
+    turned = axis(go(a, b, mode=m.TURN)[0])
+    check("Turn: In 2 at -1 is 90 more", off(axis(go(a, b, mode=m.TURN, in2=-1)[0]) - turned, 90), 1e-2)
+    check("In 1 at -0.5: half the leveled strength", np.abs(go(a, None, in1=-.5)[1][..., 2] - .5 * 2 / 3).max(), 1e-6)
 
 
 def test_picture():
     a, b = noise(4), noise(5)
-    x = 100 * np.linspace(0, 1, W)
+    x = np.linspace(0, 1, W)
     for mode, name in enumerate(m.NAMES):
-        got = go(a, b, mode=mode, mix=80, picture=ramp())[0]
+        got = go(a, b, mode=mode, in2=-.8, picture=ramp())[0]
         for col in (0, 20, 41, W - 1):
-            want = go(a, b, mode=mode, mix=.8 * x[col])[0]
-            check(f"{name}: Mix by picture, column {col}", np.abs(got - want)[:, col].max(), 1e-4)
+            want = go(a, b, mode=mode, in2=-.8 * x[col])[0]
+            check(f"{name}: In 2 by picture, column {col}", np.abs(got - want)[:, col].max(), 1e-4)
 
 
 def test_valid_and_bypass():
     for mode, name in enumerate(m.NAMES):
-        for k in (60, 100):
-            raw, pack = go(noise(6), noise(7), mode=mode, mix=k)
+        for k in (-1, -.3, .6, 1):
+            raw, pack = go(noise(6), noise(7), mode=mode, in1=-.7, in2=k)
             r = np.hypot(raw[..., 0] - raw[..., 2], 4 * (raw[..., 1] - .5))
             tr = raw[..., 0] + raw[..., 2]
             check(f"{name} {k}: smaller eigenvalue below zero", max(0., float((r - tr).max())), 1e-5)
             check(f"{name} {k}: packed direction agrees", np.abs((pack[..., 0] * 2 - 1) * r - (raw[..., 0] - raw[..., 2])).max(), 1e-5)
     a = noise(8)
     for mode, name in enumerate(m.NAMES):
-        check(f"{name}: bypass is A exactly", np.abs(go(a, noise(9), mode=mode, bypass_gate=1)[0] - a).max(), 1e-5)
+        check(f"{name}: bypass is A exactly", np.abs(go(a, noise(9), mode=mode, in1=.2, in2=-.5, master=.3, bypass_gate=1)[0] - a).max(), 1e-5)
 
 
 def test_mutations_are_caught():
-    bad = go(noise(3), None, mix=100., mut="empty")[0]
+    bad = go(noise(3), None, mut="empty")[0]
     check("an empty B read as a tensor (0 = caught)", 0 if np.abs(bad - go(noise(3), None)[0]).max() > .1 else 1, 0)
     bad = go(noise(3), even(1, 90), mode=m.TURN, mut="unsigned")[0]
     check("Turn without the sign (0 = caught)", 0 if np.abs(bad - go(noise(3), even(1, 90), mode=m.TURN)[0]).max() > .1 else 1, 0)
@@ -157,7 +189,7 @@ def test_codebox_text_matches_the_mirror():
     a, b, pic = noise(10), noise(11, 3.), ramp()
     black = np.zeros((H, W, 4), F)
     for mode, name in enumerate(m.NAMES):
-        for kw in (dict(), dict(mix=40, level=0), dict(mix=70, picture=pic), dict(bypass_gate=1)):
+        for kw in (dict(), dict(in1=-.6, in2=.4, level=0), dict(in1=.3, in2=-.7, master=.5, picture=pic), dict(in1=.4, bypass_gate=1)):
             for na, nb in ((a, b), (a, None), (None, b), (None, None)):
                 tex = [None, *(black if t is None else t for t in (na, nb, kw.get("picture")))]
                 outs = codebox_np.execute(GEN, tex, size=(H, W), **m.params(mode=mode, **kw))

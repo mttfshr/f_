@@ -89,7 +89,7 @@
 						15.0,
 						150.0,
 						270.0,
-						150.0
+						200.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -104,7 +104,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nmode [0 – 3]\n0 = Fill, 1 = Add,\n2 = Direction, 3 = Turn\nlevel [0 / 1]\nmix [0 – 100]\n\nMix is in percent; 0 is A.",
+					"text": "External Control Messages\n\nin1 [-1 – 1]\nin2 [-1 – 1]\nmaster [0 – 1]\nmode [0 – 3]\n0 = Fill, 1 = Add,\n2 = Direction, 3 = Turn\nlevel [0 / 1]\n\nBelow 0, In 1 or In 2 turns that side's\nlines by 90 degrees.",
 					"fontsize": 12.0
 				}
 			},
@@ -133,7 +133,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nAveraging tensors part by part, and adding\nangles by multiplying doubled angles: from\nmemory, not checked against a source.\n\nLevel and the four modes as used here were\nworked out here; no source consulted that we\nknow of. No code was taken.\n\nFor a plain fade between two line fields,\nuse Vsynth's vs_crssfade.\n\nFull notes:\nhttps://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_blend.md",
+					"text": "References\n\nAveraging tensors part by part, and adding\nangles by multiplying doubled angles: from\nmemory, not checked against a source.\n\nThe In 1, In 2 and Master dials follow\nVsynth's vs_blendmode_mixer.\n\nLevel and the four modes as used here were\nworked out here; no source consulted that we\nknow of. No code was taken.\n\nFor a plain fade between two line fields,\nuse Vsynth's vs_crssfade.\n\nFull notes:\nhttps://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_blend.md",
 					"fontsize": 12.0
 				}
 			},
@@ -257,7 +257,7 @@
 						0.0,
 						0.0
 					],
-					"text": "Needs a running Vsynth render.\nIn 0: tensor A, the base.\nIn 1: tensor B, the layer.\nIn 2: optional mix picture,\nbright = blend, black = A.\nOut 0: tensor, for Hatch or Glyph.\nOut 1: packed tensor, for\nAxis Flow. Not a vecfield.",
+					"text": "Needs a running Vsynth render.\nIn 0: tensor A, the base.\nIn 1: tensor B, the layer.\nIn 2: optional picture that scales\nthe In 2 dial; black = A alone.\nOut 0: tensor, for Hatch or Glyph.\nOut 1: packed tensor, for\nAxis Flow. Not a vecfield.",
 					"fontsize": 12.0
 				}
 			},

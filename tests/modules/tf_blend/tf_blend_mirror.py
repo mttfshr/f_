@@ -26,29 +26,31 @@ def side(t):
     return (t[..., 0] + t[..., 2]) * has, z.astype(np.complex64) * has, has
 
 
-def blend(a, b, h, w, mode=FILL, mix=100., level=1, picture=None, bypass_gate=0, lo=FILL_LO, hi=FILL_HI, mut=None):
-    """-> (raw, packed)"""
+def blend(a, b, h, w, mode=FILL, in1=1., in2=1., master=1., level=1, picture=None, bypass_gate=0, lo=FILL_LO, hi=FILL_HI, mut=None):
+    """-> (raw, packed). A negative amount turns that side's lines by 90 degrees; its size scales the strength."""
     ta, za, has_a = side(read(a, h, w))
     tb, zb, has_b = side(read(b, h, w))
     both = np.ones((h, w), bool) if mut == "empty" else has_a & has_b
-    k = np.full((h, w), np.clip(F(mix) / F(100), F(0), F(1)))
+    ka, kb = F(in1), np.full((h, w), F(in2))
     if picture is not None:
         c = read(picture, h, w)
-        k = k * np.clip(c[..., 0] * F(.299) + c[..., 1] * F(.587) + c[..., 2] * F(.114), 0, 1)
+        kb = kb * np.clip(c[..., 0] * F(.299) + c[..., 1] * F(.587) + c[..., 2] * F(.114), 0, 1)
     la, lb = (1 / (1 + ta), 1 / (1 + tb)) if level else (F(1), F(1))
+    t1, z1 = ta * la * abs(ka), za * la * ka
     if mode in (FILL, ADD):
+        gb = np.ones((h, w), F)
         if mode == FILL:
-            s = np.clip((np.abs(za) / (1 + ta) - F(lo)) / F(hi - lo), 0, 1)
-            k = k * (1 - s * s * (3 - 2 * s))
-        ka = np.where(both, F(1) if mode == ADD else 1 - k, 1)
-        kb = np.where(both, k, 1)
-        t, z = ta * la * ka + tb * lb * kb, za * la * ka + zb * lb * kb
+            s = np.clip((abs(ka) * np.abs(za) / (1 + ta) - F(lo)) / F(hi - lo), 0, 1)
+            gb = np.where(both, 1 - s * s * (3 - 2 * s), 1)
+        ga = np.where(both & (mode == FILL), 1 - np.abs(kb) * gb, 1)
+        t, z = t1 * ga + tb * lb * np.abs(kb) * gb, z1 * ga + zb * lb * kb * gb
     else:
         sb = zb / np.maximum(tb, EPS)
-        new = ta * sb if mode == DIRECTION else (za if mut == "unsigned" else -za) * sb
-        r = k * np.clip(tb, 0, 1)
-        t = np.where(both, ta * la, ta * la + tb * lb)
-        z = np.where(both, (za * (1 - r) + new * r) * la, za * la + zb * lb)
+        new = t1 * sb if mode == DIRECTION else (z1 if mut == "unsigned" else -z1) * sb
+        r = np.clip(tb, 0, 1)
+        t = np.where(both, t1, t1 + tb * lb * np.abs(kb))
+        z = np.where(both, z1 * (1 - np.abs(kb) * r) + new * kb * r, z1 + zb * lb * kb)
+    t, z = t * F(master), z * F(master)
     if bypass_gate >= .5:
         t, z = ta, za
     gap = np.abs(z)
@@ -61,5 +63,6 @@ def blend(a, b, h, w, mode=FILL, mix=100., level=1, picture=None, bypass_gate=0,
     return raw, pack
 
 
-def params(mode=FILL, mix=100., level=1, picture=None, bypass_gate=0):
-    return dict(mode=float(mode), mix_pct=float(mix), level=float(level), src_mix=float(picture is not None), bypass_gate=float(bypass_gate))
+def params(mode=FILL, in1=1., in2=1., master=1., level=1, picture=None, bypass_gate=0):
+    return dict(mode=float(mode), lvl_a=float(in1), lvl_b=float(in2), lvl_out=float(master), level=float(level),
+                src_pic=float(picture is not None), bypass_gate=float(bypass_gate))

@@ -10,7 +10,7 @@ Stateless, one float32 stage at the render size. Closest relatives: `f_tf_author
 r draw ------------------------------------> blend (first inlet)
 inlet 0, tensor A and messages -> vs_inState -> blend (second)
 inlet 1, tensor B              -> vs_inState -> blend (third)
-inlet 2, mix picture           -> vs_inState -> blend (fourth), and its flag -> src_mix
+inlet 2, picture for In 2      -> vs_inState -> blend (fourth), and its flag -> src_pic
 blend -> outlet 0 raw tensor, outlet 1 packed tensor
 ```
 
@@ -19,7 +19,7 @@ blend -> outlet 0 raw tensor, outlet 1 packed tensor
 - **ADR-1 `r draw` triggers it, not A.** With A as the driving texture, the module would never draw with only B patched in, which FR-007 needs.
 - **ADR-2 An empty tensor inlet is known by content, not by the connected flag.** `vs_black` is all zeros, which decodes to no strength with a
   large cross term. No real tensor can be that, and the zero tensor is (0, 0.5, 0, 1). So there is no lag at load or when a cord is pulled.
-  The mix picture does use the flag: a black picture and an empty inlet look the same.
+  The picture does use the flag: a black picture and an empty inlet look the same.
 - **ADR-3 A connected side that is zero counts.** Only an unpatched side steps aside.
 - **ADR-4 Level is E / (1 + E)** on strength (the trace), and still applies when one side is patched in, so strength doesn't jump when the other
   arrives. Bypass is the exact passthrough.
@@ -30,6 +30,8 @@ blend -> outlet 0 raw tensor, outlet 1 packed tensor
 - **ADR-7 `sample()` at the pixel's own place, clamped.** Exact when a source is at the render size (bench), smooth when it is a small solver grid.
 - **ADR-8 Direction and Turn reach as far as B has strength.** Without it, a masked B would strip A of its direction (Direction) or turn it by noise (Turn).
 - **ADR-9 Bypassed, outlet 0 is A's own numbers.** Rebuilding them from strength, p and q was off by 6e-8 in the module bench.
+- **ADR-10 In 1 and In 2 come after Level.** Before it, E / (1 + E) would swallow them on strong edges. A negative amount scales t by its size and
+  (p, q) by itself, so the result stays a valid tensor and passes smoothly through 0. In Fill, In 1 also scales A's hold, so turning A down lets B in.
 
 ## Risks
 

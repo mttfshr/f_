@@ -3,7 +3,7 @@
 #
 # Two tensors in, one out: B blended onto A by Fill, Add, Direction or Turn.  The tensor sibling of f_blend.  One stage:
 #   r draw -> blend (in 1);  inlet 0, tensor A and messages -> vs_inState -> blend (in 2);  inlet 1, tensor B -> vs_inState -> (in 3);
-#   inlet 2, mix picture -> vs_inState -> (in 4), its flag -> src_mix;  blend -> the two outlets
+#   inlet 2, picture for In 2 -> vs_inState -> (in 4), its flag -> src_pic;  blend -> the two outlets
 # An empty tensor inlet is told by content in the codebox (plan ADR-2), so A and B need no flag.
 
 patcher = {
@@ -23,7 +23,7 @@ patcher = {
     "draw_triggers": ["blend"],
     "mod_inlets": [
         {"type": "tensor", "label": "tensor B, raw: the layer (none = A)", "fanout": [["blend", 2]]},
-        {"type": "texture", "label": "mix picture (optional): bright = blended, black = A", "fanout": [["blend", 3]], "state_param": "src_mix"},
+        {"type": "texture", "label": "picture for In 2 (optional): bright = full, black = A alone", "fanout": [["blend", 3]], "state_param": "src_pic"},
     ],
 
     "render_dim": {"size_stages": ["blend"]},
@@ -40,6 +40,12 @@ patcher = {
     ],
 
     "params": [
+        {"name": "lvl_a", "route_name": "in1", "type": "float", "min": -1.0, "max": 1.0, "default": 1.0, "label": "In 1",
+         "hint": "Amount of tensor A (inlet 0), -1 to 1, as on Vsynth's Blend Mode Mixer. Below 0 its lines turn by 90 degrees"},
+        {"name": "lvl_b", "route_name": "in2", "type": "float", "min": -1.0, "max": 1.0, "default": 1.0, "label": "In 2",
+         "hint": "Amount of tensor B (inlet 1), -1 to 1; 0 leaves A alone. Below 0 its lines turn by 90 degrees. A picture on inlet 2 scales it from place to place"},
+        {"name": "lvl_out", "route_name": "master", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Master",
+         "hint": "Strength of the result, 0 to 1"},
         {"name": "mode", "type": "menu", "options": ["Fill", "Add", "Direction", "Turn"], "default": 0, "label": "Mode",
          "hint": "Fill: B shows where A is weak or has no direction. Add: both pull on the lines. "
                  "Direction: A's strength with B's direction; raise Floor in Hatch to about 0.5 to see A's shapes. "
@@ -47,20 +53,22 @@ patcher = {
         {"name": "level", "type": "menu", "options": ["Off", "On"], "default": 1, "label": "Level",
          "hint": "On: brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. "
                  "Direction doesn't change. Off: strengths as they come"},
-        {"name": "mix_pct", "route_name": "mix", "type": "float", "min": 0.0, "max": 100.0, "default": 100.0, "label": "Mix",
-         "hint": "How much of the blend shows, in percent: 0 is A. A picture on inlet 2 scales it from place to place"},
-        {"name": "src_mix", "type": "internal"},
+        {"name": "src_pic", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
     ],
 }
 
-# Menus on top, then the one dial (spec D5).
+# vs_blendmode_mixer's layout, as f_blend has it: In 1, In 2 and Master in a row, the menus below (Matt, 2026-12-24).
 patcher["overrides"] = {
     "bypass_jsui":   {"presentation_rect": [109.0, 5.0, 18.0, 12.0]},
-    "mode.label":    {"presentation_rect": [-4.0, 22.0, 40.0, 18.0]},
-    "mode.ctl":      {"presentation_rect": [36.0, 24.0, 72.0, 15.0]},
-    "level.label":   {"presentation_rect": [-4.0, 40.0, 40.0, 18.0]},
-    "level.ctl":     {"presentation_rect": [36.0, 42.0, 44.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [-3.5, 60.0, 50.0, 18.0]},
-    "mix_pct.ctl":   {"presentation_rect": [8.0, 76.0, 27.0, 43.0]},
+    "lvl_a.label":   {"presentation_rect": [-3.5, 20.0, 50.0, 18.0]},
+    "lvl_a.ctl":     {"presentation_rect": [8.0, 38.0, 27.0, 43.0]},
+    "lvl_b.label":   {"presentation_rect": [39.5, 20.0, 50.0, 18.0]},
+    "lvl_b.ctl":     {"presentation_rect": [51.0, 38.0, 27.0, 43.0]},
+    "lvl_out.label": {"presentation_rect": [82.5, 20.0, 50.0, 18.0]},
+    "lvl_out.ctl":   {"presentation_rect": [94.0, 38.0, 27.0, 43.0]},
+    "mode.label":    {"presentation_rect": [-4.0, 84.0, 40.0, 18.0]},
+    "mode.ctl":      {"presentation_rect": [36.0, 86.0, 72.0, 15.0]},
+    "level.label":   {"presentation_rect": [-4.0, 102.0, 40.0, 18.0]},
+    "level.ctl":     {"presentation_rect": [36.0, 104.0, 44.0, 15.0]},
 }

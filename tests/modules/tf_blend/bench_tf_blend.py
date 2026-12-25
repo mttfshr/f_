@@ -51,7 +51,7 @@ def compare(name, a=A, b=B, **kw):
 def test_modes():
     for mode, name in enumerate(m.NAMES):
         compare(name, mode=mode)
-        compare(f"{name}, Mix 40, Level off", mode=mode, mix=40, level=0)
+        compare(f"{name}, dials, Level off", mode=mode, in1=.7, in2=-.4, master=.8, level=0)
 
 
 def test_empty_inlets():
@@ -62,8 +62,8 @@ def test_empty_inlets():
 
 
 def test_picture_and_bypass():
-    compare("mix picture", mode=m.TURN, picture=picture())
-    compare("bypass", mode=m.TURN, bypass_gate=1)
+    compare("picture on In 2", mode=m.TURN, in1=-.6, picture=picture())
+    compare("bypass", mode=m.TURN, in1=.3, master=.5, bypass_gate=1)
 
 
 def test_cost_1080p():

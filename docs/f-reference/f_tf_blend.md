@@ -1,13 +1,13 @@
 # f_tf_blend
 
 **Type:** Processor (f_tensor operator)
-**Status:** Built 2026-12-24. NumPy mirror 12/12 (offline); GPU bench 4/4 and module bench 2/2, 2026-12-24 (Claude, in Max). About 1.0 ms at 1080p, measured in Fill and in Turn. All four modes kept by Matt, 2026-12-24. Tried in Max on one movie (Claude, from screenshots).
+**Status:** Built 2026-12-24. NumPy mirror 14/14 (offline); GPU bench 4/4 and module bench 2/2, 2026-12-24 (Claude, in Max). The first version, with one Mix dial, took about 1.0 ms at 1080p; this one is not measured yet, and showed no added cost beside it. All four modes kept by Matt, 2026-12-24. Tried in Max on one movie (Claude, from screenshots).
 
 ---
 
 ## What it does
 
-Combines two **line fields** into one, before any strokes are drawn. A is the base, usually a picture's edges from `f_tf_tensormap`. B is the layer, usually a field set by hand in `f_tf_author`. The mode says how B changes A, and Mix is how much of that shows, like the opacity of a layer in `f_blend`.
+Combines two **line fields** into one, before any strokes are drawn. A is the base, usually a picture's edges from `f_tf_tensormap`. B is the layer, usually a field set by hand in `f_tf_author`. The mode says how B changes A. The dials are the ones on Vsynth's `vs_blendmode_mixer`: In 1 and In 2 set how much of each side goes in, and Master sets the strength of the result.
 
 Use it to put grain on a picture's flat walls, bend a whole picture around a point, cut a figure out of another field's strokes, or turn a picture's own strokes. For a plain fade between two fields, use Vsynth's `vs_crssfade`; it carries tensors.
 
@@ -16,7 +16,7 @@ Use it to put grain on a picture's flat walls, bend a whole picture around a poi
 ## Signal Flow
 
 ```
-in0 (tensor A), in1 (tensor B) -> Level -> Mode -> Mix, scaled by in2 (picture, optional) -> two outlets
+in0 (tensor A), in1 (tensor B) -> Level -> In 1, In 2 (times the picture on in2) -> Mode -> Master -> two outlets
 ```
 
 One stage, stateless, at the render size.
@@ -40,12 +40,16 @@ One stage, stateless, at the render size.
 
 | Param | Range | Default | Description |
 |---|---|---|---|
+| `in1` | -1-1 | 1 | Amount of A. Below 0 its lines turn by 90 degrees. |
+| `in2` | -1-1 | 1 | Amount of B; at 0, A alone. Below 0 its lines turn by 90 degrees. A picture on inlet 2 scales it from place to place. |
+| `master` | 0-1 | 1 | Strength of the result. |
 | `mode` | Fill, Add, Direction, Turn (0-3) | Fill | How B changes A. |
 | `level` | Off, On (0-1) | On | Brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. Direction and directionality don't change. |
-| `mix` | 0-100 | 100 | How much of the blend shows, in percent. 0 is A. A picture on inlet 2 scales it from place to place. |
 | `bypass` | 0/1 | 0 | A passes through. |
 
-**Prefix:** `tfblend` - **Type:** `@type float32`. The names above are the messages inlet 0 takes, except `bypass`, which is the panel switch only. Inside the patcher `mix` is `mix_pct`.
+**Prefix:** `tfblend` - **Type:** `@type float32`. The names above are the messages inlet 0 takes, except `bypass`, which is the panel switch only. Inside the patcher `in1`, `in2` and `master` are `lvl_a`, `lvl_b` and `lvl_out`.
+
+**Below 0.** On the mixer a negative amount flips a picture's sign. Line strength can't be negative, so here the sign turns that side's lines by 90 degrees and the size sets its strength. Nothing jumps as the dial crosses 0. In Turn, a negative In 2 adds 90 degrees to the turn.
 
 ---
 
@@ -55,9 +59,9 @@ One stage, stateless, at the render size.
 |---|---|---|
 | 0 | Raw tensor A, the base; messages | B passes through |
 | 1 | Raw tensor B, the layer | A passes through |
-| 2 | Mix picture (optional): bright shows the blend, black shows A | Full Mix everywhere |
+| 2 | Picture that scales In 2 (optional): bright is the full amount, black shows A alone | In 2 everywhere |
 
-Both tensors must be raw. A packed tensor can't be blended (`f_tensor_type.md`). With only one tensor patched in, Mix does nothing, but Level still applies.
+Both tensors must be raw. A packed tensor can't be blended (`f_tensor_type.md`). With only one tensor patched in, it comes out at its own In amount, times Master; Level still applies.
 
 ---
 
@@ -74,9 +78,10 @@ Both tensors must be raw. A packed tensor can't be blended (`f_tensor_type.md`).
 
 A tensor is kept as its strength t = Jxx + Jyy and a pair (p, q) = (Jxx - Jyy, 2 Jxy). The pair points at twice the angle across the lines, and is as long as strength times directionality. Opposite directions are then the same line, so averaging never cancels a line against itself.
 
-- **Level:** each side is divided by 1 + t.
-- **Fill:** A's hold is its leveled strength times its directionality, taken through a smooth step from 0.1 to 0.5. B gets the rest. This uses leveled strength even with Level off.
-- **Add:** t, p and q of the two sides are summed, B's scaled by Mix.
+- **Level:** each side is divided by 1 + t. In 1 and In 2 come after it; before it, Level would swallow them.
+- **In 1, In 2:** t is multiplied by the amount's size, and (p, q) by the amount itself.
+- **Fill:** A's hold is In 1 times its leveled strength times its directionality, taken through a smooth step from 0.1 to 0.5. B gets the rest. With In 1 at 0, B is everywhere. This uses leveled strength even with Level off.
+- **Add:** t, p and q of the two sides are summed.
 - **Direction:** A's t, with B's (p, q) divided by B's t.
 - **Turn:** A's pair times B's as complex numbers, with flat lines counted as no turn. No angle is ever read back, so there is no seam.
 
@@ -101,12 +106,12 @@ In Turn, send `angle` to `f_tf_author` from an LFO: the picture's strokes swivel
 ## Notes and limits
 
 - **Direction with Hatch's Floor at its default (0.1) looks almost like B alone.** Hatch hides only the weakest areas there. Near 0.5 A's shapes appear.
-- **Crossed lines of equal strength cancel in Add.** They leave strength with no direction: circles in `f_tf_glyph`. Part-way Mix in Direction and Turn can do the same.
-- **Mix 0 with Level on is A leveled,** not A as it came in. For A itself, turn Level off or use Bypass.
+- **Crossed lines of equal strength cancel in Add.** They leave strength with no direction: circles in `f_tf_glyph`. In 2 part-way in Direction and Turn can do the same.
+- **In 2 at 0 with Level on is A leveled,** not A as it came in. For A itself, turn Level off or use Bypass.
 - **With Level on, strength never passes 1 in Fill, Direction and Turn, or 2 in Add.** A module with a strength dial, such as `f_tf_aniso_blur`, may want it at 1 (inferred, not tried).
 - **With Level off, the balance follows each source's own strength.** `f_tf_tensormap` goes far above 1 on strong edges at its default, and `f_tf_author` puts out 1.
 - **If Fill flickers** where a noisy picture is near the switch, put `f_tf_smooth` on A first (not tried).
-- Not tried by Claude in Max: riding Mix, Level off, a live camera.
+- Not tried by Claude in Max: Level off, a live camera.
 
 ---
 
@@ -123,7 +128,7 @@ In Turn, send `angle` to `f_tf_author` from an LFO: the picture's strokes swivel
 
 ## Provenance
 
-- **Used:** model memory for averaging tensors part by part and for multiplying doubled angles. This library's own `f_blend` (base, layer and Mix) and `f_tensor_type.md` (formats).
+- **Used:** model memory for averaging tensors part by part and for multiplying doubled angles. This library's own `f_blend` (base and layer); `vs_blendmode_mixer`, read in the installed Vsynth package, for the three dials and their order and `f_tensor_type.md` (formats).
 - **License and notices:** none needed; no code or constants taken.
-- **Ours:** Level, the four modes as written here, the reach by B's strength and the codebox; no source consulted that we know of.
+- **Ours:** the 90-degree meaning of a negative amount, Level, the four modes as written here, the reach by B's strength and the codebox; no source consulted that we know of.
 - **How known:** recorded at the time (2026-12-24), in `.specify/f_tf_blend/spec.md`.

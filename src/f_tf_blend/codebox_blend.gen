@@ -2,13 +2,16 @@
 // Mirror: tests/modules/tf_blend/tf_blend_mirror.py. Encodings: docs/f-reference/f_tensor_type.md.
 //
 // Inlets: first = `r draw` bang (not referenced; it triggers every frame), second = tensor A (the base), third = tensor B (the layer),
-// fourth = the mix picture (optional). Outlets, float32: raw tensor (Jxx, Jxy * 0.5 + 0.5, Jyy, 1), not clipped; packed tensor.
+// fourth = a picture that scales In 2 (optional). Outlets, float32: raw tensor (Jxx, Jxy * 0.5 + 0.5, Jyy, 1), not clipped; packed tensor.
 //   A tensor is worked on as strength t = Jxx + Jyy and p = Jxx - Jyy, q = 2 Jxy: (p, q) points at twice the angle across the lines
 //   and is as long as strength times directionality.
 //   An unpatched tensor inlet is vs_black, all zeros: no strength, but a cross term of -1. No real tensor is that (the zero
-//   tensor has 0.5 in green), so it is told by content, and the other side passes through whatever Mix says.
+//   tensor has 0.5 in green), so it is told by content, and the other side passes through at its own In amount.
+//   The dials are vs_blendmode_mixer's: In 1 (lvl_a) scales A, In 2 (lvl_b) scales B, both -1 to 1; Master (lvl_out) scales the result.
+//   A tensor can't have negative strength, so a negative amount turns that side's lines by 90 degrees: t by its size, (p, q) by itself.
+//   The amounts come after Level, which would otherwise swallow them. In 2 at 0 leaves A alone in every mode.
 //   Level scales a side by 1 / (1 + strength): direction and directionality don't change.
-//   Fill: B where A is weak or has no direction. hold is how much A keeps its place: leveled strength times directionality,
+//   Fill: B where A is weak or has no direction. hold is how much A keeps its place: In 1 times leveled strength times directionality,
 //     through a smooth step from 0.1 to 0.5.
 //   Add: A plus B.
 //   Direction: A's strength with B's direction and directionality.
@@ -22,9 +25,11 @@ leveled(tr, on) {
 }
 
 Param mode(0);
-Param mix_pct(100);
+Param lvl_a(1);
+Param lvl_b(1);
+Param lvl_out(1);
 Param level(1);
-Param src_mix(0);
+Param src_pic(0);
 Param bypass_gate(0);
 
 ar = sample(in2, norm, boundmode="clamp").x;
@@ -45,39 +50,46 @@ bp = (br - bb) * has_b;
 bq = (bg - 0.5) * 4 * has_b;
 
 luma = sample(in4, norm, boundmode="clamp").x * 0.299 + sample(in4, norm, boundmode="clamp").y * 0.587 + sample(in4, norm, boundmode="clamp").z * 0.114;
-amount = clamp(mix_pct / 100, 0, 1) * mix(1, clamp(luma, 0, 1), step(0.5, src_mix));
+amt_a = clamp(lvl_a, 0 - 1, 1);
+amt_b = clamp(lvl_b, 0 - 1, 1) * mix(1, clamp(luma, 0, 1), step(0.5, src_pic));
+size_a = abs(amt_a);
+size_b = abs(amt_b);
+sign_b = step(0, amt_b) * 2 - 1;
 
 is_add = step(0.5, mode) * (1 - step(1.5, mode));
 is_dir = step(1.5, mode) * (1 - step(2.5, mode));
 is_turn = step(2.5, mode);
-is_shape = is_dir + is_turn;
+is_shape = (is_dir + is_turn) * both;
 
-sure = sqrt(ap * ap + aq * aq) / (1 + max(at, 0));
+sure = size_a * sqrt(ap * ap + aq * aq) / (1 + max(at, 0));
 ramp = clamp((sure - 0.1) / 0.4, 0, 1);
 hold = ramp * ramp * (3 - 2 * ramp);
 
-// Fill and Add: how much of each side
-part_b = amount * mix(1 - hold, 1, is_add);
-part_a = mix(1 - part_b, 1, is_add);
-part_a = mix(1, part_a, both);
-part_b = mix(1, part_b, both);
+// A after Level and In 1; B after Level only
 la = leveled(at, level);
-lb = leveled(bt, level);
-st = at * la * part_a + bt * lb * part_b;
-sp = ap * la * part_a + bp * lb * part_b;
-sq = aq * la * part_a + bq * lb * part_b;
+lb = leveled(bt, level) * sign_b;
+ta = at * la * size_a;
+pa = ap * la * amt_a;
+qa = aq * la * amt_a;
+
+// Fill and Add: how much of each side
+part_b = size_b * mix(1 - hold, 1, is_add);
+part_a = mix(1, mix(1 - part_b, 1, is_add), both);
+part_b = mix(size_b, part_b, both);
+st = ta * part_a + bt * abs(lb) * part_b;
+sp = pa * part_a + bp * lb * part_b;
+sq = qa * part_a + bq * lb * part_b;
 
 // Direction and Turn: A's strength, a new direction
 safe_b = max(bt, 0.000001);
-ub = bp / safe_b;
-vb = bq / safe_b;
-np = mix(at * ub, 0 - ap * ub + aq * vb, is_turn);
-nq = mix(at * vb, 0 - ap * vb - aq * ub, is_turn);
-reach = amount * clamp(bt, 0, 1);
-is_shape = is_shape * both;
-ot = mix(st, at * la, is_shape);
-op = mix(sp, mix(ap, np, reach) * la, is_shape);
-oq = mix(sq, mix(aq, nq, reach) * la, is_shape);
+ub = bp / safe_b * sign_b;
+vb = bq / safe_b * sign_b;
+np = mix(ta * ub, 0 - pa * ub + qa * vb, is_turn);
+nq = mix(ta * vb, 0 - pa * vb - qa * ub, is_turn);
+reach = size_b * clamp(bt, 0, 1);
+ot = mix(st, ta, is_shape) * lvl_out;
+op = mix(sp, mix(pa, np, reach), is_shape) * lvl_out;
+oq = mix(sq, mix(qa, nq, reach), is_shape) * lvl_out;
 
 off = step(0.5, bypass_gate);
 ot = mix(ot, at, off);

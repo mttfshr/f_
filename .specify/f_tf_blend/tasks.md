@@ -60,4 +60,11 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built, benched, documen
   is clipped (Claude, from a screenshot). The Max console was not checked.
 - [x] T013 `test_generate_menu.py` 15/15 now that the helpfile exists. Preflight 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_blend`, 2026-12-24): two sources without a
   link, confirmed in the doc by eye; Matt's look at the module; Matt's look at the helpfile.
+- [x] T013b **The mixer's three dials** (Matt, 2026-12-24: "We should be using the same idiom as Vsynth's blend mode mixer -- in 1, in 2 amts and a master"). In 1 and In 2
+  (-1 to 1) and Master (0 to 1) replace Mix; messages `in1`, `in2`, `master`. Meaning of a negative amount: spec D7, Claude's pick. Mirror tests 14/14 offline
+  (`tests/logs/20261224-191845-offline.log`); in Max (Claude), module bench 2/2 (`tests/logs/20261224-192904-bench.log`), shader bench 4/4 (`tests/logs/20261224-192935-bench.log`).
+  **Cost of this version not measured:** the machine was busy (load 10) and the bench gave only upper bounds, 2.8 to 4.8 ms. Timed side by side, the first version and this one
+  give the same bounds (3.0 to 3.3 ms for both), so no added cost showed. The first version measured about 1.0 ms (T007).
+  Seen in Max at the defaults in Fill (Claude, from a screenshot). Not seen: the reworked helpfile, dials away from 1.
+- [ ] T013c Rerun the cost rows of the shader bench on a quiet machine.
 - [ ] T014 Text review of doc and helpfile, then move to `stable/` on Matt's go.

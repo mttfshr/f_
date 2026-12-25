@@ -749,7 +749,7 @@
 						700.0,
 						92.0
 					],
-					"text": "1. Fill: do the edges hold while Author fills the gaps? On live video, does it flicker where they meet?\n2. Add: does Author bend the whole figure? Then turn Level off: the edges should take over.\n3. Direction: set the left Hatch's Floor to about 0.5. Is the figure cut out of Author's strokes?\n4. Turn: switch on \"turn Angle slowly\". Do the picture's own strokes swivel in place?\n5. Ride Mix in each mode. Is any spot on the dial dead or jumpy?",
+					"text": "1. Fill: do the edges hold while Author fills the gaps? On live video, does it flicker where they meet?\n2. Add: does Author bend the whole figure? Then turn Level off: the edges should take over.\n3. Direction: set the left Hatch's Floor to about 0.5. Is the figure cut out of Author's strokes?\n4. Turn: switch on \"turn Angle slowly\". Do the picture's own strokes swivel in place?\n5. Ride In 1, In 2 and Master in each mode, through 0 too. Below 0 a side's lines turn by 90 degrees. Any spot dead or jumpy?",
 					"linecount": 5
 				}
 			}
