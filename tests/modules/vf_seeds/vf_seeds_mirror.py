@@ -189,8 +189,9 @@ SALTS_B = (419.2, 371.9, 133.7, 197.3)
 
 
 def search_stage(field, salts, density=0.5, jitter=0.5, field_priority=0.0, field_gain=0.0, active_blend=1.0,
-                 sentinel=5.0):
-    """Stage 1a / 1b: nine candidate cells, keep the two with the LOWEST priority. Returns (coord1, coord2, pri)."""
+                 sentinel=5.0, reach=1):
+    """Stage 1a / 1b: nine candidate cells, keep the two with the LOWEST priority. Returns (coord1, coord2, pri).
+    `reach` over 1 searches a wider window than the codebox does, for the test that the nine cells are enough."""
     h, w = field.shape[:2]
     x, y, _, _ = g.grid(h, w)
     scale = F32(2.0 ** (density * 9.0 - 1.0))
@@ -202,8 +203,9 @@ def search_stage(field, salts, density=0.5, jitter=0.5, field_priority=0.0, fiel
         return a - np.floor(a)
 
     best = second = None  # each: (priority, gx, gy, dx, dy) stacked on the last axis
-    for oy in (-1, 0, 1):
-        for ox in (-1, 0, 1):
+    push = F32(3) * F32(field_priority) / (scale * scale)
+    for oy in range(-reach, reach + 1):
+        for ox in range(-reach, reach + 1):
             cx, cy = icx + F32(ox), icy + F32(oy)
             jx = fract(np.sin(cx * s1 + cy * s2) * F32(43758.5453)) - F32(0.5)
             jy = fract(np.sin(cx * s3 + cy * s4) * F32(43758.5453)) - F32(0.5)
@@ -212,7 +214,7 @@ def search_stage(field, salts, density=0.5, jitter=0.5, field_priority=0.0, fiel
             dx, dy = x - sx, y - sy
             v = (g.sample(field, sx, sy)[..., :2] - F32(0.5)) * np.array([2 * aspect, 2], F32)      # on screen, in frame heights
             mag = np.sqrt(v[..., 0] ** 2 + v[..., 1] ** 2)
-            pri = _mix(dx * dx + dy * dy, -mag * F32(field_gain), F32(field_priority))
+            pri = dx * dx * aspect * aspect + dy * dy - push * mag * F32(field_gain) / (F32(1) + np.abs(mag * F32(field_gain)))
             pri = _mix(F32(sentinel), pri, F32(active_blend)).astype(F32)
             c = np.stack([pri, sx, sy, dx, dy], axis=-1).astype(F32)
             if best is None:

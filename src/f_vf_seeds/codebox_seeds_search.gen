@@ -50,6 +50,13 @@ density_scale_eff = density_scale;
 aspect = width / height;
 vx_scale = 2.0 * aspect;    // a vecfield's x is a fraction of the frame width; its length is measured on screen, in frame heights
 
+// Priority (lower wins): squared distance on screen, in frame heights, less the field's push. The push is in grid
+// cells and bounded (never more than 3 * field_priority cells squared), so the winner is always inside the 3x3 cells
+// searched. Before 2026-12-25 it was mix(d, -mag * field_gain, field_priority): the field term outweighed the distance,
+// the strongest seed in the 3x3 won, and the marks broke into large rectangles.
+aa = aspect * aspect;
+push = 3.0 * field_priority / (density_scale_eff * density_scale_eff);
+
 px = norm.x * density_scale_eff * aspect;
 py = norm.y * density_scale_eff;
 icx = floor(px);
@@ -61,11 +68,11 @@ jyA = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxA = (ncx + 0.5 + jxA*jitter) / (density_scale_eff * aspect);
 syA = (ncy + 0.5 + jyA*jitter) / density_scale_eff;
 dxA = norm.x - sxA; dyA = norm.y - syA;
-dA = dxA*dxA + dyA*dyA;
+dA = dxA*dxA*aa + dyA*dyA;
 vxA = (sample(in1, vec(sxA, syA)).x - 0.5) * vx_scale;
 vyA = (sample(in1, vec(sxA, syA)).y - 0.5) * 2.0;
 fmA = sqrt(max(vxA*vxA + vyA*vyA, 0.0));
-priAr = mix(dA, -fmA * field_gain, field_priority);
+priAr = dA - push * fmA*field_gain / (1.0 + abs(fmA*field_gain));
 priA = mix(sentinel, priAr, active_blend);
 
 ncx = icx; ncy = icy-1.0;
@@ -74,11 +81,11 @@ jyB = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxB = (ncx + 0.5 + jxB*jitter) / (density_scale_eff * aspect);
 syB = (ncy + 0.5 + jyB*jitter) / density_scale_eff;
 dxB = norm.x - sxB; dyB = norm.y - syB;
-dB = dxB*dxB + dyB*dyB;
+dB = dxB*dxB*aa + dyB*dyB;
 vxB = (sample(in1, vec(sxB, syB)).x - 0.5) * vx_scale;
 vyB = (sample(in1, vec(sxB, syB)).y - 0.5) * 2.0;
 fmB = sqrt(max(vxB*vxB + vyB*vyB, 0.0));
-priBr = mix(dB, -fmB * field_gain, field_priority);
+priBr = dB - push * fmB*field_gain / (1.0 + abs(fmB*field_gain));
 priB = mix(sentinel, priBr, active_blend);
 
 ncx = icx+1.0; ncy = icy-1.0;
@@ -87,11 +94,11 @@ jyC = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxC = (ncx + 0.5 + jxC*jitter) / (density_scale_eff * aspect);
 syC = (ncy + 0.5 + jyC*jitter) / density_scale_eff;
 dxC = norm.x - sxC; dyC = norm.y - syC;
-dC = dxC*dxC + dyC*dyC;
+dC = dxC*dxC*aa + dyC*dyC;
 vxC = (sample(in1, vec(sxC, syC)).x - 0.5) * vx_scale;
 vyC = (sample(in1, vec(sxC, syC)).y - 0.5) * 2.0;
 fmC = sqrt(max(vxC*vxC + vyC*vyC, 0.0));
-priCr = mix(dC, -fmC * field_gain, field_priority);
+priCr = dC - push * fmC*field_gain / (1.0 + abs(fmC*field_gain));
 priC = mix(sentinel, priCr, active_blend);
 
 ncx = icx-1.0; ncy = icy;
@@ -100,11 +107,11 @@ jyD = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxD = (ncx + 0.5 + jxD*jitter) / (density_scale_eff * aspect);
 syD = (ncy + 0.5 + jyD*jitter) / density_scale_eff;
 dxD = norm.x - sxD; dyD = norm.y - syD;
-dD = dxD*dxD + dyD*dyD;
+dD = dxD*dxD*aa + dyD*dyD;
 vxD = (sample(in1, vec(sxD, syD)).x - 0.5) * vx_scale;
 vyD = (sample(in1, vec(sxD, syD)).y - 0.5) * 2.0;
 fmD = sqrt(max(vxD*vxD + vyD*vyD, 0.0));
-priDr = mix(dD, -fmD * field_gain, field_priority);
+priDr = dD - push * fmD*field_gain / (1.0 + abs(fmD*field_gain));
 priD = mix(sentinel, priDr, active_blend);
 
 ncx = icx; ncy = icy;
@@ -113,11 +120,11 @@ jyE = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxE = (ncx + 0.5 + jxE*jitter) / (density_scale_eff * aspect);
 syE = (ncy + 0.5 + jyE*jitter) / density_scale_eff;
 dxE = norm.x - sxE; dyE = norm.y - syE;
-dE = dxE*dxE + dyE*dyE;
+dE = dxE*dxE*aa + dyE*dyE;
 vxE = (sample(in1, vec(sxE, syE)).x - 0.5) * vx_scale;
 vyE = (sample(in1, vec(sxE, syE)).y - 0.5) * 2.0;
 fmE = sqrt(max(vxE*vxE + vyE*vyE, 0.0));
-priEr = mix(dE, -fmE * field_gain, field_priority);
+priEr = dE - push * fmE*field_gain / (1.0 + abs(fmE*field_gain));
 priE = mix(sentinel, priEr, active_blend);
 
 ncx = icx+1.0; ncy = icy;
@@ -126,11 +133,11 @@ jyF = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxF = (ncx + 0.5 + jxF*jitter) / (density_scale_eff * aspect);
 syF = (ncy + 0.5 + jyF*jitter) / density_scale_eff;
 dxF = norm.x - sxF; dyF = norm.y - syF;
-dF = dxF*dxF + dyF*dyF;
+dF = dxF*dxF*aa + dyF*dyF;
 vxF = (sample(in1, vec(sxF, syF)).x - 0.5) * vx_scale;
 vyF = (sample(in1, vec(sxF, syF)).y - 0.5) * 2.0;
 fmF = sqrt(max(vxF*vxF + vyF*vyF, 0.0));
-priFr = mix(dF, -fmF * field_gain, field_priority);
+priFr = dF - push * fmF*field_gain / (1.0 + abs(fmF*field_gain));
 priF = mix(sentinel, priFr, active_blend);
 
 ncx = icx-1.0; ncy = icy+1.0;
@@ -139,11 +146,11 @@ jyG = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxG = (ncx + 0.5 + jxG*jitter) / (density_scale_eff * aspect);
 syG = (ncy + 0.5 + jyG*jitter) / density_scale_eff;
 dxG = norm.x - sxG; dyG = norm.y - syG;
-dG = dxG*dxG + dyG*dyG;
+dG = dxG*dxG*aa + dyG*dyG;
 vxG = (sample(in1, vec(sxG, syG)).x - 0.5) * vx_scale;
 vyG = (sample(in1, vec(sxG, syG)).y - 0.5) * 2.0;
 fmG = sqrt(max(vxG*vxG + vyG*vyG, 0.0));
-priGr = mix(dG, -fmG * field_gain, field_priority);
+priGr = dG - push * fmG*field_gain / (1.0 + abs(fmG*field_gain));
 priG = mix(sentinel, priGr, active_blend);
 
 ncx = icx; ncy = icy+1.0;
@@ -152,11 +159,11 @@ jyH = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxH = (ncx + 0.5 + jxH*jitter) / (density_scale_eff * aspect);
 syH = (ncy + 0.5 + jyH*jitter) / density_scale_eff;
 dxH = norm.x - sxH; dyH = norm.y - syH;
-dH = dxH*dxH + dyH*dyH;
+dH = dxH*dxH*aa + dyH*dyH;
 vxH = (sample(in1, vec(sxH, syH)).x - 0.5) * vx_scale;
 vyH = (sample(in1, vec(sxH, syH)).y - 0.5) * 2.0;
 fmH = sqrt(max(vxH*vxH + vyH*vyH, 0.0));
-priHr = mix(dH, -fmH * field_gain, field_priority);
+priHr = dH - push * fmH*field_gain / (1.0 + abs(fmH*field_gain));
 priH = mix(sentinel, priHr, active_blend);
 
 ncx = icx+1.0; ncy = icy+1.0;
@@ -165,11 +172,11 @@ jyI = fract(sin(ncx*{salt3} + ncy*{salt4})*43758.5453) - 0.5;
 sxI = (ncx + 0.5 + jxI*jitter) / (density_scale_eff * aspect);
 syI = (ncy + 0.5 + jyI*jitter) / density_scale_eff;
 dxI = norm.x - sxI; dyI = norm.y - syI;
-dI = dxI*dxI + dyI*dyI;
+dI = dxI*dxI*aa + dyI*dyI;
 vxI = (sample(in1, vec(sxI, syI)).x - 0.5) * vx_scale;
 vyI = (sample(in1, vec(sxI, syI)).y - 0.5) * 2.0;
 fmI = sqrt(max(vxI*vxI + vyI*vyI, 0.0));
-priIr = mix(dI, -fmI * field_gain, field_priority);
+priIr = dI - push * fmI*field_gain / (1.0 + abs(fmI*field_gain));
 priI = mix(sentinel, priIr, active_blend);
 
 t0=step(priB,priA);

@@ -78,13 +78,13 @@
 		</method>
 		<method name="field_priority">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Seed selection: 0=nearest-distance (Voronoi, original behavior), 1=field-magnitude-only (degenerate at exactly 1.0 — see docs). Range 0 to 1. Default 0.</digest>
-			<description>Seed selection: 0=nearest-distance (Voronoi, original behavior), 1=field-magnitude-only (degenerate at exactly 1.0 — see docs). Range 0 to 1. Default 0.</description>
+			<digest>Seed selection: 0=nearest seed (Voronoi), 1=strong-field seeds take the most ground from their neighbors. Range 0 to 1. Default 0.</digest>
+			<description>Seed selection: 0=nearest seed (Voronoi), 1=strong-field seeds take the most ground from their neighbors. Range 0 to 1. Default 0.</description>
 		</method>
 		<method name="field_gain">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Field-priority scale — useful window varies by vecfield source (Flow ~0.2, Repulse ~0.8, Vortex ~1.5). Range -1.5 to 1.5. Default 0.</digest>
-			<description>Field-priority scale — useful window varies by vecfield source (Flow ~0.2, Repulse ~0.8, Vortex ~1.5). Range -1.5 to 1.5. Default 0.</description>
+			<digest>How much the field's strength counts in Field Pri; below 0 the weak-field seeds take the ground. Range -1.5 to 1.5. Default 0.</digest>
+			<description>How much the field's strength counts in Field Pri; below 0 the weak-field seeds take the ground. Range -1.5 to 1.5. Default 0.</description>
 		</method>
 		<method name="bomb">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

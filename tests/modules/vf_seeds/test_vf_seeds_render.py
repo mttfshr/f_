@@ -3,8 +3,13 @@
 Run:  tests/run.sh tests/modules/vf_seeds/test_vf_seeds_render.py
 """
 import sys
+import tempfile
+from pathlib import Path
 
 import numpy as np
+
+import codebox_np
+import paths
 
 from harness import check, run  # noqa: E402
 import vf_seeds_mirror as m  # noqa: E402
@@ -40,6 +45,61 @@ def test_regular_grid_picks_the_own_cell_then_a_neighbor():
 def test_inactive_half_returns_the_sentinel():
     pri = m.search_stage(_flat(0.5, 0.5, 0.5), m.SALTS_B, active_blend=0.0)[2]
     ok("sentinel", (pri[..., :2] == 5.0).all())
+
+
+def _field(h, w, kind):
+    """A vortex with no falloff to speak of, or coarse noise: smooth fields that once broke the marks into rectangles."""
+    x, y, _, _ = m.g.grid(h, w)
+    f = np.ones((h, w, 4), np.float32)
+    if kind == "vortex":
+        dx, dy = x - 0.5, y - 0.5
+        s = 0.5 * np.exp(-2 * np.sqrt(dx * dx + dy * dy)) / np.maximum(np.sqrt(dx * dx + dy * dy), 1e-4)
+        f[..., 0], f[..., 1] = 0.5 - 0.5 * s * dx, 0.5 - 0.5 * s * dy
+    else:
+        v = np.random.default_rng(1).random((9, 9, 2))
+        i, j = (x * 7.999).astype(int), (y * 7.999).astype(int)
+        fx, fy = (x * 7.999 - i)[..., None], (y * 7.999 - j)[..., None]
+        f[..., :2] = (v[j, i] * (1 - fx) + v[j, i + 1] * fx) * (1 - fy) + (v[j + 1, i] * (1 - fx) + v[j + 1, i + 1] * fx) * fy
+    return f
+
+
+def test_nine_cells_are_enough():
+    """The winner of the 3x3 search is the winner of a 7x7 one. Where it is not, the edge of the search window shows as a
+    rectangle (before 2026-12-25: 92% of pixels on the vortex at field_priority 0.5)."""
+    for h, w in ((180, 180), (180, 320)):
+        for kind in ("vortex", "noise"):
+            field = _field(h, w, kind)
+            for fp in (0.5, 1.0):
+                for gain in (1.5, -1.5):
+                    near, far = (m.search_stage(field, m.SALTS_A, field_priority=fp, field_gain=gain, reach=r)[0] for r in (1, 3))
+                    check(f"{kind} {w}x{h} pri {fp} gain {gain}: share of pixels", (near != far).any(-1).mean(), 0.005)
+
+
+def test_field_priority_still_moves_the_cells():
+    field = _field(180, 320, "noise")
+    off, on = (m.search_stage(field, m.SALTS_A, density=0.3, field_priority=fp, field_gain=1.5)[0] for fp in (0.0, 0.5))
+    ok("over a tenth of the pixels change seed", (off != on).any(-1).mean() > 0.1)
+
+
+def test_nearest_seed_is_nearest_on_screen():
+    """field_priority 0 on a 2:1 frame: rank 1 is the seed closest in pixels."""
+    h, w = 90, 180
+    c1, c2, _ = m.search_stage(np.full((h, w, 4), 0.5, np.float32), m.SALTS_A)
+    px = lambda c: (c[..., 2] * w) ** 2 + (c[..., 3] * h) ** 2
+    ok("rank 1 no farther than rank 2", (px(c1) <= px(c2) * 1.0001).all())
+
+
+def test_shipped_search_matches_the_mirror():
+    text = (paths.REPO / "src" / "f_vf_seeds" / "codebox_seeds_search.gen").read_text()
+    kw = dict(density=0.5, jitter=0.5, field_priority=0.5, field_gain=1.5)
+    field = _field(90, 160, "noise")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "search.gen"
+        path.write_text(text.format(salt1=m.SALTS_A[0], salt2=m.SALTS_A[1], salt3=m.SALTS_A[2], salt4=m.SALTS_A[3]))
+        got = codebox_np.execute(path, [field], width=160.0, height=90.0, **kw)
+    for i, want in enumerate(m.search_stage(field, m.SALTS_A, **kw)):
+        inner = (slice(18, -18), slice(32, -32))    # away from the border: codebox_np clamps sample(), the GPU wraps
+        check(f"out{i}: share of pixels off", (np.abs(got[i] - want).max(-1)[inner] > 1e-2).mean(), 0.001)
 
 
 def test_marks_are_squares_of_half_width_size():

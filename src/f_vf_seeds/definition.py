@@ -48,8 +48,8 @@ Key decisions: no internal mark geometry (shape character comes from the shape t
 passthrough from the shape tex (out 1 = full-color mark, out 2 = luma mask); passthrough when no shape is
 connected (src_shape=0 -> mark=0); `stretch` 0 = uniform+aperture, 1 = deform; taper and softness live in
 the shape generator; the module is a generator, not a processor (no source inlet); field_priority /
-field_gain generalize seed selection from nearest-distance to a blendable priority incorporating vecfield
-magnitude (0 = pixel-identical to before 2026-07-04); out 1's alpha is the mark luma, not 1.0 (so black
+field_gain let the vecfield's magnitude push a seed's territory outward, by a bounded number of grid cells so the
+3x3 search stays enough (2026-12-25; distance is measured on screen, so square frames at 0 are as before); out 1's alpha is the mark luma, not 1.0 (so black
 shape-tex background reads as transparent); `bomb` behaves as an on/off toggle, not a graded fader (the real
 priority magnitude scales with density/jitter/field_gain/field_priority, so no fixed sentinel constant
 stays correctly scaled -- confirmed empirically, plan.md's toggle-behavior addendum).
@@ -104,11 +104,10 @@ _PARAMS = [
         "Vecfield influence on mark orientation (0=rightward, 1=full field)", _RENDER, widget="numbox"),
     _ui("mag_weight", 0.0, 1.0, 0.0, "Mag\u2192Wt", "Field magnitude \u2192 mark weight modulation depth", _RENDER, widget="numbox"),
     _ui("field_priority", 0.0, 1.0, 0.0, "Field Pri",
-        "Seed selection: 0=nearest-distance (Voronoi, original behavior), 1=field-magnitude-only "
-        "(degenerate at exactly 1.0 \u2014 see docs)", _AB, widget="numbox"),
+        "Seed selection: 0=nearest seed (Voronoi), 1=strong-field seeds take the most ground from their neighbors",
+        _AB, widget="numbox"),
     _ui("field_gain", -1.5, 1.5, 0.0, "Field Gain",
-        "Field-priority scale \u2014 useful window varies by vecfield source (Flow ~0.2, Repulse ~0.8, "
-        "Vortex ~1.5).", _AB, range_tiers=[0.2, 0.8, 1.5],
+        "How much the field's strength counts in Field Pri; below 0 the weak-field seeds take the ground.", _AB, range_tiers=[0.2, 0.8, 1.5],
         range_menu_outlet=2, widget="numbox"),                # the shipped range menu feeds its `sel` from the float outlet
     # bomb: its attrui is bound directly to active_blend on the bombing half (Stage 1b); the dial keeps
     # showing "Bomb". (An earlier `route bomb` -> `prepend active_blend` chain silently dropped the value

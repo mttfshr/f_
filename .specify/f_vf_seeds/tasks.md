@@ -31,22 +31,27 @@ Scratch equivalents (not version controlled) live at
 **Purpose**: Isolate the 9-candidate search + top-2 insertion into its own
 codebox, proven correct before anything downstream depends on it.
 
-- [ ] T001 Write `codebox_seeds_search.gen`-equivalent scratch codebox:
+- [x] T001 Write `codebox_seeds_search.gen`-equivalent scratch codebox:
       9-candidate search (unchanged from shipped `codebox_seeds.gen`) +
       top-2 insertion reduction (per plan.md ADR 7)
-- [ ] T002 Output `rank1_coord` (best_gx, best_gy, best_dx, best_dy) and
+      **Reconciled 2026-12-25:** the search is `codebox_seeds_search.gen` (production file; the single codebox was split, plan.md ADR 8 addendum).
+- [x] T002 Output `rank1_coord` (best_gx, best_gy, best_dx, best_dy) and
       `rank2_coord` (second_gx, second_gy, second_dx, second_dy) as two
       vec4 outlets
-- [ ] T003 Paste into a fresh scratch `jit.gl.pix` in
+      **Reconciled 2026-12-25:** `out1` and `out2` of that file are the two vec4 coords; `out3` (the priority pair) was added for the merge.
+- [x] T003 Paste into a fresh scratch `jit.gl.pix` in
       `~/Vsynth/patterns/f_vf_seeds_stage1_scratch.maxpat`; confirm it
       compiles (no `DSL.Parser` capture error — this is the thing that
       broke last time, so this is the first checkpoint)
-- [ ] T004 Temporarily wire `rank1_coord` to a preview window (e.g. as raw
+      **Reconciled 2026-12-25:** compile recorded in that file's header ("confirmed compiling clean in isolation (T003)") and plan.md (1a, 1b, 1c confirmed compiling independently). The named stage1 scratch patch is not on disk.
+- [x] T004 Temporarily wire `rank1_coord` to a preview window (e.g. as raw
       color) and confirm it matches Evolution 1's existing single-winner
       positions at `field_priority=0`
-- [ ] T005 Same check for `rank2_coord` — confirm it's a sensible
+      **Reconciled 2026-12-25:** no record of the preview itself. Covered by the production regression T025 (`field_priority` 0, `bomb` 0 matched, 2026-07-05).
+- [x] T005 Same check for `rank2_coord` — confirm it's a sensible
       "next-best" neighbor, not degenerate (e.g. not always identical to
       rank1, not always the same fixed candidate letter)
+      **Reconciled 2026-12-25:** no record of the preview itself. Covered by T026 (overlap and bombing checks, 2026-07-05); offline, `test_regular_grid_picks_the_own_cell_then_a_neighbor`.
 
 **Checkpoint**: Stage 1 compiles standalone, rank1 matches known-good
 Evolution 1 behavior, rank2 looks sane. Nothing downstream built yet.
@@ -58,19 +63,23 @@ Evolution 1 behavior, rank2 looks sane. Nothing downstream built yet.
 **Purpose**: Prove the shared render codebox reproduces Evolution 1.5's
 per-winner output exactly, before wiring two instances together.
 
-- [ ] T006 Write `codebox_seeds_render.gen`-equivalent scratch codebox:
+- [x] T006 Write `codebox_seeds_render.gen`-equivalent scratch codebox:
       takes a coord texture (rank1_coord or rank2_coord) + shape tex +
       vecfield + mod tex; re-samples vecfield at its own rank's `gx/gy`
       (per plan.md ADR 8 — Stage 1 stays at 2 outlets, no vx/vy passthrough)
-- [ ] T007 Full downstream block: orientation projection, mod-tex sample,
+      **Reconciled 2026-12-25:** `codebox_seeds_render.gen`; it samples the vecfield at its own rank's seed.
+- [x] T007 Full downstream block: orientation projection, mod-tex sample,
       gate, shape sample, luma alpha (Evolution 1.5's `mark_luma` as alpha)
-- [ ] T008 Paste into scratch patch, wire to Stage 1's `rank1_coord`
+      **Reconciled 2026-12-25:** same file: orientation, mod sample, gate, shape sample, luma alpha.
+- [x] T008 Paste into scratch patch, wire to Stage 1's `rank1_coord`
       output; confirm output is pixel-identical to Evolution 1.5's shipped
       single-winner render at `field_priority=0`
-- [ ] T009 [P] Second instance of the *same* codebox, wired to
+      **Reconciled 2026-12-25:** covered by the production regression T025 (2026-07-05).
+- [x] T009 [P] Second instance of the *same* codebox, wired to
       `rank2_coord` instead — confirm it renders a sensible independent
       mark (different position/orientation than instance A in overlap
       zones)
+      **Reconciled 2026-12-25:** one codebox instanced twice (`render_1`, `render_2` in `definition.py`); checked live under T026.
 
 **Checkpoint**: Both render instances confirmed correct independently.
 Composite math not yet tested.
@@ -83,23 +92,28 @@ Composite math not yet tested.
 real cost number for the 4-stage chain — this is the riskiest unknown per
 plan.md's Complexity Notes.
 
-- [ ] T010 Write `codebox_seeds_composite.gen`-equivalent scratch codebox:
+- [x] T010 Write `codebox_seeds_composite.gen`-equivalent scratch codebox:
       `comp = mix(rank2_render, rank1_render, rank1_alpha)` per channel,
       alpha = `rank1_a + rank2_a * (1 - rank1_a)`
-- [ ] T011 Apply `bypass` only at this stage (per ADR 8 — intermediate
+      **Reconciled 2026-12-25:** `codebox_seeds_composite.gen`; offline `test_composite_matches_over_operator`.
+- [x] T011 Apply `bypass` only at this stage (per ADR 8 — intermediate
       stages don't need their own bypass gating)
-- [ ] T012 Regression check: `field_priority=0`, full 4-stage chain wired
+      **Reconciled 2026-12-25:** bypass sits on the composite stage (and the merge, for outlet 2); reworked in T050.
+- [x] T012 Regression check: `field_priority=0`, full 4-stage chain wired
       — visually identical to Evolution 1.5's shipped single-codebox output
+      **Reconciled 2026-12-25:** covered by the production regression T025 (2026-07-05).
 - [ ] T013 Overlap check: crank `field_priority`/`field_gain` — rank2
       should visibly show through where rank1's own shape doesn't cover;
       no hard rectangles (the original symptom this whole thread started
       from)
-- [ ] T014 fps measurement at target performance resolution(s) — record
+- [x] T014 fps measurement at target performance resolution(s) — record
       plainly, no framing, same discipline as Evolution 1's Phase 2
       measurement
-- [ ] T015 Decision recorded: is 4-stage cost acceptable — if not, this is
+      **Reconciled 2026-12-25:** 59 to 60 fps on the 4-stage chain (plan.md, "Confirmed, Phase 3 (2026-07-04)").
+- [x] T015 Decision recorded: is 4-stage cost acceptable — if not, this is
       Phase 4.5 territory (plan.md Complexity Notes) before proceeding to
       bombing, not a smaller tweak to try first
+      **Reconciled 2026-12-25:** accepted as cheap (same plan.md entry); Phase 4 went ahead.
 
 **Checkpoint**: Full non-bombing multi-stage overlap mechanism proven and
 cost-measured. This alone may already be worth shipping even before
@@ -196,7 +210,7 @@ since that outlet no longer passes through Stage 4's bypass gating.
       architecture note, GPU Gems Ch. 20 attribution extended to cover
       bombing specifically. **Done 2026-07-05**, at `docs/f-reference/f_vf_seeds.md`
       (first-time creation — no prior doc existed for this module).
-- [ ] T028 Update or create helpfile per `f-helpfile` skill conventions.
+- [x] T028 Update or create helpfile per `f-helpfile` skill conventions.
       **Deferred, Matt's call 2026-07-05** — doesn't fit the skill's
       documented single-source template (3 real texture inlets, not one
       `vs_sources_main` source), and building one blind (no way to
@@ -204,12 +218,14 @@ since that outlet no longer passes through Stage 4's bypass gating.
       session's file edits, which were all independently JSON/structurally
       verifiable. Matt will build this directly in Max, using
       `f_droste.maxhelp` as the skill's reference template.
+      **Reconciled 2026-12-25:** `package/help/f_vf_seeds.maxhelp` exists (preflight `helpfile` ok). Matt's live look at it is still owed.
 - [x] T029 Update `ideas/seed_distribution_beyond_grid.md` — "Multiple
       samples per cell" item moved from captured-idea to landed, **done
       2026-07-05**, including a correction to that entry's own original
       prediction (density compensation was tried and removed, not kept).
-- [ ] T030 Commit: logical units per phase, descriptive milestone messages
+- [x] T030 Commit: logical units per phase, descriptive milestone messages
       (Matt commits/pushes manually, per standing practice)
+      **Reconciled 2026-12-25:** committed; see `git log -- src/f_vf_seeds`.
 
 **Checkpoint**: Evolution 2 shipped, documented, matches all regression
 criteria.
@@ -403,9 +419,10 @@ into the shared skill reference. → Phase 3.
 - [x] T045 Rebuilt, JSON validated, opened in Max
 - [x] T046 Regression check: `color_mode=0` matches pre-Evolution-3
       output exactly
-- [ ] T047 Update `docs/f-reference/f_vf_seeds.md` — new inlet, new
+- [x] T047 Update `docs/f-reference/f_vf_seeds.md` — new inlet, new
       param, attribution to the originating `f_dither_grain` thread —
       **still pending**
+      **Reconciled 2026-12-25:** the reference doc has inlet 3 and `color_mode`; the line about the `f_dither_grain` thread was added to its Provenance today.
 - [x] T048 Retired 2026-12-13 (Matt's go): the old `f_dither_grain` files moved out of `paused/` to
       `.specify/f_vf_seeds/dither_grain_*.md`, kept as history.
 
@@ -431,8 +448,34 @@ those, they don't block each other.
 
 ---
 
-## Known Bug (open, unresolved): concentric rectangular gate-box
-artifacts at nonzero `field_priority` — confirmed 2026-07-22
+## Known Bug: concentric rectangles at nonzero `field_priority` (confirmed 2026-07-22, cause found and fixed 2026-12-25)
+
+### Cause and fix (Claude, offline, 2026-12-25; not yet seen live)
+
+**Cause:** the priority line in the search stage (1a, 1b). It was `mix(d, -mag * field_gain, field_priority)`: `d` is a
+squared distance of about 0.01 between neighboring seeds, `mag * field_gain` is several tenths, so the field term decided.
+Each pixel took the strongest-field seed in its 3x3 search window, so the winner changed where the window moved, on grid
+cell lines. Its mark is about one cell away, so the pixel fell outside the mark's gate: black bands and white blocks,
+concentric around the vortex center. Reproduced offline with the mirror (size 0.05 to 0.1, `field_priority` 0.5,
+`field_gain` 1.5; at 0.5 it already looked like 1.0). The merge, render and composite stages and the vortex field are not
+involved. Measured: share of pixels whose 3x3 winner is not the 9x9 winner, 0.92 at density 0.5 on the vortex.
+
+**Fix:** `priority = d - 3 * field_priority * w / cells_per_frame_height^2`, `w = x / (1 + |x|)`, `x = mag * field_gain`.
+The push is in grid cells and never over 3 cells squared. `d` is now measured on screen, in frame heights, as the vectors
+are. Vortex and coarse noise: 3x3 and 7x7 winners agree on all but under 0.5% of pixels at `field_priority` 0.5 and 1.0,
+both signs of gain, square and 16:9 (`test_nine_cells_are_enough`). The extreme (a hard step in the field, `field_priority`
+1.0, jitter 1.0) still cuts up to 4% of pixels.
+
+**What changes to see:**
+- `field_priority` 0 on a square frame: unchanged. On 16:9, 8 to 18% of pixels get another seed (the nearest on screen).
+- On a smooth field Field Pri is now subtle (about 4% of pixels change seed on the vortex at density 0.5, gain 1.5; more at
+  low density and on rough fields). The strong effect before was the clipping. The 3 in the push sets the strength; a
+  larger one brings cut marks back at hard steps.
+- `field_priority` 1.0 is no longer field-only; the `field_gain` windows per source in older text no longer apply.
+
+**Owed:** bench (compiles the changed search codebox, which sits near the compile ceiling) and Matt's live look.
+
+### The 2026-07-22 record (history)
 
 **Status:** Real, confirmed, reproducible. Root cause NOT identified.
 Not caused by anything in this session's color work (Evolution 3) —
@@ -516,7 +559,7 @@ This module is unusually well self-documented already (Key Findings/Open
 Questions in the reference doc cover most of what a fresh audit would
 otherwise surface) — one real, previously-unflagged gap found:
 
-- [ ] MAINT1 **Bench, high priority: native bypass on multi-outlet stages
+- [x] MAINT1 **Bench, high priority: native bypass on multi-outlet stages
   has never been checked against the known flip bug.** `bypass_target:
   ["1c", "4"]` uses the native `@bypass` attribute (deliberately, per ADR
   8 — search/render stages keep running) on Stage 1c (3 outlets) and
@@ -530,6 +573,7 @@ otherwise surface) — one real, previously-unflagged gap found:
   there's a known precedent for this exact bug in this exact
   configuration, this is worth checking before assuming the deliberate
   native-bypass choice is safe as shipped.
+      **Reconciled 2026-12-25:** overtaken by T050: the native `@bypass` is gone (`bypass_gate`), outlet by outlet bypass expectations benched 2/2 on 2026-11-06.
 - [ ] MAINT2 **Perf: the two fps questions this module's own doc already
   flags have no automated tracking.** "60+fps confirmed... at the current
   K=2/N=2 configuration; not tested beyond that" and "compositing depth

@@ -1,6 +1,6 @@
 # f_vf_seeds — Bpatcher Spec
 
-_Last updated: 2026-12-21 (center map inlet)_
+_Last updated: 2026-12-25 (field priority rescaled)_
 _Status: Working_
 
 ## Concept
@@ -36,8 +36,8 @@ Traces to GPU Gems Ch. 20 ("Texture Bombing") throughout — see References.
 | `stretch` | float | 0–1 | 0=circular/square, increasing elongates along field direction |
 | `strength` | float | 0–1 | Vecfield influence on orientation (0=rightward, 1=full field) |
 | `mag_weight` | float | 0–1 | Field magnitude → mark size modulation — the actual mechanism that grows marks into each other's territory (selection alone never produces overlap) |
-| `field_priority` | float | 0–1 | 0=nearest-distance (original Voronoi behavior), 1=field-magnitude-only (degenerate boundary, not "high overlap") |
-| `field_gain` | float | -1.5–1.5 | Field-priority scale. Useful window varies ~7.5x by vecfield source (Flow ~0.2, Repulse ~0.8, Vortex ~1.5) — exposed via `range_tiers` menu |
+| `field_priority` | float | 0–1 | 0=nearest seed (Voronoi), 1=strong-field seeds take the most ground from their neighbors. Subtle on a smooth field, clearer at low density and on rough fields |
+| `field_gain` | float | -1.5–1.5 | How much the field's strength counts in Field Pri; below 0 the weak-field seeds take the ground |
 | `bomb` | float | 0–1 | Second-sample-per-cell toggle. **Behaves as on/off, not a graded fader** — see Key Findings |
 | `phase` | float | -1–1 | Scroll marks along field direction (connect LFO for motion) |
 | `size_mod` | float | -1–1 | Mod tex → size modulation depth (bipolar) |
@@ -162,6 +162,16 @@ The shipped patcher reproduces from its definition (it came off the never-regene
 
 ## Key Findings
 
+**The field's push on selection is bounded, in grid cells (2026-12-25).**
+`priority = d - 3 * field_priority * w / cells^2`, `w = x / (1 + |x|)`,
+`x = magnitude * field_gain`, `d` the squared distance on screen in frame
+heights, `cells` the grid cells per frame height. The search looks at 3x3
+cells, so a term that can outweigh distance makes the window's edge show: the
+earlier `mix(d, -magnitude * field_gain, field_priority)` drew large concentric
+rectangles on a vortex at 0.5. Offline the 3x3 and 7x7 winners now agree on
+smooth fields; a hard step in the field at `field_priority` 1.0 can still cut a
+few percent of pixels.
+
 **Selection alone never produces overlap — this took real testing to
 confirm, not just reasoning.** Priority-based selection only warps *which
 single candidate wins* each pixel; exactly one candidate is ever drawn
@@ -233,6 +243,8 @@ signed `dx`/`dy` offsets.
 
 - **Used:**
   - "Texture Bombing", GPU Gems chapter 20: multiple samples per cell and the cell-scale formula, adapted and partly reverted.
+- **Also ours:** the color driving inlet came out of our earlier `f_dither_grain` attempt
+  (`.specify/f_vf_seeds/dither_grain_spec.md`).
 - **License and notices:** Cited; NVIDIA's terms were not examined. The sine hash is a common idiom.
 - **Ours:** The selection-based placement model.
 - **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).
