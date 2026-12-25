@@ -1,9 +1,9 @@
 """
-make_reference.py -- what ideas/soap_film_spike.py does from a fixed start with fixed numbers, so test_soap.py can hold soap_mirror.py to it without
+make_soap_reference.py -- what ideas/soap_film_spike.py does from a fixed start with fixed numbers, so test_soap.py can hold soap_mirror.py to it without
 numba (writes reference.npz); and the spike's own limits with the mirror's fixed feed streams and start film in place of its random ones and
 without the waves the module leaves out.
 Only needed again if the spike or the mirror's constants change.  From the repo root:
-PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy --with scipy --with pillow --with numba python3 tests/modules/soap/make_reference.py [limits]
+PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy --with scipy --with pillow --with numba python3 tests/modules/soap/make_soap_reference.py [limits]
 """
 import multiprocessing
 import os

@@ -1,10 +1,10 @@
 """
-test_soap.py -- f_soap offline (tasks T010 to T014): soap_mirror.py against the script Matt judged (reference.npz, from make_reference.py), the
+test_soap.py -- f_soap offline (tasks T010 to T014): soap_mirror.py against the script Matt judged (reference.npz, from make_soap_reference.py), the
 spec's limits on the mirror, and the shipped script (package/javascript/f_soap.js, run in Node) against its Python twin, and the shipped codeboxes' own text, run
 in NumPy, against the mirror.  Nothing here runs Max.
 
 The long runs use half the cells (long side 128) and shorter times than the limits ask, to stay near a minute. At full size and length the limits
-hold in the spike with the mirror's own feed streams: make_reference.py limits.
+hold in the spike with the mirror's own feed streams: make_soap_reference.py limits.
 
 Run:  tests/run.sh -q tests/modules/soap/test_soap.py
 """

@@ -75,7 +75,7 @@ render size           look: film, table -> outlet 0; thickness -> outlet 1; flow
 ```
 src/f_soap/definition.py, gen_dst.py, codebox_{carry,spec,hole,film,table,look}.gen, codebox_dst_{fx,fy,iy,ix}.gen (generated)
 package/javascript/f_soap.js
-tests/modules/soap/: soap_mirror.py, make_reference.py, reference.npz, run_script.js, test_soap.py, bench_soap.py, bench_soap_module.py
+tests/modules/soap/: soap_mirror.py, make_soap_reference.py, reference.npz, run_script.js, test_soap.py, bench_soap.py, bench_soap_module.py
 package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-reference/f_soap.md
 ```
 
