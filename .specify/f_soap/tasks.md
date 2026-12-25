@@ -34,9 +34,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/soap/test_soap.py` -> all pass
 
-- [ ] T010 [US1 to US6] `tests/modules/soap/soap_mirror.py`: the module's stages in plan order, one function per codebox, with T002 to T006's results in.
-- [ ] T011 [US1, US3, US4, US5] `tests/modules/soap/test_soap.py`: limits L1, L2, L3 and L7 on the mirror; no flow through a wall; film pushed against one side does not show up at the other.
-- [ ] T012 [US2, US3] `package/javascript/f_soap.js`: hole clocks, oldest channel reused, pushes added up between frames, time step capped at 1/30 s. `tests/modules/soap/run_script.js` runs it outside Max; the test compares its numbers with the mirror's, and closing times with L4.
+- [x] T010 [US1 to US6] `tests/modules/soap/soap_mirror.py`: the module's stages in plan order, one function per codebox, with T002 to T006's results in. **Done 2026-12-24 (Claude, offline).** One step from the script's own state, two holes opening or closing: flow within 7e-6, holes 5e-7, thickness 2e-5 inside the frame, 2e-4 in the outermost cells (the script stops .001 cell short of the edge). `make_reference.py` writes the script's side.
+- [x] T011 [US1, US3, US4, US5] `tests/modules/soap/test_soap.py`: limits L1, L2, L3 and L7 on the mirror; no flow through a wall; film pushed against one side does not show up at the other. **Done 2026-12-24 (Claude, offline).** 16 of 16 (`tests/logs/20261224-201052-offline.log`, about a minute). **The mirror's limit runs are half size and short** (L1: 4 corners for 25 s; L2 and L3: 2 seeds after 40 s). At full size and length the script passes L1 to L8, and Heal on ten seeds, with the mirror's fixed feed streams (`make_reference.py limits`, 7 minutes; no log kept). **Thin margin:** thickness spread .152 to .175 against .15.
+- [x] T012 [US2, US3] `package/javascript/f_soap.js`: hole clocks, oldest channel reused, pushes added up between frames, time step capped at 1/30 s. `tests/modules/soap/run_script.js` runs it outside Max; the test compares its numbers with the mirror's, and closing times with L4. **Done 2026-12-24 (Claude, in Node; not run in Max).** Within 4e-15 of the mirror over 600 uneven frames in three shapes; Heal 1, 3 and 8 close within 16% at half size. Choices are P-12 to P-14. One flaw found and fixed: a rounding crumb could hold one of the four push spots.
 - [ ] CHECKPOINT: commit.
 
 ## Phase 3: codeboxes

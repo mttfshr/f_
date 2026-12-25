@@ -50,6 +50,14 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 **P-11. Inlet 1** is averaged down as in `f_vf_fluid`, including its check for a real vecfield. Hold and Force do nothing when their inlets are empty.
 
+**P-12. One clock for the feed** (T010, 2026-12-24). The streams and the start film are fixed sines, not random ones. The script sends one clock, which wraps after 628 s without a jump. Restart picks a new time and a new start.
+
+**P-13. A pop takes one frame to start.** On its first frame the hole stage only draws the small round hole, so no ring has to read a hole that is not there yet. The script marks that frame with age -1.
+
+**P-14. `push x y dx dy`** (Claude's reading of FR-005, Matt has not seen it): dx and dy are how far the hand moved, 1 being the whole frame. The film gains 10 times that in speed, whatever the message or frame rate. Up to four separate places a frame; nearer than Pushsize, they join. A hard push is let out over a few frames.
+
+**P-15. Inlet 1's Force** is an acceleration in long sides a second squared, with the vecfield turned from frame fractions to screen first (`f_vecfield_type.md`). 1 is a first guess.
+
 ## Constitution check
 
 - Codebox-first: every texture is made in a codebox. The script sends numbers, as `f_singularities` and `f_jam` have scripts beside their codeboxes. Agreed by Matt (D4).
@@ -61,7 +69,7 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 ```
 src/f_soap/definition.py, gen_dst.py, codebox_{carry,spec,hole,film,table,look}.gen, codebox_dst_{fx,fy,iy,ix}.gen (generated)
 package/javascript/f_soap.js
-tests/modules/soap/: soap_mirror.py, run_script.js, test_soap.py, bench_soap.py, bench_soap_module.py
+tests/modules/soap/: soap_mirror.py, make_reference.py, reference.npz, run_script.js, test_soap.py, bench_soap.py, bench_soap_module.py
 package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-reference/f_soap.md
 ```
 
