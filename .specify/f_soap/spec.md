@@ -63,7 +63,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **FR-001** Inlets: 0 messages; 1 a vecfield that pushes the film (optional); 2 a picture that thins it (optional).
 - **FR-002** Outlets at the render size: 0 the film in color; 1 thickness as gray; 2 the flow as a vecfield.
 - **FR-003** Color is worked out from thickness by interference, not picked from a palette. Light: white, or one yellow lamp.
-- **FR-004** Controls (first proposal): Light, Weight, Tilt, Drain, Feed, Heal, Hold, Force (strength of inlet 1), Flow (strength of outlet 2), Restart.
+- **FR-004** Controls (first proposal): Light, Weight, Tilt, Drain, Feed, Heal, Hold, Push in (strength of inlet 1; message `force`), Flow out (strength of outlet 2; message `flow`), Restart.
 - **FR-005** Messages: `pop x y`; `push x y dx dy` with `pushsize`; `restart`. Positions run 0 to 1 from the top left.
 - **FR-006** The frame has walls. Nothing leaves one side and returns on the other.
 - **FR-007** Speeds are in seconds and do not change with the frame rate. A round hole is round at any frame shape.

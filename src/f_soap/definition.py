@@ -75,8 +75,8 @@ patcher = {
         _dial("feed", 0, 1, 0.5, "Feed", "film", "How much new liquid runs in from the top edge"),
         _dial("heal", 0.5, 10, 3, "Heal", None, "How long a popped hole takes to close, in seconds"),
         _dial("hold", 0, 4, 1.5, "Hold", "film", "How firmly the picture on inlet 2 shapes the film. Does nothing without a picture", widget="numbox"),
-        _dial("force", 0, 5, 1, "Force", "carry", "How hard the vecfield on inlet 1 pushes. Does nothing without one", widget="numbox"),
-        _dial("flow", -4, 4, 1, "Flow", "look", "Strength of outlet 2, how the film moves. Below 0 it points backward", widget="numbox", pix_attr="flow_gain"),
+        _dial("force", 0, 5, 1, "Push in", "carry", "How hard the vecfield on inlet 1 pushes. Does nothing without one", widget="numbox"),
+        _dial("flow", -4, 4, 1, "Flow out", "look", "Strength of outlet 2, how the film moves. Below 0 it points backward", widget="numbox", pix_attr="flow_gain"),
         *[{"name": n, "type": "raw_ui"} for n in ("pop", "push", "pushsize", "restart")],
         {"name": "bypass", "type": "bypass"},
 

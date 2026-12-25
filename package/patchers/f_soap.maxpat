@@ -3306,7 +3306,7 @@
 						50.0,
 						18.0
 					],
-					"text": "Force",
+					"text": "Push in",
 					"textjustification": 1,
 					"varname": "lbl_force"
 				}
@@ -3397,7 +3397,7 @@
 						50.0,
 						18.0
 					],
-					"text": "Flow",
+					"text": "Flow out",
 					"textjustification": 1,
 					"varname": "lbl_flow"
 				}

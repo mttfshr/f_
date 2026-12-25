@@ -48,7 +48,7 @@ render size           look: film, table -> outlet 0; thickness -> outlet 1; flow
 
 **P-10. Edges of the grid** are read with an explicit clamp (`G-edge-wrap`: `boundmode="clamp"` works on both axes).
 
-**P-11. Inlet 1** is averaged down as in `f_vf_fluid`, including its check for a real vecfield. Hold and Force do nothing when their inlets are empty.
+**P-11. Inlet 1** is averaged down as in `f_vf_fluid`, including its check for a real vecfield. Hold and Push in (`force`) do nothing when their inlets are empty.
 
 **P-12. One clock for the feed** (T010, 2026-12-24). The streams and the start film are fixed sines, not random ones. The script sends one clock, which wraps after 628 s without a jump. Restart picks a new time and a new start.
 
@@ -56,7 +56,7 @@ render size           look: film, table -> outlet 0; thickness -> outlet 1; flow
 
 **P-14. `push x y dx dy`** (Claude's reading of FR-005, Matt has not seen it): dx and dy are how far the hand moved, 1 being the whole frame. The film gains 10 times that in speed, whatever the message or frame rate. Up to four separate places a frame; nearer than Pushsize, they join. A hard push is let out over a few frames.
 
-**P-15. Inlet 1's Force** is an acceleration in long sides a second squared, with the vecfield turned from frame fractions to screen first (`f_vecfield_type.md`). 1 is a first guess.
+**P-15. Inlet 1's Push in (`force`)** is an acceleration in long sides a second squared, with the vecfield turned from frame fractions to screen first (`f_vecfield_type.md`). 1 is a first guess.
 
 **P-16. Half the waves** (T015a, 2026-12-24, Matt asked for savings). The transforms work out only the 128 longest waves along the long side and as many as fit the other way, not 256: damping wipes out the finer ones within a frame or two. Offline the finer half holds 1e-7 of the flow's energy, and 40 frames with a pop and a push differ by .1% of the picture's spread. `fx` draws 128 x 144 texels, `fy` and `spec` 128 x 72, `iy` 128 x 144, `ix` 256 x 144 (at 16:9).
 
