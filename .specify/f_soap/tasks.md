@@ -43,7 +43,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/soap/bench_soap.py` -> all pass
 
-- [ ] T013 [US1, US3, US4] `src/f_soap/codebox_carry.gen` and `codebox_spec.gen`.
+- [x] T013 [US1, US3, US4] `src/f_soap/codebox_carry.gen` and `codebox_spec.gen`. **Written 2026-12-24 (Claude, offline); never compiled in Max, that is T015.** Their own text, run in NumPy, is within 5e-7 of the mirror at 16:9, 1:1 and 9:16; every number the script sends them has a Param (three new tests in `test_soap.py`). `tests/lib/gen_numpy.py` gained clamped reads and loops up to a Param for this; `test_rain.py`, its other user, still 19 of 19 (`tests/logs/20261224-201432-offline.log`).
 - [ ] T014 [US1, US2, US5, US6] `src/f_soap/codebox_hole.gen`, `codebox_film.gen`, `codebox_table.gen`, `codebox_look.gen`.
 - [ ] T015 `tests/modules/soap/bench_soap.py`: each stage and one whole step against T010; 600 frames with a pop every 5 s, bounded; cost of the whole chain at 1080p against 5 ms.
 - [ ] CHECKPOINT: commit.

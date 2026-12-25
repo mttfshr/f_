@@ -1,0 +1,107 @@
+// codebox_carry.gen -- f_soap: the flow carries itself, then weight, the vecfield and the pushes are added.
+// Mirror: tests/modules/soap/soap_mirror.carry(). grid_w x grid_h, float32. R = u, G = v, long sides a second, y down.
+//
+// Inlets in order: flow of the last frame; thickness of the last frame (twice the grid); the pushing f_vecfield at the render size.
+// Carrying reads 16 texels by hand (Catmull-Rom), held between the four nearest so it cannot overshoot; edges are clamped.
+// Weight: film thicker than 0.3 micron sinks, thinner rises, along gravity.
+// Vecfield: averaged down over taps x taps reads, as in f_vf_fluid. A real one has 0.5 in blue and an empty inlet 0, so an empty inlet does
+// nothing. It counts in frame widths and heights, the push is on screen: hence grid_w / long_side and grid_h / long_side.
+// Pushes: four round spots from f_soap.js, places in long sides, speeds to add on this frame.
+rowq(ix, y, px, a, b, c, d) {
+	return a * nearest(in1, vec((ix - 0.5) * px, y), boundmode="clamp") + b * nearest(in1, vec((ix + 0.5) * px, y), boundmode="clamp") + c * nearest(in1, vec((ix + 1.5) * px, y), boundmode="clamp") + d * nearest(in1, vec((ix + 2.5) * px, y), boundmode="clamp");
+}
+spot(x, y, sx, sy, size) {
+	return exp(0 - ((x - sx) * (x - sx) + (y - sy) * (y - sy)) / (2 * size * size));
+}
+Param grid_w(256);
+Param grid_h(144);
+Param frame_dt(0.0166667);
+Param film_restart(0);
+Param weight(1);
+Param grav_x(0);
+Param grav_y(1);
+Param force(1);
+Param taps(8);
+Param push_size(0.03);
+Param push_xa(0);
+Param push_ya(0);
+Param push_ua(0);
+Param push_va(0);
+Param push_xb(0);
+Param push_yb(0);
+Param push_ub(0);
+Param push_vb(0);
+Param push_xc(0);
+Param push_yc(0);
+Param push_uc(0);
+Param push_vc(0);
+Param push_xd(0);
+Param push_yd(0);
+Param push_ud(0);
+Param push_vd(0);
+
+long_side = max(grid_w, grid_h);
+px = 1 / grid_w;
+py = 1 / grid_h;
+gx = floor(norm.x * grid_w);
+gy = floor(norm.y * grid_h);
+
+// where this liquid was one frame ago, in texels
+fx = gx - frame_dt * long_side * nearest(in1, norm).x;
+fy = gy - frame_dt * long_side * nearest(in1, norm).y;
+ix = floor(fx);
+iy = floor(fy);
+f = fx - ix;
+g = fy - iy;
+a = f * f - 0.5 * f - 0.5 * f * f * f;
+b = 1 - 2.5 * f * f + 1.5 * f * f * f;
+c = 0.5 * f + 2 * f * f - 1.5 * f * f * f;
+d = 0.5 * f * f * f - 0.5 * f * f;
+ga = g * g - 0.5 * g - 0.5 * g * g * g;
+gb = 1 - 2.5 * g * g + 1.5 * g * g * g;
+gc = 0.5 * g + 2 * g * g - 1.5 * g * g * g;
+gd = 0.5 * g * g * g - 0.5 * g * g;
+q = ga * rowq(ix, (iy - 0.5) * py, px, a, b, c, d) + gb * rowq(ix, (iy + 0.5) * py, px, a, b, c, d) + gc * rowq(ix, (iy + 1.5) * py, px, a, b, c, d) + gd * rowq(ix, (iy + 2.5) * py, px, a, b, c, d);
+n00 = nearest(in1, vec((ix + 0.5) * px, (iy + 0.5) * py), boundmode="clamp");
+n10 = nearest(in1, vec((ix + 1.5) * px, (iy + 0.5) * py), boundmode="clamp");
+n01 = nearest(in1, vec((ix + 0.5) * px, (iy + 1.5) * py), boundmode="clamp");
+n11 = nearest(in1, vec((ix + 1.5) * px, (iy + 1.5) * py), boundmode="clamp");
+q = min(max(q, min(min(n00, n10), min(n01, n11))), max(max(n00, n10), max(n01, n11)));
+
+// weight: the four thickness texels of this cell
+xl = (gx + 0.25) * px;
+xr = (gx + 0.75) * px;
+yt = (gy + 0.25) * py;
+yb = (gy + 0.75) * py;
+hc = (nearest(in2, vec(xl, yt)).x + nearest(in2, vec(xr, yt)).x + nearest(in2, vec(xl, yb)).x + nearest(in2, vec(xr, yb)).x) * 0.25;
+pull = frame_dt * 0.5 * weight * (hc - 0.3) / max(hc, 0.3);
+
+// the vecfield
+gate = switch(abs(sample(in3, norm, boundmode="clamp").z - 0.5) < 0.25, 1, 0);
+tn = max(1, floor(taps));
+sumx = 0;
+sumy = 0;
+for (j = 0; j < tn; j += 1) {
+	oy = ((j + 0.5) / tn - 0.5) * py;
+	for (i = 0; i < tn; i += 1) {
+		ox = ((i + 0.5) / tn - 0.5) * px;
+		sumx += sample(in3, vec(norm.x + ox, norm.y + oy), boundmode="clamp").x;
+		sumy += sample(in3, vec(norm.x + ox, norm.y + oy), boundmode="clamp").y;
+	}
+}
+wx = sumx / (tn * tn) - 0.5;
+wy = sumy / (tn * tn) - 0.5;
+wx = switch(abs(wx) < 1e30, wx, 0) * gate * 2 * frame_dt * force * grid_w / long_side;
+wy = switch(abs(wy) < 1e30, wy, 0) * gate * 2 * frame_dt * force * grid_h / long_side;
+
+// the pushes
+x = (gx + 0.5) / long_side;
+y = (gy + 0.5) / long_side;
+ea = spot(x, y, push_xa, push_ya, push_size);
+eb = spot(x, y, push_xb, push_yb, push_size);
+ec = spot(x, y, push_xc, push_yc, push_size);
+ed = spot(x, y, push_xd, push_yd, push_size);
+ax = push_ua * ea + push_ub * eb + push_uc * ec + push_ud * ed;
+ay = push_va * ea + push_vb * eb + push_vc * ec + push_vd * ed;
+
+out1 = (q + vec(pull * grav_x + wx + ax, pull * grav_y + wy + ay, 0, 0)) * switch(film_restart >= 0.5, 0, 1);

@@ -1,6 +1,7 @@
 """
-test_soap.py -- f_soap offline (tasks T010 to T012): soap_mirror.py against the script Matt judged (reference.npz, from make_reference.py), the
-spec's limits on the mirror, and the shipped script (package/javascript/f_soap.js, run in Node) against its Python twin.  Nothing here runs Max.
+test_soap.py -- f_soap offline (tasks T010 to T013): soap_mirror.py against the script Matt judged (reference.npz, from make_reference.py), the
+spec's limits on the mirror, and the shipped script (package/javascript/f_soap.js, run in Node) against its Python twin, and the shipped codeboxes' own text, run
+in NumPy, against the mirror.  Nothing here runs Max.
 
 The long runs use half the cells (long side 128) and shorter times than the limits ask, to stay near a minute. At full size and length the limits
 hold in the spike with the mirror's own feed streams: make_reference.py limits.
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+from gen_numpy import python, run_gen  # noqa: E402
 from harness import check, note, run, skip  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -382,6 +384,60 @@ def test_script_limits():
     gone = next(k for k in range(6, 200) if all(s[2] == 0 for s in r[k].spots)) - 5
     check("500 huge shoves are over after (frames at 30 fps)", gone, 4)
     check("nonsense is ignored", bad(all(n.ages == (1e4,) * 4 and n.gx == 0 for n in r) and abs(r[-1].close - .077 / .25) < 1e-9), 0)
+
+
+# ---- the codeboxes ----
+
+SRC = HERE.parents[2] / "src" / "f_soap"
+
+
+def box(stage):
+    return (SRC / f"codebox_{stage}.gen").read_text()
+
+
+def soft(h, w, seed, size):
+    """Four channels of smooth noise."""
+    r, (nx, ny, _, _) = np.random.default_rng(seed), m.grid(h, w)
+    return (size * np.stack([sum(np.sin(a * nx + b * ny + p) for a, b, p in r.uniform(-25, 25, (6, 3))) / 3 for _ in range(4)], -1)).astype(m.F32)
+
+
+def test_carry_codebox():
+    spots = ((.2, .1, .5, -.3), (.4, .3, -.8, .2), (.1, .4, 0., .6), (.5, .5, .3, .3))
+    for aspect in (WIDE, 1., TALL):
+        w, h = m.shape(aspect)
+        flow, thick = soft(h, w, 1, .8), np.abs(soft(2 * h, 2 * w, 2, .6))
+        flow[..., 2:] = 0
+        field_tex = .5 + soft(3 * h, 3 * w, 3, .4)
+        field_tex[..., 2:] = (.5, 1)
+        d, n = m.Dials(weight=1.7, force=2.5), m.Numbers(dt=1 / 40, gx=.6, gy=-.8, spots=spots, pushsize=.07)
+        params = dict(grid_w=w, grid_h=h, frame_dt=n.dt, weight=d.weight, grav_x=n.gx, grav_y=n.gy, force=d.force, taps=8, push_size=n.pushsize)
+        params.update({f"push_{q}{k}": v for k, s in zip("abcd", spots) for q, v in zip("xyuv", s)})
+        got = run_gen(box("carry"), w, h, flow, thick, field_tex, **params)[0]
+        want = m.carry(flow, thick, field_tex, n, d)
+        note(f"{w} x {h}: flow changes by up to", f"{np.abs(want - flow).max():.2f}")
+        check("carry", np.abs(got - want).max(), 5e-6)
+        black = m.texture(3 * h, 3 * w)
+        check("empty inlet", np.abs(run_gen(box("carry"), w, h, flow, thick, black, **params)[0] - m.carry(flow, thick, None, n, d)).max(), 5e-6)
+        check("restart", np.abs(run_gen(box("carry"), w, h, flow, thick, field_tex, **params, film_restart=1)[0]).max(), 0)
+
+
+def test_spec_codebox():
+    for aspect in (WIDE, 1., TALL):
+        w, h = m.shape(aspect)
+        st = np.random.default_rng(4).uniform(-1, 1, (h, w, 4)).astype(m.F32)
+        want = m.spec(st, m.Numbers(dt=1 / 40))
+        got = run_gen(box("spec"), w, h, st, grid_w=w, grid_h=h, frame_dt=1 / 40)[0]
+        assert want.std() > .01
+        check(f"spec at {w} x {h}", np.abs(got - want).max(), 2e-6)
+
+
+def test_script_and_codeboxes_use_the_same_names():
+    """A message to a Param that does not exist does nothing in Max but print an error."""
+    sent = node(WIDE, [17])["frames"][0]
+    for o, stage in enumerate(("carry", "spec")):
+        missing = set(sent[str(o)]) - set(python(box(stage))[1])
+        assert not missing, f"{stage} has no Param {missing}"
+        note(stage, f"{len(sent[str(o)])} numbers a frame, all known")
 
 
 if __name__ == "__main__":
