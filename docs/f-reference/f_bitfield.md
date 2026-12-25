@@ -6,7 +6,7 @@ Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning,
 texture inlet (spec story 3) is built, benched (8/8, module contract 2/2) and works with a ramp and `f_lfo` (Matt).
 
 _Written 2026-12-13 from `src/f_bitfield/`, `package/javascript/f_bitfield_formula.js` and
-`.specify/f_bitfield/`._
+`.specify/stable/f_bitfield/`._
 
 ## What it does
 

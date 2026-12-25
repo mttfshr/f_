@@ -118,3 +118,7 @@ param bypass).
 Phase 0 blocks 1, 1 blocks 2, 2 blocks 3; Phase 4 follows 3 (or 2 if the inlet is dropped); Phase 5
 follows 4. T020 is
 the only task that can run beside another. MVP is Phases 0 to 2.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_bitfield` 2026-12-25: 0 RED. No open task. Owed: Matt's look at the helpfile (none recorded).

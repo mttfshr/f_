@@ -5,7 +5,7 @@ Spectral wave / resonator field ("Wave Field", gate G1): ripples, rings and plat
 sheet that decay, reflect off nothing (an edge sponge) or wrap around, driven by an optional force texture (inlet
 0, where), an optional LFO texture (inlet 1, when) and a strike. Outlets: luma (the height u) and a gradient
 vecfield. With nothing connected it rings once from the load strike and decays: the point sine exciter was removed
-2026-11-04 (D7), so spec User Story 1 ("keeps going") no longer holds. See .specify/f_wave_field/{spec,tasks}.md.
+2026-11-04 (D7), so spec User Story 1 ("keeps going") no longer holds. See .specify/stable/f_wave_field/{spec,tasks}.md.
 
 Stage chain (the f_ks / f_vf_fluid pattern), solver stages at a fixed 256x256 float32:
     hold -> pass (in 1)                          hold -> real (in 3)

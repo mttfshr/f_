@@ -1,4 +1,4 @@
-// codebox_update.gen -- f_particles UPDATE stage (.specify/f_particles/spec.md FR-002 to FR-005, plan.md): one particle per texel of the state
+// codebox_update.gen -- f_particles UPDATE stage (.specify/stable/f_particles/spec.md FR-002 to FR-005, plan.md): one particle per texel of the state
 // texture; the pass moves each particle by the field read at the particle's OWN position, respawns a share, and can reset to the seed.
 // Mirror: tests/modules/particles/particles_mirror.py step(). Scratch ancestor, bench-verified in Field mode (T2.1): tests/records/codebox_particles_spike.gen.
 //

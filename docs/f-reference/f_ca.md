@@ -6,7 +6,7 @@ itemized). Codebox bench 10/10 with the full-size grid and Decay (`tests/logs/20
 1.2 ms at 1080p with 256 cells, 2.2 ms at one cell per pixel (upper bounds, hold copy not included). Module
 contract bench not run. Panel name: Cell Grid.
 
-_Written 2026-12-17 from `src/f_ca/` and `.specify/f_ca/`._
+_Written 2026-12-17 from `src/f_ca/` and `.specify/stable/f_ca/`._
 
 ## What it does
 

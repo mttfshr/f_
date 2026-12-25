@@ -1,5 +1,5 @@
 """wave_field_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_wave_field module
-(spec: .specify/f_wave_field/spec.md, tasks T001-T002). Float32, stage by stage, the way a
+(spec: .specify/stable/f_wave_field/spec.md, tasks T001-T002). Float32, stage by stage, the way a
 pix chain would compute it; every texture read inside a stage goes through gpu_sim.sample.
 
 Model (spec "Model"): u (position) and v = du/dt (velocity), real fields on a periodic unit

@@ -8,6 +8,8 @@
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
+**Moving modules into stable (2026-12-25):** ten moved on Matt's rule (only a helpfile check left, or nothing). The rest are in `.specify/stable_punchlist.md`. **Next:** Matt's looks in sections A and B, his two decisions in C; Claude's offline work in D waits on a go.
+
 **Small open items**
 
 - **`f_branch` idea, Matt's to pick up** (the module is closed): more than one tree or trunk in a copy (Claude's pick: each root owns the light nearest to it, a Roots control of 1 to 4). Not checked: `f_crack`'s flow probably has the whiskers `f_branch`'s had; `tuck` in `f_lines.js` is the fix.

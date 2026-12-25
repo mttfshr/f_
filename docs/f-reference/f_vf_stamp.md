@@ -3,7 +3,7 @@
 **Type:** Processor: a stateless, gated injector with an optional vecfield inlet. Outlets: ink and an impulse vecfield.
 **Status:** Built 2026-11-05. Benches green, live looks passed (Matt, chat, 2026-11-05: "passes - seems to be working really well"; no dial, range or default changed).
 
-_Reference written 2026-11-06 from `src/f_vf_stamp/` (definition and codebox), `.specify/f_vf_stamp/{spec,plan,tasks}.md` (gates G1-G8, ADR-1 to ADR-9) and the module's tests._
+_Reference written 2026-11-06 from `src/f_vf_stamp/` (definition and codebox), `.specify/stable/f_vf_stamp/{spec,plan,tasks}.md` (gates G1-G8, ADR-1 to ADR-9) and the module's tests._
 
 ---
 
@@ -100,13 +100,18 @@ Per pixel, once per draw:
 - `tests/build/test_build_gate_button.py`: the press logic over the built cords, 10/10.
 - Live (Matt, 2026-11-05): T030-T032 and the `src_stamp` look.
 
-## References
+## Provenance
 
-Original to this library: the module was designed in development and takes no code or formula from an outside source.
+- **Used:** no source recorded. Central differences, smoothstep, the one-pole and Rec.709 luma weights are standard.
+- **License and notices:** none needed that we know of.
+- **Ours:** the gate, the envelope, the edge impulse with Radial and Swirl; no source consulted that we know of. The held press comes from this library's `f_wave_field`.
+- **How known:** from the design record (`.specify/stable/f_vf_stamp/`) and the source audit, which found nothing (`docs/provenance.md`).
+
+## References
 
 - Central differences, smoothstep and the one-pole are standard. Rec.709 luma weights: ITU-R BT.709.
 - The Helmholtz reasoning behind Radial and Swirl follows `f_vf_fluid`'s projection (`f_vf_fluid.md`).
-- `.specify/f_vf_stamp/{spec,plan,tasks}.md`; `ideas/f_vf_stamp.md` (was `f_splat`). Related: `f_vf_advect.md`, `f_vf_fluid.md`, `f_wave_field.md` (the held press), `f_vecfield_type.md`.
+- `.specify/stable/f_vf_stamp/{spec,plan,tasks}.md`; `ideas/f_vf_stamp.md` (was `f_splat`). Related: `f_vf_advect.md`, `f_vf_fluid.md`, `f_wave_field.md` (the held press), `f_vecfield_type.md`.
 
 ## Source Files
 

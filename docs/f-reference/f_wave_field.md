@@ -3,7 +3,7 @@
 **Type:** Processor with two optional texture inlets (it works alone as a generator) — **temporal / has memory**. Outlets: luma and a gradient vecfield.
 **Status:** Built; redesigned 2026-11-04 (outline strike, LFO inlet, held press). Live look passed (Matt, 2026-11-04 22:59, his word only: which sub-checks he looked at is not recorded). Offline mirror and both live benches green 2026-11-04. The ⚠ was removed from the README row on 2026-11-05 (Matt, after looking at the helpfile). The cost was not re-measured after the redesign.
 
-_Reference written 2026-11-04 from `src/f_wave_field/` (definition + codeboxes), `.specify/f_wave_field/{spec,tasks}.md` (decisions D1-D14) and the module's tests. Where the 2026-10-23 spec and the shipped module differ, this doc follows the shipped module._
+_Reference written 2026-11-04 from `src/f_wave_field/` (definition + codeboxes), `.specify/stable/f_wave_field/{spec,tasks}.md` (decisions D1-D14) and the module's tests. Where the 2026-10-23 spec and the shipped module differ, this doc follows the shipped module._
 
 ---
 
@@ -107,7 +107,7 @@ Per frame, on `u` (position) and `v = du/dt`:
 - **Outline-and-force from one texture** (above): Matt's call.
 - **Cost after the redesign** and the 100-frame GPU soak (`@slow`) have not been re-run.
 - **`bench_modules` (module contract bench)** has not been re-run since the redesign.
-- **Spec:** `.specify/f_wave_field/spec.md` carries a 2026-11-04 revision note; the 2026-10-23 sections are kept and marked where superseded.
+- **Spec:** `.specify/stable/f_wave_field/spec.md` carries a 2026-11-04 revision note; the 2026-10-23 sections are kept and marked where superseded.
 - **`f_cymascope` front end (T041):** now produces an LFO texture for inlet 1 (and strike triggers) instead of `frequency` and `amplitude`; not started.
 
 ## Verification
@@ -119,12 +119,12 @@ Per frame, on `u` (position) and `v = du/dt`:
 
 ## References
 
-- `.specify/f_wave_field/{spec,tasks}.md` (Phase 0 record, decisions G1-G5 and D1-D14); `ideas/f_wave_field.md` (mined from michaelerule/webgpgpu `Example_24`, `Vision_006`, `Vision_010`, `Vision_014`).
+- `.specify/stable/f_wave_field/{spec,tasks}.md` (Phase 0 record, decisions G1-G5 and D1-D14); `ideas/f_wave_field.md` (mined from michaelerule/webgpgpu `Example_24`, `Vision_006`, `Vision_010`, `Vision_014`).
 - The DFT stages come from `src/f_vf_fluid/gen_dft.py` through `src/f_wave_field/gen_dft.py`. Related: `f_ks.md` (same solver architecture), `f_chladni.md`, `f_vecfield_type.md`.
 
 ## Source Files
 
-`src/f_wave_field/definition.py`, `src/f_wave_field/codebox_{pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,real,enc}.gen`, `package/patchers/f_wave_field.maxpat`, `tests/modules/wave_field/`, `.specify/f_wave_field/{spec,tasks}.md`.
+`src/f_wave_field/definition.py`, `src/f_wave_field/codebox_{pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,real,enc}.gen`, `package/patchers/f_wave_field.maxpat`, `tests/modules/wave_field/`, `.specify/stable/f_wave_field/{spec,tasks}.md`.
 
 ## Provenance
 

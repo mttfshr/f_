@@ -1,6 +1,6 @@
 # Tasks: f_cgl
 
-**Spec**: `.specify/f_cgl/spec.md` · **Plan**: `.specify/f_cgl/plan.md` · **Idea note**: `ideas/f_cgl.md` · Created 2026-11-27 (Claude, offline). No module code yet.
+**Spec**: `.specify/stable/f_cgl/spec.md` · **Plan**: `.specify/stable/f_cgl/plan.md` · **Idea note**: `ideas/f_cgl.md` · Created 2026-11-27 (Claude, offline). No module code yet.
 **Build order**: sequential by phase; stop at each checkpoint (CLAUDE.md: one phase per turn). Commit at every checkpoint.
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit). A tick needs its source in the same line (CLAUDE.md, Claims).
@@ -153,3 +153,7 @@ Contract bench scoped to `f_cgl` (`BENCH_MODULES=f_cgl tests/bench.sh -q tests/c
 - 2026-12-06 (live by Matt): after the layout fixes, "both helpfile layouts are better now" (`f_cgl` and `f_nematic`; no further details). T054's helpfile look is now covered twice ("looks good" after the first wrap, and this one after the Outlets text changed). T054 stays unticked only because the console lines were not reported.
 - 2026-12-06 (Matt, live, in chat, new session): "I just confirmed the helpfiles are fine". Console lines were not mentioned.
 - 2026-12-06 (Matt, live, in chat): "No new lines" on the console for the helpfile opens. T053 and T054 ticked: cost closed by the global target (plan.md Conventions, about 4.5 ms against 5, inferred upper bound); preflight Part 2b done.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_cgl` 2026-12-25: 0 RED. No open task; helpfile and console looks passed 2026-12-06.

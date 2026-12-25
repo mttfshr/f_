@@ -164,7 +164,7 @@ lean is separate: the state is one row plus history, not a whole grid stepped ea
 **Built (2026-12-16).** As `f_rulerow`, its own module (`docs/f-reference/f_rulerow.md`). The rule
 per column from a texture was not built.
 
-**From the spec (2026-12-16).** `.specify/f_rulerow/spec.md` (draft). A subagent's offline script
+**From the spec (2026-12-16).** `.specify/stable/f_rulerow/spec.md` (draft). A subagent's offline script
 (256 cells, wrap) adds to the above:
 
 - Rule 90 from a single cell goes empty after 128 rows at 256 cells, less than a 16:9 screen (144).

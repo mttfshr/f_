@@ -5,7 +5,7 @@
 **Type:** Dual-mode processor with a stateful layer. Two texture inlets (source; field), two texture outlets (composite; density layer). Three `jit.gl.pix` stages (`update`, `pass`, `comp`), a points mesh drawing into a float32 `jit.gl.node` capture, a seed loader and a reset network (the raw layer).
 **Status:** Built 2026-11-29. Update stage bench 14/14, functional module bench 6/6, composite bench 10/10 (three rows rerun alone), scatter record 8/8, contract bench 2/2 (the last run after the panel and inlet changes: `tests/logs/20261129-222948-bench.log`). Matt looked live: "much better" (round dots, Inertia), then the panel and both inlets passed (2026-11-29); defaults confirmed ("Defaults are fine"). Not looked at live: two instances in one patch (`demo_particles` built offline 2026-11-29, not opened in Max). Not done: the helpfile and demo looks in Max, preflight Part 2b.
 
-_Reference written 2026-11-29 from `src/f_particles/` (definition, `codebox_update.gen`, `codebox_composite.gen`, `particles_scene.py`), `.specify/f_particles/{spec,tasks}.md` and the logs cited below._
+_Reference written 2026-11-29 from `src/f_particles/` (definition, `codebox_update.gen`, `codebox_composite.gen`, `particles_scene.py`), `.specify/stable/f_particles/{spec,tasks}.md` and the logs cited below._
 
 ---
 

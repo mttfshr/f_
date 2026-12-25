@@ -1,5 +1,5 @@
 """generate_particle_seed.py -- writes package/media/f_particles_seed512.jxf, the seed and respawn source of f_particles
-(.specify/f_particles/spec.md D5, tasks T017; the pattern of build/generate_bluenoise.py).
+(.specify/stable/f_particles/spec.md D5, tasks T017; the pattern of build/generate_bluenoise.py).
 
 A 512 x 512 float32 RGBA texture (written through jxf.write_rgba, so the planes are in the order Jitter reads them):
   R, G  a position in [0, 1): a JITTERED GRID (cell (i, j) of 512 x 512 holds one position uniformly inside it) whose cells are SHUFFLED across the

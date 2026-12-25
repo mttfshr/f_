@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""T012, T014, T015 of .specify/f_particles/tasks.md (NumPy, offline, Claude, 2026-11-29): follow-ups to tests/records/spike_particles.py.
+"""T012, T014, T015 of .specify/stable/f_particles/tasks.md (NumPy, offline, Claude, 2026-11-29): follow-ups to tests/records/spike_particles.py.
 
     uv run --no-project --with numpy python3 tests/records/spike_particles_followup.py
 

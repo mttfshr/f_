@@ -4,7 +4,7 @@ f_vf_stamp -- definition.py
 A gated stamping tool: a texture says where and what colour, a held press says when. Inlet 0 is the stamp (its luma is
 the mask, its RGB the ink), inlet 1 an optional vecfield. Outlets: the ink and the impulse vecfield. Stateless: what
 persists is downstream (`f_vf_advect` keeps the ink, `f_vf_fluid` the momentum). With nothing on inlet 1 the impulse
-comes from the stamp's own edge, radial or swirl. See .specify/f_vf_stamp/{spec,plan,tasks}.md.
+comes from the stamp's own edge, radial or swirl. See .specify/stable/f_vf_stamp/{spec,plan,tasks}.md.
 
 One stage, rendered by `r draw` with the textures on cold inputs (plan ADR-9, the f_wave_field `enc` pattern), so it
 draws with nothing connected. Connected flags `src_stamp` and `src_vec` come from each inlet's vs_inState. The output

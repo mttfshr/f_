@@ -23,7 +23,7 @@ and float32 mirrors, not on the modules._
 outputs where the cores are and which way each one winds, worth building, or is thresholded `|A|`
 already enough?
 
-That second half is a decision already on record. `.specify/f_cgl/spec.md` D11 parked a
+That second half is a decision already on record. `.specify/stable/f_cgl/spec.md` D11 parked a
 defect-marks outlet as "not v1" on the argument that a threshold on `|A|` already marks cores and
 `f_vf_seeds` can take it, with the tripwire "a live look shows thresholded `|A|` is a poor seed
 source". User Story 6 and T055 carry it as unbuilt, with no gates row. So the spike does not ask
@@ -268,7 +268,7 @@ already says.
 [field_object_bridge.md](field_object_bridge.md), [f_cgl.md](f_cgl.md),
 [f_nematic.md](f_nematic.md), [f_vf_seeds.md](f_vf_seeds.md),
 [f_rd_stepper_spike.md](f_rd_stepper_spike.md) (the format this follows),
-`.specify/f_cgl/spec.md` (D10, D11, D12, D15a, User Story 6).
+`.specify/stable/f_cgl/spec.md` (D10, D11, D12, D15a, User Story 6).
 
 ## History: former INDEX.md entry
 

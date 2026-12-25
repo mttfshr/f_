@@ -1,5 +1,5 @@
 """vf_stamp_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_vf_stamp module (spec:
-.specify/f_vf_stamp/spec.md, tasks T009-T010). Float32, one stage, in the order a codebox would
+.specify/stable/f_vf_stamp/spec.md, tasks T009-T010). Float32, one stage, in the order a codebox would
 compute it; every texture read goes through gpu_sim.sample.
 
 Inputs as in the planned gen: in0 = stamp texture, in1 = vecfield (R,G encode (v - 0.5) * 2).

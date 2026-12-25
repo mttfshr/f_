@@ -1,5 +1,5 @@
 """
-bench_particles_update.py -- tier 2 (codebox bench) for the f_particles UPDATE stage src/f_particles/codebox_update.gen (.specify/f_particles/tasks.md T021): the
+bench_particles_update.py -- tier 2 (codebox bench) for the f_particles UPDATE stage src/f_particles/codebox_update.gen (.specify/stable/f_particles/tasks.md T021): the
 production codebox on the GPU against tests/modules/particles/particles_mirror.py (itself checked against analytic cases in test_particles.py). Written 2026-11-29
 (Claude, offline); the first run is the one recorded in tasks.md. Extends tests/records/bench_particles_spike.py (the Field-only scratch version, T2.1) to Descend,
 respawn, reset and the unconnected-field guard.

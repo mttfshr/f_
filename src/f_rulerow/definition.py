@@ -1,5 +1,5 @@
 """
-f_rulerow -- definition.py   (spec, plan, tasks: .specify/f_rulerow/)
+f_rulerow -- definition.py   (spec, plan, tasks: .specify/stable/f_rulerow/)
 
 A generator that draws one-row (elementary) cellular automata: each row of on / off cells makes the next by a
 rule number 0-255, and the screen scrolls the history, so a change of rule stays visible as a section.

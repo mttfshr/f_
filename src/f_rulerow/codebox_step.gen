@@ -1,4 +1,4 @@
-// f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/f_rulerow/plan.md).
+// f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/stable/f_rulerow/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the seed texture (cold).
 //   R = the cell, 0 or 1; row 511 is newest; columns 0 .. cells - 1 used
 //   G = the last clock step applied

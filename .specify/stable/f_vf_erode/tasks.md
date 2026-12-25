@@ -23,7 +23,7 @@ package/patchers/f_vf_erode.maxpat    docs/f-reference/f_vf_erode.md    package/
 - [x] T005 [GATE Q5] DECIDED (Matt, 2026-11-08): three channel gains.
 - [ ] T006 [GATE G1] PRELIMINARY: tiers 1, 2 and 3 all apply (plan "Testing plan"); nothing skipped.
 - [ ] T007 [GATE G2] PRELIMINARY: every length in frame heights; x scaled by the aspect (plan ADR-7).
-- [x] T008 (2026-11-09, bench, Claude; matrix-fed input only; see Record) [GATE G4] MEASURE on the bench first (T024): does `sample()` interpolate on this hardware? Until then the design uses only `nearest` taps at texel centres (plan ADR-2). Resolves the disagreement between `ideas/f_deflicker.md` and `.specify/f_vf_stamp/spec.md` FR-009.
+- [x] T008 (2026-11-09, bench, Claude; matrix-fed input only; see Record) [GATE G4] MEASURE on the bench first (T024): does `sample()` interpolate on this hardware? Until then the design uses only `nearest` taps at texel centres (plan ADR-2). Resolves the disagreement between `ideas/f_deflicker.md` and `.specify/stable/f_vf_stamp/spec.md` FR-009.
 - [ ] T009 [GATE G5] Spread cap DECIDED (Matt, 2026-11-08: taps one texel apart, 7 texels of reach). The pool blur cannot reuse the spread blur (plan ADR-3). MEASURE on the bench: the cost of the four blur stages at 1080p.
 - [ ] T010 [GATE G7] PRELIMINARY: clamp-to-edge at the frame border, by explicit texel index math.
 - [ ] T011 [GATE G9] DEFERRED by Matt (linear-light versus encoded). PRELIMINARY: treat values as given; revisit at T031 and add a switch if the look needs it.

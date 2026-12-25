@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NumPy range sweeps for .specify/f_cgl (tasks T006 and T007). Offline, CPU, float64.
+"""NumPy range sweeps for .specify/stable/f_cgl (tasks T006 and T007). Offline, CPU, float64.
 
     uv run --no-project --with numpy python3 tests/records/spike_cgl_ranges.py t006|t007|all
 

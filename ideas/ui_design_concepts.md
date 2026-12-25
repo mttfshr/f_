@@ -196,7 +196,7 @@ One module at a time. For each: Matt names the controls ridden in performance, t
 ## Where this is tracked
 
 `P-ui-controls` (`.specify/gates.md`), `ideas/mod_depth_ui_density.md`, `ideas/f_util_compound_dial.md`,
-`.specify/f_weave/tasks.md` T064 (the weave panel is the first test case), `skills/vsynth-bpatcher/SKILL.md` "UI
+`.specify/stable/f_weave/tasks.md` T064 (the weave panel is the first test case), `skills/vsynth-bpatcher/SKILL.md` "UI
 Styling". The scratch panel is `scratch/experiments/f_weave_character/` (local only).
 
 ## Sources

@@ -1,4 +1,4 @@
-// f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).
+// f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/stable/f_ca/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).
 //   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning
 //   G = since + 4096 x held, two counts of generations the view stage turns into brightness:

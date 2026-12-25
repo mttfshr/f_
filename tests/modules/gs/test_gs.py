@@ -1,6 +1,6 @@
 """test_gs.py -- tier-1 NumPy mirror tests for the not-yet-built f_gs module (tasks T006 to T009).
 
-Spec: .specify/f_gs/spec.md. Expected values come from closed forms, hand arithmetic, an RK4 integration,
+Spec: .specify/stable/f_gs/spec.md. Expected values come from closed forms, hand arithmetic, an RK4 integration,
 or the stepper spike's observations (ideas/f_rd_stepper_spike.md), never from the mirror's own functions.
 
 Stability sweep (T008) runs at 128 x 128 (the step is local, so the limit does not depend on the grid)

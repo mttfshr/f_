@@ -1,5 +1,5 @@
 """
-bench_particles_module.py -- tier 2 module bench for the BUILT f_particles (.specify/f_particles/tasks.md T032): does the shipped patcher's state loop, seed load and
+bench_particles_module.py -- tier 2 module bench for the BUILT f_particles (.specify/stable/f_particles/tasks.md T032): does the shipped patcher's state loop, seed load and
 scatter put sand on the nodal lines of a Chladni field, and is the density aligned with the field or mirrored against it (T018)? Written 2026-11-29 (Claude,
 offline); the first run is the one recorded in tasks.md. Uses the MODULE bench: Max with tests/bench/bench_module.maxpat open, every Vsynth performance patch closed.
 

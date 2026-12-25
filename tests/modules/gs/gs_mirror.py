@@ -1,5 +1,5 @@
 """gs_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_gs module (Gray-Scott reaction-diffusion).
-Spec: .specify/f_gs/spec.md; stage design: .specify/f_gs/plan.md. Codeboxes: src/f_gs/.
+Spec: .specify/stable/f_gs/spec.md; stage design: .specify/stable/f_gs/plan.md. Codeboxes: src/f_gs/.
 
 Layout follows tests/lib/gpu_sim.py: textures are (h, w, 4) float32, index [y, x].
   state    R = u (activator), G = v (substrate), B = 0, A = 1; background (0, 1)

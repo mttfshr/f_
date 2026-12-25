@@ -8,7 +8,7 @@ axes: emergent, matter, object
 
 # f_particles_spike — can a persistent particle layer, pushed by a vecfield and drawn back as a density, run in a Vsynth chain?
 
-_Promoted to a module spec 2026-11-29 (Matt: "Spec the module"): `.specify/f_particles/spec.md`, `plan.md`, `tasks.md`._
+_Promoted to a module spec 2026-11-29 (Matt: "Spec the module"): `.specify/stable/f_particles/spec.md`, `plan.md`, `tasks.md`._
 
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
@@ -276,4 +276,4 @@ Rough run sizes (inferred, not timed): T2.1 about 12 bench jobs for parity plus 
 
 Moved here 2026-12-13, as written; the header at the top is current.
 
-Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.
+Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/stable/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.

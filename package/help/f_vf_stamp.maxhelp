@@ -158,7 +158,7 @@
 						270.0,
 						170.0
 					],
-					"text": "References\n\nDesigned in development -- no outside source.\nCoverage: smoothstep of Rec.709 luma.\nRadial: the central difference of the mask, negated.\nSwirl: the same field turned 90 degrees.\nEnvelope: a one-pole per draw, in frames.\n\nSee docs/f-reference/f_vf_stamp.md",
+					"text": "References\n\nDesigned in development -- no outside source.\nCoverage: smoothstep of Rec.709 luma.\nRadial: the central difference of the mask, negated.\nSwirl: the same field turned 90 degrees.\nEnvelope: a one-pole per draw, in frames.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_stamp.md",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

@@ -11,7 +11,7 @@ axes: derived, matter, field
 _Last updated: 2026-06-07_
 _History: Concept — not yet built_
 
-_2026-10-23 pointer: the wave-solver core of this idea is now specced as `.specify/f_wave_field/` (`ideas/f_wave_field.md`): a spectral solver with a force inlet, a point exciter and a gradient vecfield outlet. This idea becomes that module plus an audio front end (pitch tracker and envelope to `frequency` and `amplitude`), task T041 there. The boundary-condition question below is answered there too: periodic edges plus an absorbing-edge dial; reflecting edges are out of scope for v1._
+_2026-10-23 pointer: the wave-solver core of this idea is now specced as `.specify/stable/f_wave_field/` (`ideas/f_wave_field.md`): a spectral solver with a force inlet, a point exciter and a gradient vecfield outlet. This idea becomes that module plus an audio front end (pitch tracker and envelope to `frequency` and `amplitude`), task T041 there. The boundary-condition question below is answered there too: periodic edges plus an absorbing-edge dial; reflecting edges are out of scope for v1._
 
 _2026-11-04 update: `f_wave_field` was redesigned (point exciter removed, an LFO texture inlet and a held, outline-shaped strike added; `docs/f-reference/f_wave_field.md`). So the audio front end (T041) now produces an LFO texture for inlet 1 (and strike triggers) instead of `frequency` and `amplitude`._
 

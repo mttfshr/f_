@@ -8,7 +8,7 @@ axes: derived, medium, field
 
 # f_vf_stamp (was `f_splat`) — a gated stamp: ink texture plus impulse vecfield
 
-**History:** 🟢 **built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`; record in `.specify/f_vf_stamp/`). This note keeps the design history; where it differs, the reference doc wins. Raised 2026-10-27 with Matt
+**History:** 🟢 **built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`; record in `.specify/stable/f_vf_stamp/`). This note keeps the design history; where it differs, the reference doc wins. Raised 2026-10-27 with Matt
 as the missing "drop of ink" piece for the ink-in-water look and for dropping
 oil into `f_vf_ch.md`. Name decided 2026-11-05 (below).
 
@@ -108,7 +108,7 @@ reports mouse-down and mouse-up, a `strike_gate` param is 1 while held, and a ta
 a gate the patcher holds for a few draws (a release is applied on the third draw bang
 after it, so any press is seen by at least two rendered frames; counters, never
 timers). Reference: `docs/f-reference/f_wave_field.md`, decisions D11-D14 in
-`.specify/f_wave_field/tasks.md`.
+`.specify/stable/f_wave_field/tasks.md`.
 
 What it would give `f_vf_stamp` (inference, not tried):
 

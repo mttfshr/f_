@@ -1,4 +1,4 @@
-// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added
+// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/stable/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added
 // to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.
 //
 // Inlet 1 = the source texture, or vs_black when nothing is connected (dual mode, Matt 2026-11-29: an unplugged cable must stop being drawn) (any size; read with sample(), so the output follows the RENDER size, not the source).

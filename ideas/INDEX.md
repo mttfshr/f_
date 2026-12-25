@@ -184,7 +184,7 @@ there, then the chapter-specific files for depth.
 - **[f_nematic_sphere.md](f_nematic_sphere.md)** ⚪ — A nematic on a sphere and the four-defect hairy-ball constraint, with four routes from f_nematic and f_stereo. Nothing built or simulated.
 - **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules several faces of its state, and when an extra outlet earns its place. Not a rule.
 - **[visualpde_survey.md](visualpde_survey.md)** 🔵 — Read of the VisualPDE repo: overlap with f_, the PDE menu section (since added) and candidate reaction-diffusion modules.
-- **[f_gs.md](f_gs.md)** 🟢 — Gray-Scott generator with a regime menu and texture-driven feed and kill map. Built as f_gs, benched and seen live by Matt (2026-12-14); record `.specify/f_gs/tasks.md`.
+- **[f_gs.md](f_gs.md)** 🟢 — Gray-Scott generator with a regime menu and texture-driven feed and kill map. Built as f_gs, benched and seen live by Matt (2026-12-14); record `.specify/stable/f_gs/tasks.md`.
 - **[f_swift.md](f_swift.md)** ⚪ — Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Offline 2026-12-22: a picture does carve where the pattern exists, but dark pictures empty it. Not built.
 - **[f_excitable.md](f_excitable.md)** 🟢 — Excitable-media generator (FitzHugh-Nagumo) with a stimulus inlet. Built as f_fn, renamed from f_excitable 2026-12-18.
 - **[f_turing.md](f_turing.md)** ⚪ — Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg), probably on the f_gs stepper. Not built.

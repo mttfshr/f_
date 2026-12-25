@@ -81,5 +81,5 @@
 			<description>Hold to stamp: the ink and the impulse flow while held. A tap is a kick, a hold is a pour.</description>
 		</method>
 	</methodlist>
-	<discussion><b>References</b><br/><br/>Original to this library: the module was designed in development and takes no code or formula from an outside source.<br/><br/>• Central differences, smoothstep and the one-pole are standard. Rec.709 luma weights: ITU-R BT.709.<br/>• The Helmholtz reasoning behind Radial and Swirl follows f_vf_fluid's projection (f_vf_fluid.md).<br/>• Related: f_vf_advect.md, f_vf_fluid.md, f_wave_field.md (the held press), f_vecfield_type.md.</discussion>
+	<discussion><b>References</b><br/><br/>• Central differences, smoothstep and the one-pole are standard. Rec.709 luma weights: ITU-R BT.709.<br/>• The Helmholtz reasoning behind Radial and Swirl follows f_vf_fluid's projection (f_vf_fluid.md).<br/>• Related: f_vf_advect.md, f_vf_fluid.md, f_wave_field.md (the held press), f_vecfield_type.md.</discussion>
 </c74object>

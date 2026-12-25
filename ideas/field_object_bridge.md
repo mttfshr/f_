@@ -40,7 +40,7 @@ are marked *(inferred)*.
 - **Nothing in the inventory reads discrete objects back out of a field.** Several modules
   produce defects, droplets and nodal lines; none outputs where they are, how many there are, or
   what charge they carry. That gap is the subject of section A.
-- **`f_cgl` already parked a defect-marks outlet** (`.specify/f_cgl/spec.md` D11 and User Story 6,
+- **`f_cgl` already parked a defect-marks outlet** (`.specify/stable/f_cgl/spec.md` D11 and User Story 6,
   T055; found 2026-11-28, after this note was first written). D11's argument is that thresholding
   `|A|` already marks cores and `f_vf_seeds` can take it. A NumPy winding counter also already
   exists (`defects()` in `tests/modules/cgl/cgl_mirror.py` and `ideas/f_cgl_spike.py`), and the

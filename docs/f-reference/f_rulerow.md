@@ -5,7 +5,7 @@
 seed, and the texture seed, benched (9/9, at most 0.99 ms at 1080p). Texture seed and helpfile seen live by Matt.
 Module contract bench passed 2026-12-17 (black on bypass).
 
-_Written 2026-12-16 from `src/f_rulerow/` and `.specify/f_rulerow/`._
+_Written 2026-12-16 from `src/f_rulerow/` and `.specify/stable/f_rulerow/`._
 
 ## What it does
 

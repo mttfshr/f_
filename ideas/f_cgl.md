@@ -9,7 +9,7 @@ axes: emergent, matter, field
 # f_cgl — complex Ginzburg–Landau generator (working name)
 
 _Update 2026-12-15: later records say `f_cgl` was looked at live by Matt (2026-12-06, per `.specify/plan.md` history and `gates.md` P-pattern-gen); the History line below is as of 2026-11-28._
-_History: 🟡 built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_cgl/tasks.md`). Written as: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
+_History: 🟡 built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/stable/f_cgl/tasks.md`). Written as: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
 named `f_ks` as a favorite for demo patches and asked what else is like it. Not specced,
 not prototyped, not tried in Max. Everything below about solver behavior is inferred
 from the equation and from the `f_ks` spike, not observed._
@@ -341,7 +341,7 @@ spike), [f_ca.md](f_ca.md), [f_wc.md](f_wc.md), `docs/f-reference/f_ks.md`.
 
 Moved here 2026-12-13, as written; the header at the top is current.
 
-**Built as `f_cgl` (2026-11-27), benched, not closed** (`.specify/f_cgl/`; ⚠ Unverified in the README; open: Matt's looks, preflight Part 2, the cost target `W-cgl-cost`). Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
+**Built as `f_cgl` (2026-11-27), benched, looked at by Matt, closed; in stable since 2026-12-25** (`.specify/stable/f_cgl/`). Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
 spiral waves and defect turbulence that never settle, phase to hue, amplitude to luma.
 Also parks the rest of the pattern-forming shortlist (excitable media, Gray–Scott,
 Swift–Hohenberg). Captured 2026-11-27.

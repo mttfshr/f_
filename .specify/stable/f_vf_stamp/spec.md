@@ -1,7 +1,7 @@
 # Spec: f_vf_stamp
 
 _Created: 2026-11-05_
-_Status: Draft — not yet built_
+_Status: Built 2026-11-05, see `tasks.md`; the reference doc is current._
 _Origin: `ideas/f_vf_stamp.md` (was `f_splat`, raised 2026-10-27 as the missing "drop of ink"), reshaped with Matt on 2026-11-05 into a stamping tool, plus the held-press gate button from `f_wave_field` T042 (`docs/f-reference/f_wave_field.md`, D11-D14)._
 
 ---

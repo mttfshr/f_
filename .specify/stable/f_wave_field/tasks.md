@@ -1,6 +1,6 @@
 # Tasks: f_wave_field
 
-**Spec**: `.specify/f_wave_field/spec.md`
+**Spec**: `.specify/stable/f_wave_field/spec.md`
 **Plan**: none yet (written after Phase 0)
 **Build order**: Sequential. Phase 0 is the gate; nothing in Phase 1 starts until its decision gates are closed.
 **Commits**: After each phase checkpoint.
@@ -70,7 +70,7 @@ Decided by Matt on 2026-11-04 (this chat; implemented in the mirror by T032 and 
 
 - [x] T032 (2026-11-04, offline, Claude: `wave_field_mirror.py` `real_stage` / `outline_mask` / `wave_frame`, `test_wave_field.py` 39/39, log `tests/logs/20261104-212738-offline.log`) Mirror and tests for D1-D3: exciter silent and phase frozen while connected; `outline_mask` of a known image; connected strike lands on the outlines and scales with `strength`; unconnected strike unchanged and ignores `strength`; Force 1.5 linear. *Offline. The codebox and `definition.py` are untouched.*
 - [x] T033 (2026-11-04, offline, Claude: `src/f_wave_field/codebox_real.gen`, `definition.py`, `package/patchers/f_wave_field.maxpat` rebuilt; `drift -v f_wave_field` ok; `tests/contracts/test_module_contracts.py` 9/9, log `tests/logs/20261104-213117-offline.log`; built wiring read from the patcher: `strength` on route outlet 10, `strike` 12, `reset` 13, ids pass obj-59 / real obj-65. NOT run: the live module bench, the full offline suite) `codebox_real.gen` and `definition.py`: `exciter * (1 - src_force)`, phase held while `src_force` is on, outline strike branch (inlet 0 read at plus/minus one solver texel with `nearest`, which clamps), new `strength` Param and dial, `force` max 1.5, `strike` branch selection by `src_force`; rebuild, `drift -v f_wave_field`, the one named static test, and the dial ranges in the hints. *Not checked, moved to T034 (inferred, not observed): how a differently sized inlet resamples (the mirror assumes the solver's resolution; the codebox reads with `nearest` at the inlet's own resolution); the load timing (`src_force` lags about 180 ms per the codebox comments, the load strike fires at 200 ms, so a connected patch might take the point branch once). Also done here: the third panel row now holds `strength` and `gain`, so the Strike and Reset buttons moved right to the free dial columns (x 78 and 115); the codebox itself has no offline test beyond the mirror.*
-- [ ] T034 Live (Matt): the panel (new `Strength` dial, moved Strike / Reset buttons), outlines emit, a small inlet versus a 256 one, the load strike with a texture connected, `Force` to 1.5, `strength`, tune `OUTLINE_AMP`; the module bench re-run only with Matt's go.
+- [x] T034 (covered by T037 and T043, Matt, live, 2026-11-04: "passes"; not itemized) Live (Matt): the panel (new `Strength` dial, moved Strike / Reset buttons), outlines emit, a small inlet versus a 256 one, the load strike with a texture connected, `Force` to 1.5, `strength`, tune `OUTLINE_AMP`; the module bench re-run only with Matt's go.
 
 ## Phase 2c: LFO inlet (Matt, 2026-11-04, in chat; built offline in T035 / T036, not yet looked at live)
 
@@ -126,3 +126,7 @@ Decided by Matt on 2026-11-04 (this chat):
 - 2026-11-05 20:27: Matt looked at the helpfile in Max ("great") and asked for the README ⚠ to go; removed from the README row, `module-inventory.md`, `library-characteristics.md` and the reference doc; launcher regenerated.
 - 2026-11-05 20:37: Matt: not Patterns, under ∇ Fields. Moved in `src/f_modules/menu.py` (after Vorticity), the README Patches table (end of ∇ Fields) and `library-characteristics.md`; menu and launcher regenerated.
 - 2026-11-18 (offline, Claude; Matt: "change stamp and wave field too"): the Wet / held-press button gets a 1 px foreground outline from the builder (`gate_button_parts`), because the face panel behind it did not draw in Max on `f_vf_erode` (Matt, screenshot; cause inferred: background-layer panels draw under the frame). Patcher rebuilt; unlooked-at in Max for this module. Detail: `.specify/stable/f_vf_erode/tasks.md` Record.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_wave_field` 2026-12-25: 0 RED. T031 (dial grouping, presets) and T041 (the `f_cymascope` audio front end, its own project) stay open and do not block. No recorded look since the outlets were fixed to follow the render size (2026-12-24, benched).

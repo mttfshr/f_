@@ -1,5 +1,5 @@
 """
-f_ca -- definition.py   (spec, plan, tasks: .specify/f_ca/)
+f_ca -- definition.py   (spec, plan, tasks: .specify/stable/f_ca/)
 
 A generator that runs a grid cellular automaton: cells on a square grid are updated from their neighbors once per
 generation. Outlet 0 is the cells, outlet 1 a trail that fades where cells have been.
@@ -27,7 +27,7 @@ rule: Life uses `a` as birth noise and hides `b`; Ising uses `a` as temperature 
 and `b` as the field (0.5 is none); forest fire uses `a` as growth and `b` as lightning (0 is none), and its trail
 follows the fire only. In Ising a patched texture also adds to the field per cell, whatever Seed says.
 
-Sources: ideas/f_ca.md, through .specify/f_ca/spec.md, where the comparison with the webgpgpu lessons is recorded
+Sources: ideas/f_ca.md, through .specify/stable/f_ca/spec.md, where the comparison with the webgpgpu lessons is recorded
 (idea only; no code or constants). Life and its family rules and checkerboard Ising are standard, from model
 memory, not checked.
 """

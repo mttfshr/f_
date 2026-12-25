@@ -1,5 +1,5 @@
 """
-f_bitfield -- definition.py   (spec, plan, tasks: .specify/f_bitfield/)
+f_bitfield -- definition.py   (spec, plan, tasks: .specify/stable/f_bitfield/)
 
 A generator that draws small integer formulas, one value per cell, low 8 bits kept, after the idea of
 bytebeat (Ville-Matias Heikkila, "viznut", and others). The formulas here are our own or plain

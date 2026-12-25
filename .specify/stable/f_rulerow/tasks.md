@@ -54,7 +54,7 @@ so a fresh texture reading 0 or 1 cannot look already seeded.
 - [x] T012 Reference doc, inventory rows, provenance row.
 - [x] T013 Helpfile.
       _Written 2026-12-16; works (Matt, live)._
-- [ ] T014 `module-preflight`; idea note, gates and handoff.
+- [x] T014 `module-preflight`; idea note, gates and handoff.
       _2026-12-16: `build/py.sh build/preflight.py f_rulerow`: 10 ok, 0 RED, 0 exempt, 3 owed (two live looks;
       unlinked sources to confirm by eye). Idea note, gates and handoff updated. Live looks done (Matt). Open: the
       fresh-context text review (preflight 2a), not run. Module contract bench passed 2026-12-17
@@ -68,3 +68,7 @@ so a fresh texture reading 0 or 1 cannot look already seeded.
       Also: spec D4 still says Matt to confirm. Advisory, Matt decides. Report not saved._
       _2026-12-17, Matt's go: spec header (R3) and helpfile Spark line (R5) fixed; glyphs added under the three
       dials (`rule_bits`, `speed_arrow`, `cell_count`), panel 144 px. Looks right (Matt, live, 2026-12-17)._
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_rulerow` 2026-12-25: 0 RED. T014 ticked: everything under it was already recorded as done. Helpfile look passed 2026-12-16.

@@ -4,7 +4,7 @@ f_gs -- definition.py
 Gray-Scott reaction-diffusion generator: two chemicals on a periodic grid of about TEXELS texels shaped
 like the frame (square texels at any aspect ratio), 32 forward Euler substeps per
 rendered frame. Gliders, maze, worms and dividing spots grow from seed patches. A generator. Inlet 1 is a parameter map; outlet 0 the pattern, outlet 1 its gradient (vecfield).
-See .specify/f_gs/{spec,plan,tasks}.md.
+See .specify/stable/f_gs/{spec,plan,tasks}.md.
 
 Built: the solver and look outlet (T011 to T013), the map inlet and `mix` (T020, T023), the gradient outlet (T025).
 

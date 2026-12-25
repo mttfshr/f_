@@ -1,7 +1,7 @@
 # Implementation Plan: f_vf_vorticity
 
 **Date**: 2026-07-06
-**Spec**: .specify/f_vf_vorticity/spec.md
+**Spec**: .specify/stable/f_vf_vorticity/spec.md
 
 ---
 

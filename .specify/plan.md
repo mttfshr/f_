@@ -29,6 +29,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Owed to Matt
 
+- **Modules on the way to stable:** `.specify/stable_punchlist.md` (2026-12-25; ten moved that day, the rest listed by what holds them). Helpfile looks owed on four of the ten: `f_bitfield`, `f_vf_stamp`, `f_vf_vorticity`, `f_weave`.
 - **Five live demos** (`soap`, `faraday`, `tf_strain`, `tf_author`, `tf_blend`): a look on the site (`web_notebook` T060, published 2026-12-25).
 - **`f_crack` (moved to stable 2026-12-23, on Matt's go):** play the finished module, with Reach, Fade and the new panel, and set defaults (`.specify/stable/f_crack/tasks.md` T014, T015); two copies in one patch and the frame rate (T016); open its helpfile (T019).
 - **Class first modules (2026-12-11, reframed 2026-12-15):** the class teaches core Vsynth first and `f_` second, a continuation. Which one or two `f_` modules open the second half; Matt is still thinking (not decided; `ideas/territory_map.md` section 9).
@@ -41,7 +42,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
-- **Looks:** `f_vf_fieldmap` on a wide frame after the 2026-12-22 stretch fix (11 or more demos use it); the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076, T082); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
+- **Looks:** `f_vf_fieldmap` on a wide frame after the 2026-12-22 stretch fix (11 or more demos use it); the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076, T082); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
 - **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 

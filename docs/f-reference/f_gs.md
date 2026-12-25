@@ -3,7 +3,7 @@
 **Type:** Generator (optional parameter-map inlet; pattern out plus a vecfield out). **Temporal: has memory.**
 **Status:** Benched (all four f_gs benches passed, 2026-12-14). Passed live (Matt, 2026-12-14): first look, the map inlet with video, outlet 1, the frame rate with 32 substeps. `mix` and `scale` up to 6 have not been reported on; the helpfile look passed (Matt).
 
-_Written 2026-12-14 (Claude, offline) from `src/f_gs/`, `.specify/f_gs/` and `tests/modules/gs/`. Inlets and outlets count from 0._
+_Written 2026-12-14 (Claude, offline) from `src/f_gs/`, `.specify/stable/f_gs/` and `tests/modules/gs/`. Inlets and outlets count from 0._
 
 ---
 
@@ -87,7 +87,7 @@ Not resolved. The bench gives only upper bounds (2026-12-14, `tests/logs/2026121
 
 ## Source files
 
-`src/f_gs/definition.py`, `src/f_gs/codebox_{pass,step,enc,encg}.gen`, `package/patchers/f_gs.maxpat`, `.specify/f_gs/{spec,plan,tasks}.md`.
+`src/f_gs/definition.py`, `src/f_gs/codebox_{pass,step,enc,encg}.gen`, `package/patchers/f_gs.maxpat`, `.specify/stable/f_gs/{spec,plan,tasks}.md`.
 
 ## Provenance
 
@@ -97,7 +97,7 @@ Not resolved. The bench gives only upper bounds (2026-12-14, `tests/logs/2026121
   - From memory, not checked: the Maze and Mitosis pairs; John E. Pearson, "Complex Patterns in a Simple System" (1993), for where to look for the Chaos pair.
 - **License and notices:** both MIT; the hash notice is in `package/licenses/hash-without-sine-MIT.txt`.
 - **Ours:** the codeboxes, the time-step rule, the Chaos pair (chosen from our NumPy runs), the blending, the grid sizing.
-- **How known:** recorded at the time (`.specify/f_gs/spec.md`, Sources).
+- **How known:** recorded at the time (`.specify/stable/f_gs/spec.md`, Sources).
 
 ## Sources
 

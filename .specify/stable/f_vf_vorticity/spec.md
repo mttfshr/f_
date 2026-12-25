@@ -1,7 +1,7 @@
 # Feature Specification: f_vf_vorticity
 
 **Created**: 2026-07-06
-**Status**: Draft
+**Status**: Built, called shippable by Matt 2026-10-21; `docs/f-reference/f_vf_vorticity.md` is current
 
 ---
 

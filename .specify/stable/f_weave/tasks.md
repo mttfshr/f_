@@ -1,7 +1,7 @@
 # Tasks: f_weave
 
-**Spec**: `.specify/f_weave/spec.md`
-**Plan**: `.specify/f_weave/plan.md`
+**Spec**: `.specify/stable/f_weave/spec.md`
+**Plan**: `.specify/stable/f_weave/plan.md`
 **Build order**: Sequential. Complete each phase before next.
 **Commits**: Per phase checkpoint, or per logical milestone within a phase.
 
@@ -184,12 +184,12 @@ out1 = mix(vec(mark, mark, mark, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass);
 
 ## Maintenance (2026-10-12 audit)
 
-- [ ] T055: Close out / correct this task file: it was abandoned
+- [x] T055 (closed 2026-12-25, see the end of this file): Close out / correct this task file: it was abandoned
   mid-build — shipped phases sit unchecked (10 checked / 31 open,
   including "write definition.py" and "commit" long since done) and
   T034's "Archetype: generator" line contradicts the shipped
   definition.py ("processor"). One honest pass to mark reality.
-- [ ] T056: Update docs/f-reference/discrete_item_conventions.md's
+- [x] T056 (done 2026-12-24: the doc's `f_weave` entries were checked against the definition and corrected, per its own header): Update docs/f-reference/discrete_item_conventions.md's
   f_weave section — it self-declares stale (softness/shape description
   predates the 2026-07-05 shipped param list). While there: the
   orientation-blend live A/B (ideas/f_weave_orientation_blend.md Fix
@@ -214,3 +214,7 @@ out1 = mix(vec(mark, mark, mark, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass);
 - [x] T064 (done 2026-11-01, shipped): Bring the five irregularity variants (`variant` 0-4, `irreg`, `nscale`; tried on the scratch copy `scratch/experiments/f_weave_character/`, Matt wants all of them) into the shipped `f_weave`. Matt also wants `variant` as a menu, `mmode` as a Unipolar/Bipolar toggle, and `regularity` renamed `offset` and inverted (`offset = 1 - regularity`, default 0.5 unchanged), all done on the scratch copy 2026-11-01 along with a compact panel (numbox depth under each dial, as in `f_grain`; Variant menu and Tex uni/bi toggle in the title bar). Matt also removed `shape` on the scratch copy (2026-11-01): its default 0 was the flat-top mark, so only the raised-cosine option is lost; whether the shipped module drops it too is part of T064. Not scheduled; open: a head-to-head of variant 2 vs 3, the `f_droste` check, the long-mark seam check, and dial layout (15 dials fit three rows in the scratch copy).
 - [x] T065 (done 2026-11-01, shipped): Named-texture modulation of `weight` / `irreg` / `marklen` on inlet 0 in the shipped module, through the new `mod_inlets` `tag` builder key (`build/spec.md`, `tests/build/test_build_tag_key.py`).
 - [x] T066 (closed 2026-11-01 21:00-21:17): after the promotion, Matt reported: live look at the shipped `f_weave` passes; the variant checks pass (Smooth vs Hashed, `f_droste`, long-mark seams; no detail recorded). Live contract bench green: `BENCH_MODULES` was ignored by `tests/bench.sh` (it unsets it for named files), so the run covered all 49 modules, 2/2 passed, 0 unexpected issues, `f_weave outs=[1] pix=1` with no issue lines (`tests/logs/20261101-210309-bench.log`, Max 9.2.0, git 968b7c2 dirty from Matt's demo patches). `marklen_tex` works on the shipped module (Matt, 21:17). T5 closed as a rule: one tag per named `<param>_tex`, no designed cap; the large exercise is `f_masonry`.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_weave` 2026-12-25: 0 RED. T055: T024 to T054 are left unticked as history. The shipped module replaced that plan (vecfield inlet retired, T063); its live look and contract bench passed 2026-11-01 (T066). The name stays an open question in `G-weave-scope`, which holds nothing. Owed: Matt's look at the helpfile.

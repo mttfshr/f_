@@ -1,7 +1,7 @@
 # Spec: f_gs
 
 _Created: 2026-12-14_
-_Status: Draft (Claude, offline; Matt asked for it in chat, 2026-12-14). Matt accepted D1 to D10 as recommended (in chat, 2026-12-14, "Yes, accept all"). Nothing is built._
+_Status: Draft (Claude, offline; Matt asked for it in chat, 2026-12-14). Matt accepted D1 to D10 as recommended (in chat, 2026-12-14, "Yes, accept all"). Built 2026-12-14, see `tasks.md`; the reference doc is current._
 _Origin: `ideas/f_gs.md`. Evidence: `ideas/f_rd_stepper_spike.md` (NumPy tier and Max cost tier, 2026-12-14)._
 
 A generator: the **Gray-Scott reaction-diffusion** system, two chemicals on a 256 x 256 grid, stepped

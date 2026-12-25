@@ -3,7 +3,7 @@
 **Date**: 2026-12-15
 **Spec**: `.specify/stable/f_pendulum_field/spec.md` (D1 to D4 by Matt) · **Tasks**: `.specify/stable/f_pendulum_field/tasks.md` · **Idea note**: `ideas/pendulum_field.md`
 
-Written offline by Claude. Nothing was built, run or seen in Max, and no test or bench was run. Builder facts come from reading `src/f_gs/definition.py`, `.specify/f_gs/plan.md` and `tasks.md`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `f_particles.md` and `vsynth-bpatcher` `references/builder.md`, not from building this module; they are **inferred** until Phase 1 builds it. Inlets and outlets count from 0. Every choice is Claude's proposal unless it says Matt decided it; the asks are in the last section.
+Written offline by Claude. Nothing was built, run or seen in Max, and no test or bench was run. Builder facts come from reading `src/f_gs/definition.py`, `.specify/stable/f_gs/plan.md` and `tasks.md`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `f_particles.md` and `vsynth-bpatcher` `references/builder.md`, not from building this module; they are **inferred** until Phase 1 builds it. Inlets and outlets count from 0. Every choice is Claude's proposal unless it says Matt decided it; the asks are in the last section.
 
 ## Summary
 
@@ -35,7 +35,7 @@ A generator. A grid of double pendulums (equal masses and lengths, D4) held in o
 - **The grid follows the frame's aspect with a fixed texel budget**, the `f_gs` mechanism (`render_dim` key `area`, `grid_w` / `grid_h` Params; same non-square checks as `f_gs`'s T017). Default **`TEXELS` = 230,400** (640 × 360 at 16:9), the value `f_gs` runs 32 substeps at and Matt found fine live (`f_gs` tasks T030). Outputs follow the render size via `render_dim size_stages ["enc"]`, `@adapt 0`.
 - **Why not one texel per output pixel (1920 × 1080 = 2,073,600):** that is 9 times the texels of the default for every step, and the stages, not the encode, are the cost (inferred, T012 measures it). It is a one-constant change (`TEXELS`) if the look wants it and the cost bench allows it.
 - **What the grid costs the look:** at 1080p each grid texel covers about 3 × 3 output pixels. The chaotic state is a pointwise field, so after breakup it is grain at the grid scale; the encode blends the four nearest texels' **colors** (not the angles), so the grain reads soft instead of blocky. Whether that reads right is a tier 3 look, not settled here (ask A2).
-- **A size change** reallocates the textures; the all-zero state heals to the seed field (next section), so a resize restarts the pattern. Aux restarts at zero too. Not tested; compare `f_gs` (`.specify/f_gs/plan.md` "Change 2026-12-14", where the same question is open).
+- **A size change** reallocates the textures; the all-zero state heals to the seed field (next section), so a resize restarts the pattern. Aux restarts at zero too. Not tested; compare `f_gs` (`.specify/stable/f_gs/plan.md` "Change 2026-12-14", where the same question is open).
 
 ## Equations of motion (derived here; to be checked in the mirror)
 
@@ -218,7 +218,7 @@ A1 to A6 were accepted as recommended on 2026-12-15 (Matt: "Accept defaults, go"
 ## Sources
 
 - Spec and idea note: `.specify/stable/f_pendulum_field/spec.md`, `ideas/pendulum_field.md`.
-- Stage chain, seed and reset block, `render_dim` area, `gen_code` and the draw-bang loop: `src/f_gs/definition.py`, `src/f_cgl/`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `.specify/f_gs/plan.md`, this repo. Took: structure, no code.
+- Stage chain, seed and reset block, `render_dim` area, `gen_code` and the draw-bang loop: `src/f_gs/definition.py`, `src/f_cgl/`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `.specify/stable/f_gs/plan.md`, this repo. Took: structure, no code.
 - Hue by angle addition without `atan2`, and the cosine palette: `docs/f-reference/f_cgl.md` (this repo).
 - Frame-order and one-frame latency: `docs/max-reference/temporal_synthesis_architecture.md` (Pattern 1).
 - Statement budget and function expansion: `jit-gen-codebox` skill, `references/numerics-and-limits.md`.

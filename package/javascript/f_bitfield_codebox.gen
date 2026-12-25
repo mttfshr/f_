@@ -1,4 +1,4 @@
-// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).
+// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/stable/f_bitfield/spec.md).
 // No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.
 
 // Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.

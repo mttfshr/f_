@@ -66,7 +66,7 @@ Concepts and intent: [spec.md](spec.md).
 | demo_gs | unbuilt | | | f_gs | stub 2026-12-14: no demo uses this patcher |
 | demo_fn | unbuilt | | | f_fn | stub 2026-12-18: no demo uses this patcher |
 | demo_pendulum_field | unbuilt | | | f_pendulum_field | stub 2026-12-15: no demo uses this patcher |
-| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | Matt, live: "Demo is fine" (`.specify/f_particles/tasks.md`, Part 2b): Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
+| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | Matt, live: "Demo is fine" (`.specify/stable/f_particles/tasks.md`, Part 2b): Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
 | demo_bitfield | unbuilt | | | f_bitfield | stub 2026-12-13: no demo uses this patcher |
 | demo_substitution | unbuilt | | | f_substitution | stub 2026-12-16: no demo uses this patcher |
 | demo_ca | unbuilt | | | f_ca | stub 2026-12-17: no demo uses this patcher |

@@ -1,6 +1,6 @@
 """test_cgl.py -- tier-1 NumPy mirror tests for the not-yet-built f_cgl module (tasks T012 to T018).
 
-Spec: .specify/f_cgl/spec.md. Expected values come from closed forms or from the spike's
+Spec: .specify/stable/f_cgl/spec.md. Expected values come from closed forms or from the spike's
 observations (ideas/f_cgl.md "Spike result"), never from the mirror's own functions.
 
 Independent references used:

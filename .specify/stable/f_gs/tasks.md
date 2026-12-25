@@ -1,6 +1,6 @@
 # Tasks: f_gs
 
-**Spec**: `.specify/f_gs/spec.md` · **Plan**: `.specify/f_gs/plan.md` · Created 2026-12-14 (Claude, offline). No module code yet.
+**Spec**: `.specify/stable/f_gs/spec.md` · **Plan**: `.specify/stable/f_gs/plan.md` · Created 2026-12-14 (Claude, offline). No module code yet.
 
 One phase per turn, commit at each checkpoint. A tick needs its source on the same line (date, who observed, log or commit). Tags: **[CLAUDE]** offline; **[GO]** needs Matt's go (a test or bench run); **[MATT]** a decision or a live look. Every run is one named file with `-q`.
 
@@ -66,3 +66,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 ## Order
 
 T001 to T003 are independent of T004 to T010; T001 gates T020, T002 gates T012 and T025, T003 gates T032. Phase 1 blocks 2 and 3.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_gs` 2026-12-25: 0 RED. No open task; helpfile look passed 2026-12-14. The collapsible drawing added 2026-12-16 has no recorded look.

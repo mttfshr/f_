@@ -1,7 +1,7 @@
 # Implementation Plan: f_vf_stamp
 
 **Date**: 2026-11-05
-**Spec**: .specify/f_vf_stamp/spec.md
+**Spec**: .specify/stable/f_vf_stamp/spec.md
 
 ---
 

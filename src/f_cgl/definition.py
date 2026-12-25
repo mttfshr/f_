@@ -4,7 +4,7 @@ f_cgl -- definition.py
 Complex Ginzburg-Landau generator on the GPU: dA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A, a complex
 field A (two floats per texel) on a periodic 256x256 grid, evolving forever with no forcing. Phase maps to
 hue and amplitude to luma: spiral waves, defects that nucleate and annihilate, and a KS-like phase
-turbulence just past the Benjamin-Feir line. A generator: no texture inlet. See .specify/f_cgl/{spec,plan,tasks}.md.
+turbulence just past the Benjamin-Feir line. A generator: no texture inlet. See .specify/stable/f_cgl/{spec,plan,tasks}.md.
 
 Phases 1 and 2 (T020-T024, T030): the solver chain and ONE look outlet with the view menu (Hue+Luma, Phase,
 Amplitude, Gradient), twist and gain. Phase 3 (T040): a second outlet carries A itself as a vecfield (stage encv).

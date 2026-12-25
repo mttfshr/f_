@@ -1,5 +1,5 @@
 """
-f_particles -- definition (working name; .specify/f_particles/spec.md, plan.md). Input to build/build_patcher.py. Written 2026-11-29 (Claude, offline); never built
+f_particles -- definition (working name; .specify/stable/f_particles/spec.md, plan.md). Input to build/build_patcher.py. Written 2026-11-29 (Claude, offline); never built
 before this file, never opened in Max.
 
 A persistent particle layer: an N x N (512 x 512 = 262,144) state texture of positions, pushed each frame by a field (a vecfield, or the gradient of a scalar), drawn back

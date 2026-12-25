@@ -1,5 +1,5 @@
 """cgl_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_cgl module
-(spec: .specify/f_cgl/spec.md; reference experiment: ideas/f_cgl_spike.py, a float64 np.fft
+(spec: .specify/stable/f_cgl/spec.md; reference experiment: ideas/f_cgl_spike.py, a float64 np.fft
 integrator in the lab frame. The spike is prior art, not ground truth for this mirror: the mirror
 is stage by stage, float32 (like a pix chain), in the co-rotating frame, with the merged step).
 

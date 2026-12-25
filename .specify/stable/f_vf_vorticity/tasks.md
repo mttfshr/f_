@@ -8,7 +8,7 @@ not a resumption.
 
 ---
 
-- **T001 — bench, this is the real ask here.** `plan.md`'s root Paused/
+- **T001 (mirror, test and bench now exist: `tests/modules/vf_vorticity/`; bench run 2026-12-24, per `HANDOFF.md`) — bench, this is the real ask here.** `plan.md`'s root Paused/
   blocked section already says this module is "genuinely UNVERIFIED...
   an earlier session's confidence in this module did not survive
   re-scrutiny," and the Test Infrastructure workstream separately names
@@ -56,3 +56,7 @@ not a resumption.
   does the bar still require the NumPy-mirror math-tier bench T001 asks
   for before this comes off `paused/`? T002's bypass-convention mismatch
   is also still unresolved either way.
+
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_vf_vorticity` 2026-12-25: 0 RED. Matt called it shippable 2026-10-21. T002 (native bypass) is held by `G-bypass-native`, as for other stable modules. Owed: Matt's look at the helpfile.

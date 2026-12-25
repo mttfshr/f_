@@ -1,7 +1,7 @@
 # Implementation Plan: f_gs
 
 **Date**: 2026-12-14
-**Spec**: `.specify/f_gs/spec.md` (D1 to D10 accepted by Matt) · **Tasks**: `.specify/f_gs/tasks.md` · **Idea note**: `ideas/f_gs.md` · **Spike**: `ideas/f_rd_stepper_spike.md`
+**Spec**: `.specify/stable/f_gs/spec.md` (D1 to D10 accepted by Matt) · **Tasks**: `.specify/stable/f_gs/tasks.md` · **Idea note**: `ideas/f_gs.md` · **Spike**: `ideas/f_rd_stepper_spike.md`
 
 Written offline by Claude. Nothing was built or run. Builder facts come from reading `build/build_patcher.py` (`build_pix_chain`, `build`, `mod_inlet_lines`, `gate_button_parts`), `build/spec.md` and `src/f_cgl/definition.py`, not from building `f_gs`. Claude's choices in the four questions at the end were confirmed by Matt the same day.
 
@@ -90,7 +90,7 @@ Matt accepted all four recommendations (in chat, 2026-12-14, "Accept all four").
 
 ## Sources
 
-- Spec and its sources: `.specify/f_gs/spec.md` (VisualPDE, MIT).
+- Spec and its sources: `.specify/stable/f_gs/spec.md` (VisualPDE, MIT).
 - Idea note: `ideas/f_rd_stepper_spike.md`; codebox `tests/records/codebox_rd_stepper.gen`. Took: formula, constants.
 - Chain, seed, reset and encode shapes: `src/f_cgl/`, this repo. Took: structure.
 - Arithmetic hash "Hash without Sine" (David Hoskins), as used in `src/f_cgl/codebox_seed.gen`; license file `package/licenses/hash-without-sine-MIT.txt`. License: MIT. Took: code.

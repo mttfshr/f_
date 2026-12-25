@@ -118,3 +118,6 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       _Fixed on Matt's go, 2026-12-17: spec FR-006 and status line; two pairings added to the helpfile (R2). The review
       predates these edits._
 
+## 2026-12-25: moved to stable/ (Matt's go)
+
+Matt: move a module now if all it waits on is a helpfile check. `build/py.sh build/preflight.py f_ca` 2026-12-25: 0 RED. No open task; helpfile look passed 2026-12-17.
