@@ -1,5 +1,5 @@
 """
-bench_sirds_module.py -- the shipped f_sirds (13 jit.gl.pix in a row) in the live module bench (.specify/f_sirds/tasks.md).
+bench_sirds_module.py -- the shipped f_sirds (13 jit.gl.pix in a row) in the live module bench (.specify/stable/f_sirds/tasks.md).
 
 Same frame (T001): the pattern, then the depth map, is swapped on a known frame and the next two renders are captured. A stage that
 drew a frame late would leave its strip, and every strip after it, showing the old input, so each captured frame must be the

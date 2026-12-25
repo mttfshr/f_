@@ -3,7 +3,7 @@
 _Written 2026-12-25 (Claude, offline) from each `tasks.md`, `gates.md` and a static `build/preflight.py` run per module. Nothing was opened in Max. Tick a line here and in the module's `tasks.md`; when a module's lines are all ticked, move it._
 
 Rule (Matt, 2026-12-25): a module that waits only on a helpfile check moves now. Moved that day: `f_bitfield`, `f_ca`, `f_cgl`, `f_gs`, `f_particles`, `f_rulerow`, `f_vf_stamp`, `f_vf_vorticity`, `f_wave_field`, `f_weave`.
-Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt). Then `f_engrave`, once its Plate mode passed Matt's look. Then `f_chladni`, `f_luma_processor` and `f_channel_grader`, after Claude's offline fixes (Matt's go). Then `f_hue_processor`, once its band fix passed Matt's look. Then `f_ks`, once its helpfile was written and Matt's render-size check passed. Then `f_vf_repulse`, its bypass made neutral and benched, on Matt's sign-off.
+Then, on Matt's "move all the quick look modules to stable, the defaults are fine": `f_nematic`, `f_sandpile`, `f_substitution`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_tf_sharpen`, `f_tf_smooth`. Then `f_vf_lk`, its gaps accepted as limits (Matt). Then `f_engrave`, once its Plate mode passed Matt's look. Then `f_chladni`, `f_luma_processor` and `f_channel_grader`, after Claude's offline fixes (Matt's go). Then `f_hue_processor`, once its band fix passed Matt's look. Then `f_ks`, once its helpfile was written and Matt's render-size check passed. Then `f_vf_repulse`, its bypass made neutral and benched, on Matt's sign-off. Then `f_sirds` (13 passes benched in step, its positive-depth bug fixed, passed Matt's look; GPU Gems source terms hold only a release, `G-packaging`).
 
 ## A. A decision from Matt
 
@@ -11,7 +11,7 @@ None open.
 
 ## B. Claude's work first
 
-- [ ] **`f_sirds`**: benched 2026-12-25 (13 stages in step, bypass passes the pattern). Matt accepted the cost (now 1.7 ms at 1080p, `P-cost-over`); wrong dots at positive depth fixed and benched (T006). Left: his looks; source terms recorded in the doc and hold only a release, not the move (Matt 2026-12-25, `G-packaging`).
+None open.
 
 ## Not candidates now
 

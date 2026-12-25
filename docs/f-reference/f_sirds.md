@@ -129,7 +129,7 @@ the harder case to fuse, not the easier one.**
 Depth map can also animate successfully with smooth/gradual motion
 (tested: sine-driven WFG).
 
-**Measured 2026-12-25** (Claude, live bench, Max 9.2.2; `.specify/f_sirds/tasks.md`
+**Measured 2026-12-25** (Claude, live bench, Max 9.2.2; `.specify/stable/f_sirds/tasks.md`
 T001):
 
 - A new pattern or depth map reaches all 13 strips on the same frame.

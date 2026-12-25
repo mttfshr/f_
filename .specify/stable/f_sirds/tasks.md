@@ -55,7 +55,7 @@ are per directory: `f_sirds/T001`.
   contract 2/2 (`tests/logs/*-1413*-bench.log`); cost 1.7 ms a copy at
   1920 x 1080, 11.5 ms at 4K (`tests/logs/20261225-141358-bench.log`).
 
-- [ ] **T004 — live look.** The helpfile had no cords into the module, so it
+- [x] **T004 — live look.** The helpfile had no cords into the module, so it
   showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving
   noise source, a disc depth map, `depth_factor 0.15` on load and
   `vs_output`. Matt: `scratch/sirds_looks.maxpat` (local), looks 1 to 7.
@@ -63,7 +63,9 @@ are per directory: `f_sirds/T001`.
   setup isn't really doing the effect well" (see T006).
   **Matt, 2026-12-25, after T006:** "Looks right" (the look patch). Not yet
   said: whether the helpfile opens with nothing clipped and no new console
-  lines (preflight's second `livelook` line).
+  lines (preflight's second `livelook` line). **Then, the same day:** the
+  helpfile opened clean ("Yes, it's clean"). Folder moved to
+  `.specify/stable/f_sirds/`.
 
 - [x] **T003 (fixed 2026-11-22, Claude: the paths in `docs/f-reference/f_sirds.md`, `build_sirds.py` and `definition.py` now say `src/f_sirds/`) — convention/docs: `docs/f-reference/f_sirds.md`'s Build section
   points at a path that doesn't exist.** It documents the source of truth
