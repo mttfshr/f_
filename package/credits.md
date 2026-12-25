@@ -107,11 +107,11 @@ Techniques follow these works; no code taken unless stated above.
 
 ## Developed in this project (no outside source or code recorded)
 
-`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_repulse`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
 
 ## No source recorded either way
 
-These modules' docs and helpfiles say nothing about where they came from. That means unknown, not original: `f_a_decorrelate_inner` (internal part of `f_a_decorrelate`), `f_search`, `f_util_matrix_2`, `f_util_profile`, `f_util_vary_row`, and the vector-field modules `f_vf_advect`, `f_vf_chroma`, `f_vf_flow`, `f_vf_potential`, `f_vf_repulse`, `f_vf_split`, `f_vf_vortex`, and `f_vf_vortex_multi`. `f_vf_advect` implements semi-Lagrangian advection, which `ideas/vorticity_confinement.md` identifies as the GPU Gems 1 chapter 38 advection step; its own doc names no source.
+These modules' docs and helpfiles say nothing about where they came from. That means unknown, not original: `f_a_decorrelate_inner` (internal part of `f_a_decorrelate`), `f_search`, `f_util_matrix_2`, `f_util_profile`, `f_util_vary_row`, and the vector-field modules `f_vf_advect`, `f_vf_chroma`, `f_vf_flow`, `f_vf_potential`, `f_vf_split`, `f_vf_vortex`, and `f_vf_vortex_multi`. `f_vf_advect` implements semi-Lagrangian advection, which `ideas/vorticity_confinement.md` identifies as the GPU Gems 1 chapter 38 advection step; its own doc names no source.
 
 ## Not covered here
 

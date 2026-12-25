@@ -41,3 +41,11 @@ gaining real tasks. Full findings in `.specify/maintenance/status.json`.
   generators in the library.
 
 - [x] **Tier-1 NumPy mirror (omp run mirror-build-2, landed 2026-10-20).** `tests/modules/vf_repulse/{vf_repulse_mirror,test_vf_repulse}.py`, 22/22 offline. Checks: ring geometry and the four modes in float64, the reach remap, bypass mixing to a neutral vecfield. Doc corrected to follow the codebox (Matt, 2026-10-20): it said the source texture passes through on bypass (algorithm block and Notes), and the algorithm block now includes the norm remap into [reach, 1-reach]. See `HANDOFF.md` 2026-10-20.
+
+## 2026-12-25 (Claude, offline)
+
+- [x] T001 closed, but its premise was wrong: the shader mixes to neutral, yet the toggle is native `@bypass`, which skips the shader, so the picture does pass through. The doc's first version was right about the behavior, and the 2026-10-20 correction made it wrong. Doc corrected again. The neutral mix was the fix of 2026-06-18 (`HANDOFF.md` at `a608b770`), which never took effect.
+- [x] T002 closed: the contract bench covers this module without an entry (a processor's outlet 0 must equal its input under bypass). It ran today with no issue reported for it (`tests/logs/20261225-010921-bench.log`). The mirror exists (2026-10-20).
+- [ ] T003 Cost: `tests/modules/vf_repulse/bench_vf_repulse_cost.py` written and registered, NOT run (needs Max in front; tell Matt first).
+- [ ] T004 Matt decides: bypass gives a neutral field (as `f_vf_fieldmap`, `f_vf_flow` since 2026-11-06), or keeps passing the picture. Neutral means `bypass_mode: "param"`, a `BYPASS_EXPECT` entry and the contract bench for this module.
+- [ ] T005 Matt's sign-off, live, with the helpfile (it had no picture source, so it showed nothing; source added). Then move to `stable/`.

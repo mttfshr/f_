@@ -74,7 +74,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "Obstacle-style repulsion field from a source texture's luma -- divergent flow around bright areas",
+					"text": "A push away from the bright parts of any picture, as a vecfield for f_vf_advect and friends",
 					"fontsize": 14.0,
 					"linecount": 2,
 					"varname": "autohelp_top_digest[3]"
@@ -135,7 +135,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nSee docs/f-reference/f_vf_repulse.md and\ndocs/f-reference/f_vecfield_type.md.",
+					"text": "References\n\nWritten in this project; no outside source recorded.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_repulse.md",
 					"fontsize": 12.0,
 					"linecount": 4
 				}
@@ -166,7 +166,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						24.0,
+						170.0,
 						182.5,
 						148.0
 					],
@@ -197,7 +197,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						178.0,
+						338.0,
 						236.0,
 						249.0
 					],
@@ -222,10 +222,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						500.0,
-						443.0,
-						210.0,
-						51.0
+						338.0,
+						600.0,
+						260.0,
+						70.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -236,13 +236,55 @@
 						0.0
 					],
 					"bubble": 1,
-					"text": "Feed any texture into in1; the field\npushes around its bright regions.",
+					"text": "The field pushes away from bright regions. Feed it to f_vf_advect to make a picture or fluid flow away from bright shapes.",
 					"fontsize": 12.0,
 					"linecount": 2
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-3",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_sources_main.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						23.75,
+						296.4,
+						125.5
+					],
+					"viewvisibility": 1
 				}
 			}
 		],
 		"lines": [
+			{
+				"patchline": {
+					"destination": [
+						"d-4",
+						0
+					],
+					"source": [
+						"d-3",
+						0
+					]
+				}
+			},
 			{
 				"patchline": {
 					"destination": [

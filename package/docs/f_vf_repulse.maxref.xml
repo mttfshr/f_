@@ -43,4 +43,5 @@
 			<description>Accumulation mode: Cancel, Max, Abs Add, Turbulent. Values: 0 Cancel, 1 Max, 2 Abs Add, 3 Turbulent. Default 0.</description>
 		</method>
 	</methodlist>
+	<discussion><b>References</b><br/><br/>No outside source is recorded. The ring of 16 samples replaced an earlier edge-detect and spread design, worked out in this project on 2026-06-18. Luma weights are Rec. 601.</discussion>
 </c74object>

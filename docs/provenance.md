@@ -259,7 +259,7 @@ Red 0, orange 5, yellow 22, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_vf_chroma` | Unknown | No source recorded; nothing found. |
 | `f_vf_flow` | Unknown | No source recorded; nothing found. |
 | `f_vf_potential` | Unknown | No source recorded; nothing found. |
-| `f_vf_repulse` | Unknown | No source recorded; nothing found. |
+| `f_vf_repulse` | Green | Nothing found; notes of 2026-06-18 record the design worked out here. |
 | `f_vf_split` | Unknown | No source recorded; nothing found. |
 | `f_vf_vortex` | Unknown | No source recorded; nothing found. |
 | `f_vf_vortex_multi` | Unknown | No source recorded; nothing found. |
