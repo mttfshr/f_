@@ -4,7 +4,7 @@
         "appversion": {
             "major": 9,
             "minor": 2,
-            "revision": 0,
+            "revision": 2,
             "architecture": "x64",
             "modernui": 1
         },
@@ -153,7 +153,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 641.0, 568.0, 220.0, 80.0 ],
+                    "patching_rect": [ 641.0, 568.0, 239.0, 173.0 ],
                     "varname": "f_weave",
                     "viewvisibility": 1
                 }
@@ -296,7 +296,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 528.0, 235.0, 155.0, 96.0 ],
+                    "patching_rect": [ 528.0, 235.0, 155.0, 102.0 ],
                     "varname": "f_vf_fieldmap[1]",
                     "viewvisibility": 1
                 }
@@ -317,7 +317,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 176.0, 399.0, 196.0, 156.0 ],
+                    "patching_rect": [ 144.0, 376.0, 193.0, 207.0 ],
                     "varname": "f_vf_advect",
                     "viewvisibility": 1
                 }
@@ -338,7 +338,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 252.0, 211.0, 198.0, 120.0 ],
+                    "patching_rect": [ 273.0, 193.0, 199.0, 152.0 ],
                     "varname": "f_vf_glow",
                     "viewvisibility": 1
                 }
@@ -401,7 +401,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 405.0, 395.0, 155.0, 90.0 ],
+                    "patching_rect": [ 405.0, 395.0, 152.0, 108.0 ],
                     "varname": "f_vf_fieldmap",
                     "viewvisibility": 1
                 }
@@ -422,7 +422,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 641.0, 670.0, 191.0, 174.0 ],
+                    "patching_rect": [ 604.0, 750.0, 191.0, 174.0 ],
                     "viewvisibility": 1
                 }
             },
@@ -676,8 +676,8 @@
             "obj-13::obj-97": [ "lfo_pw[2]", "lfo_pw", 0 ],
             "obj-14::obj-20": [ "strength", "gain", 0 ],
             "obj-14::obj-23": [ "scale", "scale", 0 ],
-            "obj-14::obj-28": [ "rotate", "rotate", 0 ],
-            "obj-14::obj-31": [ "thresh", "thresh", 0 ],
+            "obj-14::obj-26": [ "rotate", "rotate", 0 ],
+            "obj-14::obj-29": [ "thresh", "thresh", 0 ],
             "obj-15::obj-10": [ "bias", "Bias", 0 ],
             "obj-15::obj-14": [ "bm", "BM", 0 ],
             "obj-15::obj-17": [ "live.menu[41]", "live.menu", 0 ],
@@ -708,18 +708,18 @@
             "obj-16::obj-65": [ "shape[1]", "Shape", 0 ],
             "obj-16::obj-71": [ "phase[1]", "Phase", 0 ],
             "obj-16::obj-72": [ "phase_time_switch[1]", "phase_time_switch", 0 ],
-            "obj-17::obj-11": [ "m_lift", "m_lift", 0 ],
-            "obj-17::obj-14": [ "m_gamma", "m_gamma", 0 ],
-            "obj-17::obj-15": [ "m_gain", "m_gain", 0 ],
-            "obj-17::obj-49": [ "r_lift", "r_lift", 0 ],
-            "obj-17::obj-58": [ "r_gamma", "r_gamma", 0 ],
-            "obj-17::obj-59": [ "r_gain", "r_gain", 0 ],
-            "obj-17::obj-67": [ "g_gain", "g_gain", 0 ],
-            "obj-17::obj-68": [ "g_gamma", "g_gamma", 0 ],
-            "obj-17::obj-69": [ "g_lift", "live.dial", 0 ],
-            "obj-17::obj-71": [ "b_gain", "b_gain", 0 ],
-            "obj-17::obj-72": [ "b_gamma", "b_gamma", 0 ],
-            "obj-17::obj-73": [ "b_lift", "b_lift", 0 ],
+            "obj-17::obj-20": [ "r_lift", "r_lift", 0 ],
+            "obj-17::obj-23": [ "r_gamma", "r_gamma", 0 ],
+            "obj-17::obj-26": [ "r_gain", "r_gain", 0 ],
+            "obj-17::obj-29": [ "g_lift", "live.dial", 0 ],
+            "obj-17::obj-32": [ "g_gamma", "g_gamma", 0 ],
+            "obj-17::obj-35": [ "g_gain", "g_gain", 0 ],
+            "obj-17::obj-38": [ "b_lift", "b_lift", 0 ],
+            "obj-17::obj-41": [ "b_gamma", "b_gamma", 0 ],
+            "obj-17::obj-44": [ "b_gain", "b_gain", 0 ],
+            "obj-17::obj-47": [ "m_lift", "m_lift", 0 ],
+            "obj-17::obj-50": [ "m_gamma", "m_gamma", 0 ],
+            "obj-17::obj-53": [ "m_gain", "m_gain", 0 ],
             "obj-1::obj-14": [ "live.menu[1]", "live.menu", 0 ],
             "obj-1::obj-16": [ "live.menu[2]", "live.menu", 0 ],
             "obj-1::obj-18": [ "live.menu[16]", "live.menu", 0 ],
@@ -746,13 +746,14 @@
             "obj-24::obj-23": [ "decay", "decay", 0 ],
             "obj-24::obj-26": [ "injection", "injection", 0 ],
             "obj-24::obj-29": [ "mix_amt", "gain", 0 ],
-            "obj-24::obj-32": [ "separate", "separate", 0 ],
-            "obj-24::obj-35": [ "mode", "mode", 0 ],
-            "obj-24::obj-90": [ "mix_pct", "mix_pct", 0 ],
+            "obj-24::obj-32": [ "separate", "mix_pct", 0 ],
+            "obj-24::obj-35": [ "mode[1]", "separate", 0 ],
+            "obj-24::obj-38": [ "mode", "mode", 0 ],
+            "obj-24::obj-41": [ "trail", "trail", 0 ],
             "obj-25::obj-20": [ "strength[4]", "strength", 0 ],
             "obj-25::obj-23": [ "scale[1]", "scale", 0 ],
-            "obj-25::obj-28": [ "rotate[1]", "rotate", 0 ],
-            "obj-25::obj-31": [ "thresh[1]", "thresh", 0 ],
+            "obj-25::obj-26": [ "rotate[1]", "rotate", 0 ],
+            "obj-25::obj-29": [ "thresh[1]", "thresh", 0 ],
             "obj-26::obj-10": [ "textedit", "vs_preset_name", 0 ],
             "obj-26::obj-11": [ "live.text", "live.text", 0 ],
             "obj-26::obj-15": [ "live.tab", "live.tab", 0 ],
@@ -823,6 +824,16 @@
             "obj-5::obj-33": [ "f_module_6_file", "live.menu", 0 ],
             "obj-5::obj-36": [ "f_module_7_disp", "live.menu", 0 ],
             "obj-5::obj-37": [ "f_module_7_file", "live.menu", 0 ],
+            "obj-5::obj-40": [ "f_module_8_disp", "live.menu", 0 ],
+            "obj-5::obj-41": [ "f_module_8_file", "live.menu", 0 ],
+            "obj-5::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
+            "obj-5::obj-45": [ "f_module_9_file", "live.menu", 0 ],
+            "obj-5::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
+            "obj-5::obj-49": [ "f_module_10_file", "live.menu", 0 ],
+            "obj-5::obj-52": [ "f_module_11_disp", "live.menu", 0 ],
+            "obj-5::obj-53": [ "f_module_11_file", "live.menu", 0 ],
+            "obj-5::obj-56": [ "f_module_12_disp", "live.menu", 0 ],
+            "obj-5::obj-57": [ "f_module_12_file", "live.menu", 0 ],
             "obj-5::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-5::obj-9": [ "f_module_0_file", "live.menu", 0 ],
             "obj-6::obj-2": [ "vs_phase_ctrl[1]", "vs_phase_ctrl", 0 ],
@@ -849,10 +860,16 @@
             "obj-9::obj-23": [ "angle[3]", "angle", 0 ],
             "obj-9::obj-26": [ "weight", "weight", 0 ],
             "obj-9::obj-29": [ "marklen", "marklen", 0 ],
-            "obj-9::obj-32": [ "regularity", "regularity", 0 ],
+            "obj-9::obj-32": [ "regularity", "offset", 0 ],
             "obj-9::obj-35": [ "phase[3]", "phase", 0 ],
-            "obj-9::obj-50": [ "softness", "softness", 0 ],
+            "obj-9::obj-38": [ "softness[1]", "softness", 0 ],
+            "obj-9::obj-41": [ "variant", "variant", 0 ],
+            "obj-9::obj-44": [ "irreg", "irreg", 0 ],
+            "obj-9::obj-47": [ "nscale", "nscale", 0 ],
+            "obj-9::obj-50": [ "softness", "weight_m", 0 ],
             "obj-9::obj-53": [ "shape[3]", "shape", 0 ],
+            "obj-9::obj-56": [ "marklen_m", "marklen_m", 0 ],
+            "obj-9::obj-59": [ "mmode", "mmode", 0 ],
             "parameterbanks": {
                 "0": {
                     "index": 0,
@@ -913,14 +930,14 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-14::obj-28": {
+                "obj-14::obj-26": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-14::obj-31": {
+                "obj-14::obj-29": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
@@ -976,84 +993,84 @@
                 "obj-16::obj-72": {
                     "parameter_longname": "phase_time_switch[1]"
                 },
-                "obj-17::obj-11": {
+                "obj-17::obj-20": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-14": {
+                "obj-17::obj-23": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-15": {
+                "obj-17::obj-26": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-49": {
+                "obj-17::obj-29": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-58": {
+                "obj-17::obj-32": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-59": {
+                "obj-17::obj-35": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-67": {
+                "obj-17::obj-38": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-68": {
+                "obj-17::obj-41": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-69": {
+                "obj-17::obj-44": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-71": {
+                "obj-17::obj-47": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-72": {
+                "obj-17::obj-50": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-17::obj-73": {
+                "obj-17::obj-53": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
@@ -1154,6 +1171,7 @@
                 },
                 "obj-24::obj-32": {
                     "parameter_invisible": 0,
+                    "parameter_longname": "separate",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -1161,12 +1179,20 @@
                 },
                 "obj-24::obj-35": {
                     "parameter_invisible": 0,
+                    "parameter_longname": "mode[1]",
                     "parameter_modmode": 0,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 9
                 },
-                "obj-24::obj-90": {
+                "obj-24::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-24::obj-41": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
@@ -1191,7 +1217,7 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-25::obj-28": {
+                "obj-25::obj-26": {
                     "parameter_invisible": 0,
                     "parameter_longname": "rotate[1]",
                     "parameter_modmode": 3,
@@ -1199,7 +1225,7 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-25::obj-31": {
+                "obj-25::obj-29": {
                     "parameter_invisible": 0,
                     "parameter_longname": "thresh[1]",
                     "parameter_modmode": 3,
@@ -1388,6 +1414,7 @@
                 },
                 "obj-9::obj-32": {
                     "parameter_invisible": 0,
+                    "parameter_longname": "regularity",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -1402,8 +1429,38 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
+                "obj-9::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "softness[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-9::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-9::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-9::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
                 "obj-9::obj-50": {
                     "parameter_invisible": 0,
+                    "parameter_longname": "softness",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -1414,6 +1471,20 @@
                     "parameter_longname": "shape[3]",
                     "parameter_modmode": 3,
                     "parameter_shortname": "shape",
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-9::obj-56": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-9::obj-59": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
