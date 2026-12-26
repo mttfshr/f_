@@ -8,6 +8,12 @@
 
 Write in the **Move to** column of the placement tables (a section name, or anything else), rename headings in place, and answer the questions under Open questions. A blank cell means the placement is fine.
 
+## Drawing
+
+![The menu bar closed, then each of the four menus open with its sections as columns](menubar.svg)
+
+A layout sketch, not a mock of exact sizes or fonts. It shows the placements in the tables below as of 2026-12-26, and is redrawn after markup.
+
 ## User stories
 
 ### 1. Add a module from a bar (P1)
