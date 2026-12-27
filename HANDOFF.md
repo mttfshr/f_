@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_menubar`** (2026-12-26): spec reviewed by Matt, nothing built (`.specify/f_menubar/spec.md`). Next, on Matt's go: build the first version (resizing as `f_panel_graph.js` does, so no separate test patch).
+**`f_menubar`** (2026-12-26): first version built, checked offline only (`tests/run.sh -q tests/build/test_generate_menubar.py` 4/4; script run against a mock). Next: Matt's look with `scratch/f_menubar/f_menubar_test.maxpat` (9 numbered checks), then fixes. Spec: `.specify/f_menubar/spec.md`.
 
 **`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Committed, not pushed; pushed up to `0e708a17`. mattfisher.io is pushed (`875bcb3`).
 

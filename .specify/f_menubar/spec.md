@@ -1,7 +1,7 @@
 # Feature Specification: `f_menubar` (horizontal module menu)
 
 **Created**: 2026-12-26
-**Status**: Reviewed by Matt 2026-12-26 ("this is great", with the Ginzburg-Landau rename and the ports on the hover line, both done). Nothing built. The open questions below stand at the draft's own answers unless Matt changes them: Marks stays under Generate, Time stays, the four menu names stay, the README keeps today's 13 categories while both menus exist, `T` sections keep pipeline order.
+**Status**: Reviewed by Matt 2026-12-26 ("this is great", with the Ginzburg-Landau rename and the ports on the hover line, both done). First version built 2026-12-26 (`build/generate_menubar.py`, `src/f_menubar/bar.py`, `package/javascript/f_menubar.js`); checked offline only, not yet seen in Max. The open questions below stand at the draft's own answers unless Matt changes them: Marks stays under Generate, Time stays, the four menu names stay, the README keeps today's 13 categories while both menus exist, `T` sections keep pipeline order.
 **Agreed in chat (Matt, 2026-12-26):** a horizontal bar with dropdown menus, and several columns of sections inside each menu. **Not yet agreed:** everything below, including the names and placements.
 
 ## How to mark it up

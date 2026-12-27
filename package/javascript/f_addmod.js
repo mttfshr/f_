@@ -289,6 +289,12 @@ function addmod(mod) {
     place(this.patcher.parentpatcher, mod, loc[0] + offset, loc[1]);
 }
 
+// f_menubar.maxpat is a bar along the top, so a module goes under it, not beside it.
+function addunder(mod) {
+    var loc = this.patcher.box.rect;
+    place(this.patcher.parentpatcher, mod, loc[0], loc[1] + 36);   // 30 px closed bar + gap
+}
+
 // A recipe is a row of modules, left to right in signal order. Nothing is wired: each module is
 // placed where addmod would put it, side by side.
 function addrecipe(key) {

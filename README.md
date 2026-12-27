@@ -191,6 +191,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 | Patch | Description |
 |---|---|
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
+| `f_menubar` | ⚠ Unverified. Module menu as a bar with search: open a heading, pick a module; not yet seen in Max |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
 | `f_pendulum_lfo` | Double-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display |
 | `f_search` | ⚠ Unverified. Module search: type a name, click a match (or press Return) to add it; not yet seen in Max |

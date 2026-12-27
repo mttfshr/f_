@@ -1,6 +1,6 @@
 # f_ Module Inventory
 
-**Status:** Drafted 2026-09-20 from the per-module docs. Regrouped 2026-12-24 (Claude, offline) under the README's categories, with ports numbered from 0; every module in the README's Patches table except `f_modules` and `f_search` has a row in both halves. Descriptions, temporal flags and bypass behavior come from the per-module docs and were not checked in Max. What was checked when: `docs/INDEX.md`.
+**Status:** Drafted 2026-09-20 from the per-module docs. Regrouped 2026-12-24 (Claude, offline) under the README's categories, with ports numbered from 0; every module in the README's Patches table except `f_modules`, `f_menubar` and `f_search` has a row in both halves. Descriptions, temporal flags and bypass behavior come from the per-module docs and were not checked in Max. What was checked when: `docs/INDEX.md`.
 
 **Purpose:** Flat, load-the-whole-thing capability map for the f_ library — the layer where "does f_ already do X, or does this need a new module?" questions actually get answered. Answer that from this file alone when possible; open the full per-module doc in `docs/f-reference/<module>.md` only for the 1-3 candidates that survive the shortlist. This file intentionally omits algorithm detail, exact param ranges, and build/loose-thread history — that's what the full docs are for.
 
