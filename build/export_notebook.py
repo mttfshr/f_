@@ -296,6 +296,29 @@ def build():
     return entries
 
 
+def demo_list(entries):
+    """The Max demo patches for the site's /f/demos page: the headings and rows of f_Launch's Demos tab
+    (src/f_demos/demos.py), only those whose patch exists. A module links its reference note if published."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("f_demos", REPO_ROOT / "src" / "f_demos" / "demos.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    refs = {e["slug"] for e in entries if e["kind"] == "reference"}
+    groups = []
+    for column in mod.COLUMNS:
+        for heading, rows in column:
+            demos = []
+            for file, name, desc, modules in rows:
+                rel = f"package/examples/f_demo_{file}.maxpat"
+                if (REPO_ROOT / rel).exists():
+                    demos.append({"file": file, "name": name, "desc": desc, "patcher": REPO_URL + rel,
+                                  "modules": [{"name": f"f_{m}", "reference": f"f_{m}" if f"f_{m}" in refs else None}
+                                              for m in modules.split()]})
+            if demos:
+                groups.append({"heading": heading, "demos": demos})
+    return groups
+
+
 def dashboard_html(entries, cells, listed):
     """Regenerate DASHBOARD.html and return it with repo-relative links made site-safe."""
     subprocess.run([str(REPO_ROOT / "build" / "py.sh"), str(REPO_ROOT / "build" / "generate_dashboard.py")],
@@ -403,6 +426,7 @@ def main():
     listed = listed_modules(cells, entries)
     (OUT / "listed.json").write_text(json.dumps(listed, indent=1) + "\n", encoding="utf-8")
     (OUT / "manifest.json").write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "demos.json").write_text(json.dumps(demo_list(entries), indent=1) + "\n", encoding="utf-8")
     (OUT / "status.html").write_text(dashboard_html(entries, cells, listed), encoding="utf-8")
     (OUT / "cells.json").write_text(json.dumps(cells, indent=1) + "\n", encoding="utf-8")
     nosum = [e["path"] for e in entries if not e["summary"]]

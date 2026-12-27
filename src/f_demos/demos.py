@@ -11,9 +11,23 @@ Plan and order of work: .specify/demos/list.md.
 
 COLUMNS = [
     [
-        ("Flow", [
-            ("one_field", "One field, three ways", "One swirl bends, smears and focuses a picture",
+        ("Start here", [
+            ("uv_what", "What is UV space?", "Where each pixel looks, and what polar does to it",
+             "droste"),
+            ("vec_what", "What is a vecfield?", "An arrow at every pixel, seen three ways",
+             "vf_vortex vf_seeds vf_warp"),
+            ("one_field", "What a vecfield can do", "One swirl bends, smears and focuses a picture",
              "vf_vortex vf_warp vf_advect caustic"),
+            ("tensor_what", "What is a tensor field?", "A line with no head at every pixel",
+             "tf_author tf_glyph tf_hatch"),
+            ("strokes", "What a tensor field can do", "Brush lines follow edges in a moving picture",
+             "tf_tensormap tf_author tf_blend tf_hatch"),
+            ("compare", "Texture, vecfield, tensor", "One soft bar read three ways",
+             "vf_fieldmap tf_tensormap vf_seeds tf_glyph"),
+            ("crossed", "Crossed wires", "What a field does in the wrong inlet",
+             "vf_vortex vf_warp halftone tf_glyph tf_tensormap"),
+        ]),
+        ("Flow", [
             ("stir", "Stir with your hands", "Camera movement leaves swirls that keep going",
              "vf_lk vf_fluid vf_advect"),
             ("wake", "Around an obstacle", "Swirls peel off behind a disc in a steady wind", "vf_lbm vf_advect vf_warp"),
@@ -42,8 +56,6 @@ COLUMNS = [
         ("Paint & print", [
             ("brushwork", "Living brushwork", "Swimming defects drag the strokes around",
              "nematic tf_hatch singularities"),
-            ("strokes", "Strokes that follow", "Brush lines follow edges in a moving picture",
-             "tf_tensormap tf_author tf_blend tf_hatch"),
             ("press", "Three-ink press", "A picture splits into inks and prints", "separate halftone engrave"),
             ("crowd", "Crowded marks", "Discs jam and slip, each carrying a mark", "vf_vortex jam vf_seeds"),
             ("grain_read", "Reading the grain", "Little ellipses show which way edges run",

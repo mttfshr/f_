@@ -143,3 +143,36 @@ listed and its `status.md` row updated. Commit per phase.
 
 - Frame rate of the longer chains: not measured.
 - `spec.md` still describes the archived demos; `docs/guides/install.md` mentions `f_demo_` patches.
+
+## Intro group (built 2026-12-27, Matt's look open)
+
+Matt, 2026-12-27: the demos are shown in two places, `f_Launch` and the site's `/f/demos` page, and their audience is
+people new to `f_` who want an introduction to the landscape. So the list and each demo are to be assessed for that
+reader. First addition: a **Start here** group, at the top of both (both read `src/f_demos/demos.py`), explaining what
+is unusual in `f_`: at least two demos each for vecfields and tensor fields (what it is, what it can do) and one
+comparing a texture, a vecfield and a tensor field. Proposed, for Matt to change:
+
+| Order | Demo | Shows | Modules | Work |
+|---|---|---|---|---|
+| 1 | What is a vecfield? | An arrow at every pixel: the same field as raw color, as oriented marks, and as a push on a grid. Drag the swirl's center. | vf_vortex vf_seeds vf_warp | new |
+| 2 | What a vecfield can do | One swirl bends, smears and focuses a picture | the `one_field` demo, moved | rework its labels |
+| 3 | What is a tensor field? | A line with no head, and how sure it is: angles set by hand, drawn as ellipses and as strokes | tf_author tf_glyph tf_hatch | new |
+| 4 | What a tensor field can do | Brush lines follow the edges of a moving picture | the `strokes` demo, moved | check it reads alone |
+| 5 | Texture, vecfield, tensor | One bright bar, three rows. Texture: one number a pixel. Vecfield: the arrows point opposite ways on its two sides. Tensor: the lines on both sides agree. | vf_fieldmap tf_tensormap vf_seeds tf_glyph | new |
+
+Built as planned ("Intro demos first", Matt, 2026-12-27), in the order above; the two moved demos left their old
+headings and were retitled. Sources for the distinction: `docs/f-reference/f_vecfield_type.md`, `f_tensor_type.md`.
+Demo 5 reads as described in Max (Claude, screenshot). Builder: `scratch/demos/intro_batch.py` (local).
+
+A sixth, **Crossed wires** (Matt, 2026-12-27: explain the channels and what happens when a field goes into the wrong
+inlet), shows four mix-ups live with the channel layout and the mix-ups written on it; the site's `/f/demos` page carries the channel table only
+(Matt, 2026-12-27).
+
+A seventh, **What is UV space?** (Matt, 2026-12-27: the log/polar modules need the idea under them), is first in the
+group: the address each pixel reads, straight, polar and log-polar, then `f_droste`.
+
+Seen while building: `f_vf_seeds` draws large white blocks where its vecfield is exactly zero (inferred cause: angle of
+a zero vector); demo 5 avoids it with a float32 source. Not investigated.
+
+Open for Matt: comparison first or last; what else a newcomer needs introduced (feedback and growth modules, audio).
+After the group: go through the other demos for the same reader (names, one-line descriptions, weak ones, order).

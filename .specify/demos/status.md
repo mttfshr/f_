@@ -11,6 +11,11 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 
 | Demo | Stage | Last look | Preset | Modules | Note |
 |---|---|---|---|---|---|
+| demo_uv_what | untriaged | | no | f_droste | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_crossed | untriaged | | no | f_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_vec_what | untriaged | | no | f_vf_vortex, f_lfo, f_vf_seeds, f_vf_warp | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_tensor_what | untriaged | | no | f_tf_author, f_lfo, f_tf_glyph, f_tf_hatch | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_compare | untriaged | | no | f_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
 | demo_one_field | untriaged | | no | f_vf_vortex, f_vf_warp, f_vf_advect, f_caustic, f_lfo | first of the 2026-12-26 set ([list.md](list.md)); Matt, 2026-12-26: layout good, not expressive or clear; reworked (fine bars, caustic layer alone, f_lfo sweeps curl) and seen running in Max by Claude; Matt's second look open |
 | demo_stir | untriaged | | no | f_vf_lk, f_vf_fluid, f_vf_advect | built 2026-12-26; Matt's look open. Not seen with the camera: Claude ran a copy with an oscillator standing in. |
 | demo_wake | untriaged | | no | f_vf_lbm, f_vf_advect, f_vf_warp | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |

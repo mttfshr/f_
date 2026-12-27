@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Strokes that follow",
+					"text": "What a tensor field can do",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: brush strokes run along the edges in a moving picture, then along a drawn pattern, then both."
+					"text": "A tensor field is a line with no head at every pixel. Watch: brush strokes run along the edges in a moving picture, then along a drawn pattern, then both."
 				}
 			},
 			{

@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Demos** (2026-12-26): 38 on the Demos tab of `f_Launch`, every module in at least one (`.specify/demos/status.md`). 1 to 25 are `d9eba337`; 26 to 38 and the two utilities in demo 23 are the next demo commit; not pushed. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look (26 to 38 and demo 23's additions).
+**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look at demos 26 to 38, demo 23's additions and the intro group.
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 

@@ -32,7 +32,7 @@
 						600.0,
 						30.0
 					],
-					"text": "One field, three ways",
+					"text": "What a vecfield can do",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						800.0,
 						20.0
 					],
-					"text": "Watch: one slowly turning swirl bends, smears and focuses the same bars. Turn convergence on the vortex."
+					"text": "A vecfield is an arrow at every pixel. Watch: one slowly turning swirl bends, smears and focuses the same bars. Turn convergence on the vortex."
 				}
 			},
 			{
