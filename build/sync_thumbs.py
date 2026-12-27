@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).parent.parent
 SOURCE = REPO_ROOT.parent / "mattfisher.io" / "docs" / "public" / "f-notebook" / "thumbs"
 OUT = REPO_ROOT / "package" / "media" / "thumbs"
 PATCHERS = REPO_ROOT / "package" / "patchers"
-ALIASES = {"fluid": "vf_fluid"}  # notebook cell id -> module name without the f_
+ALIASES = {"fluid": "vf_fluid", "cores": "singularities"}  # cell id -> module name, less f_
 SIZE = 128
 
 
