@@ -124,7 +124,7 @@ def build_patcher(data):
          "fontsize": 11.0, "id": "obj-2", "keymode": 1, "lines": 1, "maxclass": "textedit", "numinlets": 1,
          "numoutlets": 4, "outlettype": ["", "int", "", ""], "outputmode": 0, "rounded": 4.0, "tabmode": 0,
          "textcolor": [1.0, 1.0, 1.0, 1.0], "patching_rect": [300.0, 20.0, 160.0, 20.0], "presentation": 1,
-         "presentation_rect": [WIDTH - 168.0, 5.0, 160.0, 20.0]},
+         "presentation_rect": [WIDTH - 168.0, 5.0, 140.0, 20.0]},     # the script draws the clear x beside it
         obj("obj-3", "t b", 300.0, 60.0, 1, ["bang"]),
         obj("obj-4", "prepend search", 300.0, 100.0, 1, [""]),
         obj("obj-5", "sel 13 27", 430.0, 60.0, 3, ["bang", "bang", ""]),

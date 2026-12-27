@@ -889,6 +889,7 @@ var WIDTH = 780, BAR = 30, MENUS = [
 var RH = 16, HEAD = 32, FOOT = 22, RESULTS = 10, CLOSE_MS = 600, FONT = "Ableton Sans Light";
 var SEARCH = 4;                        // `open` value for the search results; 0..3 are the menus, -1 closed
 var open = -1, hover = null, hits = [], heads = [], matches = [];
+var typed = false;                     // the search field has text: draw the clear x beside it
 var closer = new Task(function () { if (open !== SEARCH) show(-1); }, this);
 function freebang() { closer.cancel(); }
 function notifydeleted() { closer.cancel(); }
@@ -950,21 +951,30 @@ function search() {
     }
     found.sort(function (a, b) { return a.sc - b.sc || a.n - b.n; });
     matches = found.slice(0, RESULTS).map(function (f) { return f.it; });
-    show.call(this, q ? SEARCH : -1);
+    typed = q !== "";
+    show.call(this, typed ? SEARCH : -1);
 }
 
-function pick(it) {
+function clear_search() {
     matches = [];
+    typed = false;
     outlet(1, "clear");
     show.call(this, -1);
+}
+clear_search.local = 1;
+
+function pick(it) {
+    clear_search.call(this);
     outlet(0, "addunder", it.mod);
 }
 pick.local = 1;
 
 function enter() { if (open === SEARCH && matches.length) pick.call(this, matches[0]); }
-function escape() { matches = []; outlet(1, "clear"); show.call(this, -1); }
+function escape() { clear_search.call(this); }
 
 // ---- pointer
+
+var CLEAR = [WIDTH - 26, 5, 20, 20];    // right of the textedit, which ends at WIDTH - 28
 
 function inside(r, x, y) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
 inside.local = 1;
@@ -976,6 +986,7 @@ function find_hit(list, x, y) {
 find_hit.local = 1;
 
 function onclick(x, y) {
+    if (typed && inside(CLEAR, x, y)) { clear_search.call(this); return; }
     var h = find_hit(heads, x, y), hit;
     if (h) { show.call(this, open === h.menu ? -1 : h.menu); return; }
     if (open < 0) return;
@@ -1047,6 +1058,11 @@ function paint() {
         put(x + 9, 19, MENUS[i].name);
         heads.push({ menu: i, rect: [x, 0, w, BAR] });
         x += w + 4;
+    }
+    if (typed) {
+        font(15);
+        color(0.85, 0.85, 0.85);
+        put(CLEAR[0] + 10 - wide("\u00d7") / 2, 20, "\u00d7");
     }
     if (open < 0) return;
     fill(0, BAR, WIDTH, h - BAR, 0, 0, 0);
