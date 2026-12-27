@@ -1,0 +1,12 @@
+Param soften(8.0);
+Param wide(960.0);
+st = soften * 0.25 / wide;
+acc = sample(in1, norm, boundmode="clamp");
+wsum = 1.0;
+for (k = 1; k <= 4; k += 1) {
+    wk = exp(0.0 - k * k / 8.0);
+    acc = acc + wk * sample(in1, vec(norm.x + k * st, norm.y), boundmode="clamp");
+    acc = acc + wk * sample(in1, vec(norm.x - k * st, norm.y), boundmode="clamp");
+    wsum = wsum + 2.0 * wk;
+}
+out1 = acc / wsum;

@@ -1,0 +1,24 @@
+Param spacing(12.0);
+Param bite(4.0);
+Param wide(960.0);
+Param tall(540.0);
+nx = 0.0 - nearest(in2, norm).y;
+ny = nearest(in2, norm).x;
+stx = nx * spacing * 0.09 / wide;
+sty = ny * spacing * 0.09 / tall;
+c0 = sample(in1, norm, boundmode="clamp").x;
+a1 = c0;
+a2 = c0;
+s1 = 1.0;
+s2 = 1.0;
+for (k = 1; k <= 7; k += 1) {
+    pair = sample(in1, vec(norm.x + k * stx, norm.y + k * sty), boundmode="clamp").x + sample(in1, vec(norm.x - k * stx, norm.y - k * sty), boundmode="clamp").x;
+    w1 = exp(0.0 - k * k / 5.78);
+    w2 = exp(0.0 - k * k / 23.12);
+    a1 = a1 + w1 * pair;
+    a2 = a2 + w2 * pair;
+    s1 = s1 + 2.0 * w1;
+    s2 = s2 + 2.0 * w2;
+}
+v = clamp(0.5 + bite * (a1 / s1 - a2 / s2), 0.0, 1.0);
+out1 = vec(v, v, v, 1.0);

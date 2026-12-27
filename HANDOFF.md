@@ -4,6 +4,8 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
+**`f_tf_stripes`** (2026-12-27): new module chosen by Matt for unbroken lines along a tensor; `f_tf_hatch` unchanged. Spike only: the scratch patch looked good moving (Matt, live). Spec, plan, tasks and spike code in `.specify/f_tf_stripes/`; note `ideas/f_tf_stripes.md`. D1 to D6 in the spec are Claude's proposals. **Next:** Matt's word on D1 to D6, then T004 (mirror; near-vertical zigzag).
+
 **Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
 
 **Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. Both look good in Max (Matt, live, 2026-12-27). Both repos pushed.

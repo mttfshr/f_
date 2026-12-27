@@ -1,0 +1,8 @@
+Param turn(0.0);
+jxx = sample(in1, norm).r;
+jxy = (sample(in1, norm).g - 0.5) * 2.0;
+jyy = sample(in1, norm).b;
+tr = jxx + jyy;
+th = 0.5 * atan2(2.0 * jxy, jxx - jyy + 0.0000001) + halfpi + turn * halfpi;
+live = step(0.0001, tr);
+out1 = vec(mix(1.0, cos(th), live), mix(0.0, sin(th), live), tr, 1.0);

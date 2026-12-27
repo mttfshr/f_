@@ -1,0 +1,9 @@
+Param ang(0.0);
+cx = (norm.x - 0.5) * 1.7778;
+cy = norm.y - 0.5;
+c = cos(ang);
+s = sin(ang);
+z = switch(ang > 0.0, 0.8, 1.0);
+u = z * (c * cx - s * cy) / 1.7778 + 0.5;
+v = z * (s * cx + c * cy) + 0.5;
+out1 = sample(in1, vec(u, v), boundmode="clamp");

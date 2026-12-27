@@ -214,6 +214,8 @@ zero-tensor guard, since axis and coherence are ratios).
   and the diagonals see the same noise), thresholded with a soft ramp; the threshold is a
   closed-form cubic in Density (`BLOB_THR`, fit by `.specify/stable/f_tf_hatch/spike/blob_fit.py`). They
   replaced the first lit-lattice-cell noise, whose squares painted cell-shaped patches.
+- **Dotted strokes** (2026-12-27, offline mirror, zoomed; not checked in Max): the 16 march steps leave comb-like dots
+  at default settings too, not only at fine Grain with full Length. For unbroken lines see `ideas/f_tf_stripes.md`.
 - **Spec OQ1 ("coherence only as persistence") is superseded** for `coh_floor > 0` (2026-10-29,
   Matt): the first form kept each undirected pixel's own mark, which read as bright dots; the
   chosen form fades them to black.

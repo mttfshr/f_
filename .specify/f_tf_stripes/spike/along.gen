@@ -1,0 +1,45 @@
+hash12(ha, hb) {
+    hx = fract(ha * 0.1031);
+    hy = fract(hb * 0.1031);
+    hz = hx;
+    hd = hx * (hy + 33.33) + hy * (hz + 33.33) + hz * (hx + 33.33);
+    hx = hx + hd;
+    hy = hy + hd;
+    hz = hz + hd;
+    return fract((hx + hy) * hz);
+}
+Param spacing(12.0);
+Param inject(0.02);
+Param restart(0.0);
+Param wide(960.0);
+Param tall(540.0);
+h = spacing / 5.0;
+x0 = norm.x * wide;
+y0 = norm.y * tall;
+acc = sample(in2, norm, boundmode="clamp").x;
+ca0 = nearest(in1, norm).x;
+sa0 = nearest(in1, norm).y;
+px = x0;
+py = y0;
+dx = 0.0;
+dy = 0.0;
+for (side = 0; side < 2; side += 1) {
+    px = x0;
+    py = y0;
+    dx = ca0 * (1.0 - 2.0 * side);
+    dy = sa0 * (1.0 - 2.0 * side);
+    for (k = 1; k <= 8; k += 1) {
+        ax = nearest(in1, vec(px / wide, py / tall), boundmode="clamp").x;
+        ay = nearest(in1, vec(px / wide, py / tall), boundmode="clamp").y;
+        flipv = 2.0 * step(0.0, ax * dx + ay * dy) - 1.0;
+        dx = ax * flipv;
+        dy = ay * flipv;
+        px = px + h * dx;
+        py = py + h * dy;
+        acc = acc + sample(in2, vec(px / wide, py / tall), boundmode="clamp").x;
+    }
+}
+rnd = hash12(floor(x0), floor(y0));
+v = acc / 17.0 + inject * (rnd - 0.5);
+v = mix(v, rnd, restart);
+out1 = vec(v, v, v, 1.0);

@@ -1,0 +1,10 @@
+Param tone(0.0);
+Param cutoff(0.05);
+lum = 0.2126 * sample(in2, norm).r + 0.7152 * sample(in2, norm).g + 0.0722 * sample(in2, norm).b;
+thr = mix(0.5, clamp(1.0 - lum, 0.08, 0.92), tone);
+v = sample(in1, norm).x;
+ink = smoothstep(thr - 0.08, thr + 0.08, v);
+t2 = cutoff * cutoff;
+gate = smoothstep(0.5 * t2, 1.5 * t2 + 0.000001, nearest(in3, norm).z);
+o = ink * gate;
+out1 = vec(o, o, o, 1.0);
