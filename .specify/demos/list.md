@@ -90,40 +90,40 @@ inventory (not opened in Max): `vs_wfg_3`, `vs_wfg_rad`, `vs_wfg_shapes`, `sourc
 
 ## Coverage: thirteen more demos (Matt, 2026-12-26)
 
-Every module appears in at least one demo; several may share one.
-Offline count by Claude against the 25 built patches: 48 modules used, 46 not.
-Names and groupings are Claude's proposal; headings and file names are not chosen yet.
+Every module appears in at least one demo. **Built 2026-12-26 (Claude)**, each opened in Max and judged from a running
+screenshot; names, headings and file names are Claude's choice. Per-demo notes are in [status.md](status.md).
 
-| # | Name | Modules (`f_`) |
-|---|---|---|
-| 26 | Patterns that grow themselves | cgl, ks, gs, wc |
-| 27 | Waves and rivals | wave_field, rivalry, wavetable |
-| 28 | Laid and woven | grain, masonry, weave, stipple, vf_flow, vf_potential |
-| 29 | Fields from pictures | vf_fieldmap, vf_repulse, vf_split, vf_prism |
-| 30 | Stamp and swirl | vf_stamp, vf_vortex_multi, vf_vorticity, vf_streak, vf_resonate |
-| 31 | Reading the grain | tf_smooth, tf_sharpen, tf_aniso_blur, tf_glyph |
-| 32 | Where flow stretches | tf_strain, tf_axisflow |
-| 33 | Lens and dome | lens, channel_grader, ngon, stereo |
-| 34 | Cut, route and combine | blend, splitscreen, texrouter |
-| 35 | Frequency transplant | convolve, phasemag |
-| 36 | Hidden depth | sirds |
-| 37 | Losing sync | slip, util_profile |
-| 38 | Hear it | a_purr, a_ripple, a_decorrelate, chladni_audio |
+| # | Name | Heading | Modules (`f_`) | File |
+|---|---|---|---|---|
+| 26 | Patterns that grow | Growth, rules & chaos | cgl, ks, gs, wc | patterns |
+| 27 | Waves and rivals | Growth, rules & chaos | wave_field, wavetable, rivalry | waves |
+| 28 | Laid and woven | Materials | masonry, vf_flow, vf_warp, weave, vf_potential, vf_vortex_multi, grain, stipple | woven |
+| 29 | Fields from pictures | Flow | vf_fieldmap, vf_repulse, vf_split, vf_prism, vf_warp | fields |
+| 30 | Stamp and swirl | Flow | vf_stamp, vf_fluid, vf_vorticity, vf_vortex_multi, vf_streak, vf_resonate | stamp |
+| 31 | Reading the grain | Paint & print | tf_tensormap, tf_glyph, tf_smooth, tf_sharpen, tf_aniso_blur | grain_read |
+| 32 | Where flow stretches | Flow | vf_vortex_multi, tf_strain, tf_hatch, tf_tensormap, tf_axisflow, vf_advect | stretch |
+| 33 | Lens and dome | Picture effects | channel_grader, ngon, lens, stereo | lens |
+| 34 | Cut, route and combine | Picture effects | texrouter, splitscreen, blend | route |
+| 35 | Frequency transplant | Picture effects | convolve, phasemag | transplant |
+| 36 | Hidden depth | Picture effects | sirds | hidden |
+| 37 | Losing sync | Picture effects | slip, util_profile | sync |
+| 38 | Hear it | Sound | a_purr, a_ripple, a_decorrelate, chladni_audio | hear |
 
-Added to demo 23 (`modulate`): util_vary, util_matrix_2.
+Demo 23 (`modulate`) also has util_vary and util_matrix_2 (added by editing the committed patch).
 
 Left out: paused (`f_cmap`, `f_vf_chroma`), internal parts (`f_a_decorrelate_inner`, `f_util_vary_row`,
 `f_modules`), and the editing tools `f_menubar` and `f_search` (Claude's call, not confirmed).
 
-- Several are marked ⚠ in the README (the audio modules, `tf_smooth`, `tf_sharpen`, `tf_aniso_blur`,
-  `tf_glyph`, `blend`, `util_matrix_2`, `chladni_audio`): a demo is their first real use and may find faults.
-- `f_chladni_audio` is noted as out of step with `f_chladni`; it may have nothing to connect to.
-- `status.md` still has rows for the archived demos that list modules, so coverage reads higher than it is.
-  Remove or mark those rows.
-- Builder used for demos 2 to 25, local and untracked: `scratch/demos/` (`demolib.py`; `example_batch.py`
-  shows its use and expects the folder on `sys.path`; `info.py <module ...>` prints ports and params).
-  Do not regenerate a demo that Matt has saved from Max.
-- The audio demo needs sound on: ask Matt before playing anything.
+Found while building (2026-12-26, seen live by Claude unless marked):
+
+- `f_chladni_audio` has nothing to drive (it sends `m0amp`-`m7amp`, which `f_chladni` no longer takes), so demo 38 only
+  draws its eight levels. Its panel shows seven of the eight bands at the size in `f_addmod.js` or 190 high.
+- No module takes `f_util_matrix_2`'s `<param> <source> <amount>` messages from outside, so demo 23 does the routing
+  itself with `switch` objects. Its grid has a third column, C, that has no source.
+- `f_vf_stamp` shows nothing until `stamp` is pressed; `f_vf_potential` fed by `f_vf_flow` is flat (unit length).
+- `f_vf_resonate`'s Resonant kernel showed no visible effect on moving dots; the demo uses Comb.
+- Builder for 26 to 38: `scratch/demos/coverage_batch.py` (local, untracked). Demo 23: `add_utils_modulate.py`, run once.
+- The audio demo starts silent (Volume 0). Sound has not been played or heard.
 
 ## Phases
 
@@ -142,4 +142,4 @@ listed and its `status.md` row updated. Commit per phase.
 ## Open
 
 - Frame rate of the longer chains: not measured.
-- `status.md` and `spec.md` still describe the archived demos; `docs/guides/install.md` mentions `f_demo_` patches.
+- `spec.md` still describes the archived demos; `docs/guides/install.md` mentions `f_demo_` patches.
