@@ -7,7 +7,8 @@ Spec: `spec_lines.md`. Plan: `plan_lines.md`. Created 2026-12-27 (Claude). Each 
 - [x] T097 Offline mock against hatch (Claude, NumPy, 2026-12-27; `spike/lines/offline_mock.py`).
 - [x] T098 Codeboxes compile and grow lines on the GPU (Claude, codebox bench, 2026-12-27; `spike/lines/bench_stripes.py`, 1/1).
 - [x] T099 Scratch patch with a live picture; Matt: "Good when moving" (live, 2026-12-27).
-- [ ] T101 [US1] Cost probe: five idle passes at 1080p beside hatch's three. Go on, or fall back to a separate module.
+  Settings seen in the patch later, after Matt had been playing with it (read from the screen by Claude, 2026-12-27; he did not say he prefers them): spacing 6, bite 2.3, tone 1, floor 0.03, noise 0.3, Strength 231, on the turning leaves still.
+- [x] T101 [US1] Cost probe (Claude, codebox bench, 2026-12-27; `spike/lines/bench_idle_cost.py`, `tests/logs/20261227-095941-bench.log`). Measured at 3840 x 2160 and divided by 16 for the 960 x 540 grid (the scaling is inferred). **Idle:** all five passes read at the bench floor, so at most 0.80 ms together; the real cost is not resolved. **Active:** only `along` resolved (0.26 ms); the five are at most 0.89 ms. Strokes by upper bounds is 4.62 + 0.80 = 5.42 ms against the 5 ms gate; both terms are mostly floor readings. Claude's lean: go on in hatch, and size the loop stages to a few texels in Strokes (plan).
 
 ## Phase 1: offline core
 
