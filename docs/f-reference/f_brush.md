@@ -1,8 +1,8 @@
 # f_brush
 
 **Type:** Source (utility): brush pictures for `f_tf_hatch`
-**Status:** built 2026-12-27; loads with its menu filled, seen by Claude in Max. Feeding Hatch, Invert, Browse, Folder
-and drop are not yet checked; Matt's look is open.
+**Status:** built 2026-12-27; feeding Hatch passed Matt's live look ("it looks great", 2026-12-27). Browse, Folder,
+drop, Invert and the helpfile: not reported tried.
 
 A menu of brush pictures, in the manner of Vsynth's movie source. Patch its outlet into Hatch's second inlet (Strokes
 style): each stroke is then stamped with the picture, x running along the stroke. White draws, black does not.
