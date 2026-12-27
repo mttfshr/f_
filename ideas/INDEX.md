@@ -64,7 +64,8 @@ substantially move a file.
 - **[singularity_index_control.md](singularity_index_control.md)** ⚪ — Let a user pick singularity type (source, sink, saddle, vortex) per site and derive the field from the choice instead of tuning by hand. Concept 1 of the vector-field math list.
 - **[streamline_pathline_streakline.md](streamline_pathline_streakline.md)** ⚪ — A user-facing toggle between the instantaneous streamline view of a time-varying field and the accumulated pathline and streakline views. A reframing of the LIC candidate. Concept 4.
 - **[tissot_indicatrix_diagnostic.md](tissot_indicatrix_diagnostic.md)** 🔵 — Overlay small circles before a warp and read the ellipses after it as a local-distortion diagnostic for f_droste, f_mobius and f_poincare. Spiked 2026-10-10 for two modules; not run in Max. Concept 10.
-- **[f_tf_stripes.md](f_tf_stripes.md)** 🟡 — Continuous lines along a tensor field, grown by feedback. Scratch patch in Max looks good moving (Matt); to be built as a Lines style in f_tf_hatch (Matt); not built.
+- **[f_tf_stripes.md](f_tf_stripes.md)** 🟡 — Continuous lines along a tensor field, grown by feedback. Built into f_tf_hatch as its Lines style; Matt's looks at the module are open.
+- **[tensor_showcases.md](tensor_showcases.md)** ⚪ — Ways to show off tensors besides hatch: polarized light, painterly smear, crossed strain stripes, brushed metal. Kept for later; none chosen.
 
 ## Conformal / non-Euclidean geometry
 

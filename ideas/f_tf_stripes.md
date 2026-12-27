@@ -2,7 +2,7 @@
 theme: vector-field
 status: building
 checked: 2026-12-27
-summary: Continuous lines along a tensor field, grown by feedback. Scratch patch in Max looks good moving (Matt); to be built as a Lines style in f_tf_hatch (Matt); not built.
+summary: Continuous lines along a tensor field, grown by feedback. Built into f_tf_hatch as its Lines style; Matt's looks at the module are open.
 axes: emergent, derived, field, signal-marks
 ---
 
@@ -11,6 +11,10 @@ axes: emergent, derived, field, signal-marks
 _History: 2026-12-27, Claude with Matt. Matt noticed we keep reaching for `f_tf_hatch` to show tensors and asked for other
 showcases, brush features, and whether the gaps between its strokes could close. Offline mock, GPU check of the shaders, then
 a scratch patch in Max. Matt, live, 2026-12-27: "Good when moving". Planned first as a separate module; the same day he asked why, and chose to put it in hatch._
+
+_Addendum, 2026-12-27 (later the same day): built as hatch's Lines style (`tasks_lines.md` T101 to T108), so the text
+below that says "not built" is history. Brush 3 below (curved strokes with ends) is now how hatch draws Strokes, and a
+picture can be the brush (`f_brush`). The other showcase ideas are in `tensor_showcases.md`._
 
 ## Gist
 
