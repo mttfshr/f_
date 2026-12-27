@@ -228,7 +228,7 @@ def build_tab(sections):
     boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
                           "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
                           "patching_rect": [620.0, 20.0, 150.0, 22.0], "text": NEW_TEXT,
-                          "presentation": 1, "presentation_rect": [float(WIN_W - 140), float(TOP), 120.0, 24.0]}})
+                          "presentation": 1, "presentation_rect": [float(LABEL_X), float(TOP), 120.0, 24.0]}})
     boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
                           "outlettype": [""], "patching_rect": [620.0, 48.0, 40.0, 22.0], "text": "bang"}})
     boxes.append({"box": {"id": js, "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,

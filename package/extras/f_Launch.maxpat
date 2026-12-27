@@ -3209,7 +3209,7 @@
 									"text": "New patch",
 									"presentation": 1,
 									"presentation_rect": [
-										994.0,
+										12.0,
 										10.0,
 										120.0,
 										24.0
@@ -7328,7 +7328,7 @@
 									"text": "New patch",
 									"presentation": 1,
 									"presentation_rect": [
-										994.0,
+										12.0,
 										10.0,
 										120.0,
 										24.0
@@ -10726,7 +10726,7 @@
 									"text": "New patch",
 									"presentation": 1,
 									"presentation_rect": [
-										994.0,
+										12.0,
 										10.0,
 										120.0,
 										24.0
@@ -12580,7 +12580,7 @@
 									"text": "New patch",
 									"presentation": 1,
 									"presentation_rect": [
-										994.0,
+										12.0,
 										10.0,
 										120.0,
 										24.0
