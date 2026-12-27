@@ -28,7 +28,7 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 |---|---|---|
 | Line (soft to hard), Offset, Contrast, Floor | yes | yes |
 | Length, Grain, Density, Coh Floor | yes | hidden |
-| Spacing, Bite (how hard it sharpens), Soften (smooths the field), Tone, Restless, restart | hidden | yes |
+| Spacing, Bite (how hard it sharpens), Soften (smooths the field), Tone, restart | hidden | yes |
 
 ## Requirements
 
@@ -44,7 +44,7 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 - **L4 Panel:** the controls swap with Style, as in the table.
 - **L5 Soften:** acts on Lines only, so Strokes is untouched.
 - **L6 Dial ranges** (from the mirror, T103): Spacing 4 to 30 texels of a 540-row grid (0.0074 to 0.056 frame heights; the low end was 6 until Matt asked for finer lines, 2026-12-27; in the mirror 4 is clean, 3 is faint at Bite 4), default
-  12; Bite 4 to 10, default 4; Restless 0.005 to 0.3, default 0.02. Below these, lines do not grow: Bite 4 fails at
+  12; Bite 4 to 10, default 4; the noise 0.005 to 0.3, default 0.02 (a message only: its "Restless" dial was removed on Matt's word, 2026-12-27). Below these, lines do not grow: Bite 4 fails at
   spacing 40, and with no noise a fresh start stays flat.
 
 ## Not in this round

@@ -3334,52 +3334,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Lines: noise fed into the loop, the same every frame. Higher = grainier, more ragged lines.",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_hatch_stage_along::inject",
-					"parameter_enable": 1,
-					"patching_rect": [
-						974.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						115.0,
-						126.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.02
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "inject",
-							"parameter_mmax": 0.3,
-							"parameter_mmin": 0.005,
-							"parameter_modmode": 3,
-							"parameter_shortname": "inject",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "inject"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-60",
 					"maxclass": "attrui",
 					"attr": "inject",
@@ -3394,33 +3348,8 @@
 						68.0,
 						22.0
 					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-61",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						971.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						103.5,
-						95.0,
-						50.0,
-						18.0
-					],
-					"text": "Restless",
-					"textjustification": 1,
-					"varname": "lbl_inject"
+					"style": "",
+					"varname": "inject"
 				}
 			},
 			{
@@ -4336,38 +4265,6 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"inject",
-						"grain_count",
-						0.005,
-						0.3,
-						5.0,
-						0.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"border": 0,
-					"varname": "glyphs_4",
-					"patching_rect": [
-						30.0,
-						1252.0,
-						37.0,
-						12.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						113.0,
-						113.0,
-						37.0,
-						12.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-glyphs-5",
-					"maxclass": "jsui",
-					"filename": "f_dial_glyphs.js",
-					"jsarguments": [
 						"contrast",
 						"contrast",
 						0.0,
@@ -4384,10 +4281,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"border": 0,
-					"varname": "glyphs_5",
+					"varname": "glyphs_4",
 					"patching_rect": [
 						30.0,
-						1272.0,
+						1252.0,
 						74.0,
 						12.0
 					],
@@ -4402,7 +4299,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-glyphs-6",
+					"id": "obj-glyphs-5",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
@@ -4416,10 +4313,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"border": 0,
-					"varname": "glyphs_6",
+					"varname": "glyphs_5",
 					"patching_rect": [
 						30.0,
-						1292.0,
+						1272.0,
 						37.0,
 						12.0
 					],
@@ -5279,18 +5176,6 @@
 					"source": [
 						"obj-4",
 						13
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
 					],
 					"destination": [
 						"obj-60",
@@ -6227,11 +6112,6 @@
 			"obj-56": [
 				"tone",
 				"tone",
-				0
-			],
-			"obj-59": [
-				"inject",
-				"inject",
 				0
 			],
 			"parameterbanks": {

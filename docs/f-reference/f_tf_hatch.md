@@ -99,8 +99,9 @@ the panel's controls. E2 returns at once in Lines.
 | `bite` | Bite | 4-10 | 4 | How hard the pattern is sharpened each frame |
 | `soften` | Soften | 0-0.075 | 0.022 | Blurs the field first, in frame heights: calmer, broader sweeps |
 | `tone` | Tone | 0-1 | 0 | Line width follows the picture on inlet 1 (bright = thicker). Mild. Shown only when inlet 1 is connected |
-| `inject` | Restless | 0.005-0.3 | 0.02 | Noise fed into the loop, the same every frame: higher is grainier and more ragged, not more movement |
 | `regrow` | Regrow | button | | Hold: noise; let go: the lines grow again |
+
+The loop grows its lines out of a little fixed noise. It has no control; the message `inject <0.005-0.3>` sets it.
 
 **Line**, **Offset**, **Contrast** and **Floor** work in both styles. Length, Grain, Density and Coh Floor are Strokes
 only and are hidden in Lines. Ranges have floors because lines do not grow below them (low Bite at wide Spacing, or no

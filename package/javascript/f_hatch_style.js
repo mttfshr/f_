@@ -11,12 +11,12 @@ outlets = 3;
 var TEXELS = 518400;
 var IDLE = 16;
 var on = 0, fed = 0, frameW = 1920, frameH = 1080;
-var PICTURE = ["tone", "lbl_tone", "glyphs_6"];
+var PICTURE = ["tone", "lbl_tone", "glyphs_5"];
 
 var STROKES = ["reach", "lbl_reach", "grain", "lbl_grain", "density", "lbl_density", "coh_floor", "lbl_coh_floor",
                "glyphs_0", "glyphs_3"];
-var LINES = ["line_gap", "lbl_line_gap", "bite", "lbl_bite", "soften", "lbl_soften", "inject",
-             "lbl_inject", "regrow_face", "regrow_button", "regrow_outline", "lbl_regrow", "glyphs_1", "glyphs_4"];
+var LINES = ["line_gap", "lbl_line_gap", "bite", "lbl_bite", "soften", "lbl_soften",
+             "regrow_face", "regrow_button", "regrow_outline", "lbl_regrow", "glyphs_1"];
 
 function style(v) { on = v > 0.5 ? 1 : 0; panel(); grid(); }
 function source(v) { fed = v > 0.5 ? 1 : 0; panel(); }

@@ -224,8 +224,10 @@ patcher = {
         {"name": "tone", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Tone",
          "hint": "Lines: how much line width follows the picture on the second inlet (bright = thicker). No effect when nothing is connected.",
          "pix_target": "e3"},
-        {"name": "inject", "type": "float", "widget": "numbox", "min": 0.005, "max": 0.3, "default": 0.02, "label": "Restless",
-         "hint": "Lines: noise fed into the loop, the same every frame. Higher = grainier, more ragged lines.", "pix_target": "along"},
+        # The noise that lets lines start from a blank frame. No panel control (Matt, 2026-12-27): turned up it only
+        # leaves speckle in the lines. Still a message, `inject <v>`.
+        {"name": "inject", "type": "float", "min": 0.005, "max": 0.3, "default": 0.02, "ui": False,
+         "hint": "Lines: the noise the lines grow from, the same every frame. Higher = rougher lines.", "pix_target": "along"},
         {"name": "regrow", "type": "gate_button", "gate_param": "restart", "label": "Regrow", "rect": [155.0, 122.0, 22.0, 22.0],
          "label_rect": [141.0, 95.0, 50.0, 18.0], "origin": [900.0, 320.0],
          "hint": "Lines: hold to fill the frame with noise; let go and the lines grow again."},
@@ -258,8 +260,6 @@ patcher["overrides"] = {
     "soften.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
     "tone.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
     "tone.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
-    "inject.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
-    "inject.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
     "angle_offset.ctl": {"presentation_rect": [152.0, 38.0, 27.0, 43.0]},
     "angle_offset.label": {"presentation_rect": [140.5, 20.0, 50.0, 18.0]},
     "coh_floor.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
@@ -281,15 +281,14 @@ patcher["overrides"] = {
 
 # Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
 # One strip per row and style, so f_hatch_style.js can hide a style's glyphs with its controls (glyphs_0, _1: first
-# row, Strokes / Lines; _2: the shared glyphs of both rows' left and right ends; _3, _4: second row).
+# row, Strokes / Lines; _2: the shared glyphs of the first row; _3, _4: second row) and _5, Tone's.
 patcher["glyph_strips"] = [
     {"y": 81.0, "w": 111.0, "glyphs": [("reach", "dash_reach", 3.5), ("grain", "grain_count", 40.5), ("density", "line_count", 77.5)]},
     {"y": 81.0, "w": 111.0, "glyphs": [("line_gap", "line_pitch", 3.5), ("bite", "soft_edge", 40.5), ("soften", "spread", 77.5)]},
     {"y": 81.0, "x": 112.0, "glyphs": [("line_hard", "hard_lines", 114.5), ("angle_offset", "hatch_turn", 151.5)]},
     {"y": 113.0, "x": 76.0, "w": 37.0, "glyphs": [("coh_floor", "threshold", 81.0)]},
-    {"y": 113.0, "x": 113.0, "w": 37.0, "glyphs": [("inject", "grain_count", 118.0)]},
     {"y": 113.0, "w": 74.0, "glyphs": [("contrast", "contrast", 7.0), ("structure_floor", "threshold", 44.0)]},
-    {"y": 113.0, "x": 76.0, "w": 37.0, "glyphs": [("tone", "swell", 81.0)]},     # glyphs_6: with Tone (second inlet fed)
+    {"y": 113.0, "x": 76.0, "w": 37.0, "glyphs": [("tone", "swell", 81.0)]},     # glyphs_5: with Tone (second inlet fed)
 ]
 
 # The Style menu and the render size -> the panel and the loop stages' size (f_hatch_style.js). Built ids: the menu is
