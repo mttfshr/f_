@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Demos** (2026-12-26): all 25 in `.specify/demos/list.md` built in `package/examples/`, listed on the new Demos tab of `f_Launch`; `test_launch.py` 12/12. Seen running in Max by Claude except `stir` (never with a camera). Earlier demos moved to `.specify/demos/archive/`. **Next:** Matt's look. The CLAUDE.md demo-row-per-patcher rule against these demos is still Matt's call.
+**Demos** (2026-12-26): 25 built, on the Demos tab of `f_Launch`, committed (`d9eba337`, not pushed); `stir` never run with a camera; Matt's look open. **Next, in a new session:** build demos 26 to 38 so every module is in a demo: `.specify/demos/list.md`, section Coverage.
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 

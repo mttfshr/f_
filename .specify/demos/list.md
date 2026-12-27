@@ -88,6 +88,43 @@ inventory (not opened in Max): `vs_wfg_3`, `vs_wfg_rad`, `vs_wfg_shapes`, `sourc
 - Only built demos are listed; a heading appears with its first demo.
 - `tests/build/test_launch.py`: allow the extra tab; listed demos and `package/examples/f_demo_*.maxpat` match.
 
+## Coverage: thirteen more demos (Matt, 2026-12-26)
+
+Every module appears in at least one demo; several may share one.
+Offline count by Claude against the 25 built patches: 48 modules used, 46 not.
+Names and groupings are Claude's proposal; headings and file names are not chosen yet.
+
+| # | Name | Modules (`f_`) |
+|---|---|---|
+| 26 | Patterns that grow themselves | cgl, ks, gs, wc |
+| 27 | Waves and rivals | wave_field, rivalry, wavetable |
+| 28 | Laid and woven | grain, masonry, weave, stipple, vf_flow, vf_potential |
+| 29 | Fields from pictures | vf_fieldmap, vf_repulse, vf_split, vf_prism |
+| 30 | Stamp and swirl | vf_stamp, vf_vortex_multi, vf_vorticity, vf_streak, vf_resonate |
+| 31 | Reading the grain | tf_smooth, tf_sharpen, tf_aniso_blur, tf_glyph |
+| 32 | Where flow stretches | tf_strain, tf_axisflow |
+| 33 | Lens and dome | lens, channel_grader, ngon, stereo |
+| 34 | Cut, route and combine | blend, splitscreen, texrouter |
+| 35 | Frequency transplant | convolve, phasemag |
+| 36 | Hidden depth | sirds |
+| 37 | Losing sync | slip, util_profile |
+| 38 | Hear it | a_purr, a_ripple, a_decorrelate, chladni_audio |
+
+Added to demo 23 (`modulate`): util_vary, util_matrix_2.
+
+Left out: paused (`f_cmap`, `f_vf_chroma`), internal parts (`f_a_decorrelate_inner`, `f_util_vary_row`,
+`f_modules`), and the editing tools `f_menubar` and `f_search` (Claude's call, not confirmed).
+
+- Several are marked ⚠ in the README (the audio modules, `tf_smooth`, `tf_sharpen`, `tf_aniso_blur`,
+  `tf_glyph`, `blend`, `util_matrix_2`, `chladni_audio`): a demo is their first real use and may find faults.
+- `f_chladni_audio` is noted as out of step with `f_chladni`; it may have nothing to connect to.
+- `status.md` still has rows for the archived demos that list modules, so coverage reads higher than it is.
+  Remove or mark those rows.
+- Builder used for demos 2 to 25, local and untracked: `scratch/demos/` (`demolib.py`; `example_batch.py`
+  shows its use and expects the folder on `sys.path`; `info.py <module ...>` prints ports and params).
+  Do not regenerate a demo that Matt has saved from Max.
+- The audio demo needs sound on: ask Matt before playing anything.
+
 ## Phases
 
 0. Groundwork (done offline 2026-12-26, Claude; `test_launch.py` 12/12): old demos moved to
@@ -104,12 +141,5 @@ listed and its `status.md` row updated. Commit per phase.
 
 ## Open
 
-- `CLAUDE.md` and `status.md` require a demo row for every patcher; that conflicts with no 1:1 coverage.
 - Frame rate of the longer chains: not measured.
 - `status.md` and `spec.md` still describe the archived demos; `docs/guides/install.md` mentions `f_demo_` patches.
-
-## Not covered
-
-Paused or parked modules, audio modules (not heard), README ⚠ modules, and `f_cgl`, `f_ks`, `f_gs`, `f_wc`,
-`f_rivalry`, `f_wavetable`, `f_slip`, `f_sirds`, `f_stereo`, `f_ngon`, `f_lens`, `f_splitscreen`, `f_grain`,
-`f_masonry`, `f_weave`, `f_stipple`, `f_lfo`, `f_texrouter` and other vecfield and adapter modules.
