@@ -35,7 +35,10 @@ tensor -> blur_h -> blur_v -> axis -> along <-> across --^
 - **Sizing by Style** is new beside `render_dim`'s `area`; settle how in T107.
 - **Zigzag in near-vertical lines** (seen on the GPU): settled in the mirror (T102). Equal march steps of a whole number of
   texels pass a ripple of that period. The `along` codebox takes uneven steps (`uneven_steps` in the mirror).
-- **Creep around defects** (T103): on a still field with defects the lines keep moving slowly (mean change about 0.015 per
+- **Lines that never settle** (Matt, live, 2026-12-27): the march took straight steps, landed outside every curve and
+  dragged the pattern inward for good (circles in the mirror: 0.04 to 0.07 change per frame at frame 480). Fixed with a
+  midpoint step (under 0.001 and falling; GPU bench 8/8). Around defects about 0.009 remains.
+- **Creep around defects** (T103, before that fix): on a still field with defects the lines keep moving slowly (mean change about 0.015 per
   frame, no pixel jumps). Whether that looks alive or wrong is for Matt's look (T109); a blend with the previous state
   would slow it, not tried.
 - **Tone is moderate:** on saturated lines it moves mean ink from about 0.38 (dark) to 0.58 (bright).

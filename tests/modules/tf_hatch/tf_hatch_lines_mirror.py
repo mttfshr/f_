@@ -68,6 +68,12 @@ def along(aux, state, step_px, inject=0.02, restart=0.0, steps=STEPS):
             ax, ay = _axis(g.nearest(aux, px / F32(w), py / F32(h)))
             flip = np.where(ax * dx + ay * dy >= 0, F32(1), F32(-1))
             dx, dy = ax * flip, ay * flip
+            # midpoint: go in the direction found half a step ahead (straight steps land outside a curve: creep)
+            mx = np.clip(np.floor(px + F32(0.5 * h_k) * dx), 0, w - 1) + F32(0.5)
+            my = np.clip(np.floor(py + F32(0.5 * h_k) * dy), 0, h - 1) + F32(0.5)
+            ax, ay = _axis(g.nearest(aux, (mx / F32(w)).astype(F32), (my / F32(h)).astype(F32)))
+            flip = np.where(ax * dx + ay * dy >= 0, F32(1), F32(-1))
+            dx, dy = ax * flip, ay * flip
             px = px + F32(h_k) * dx
             py = py + F32(h_k) * dy
             acc = acc + _clamped(state, px / F32(w), py / F32(h))[..., 0]

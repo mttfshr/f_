@@ -69,6 +69,18 @@ for (side = 0; side < 2; side += 1) {
         dx = ax * flipv;
         dy = ay * flipv;
         hk = base * (0.7 + 0.6 * fract(k * 0.6180339887));
+        // Look half a step ahead and go in THAT direction: straight steps land outside a curve, and the lines then
+        // creep for as long as the loop runs.
+        au = clamp(floor(px + 0.5 * hk * dx), 0.0, grid_w - 1.0) + 0.5;
+        av = clamp(floor(py + 0.5 * hk * dy), 0.0, grid_h - 1.0) + 0.5;
+        ax = nearest(in1, vec(au / grid_w, av / grid_h)).x;
+        ay = nearest(in1, vec(au / grid_w, av / grid_h)).y;
+        oka = step(0.000001, sqrt(ax * ax + ay * ay));
+        ax = mix(1.0, ax, oka);
+        ay = mix(0.0, ay, oka);
+        flipv = 2.0 * step(0.0, ax * dx + ay * dy) - 1.0;
+        dx = ax * flipv;
+        dy = ay * flipv;
         px = px + hk * dx;
         py = py + hk * dy;
         acc = acc + blend_state(px, py, grid_w, grid_h);

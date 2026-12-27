@@ -15,8 +15,8 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 ### 2. Lines that follow a picture (P1)
 **Verify**: test: mirror on synthetic fields (spacing, direction, no breaks); manual: Matt with a camera
 - **Given** Lines and a coherent field, **then** lines run along its axis at the set spacing, through half-turn defects without a seam.
-- **Given** a still picture, **then** the lines settle without flicker. An even field comes to rest; around defects the lines
-  keep creeping (T103).
+- **Given** a still picture, **then** the lines settle without flicker. Even and curved fields come to rest; around defects a little
+  movement remains (T103, and the midpoint step below).
 - **Given** a moving picture, **then** the lines follow it without restarting.
 - **Given** a switch to Lines, **then** lines are visible within one second with no button pressed.
 - **Given** nothing is patched, **then** the output is black.

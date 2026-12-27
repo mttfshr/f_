@@ -117,6 +117,16 @@ def test_holds_still_on_an_even_field():
     ok("lines come to rest", change < 0.004)
 
 
+def test_holds_still_on_curved_lines():
+    """Concentric circles: with straight march steps the lines crept inward forever (change 0.04 to 0.07 per frame)."""
+    x, y = grid()
+    t = tensor(np.rad2deg(np.arctan2(y - H / 2, x - W / 2)) + 90)
+    _, _, kept = L.run(t, 240, spacing=10, keep=(239, 240))
+    change = float(np.abs(kept[240] - kept[239]).mean())
+    note("circles: mean change, frame 239 to 240", round(change, 5))
+    ok("curved lines come to rest", change < 0.006)
+
+
 def test_soften():
     state, _, _ = L.run(defects(), 30, spacing=10, soften=12.0)
     ok("a softened field still draws", np.isfinite(state).all() and state[..., 0].std() > 0.3)

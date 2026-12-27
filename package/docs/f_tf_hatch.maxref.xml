@@ -97,8 +97,8 @@
 		</method>
 		<method name="inject">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Lines: noise fed into the loop. Higher = the lines keep shifting and rejoining. Range 0.005 to 0.3. Default 0.02.</digest>
-			<description>Lines: noise fed into the loop. Higher = the lines keep shifting and rejoining. Range 0.005 to 0.3. Default 0.02.</description>
+			<digest>Lines: noise fed into the loop, the same every frame. Higher = grainier, more ragged lines. Range 0.005 to 0.3. Default 0.02.</digest>
+			<description>Lines: noise fed into the loop, the same every frame. Higher = grainier, more ragged lines. Range 0.005 to 0.3. Default 0.02.</description>
 		</method>
 		<method name="regrow">
 			<arglist></arglist>

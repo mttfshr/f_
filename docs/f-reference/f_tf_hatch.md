@@ -80,8 +80,8 @@ E1/E2 intermediates stay unbounded float32 and are never outlets.
 
 Unbroken, evenly spaced lines along the structure axis. It has memory: each frame the previous picture is smeared along
 the lines, then sharpened across them (a difference of two Gaussians) and fed back, so the lines grow out of faint noise,
-follow a moving picture, and rejoin where the field changes. An even field comes to rest; around loops and forks the
-lines keep creeping slowly. Where Strokes leaves gaps on purpose, Lines has none.
+follow a moving picture, and rejoin where the field changes. Even and curved fields come to rest; right around loops
+and forks a little movement can remain. Where Strokes leaves gaps on purpose, Lines has none.
 
 ```
 in0 -> blur_h -> blur_v (Soften) -> axis (stage E1 again) -> along <-> across (state, held one frame) -> E3
@@ -99,7 +99,7 @@ the panel's controls. E2 returns at once in Lines.
 | `bite` | Bite | 4-10 | 4 | How hard the pattern is sharpened each frame |
 | `soften` | Soften | 0-0.075 | 0.022 | Blurs the field first, in frame heights: calmer, broader sweeps |
 | `tone` | Tone | 0-1 | 0 | Line width follows the picture on inlet 1 (bright = thicker). Mild. Shown only when inlet 1 is connected |
-| `inject` | Restless | 0.005-0.3 | 0.02 | Noise fed into the loop: more shifting and rejoining |
+| `inject` | Restless | 0.005-0.3 | 0.02 | Noise fed into the loop, the same every frame: higher is grainier and more ragged, not more movement |
 | `regrow` | Regrow | button | | Hold: noise; let go: the lines grow again |
 
 **Line**, **Offset**, **Contrast** and **Floor** work in both styles. Length, Grain, Density and Coh Floor are Strokes
@@ -262,7 +262,8 @@ zero-tensor guard, since axis and coherence are ratios).
   `tests/build/test_tf_hatch_wiring.py`. Spec, plan, tasks: `*_lines.md` in `.specify/stable/f_tf_hatch/`.
 - **Two GPU facts the loop depends on:** `sample()` read the nearest texel at the loop's coordinates, so it blends four
   `nearest()` reads by hand; and march steps of equal, whole-texel length let a ripple through along vertical lines, so
-  the step lengths are uneven.
+  the step lengths are uneven. Each step also looks half a step ahead: straight steps land outside a curve, and the lines
+  then creep for as long as the loop runs.
 - **Spec OQ1 ("coherence only as persistence") is superseded** for `coh_floor > 0` (2026-10-29,
   Matt): the first form kept each undirected pixel's own mark, which read as bright dots; the
   chosen form fades them to black.

@@ -225,7 +225,7 @@ patcher = {
          "hint": "Lines: how much line width follows the picture on the second inlet (bright = thicker). No effect when nothing is connected.",
          "pix_target": "e3"},
         {"name": "inject", "type": "float", "widget": "numbox", "min": 0.005, "max": 0.3, "default": 0.02, "label": "Restless",
-         "hint": "Lines: noise fed into the loop. Higher = the lines keep shifting and rejoining.", "pix_target": "along"},
+         "hint": "Lines: noise fed into the loop, the same every frame. Higher = grainier, more ragged lines.", "pix_target": "along"},
         {"name": "regrow", "type": "gate_button", "gate_param": "restart", "label": "Regrow", "rect": [155.0, 122.0, 22.0, 22.0],
          "label_rect": [141.0, 95.0, 50.0, 18.0], "origin": [900.0, 320.0],
          "hint": "Lines: hold to fill the frame with noise; let go and the lines grow again."},
