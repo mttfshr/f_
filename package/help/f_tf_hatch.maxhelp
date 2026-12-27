@@ -125,7 +125,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nLine integral convolution (Cabral and Leedom). Hash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_hatch.md\n\nLine integral convolution: Cabral &\nLeedom (1993), \"Imaging vector fields\nusing line integral convolution\".\n\nAxis and coherence decode: the f_tf_glyph\nidiom (in-repo, ADR-2).\n\nCoherence as direction persistence (the\nscatter that turns lost direction into\ngrain): derived in development, not from\nan outside source.\n\nSee docs/f-reference/f_tf_hatch.md.",
+     "text": "References\n\nTraced from each pixel as in line integral\nconvolution (Cabral and Leedom). Hash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_hatch.md\n\nLine integral convolution: Cabral &\nLeedom (1993), \"Imaging vector fields\nusing line integral convolution\".\n\nAxis and coherence decode: the f_tf_glyph\nidiom (in-repo, ADR-2).\n\nCoherence as direction persistence (the\nscatter that turns lost direction into\ngrain): derived in development, not from\nan outside source.\n\nSee docs/f-reference/f_tf_hatch.md.",
      "fontsize": 12.0,
      "linecount": 22
     }
@@ -289,7 +289,7 @@
       0.0
      ],
      "bubble": 1,
-     "text": "In 0: raw tensor, Tensor Map outlet 0.\nStrokes holds no state: on moving\nsources put f_tf_smooth between.\nIn 1 (optional): stroke texture; in\nLines, the picture Tone follows.",
+     "text": "In 0: raw tensor, Tensor Map outlet 0.\nStrokes holds no state: on moving\nsources put f_tf_smooth between.\nIn 1 (optional): brush texture; in\nLines, the picture Tone follows.",
      "fontsize": 12.0,
      "linecount": 5
     }

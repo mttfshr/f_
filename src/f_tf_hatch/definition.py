@@ -12,7 +12,7 @@
 # skip the shader and flip secondary outlets); stages e1/e2 keep running under
 # bypass by design (nothing reads their outputs then).
 #
-# v2 chain: e1 decode + presence -> e2 streamline march (N = 16 per direction,
+# v2 chain: e1 decode + presence -> e2 strokes as shapes (8 to 48 steps per direction,
 # one pass, ~3 ms at 1080p) -> e3 style + encode. Params reach the stages by
 # `pix_target`. Names that differ from the spec's table because GenExpr
 # reserves the word: `reach` (spec: length), `line_hard` (spec: line); the
@@ -127,10 +127,10 @@ patcher = {
         ["pre_v", 0, "e3", 3],
     ],
 
-    # The optional stroke texture: the marks Hatch streaks along the contours. Unconnected -> the built-in
-    # blobs (src_stroke 0), the output is unchanged. Inside E2 it is in2 (build/spec.md mod_inlets).
+    # The optional stroke texture: the brush each stroke is drawn with. Unconnected -> the built-in
+    # tapered strokes (src_stroke 0). Inside E2 it is in2 (build/spec.md mod_inlets).
     "mod_inlets": [
-        {"label": "Strokes: stroke texture (optional); Lines: the picture Tone follows. In Strokes, the marks streaked along the contours; unconnected = the built-in blobs. It is first box-filtered down to 1/4 of the render size on each axis (a pre-stage, nearly free), so the cost is ~5 ms for E2 at 1080p instead of 12-13; fine per-pixel noise loses contrast in that reduction, smooth textures do not",
+        {"label": "Strokes: brush texture (optional), its width along the stroke and its height across it; Lines: the picture Tone follows. Unconnected = plain tapered strokes. It is first box-filtered down to 1/4 of the render size on each axis",
          "state_param": "src_stroke",
          "fanout": [["pre_h", 0]],
          "state_nodes": ["e2", "e3"]},
@@ -157,28 +157,28 @@ patcher = {
         {
             "name": "reach", "type": "float",
             "min": 0.0, "max": 1.0, "default": 0.5,
-            "hint": "Stroke length: half-length of the march, 0 to a quarter of the frame height on each side. Strokes only get this long where coherence is high; 0 draws nothing. With very fine Grain at full Length the march can skip noise cells and strokes get gaps. PROVISIONAL.",
+            "hint": "Stroke length, from nothing to half the frame height. Strokes shorten where the direction is unclear.",
             "label": "Length",
             "pix_target": "e2",
         },
         {
             "name": "grain", "type": "float",
             "min": 0.0, "max": 1.0, "default": 0.5,
-            "hint": "Feature scale of the noise the strokes are drawn from, log-mapped: low = fine, thin strokes; high = coarse, thick strokes (and fewer of them). PROVISIONAL.",
-            "label": "Grain",
+            "hint": "Stroke width: fine hairlines to broad marks.",
+            "label": "Width",
             "pix_target": "e2",
         },
         {
             "name": "density", "type": "float",
             "min": 0.0, "max": 1.0, "default": 0.7,
-            "hint": "How many strokes: how much of the frame the noise blobs the strokes are drawn from cover (0.25% at 0 to 8% at 1). PROVISIONAL.",
+            "hint": "How much of the frame the strokes cover. It adds strokes without brightening them.",
             "label": "Density",
             "pix_target": "e2",
         },
         {
             "name": "contrast", "type": "float", "widget": "numbox",
             "min": 0.0, "max": 1.0, "default": 0.5,
-            "hint": "Stroke brightness gain (0.6x at 0 to 2x at 1). PROVISIONAL.",
+            "hint": "Strokes: how different the grays of the strokes are (0 = all white). Lines: edge gain.",
             "label": "Contrast",
             "pix_target": "e3",
         },

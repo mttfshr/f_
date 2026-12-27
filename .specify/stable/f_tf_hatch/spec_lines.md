@@ -50,3 +50,10 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 ## Not in this round
 
 Stamped or tapered brush strokes; two crossed line sets (use two copies with Offset); color.
+
+## Strokes redrawn as shapes (2026-12-27, Matt)
+
+Matt asked what strokes drawn as shapes would change, then for a mock, a test shader, and to build it in place of the
+smear. This supersedes the streamline march of `spec.md` / `plan.md` for Strokes. Choices made by Claude in the build,
+not yet confirmed: **Grain** is relabeled **Width** (message name kept); a connected texture is the brush; strokes
+shorten to a fifth as coherence falls to 0; Contrast sets how different the strokes' grays are. Lines is unchanged.

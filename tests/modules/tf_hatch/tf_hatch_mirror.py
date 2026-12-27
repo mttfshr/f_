@@ -1,6 +1,6 @@
 """
-tf_hatch_mirror.py -- NumPy mirror of the f_tf_hatch v2 (streamline / LIC)
-renderer. Spec: .specify/stable/f_tf_hatch/spec.md (2026-10-28); plan Phases 0 and 2.
+tf_hatch_mirror.py -- NumPy mirror of the f_tf_hatch renderer (Strokes drawn as shapes since 2026-12-27; the
+streamline / LIC march before that is in git). Spec: .specify/stable/f_tf_hatch/spec.md (2026-10-28); plan Phases 0 and 2.
 
 Phase 2 (2026-10-28) folded v1's mirror into this file: `decode` (the canonical
 tensor decode idiom) and `presence` (the structure-floor ramp) are the parts the
@@ -13,17 +13,9 @@ in pixels so a non-square frame gets round streaks.
 
 Stages (one function each, as the codebox passes will be):
   stage_e1  decode + presence  -> aux (axis pair, coherence, presence)
-  stage_e2  streamline march   -> aux2 (raw LIC value, presence)
+  stage_e2  strokes as shapes  -> aux2 (ink, presence, coverage)
   stage_e3  normalize + style + presence + encode -> out0 (styled), out1 (raw field)
 
-The two design questions the tests are here to settle (spec OQ1, OQ2):
-  persist   how coherence enters the march ("mix" = direction mixing with a
-            per-step hashed unit vector; "off" = coherence ignored, the
-            mutation that reproduces the atan2(0,0) horizontal-axis trap)
-  aux_mode  how the axis is stored for the march's reads:
-            "doubled"          (cos 2a, sin 2a), bilinear read, half-angle in closed form
-            "unsigned_bilinear" (cos a, sin a), bilinear read (flips sign at the cut)
-            "unsigned_nearest"  (cos a, sin a), nearest read
 """
 import numpy as np
 import gpu_sim as g  # noqa: E402
@@ -36,20 +28,12 @@ EPS_TRACE = 1e-4        # zero-tensor guard on the ENCODED trace (R + B). Was 1e
 PRES_EPS = 1e-6         # presence knee width at floor 0 (a hair above the iso guard)
 PRES_LO = 0.5           # presence ramp: lo = PRES_LO * thr  (thr = floor^2)
 PRES_HI = 1.5           # presence ramp: hi = PRES_HI * thr + PRES_EPS
-FILL_BASE = 0.0025      # density -> lit-cell probability: fill = FILL_BASE * 2^(5 * density)
-FILL_SPAN = 5.0
-N_STEPS = 16            # steps per direction (build-time constant; OQ3)
-HALF_LEN_FRAC = 0.25    # `length` = 1 -> half-length of 0.25 frame heights per side
-GRAIN_SPAN = 6.0        # noise cells per frame height = 2^((1-grain)*GRAIN_SPAN + GRAIN_BASE)
-GRAIN_BASE = 3.0
-HASH_A, HASH_B, HASH_C = 127.1, 311.7, 43758.5453   # weave's published hash constants
-RND_A, RND_B, RND_C = 12.9898, 78.233, 37.719       # per-pixel/per-step direction hash
-SIGMA_UNIT = 0.28867513                              # std of uniform[0,1) noise = 1/sqrt(12)
-# OQ1 (provisional, Phase 0 evidence 2026-10-28): the aligned weight is coherence^PERSIST_POW.
-# Measured on a 0->1 coherence ramp, 6 noise seeds: pow 0.5 gives a graded streak-length
-# response over the whole range (2.6 / 4.6 / 7.3 / 11.1 / 16.0 / 14.3 px); pow 1.0 stays
-# flat until coherence ~0.5 (2.3 / 2.8 / 2.9 / 6.3 / 11.4 / 13.3 px).
-PERSIST_POW = 0.5
+STEPS_MIN, STEPS_MAX = 8, 48   # march steps per direction (codebox_stage_e2.gen)
+WIDTH_MIN, WIDTH_OCT = 0.002, 4.6   # stroke width = WIDTH_MIN * 2^(WIDTH_OCT * grain) frame heights
+SHARE_MIN, SHARE_SPAN = 0.05, 0.75  # density -> share of the frame the strokes cover
+SHADE_MIN = 0.1                # a stroke's own shade is SHADE_MIN..1
+COH_RAMP = 0.2                 # width of the coherence-termination ramp below coh_floor
+LUMA = (0.2126, 0.7152, 0.0722)
 
 
 def _fract(x):
@@ -68,19 +52,13 @@ def hash12(a, b):
     return _fract((x + y) * z)
 
 
-def hash13(a, b, c):
-    """3 in -> 1 out (the codebox's hash13): the per-pixel, per-step random direction."""
-    x = _fract(np.asarray(a, F32) * F32(0.1031))
-    y = _fract(np.asarray(b, F32) * F32(0.1031))
-    z = _fract(np.asarray(c, F32) * F32(0.1031))
-    d = x * (z + F32(31.32)) + y * (y + F32(31.32)) + z * (x + F32(31.32))
-    x, y, z = x + d, y + d, z + d
-    return _fract((x + y) * z)
-
-
-def fill_from_density(density):
-    """`density` dial (0..1) -> probability a noise cell is lit (0.0025 .. 0.08)."""
-    return F32(FILL_BASE * 2.0 ** (FILL_SPAN * float(density)))
+def seed_hash(a, b):
+    """Three values in [0, 1) for a seed cell (the codebox's seed_hash, float32)."""
+    a, b = np.asarray(a, F32), np.asarray(b, F32)
+    qa, qb, qc = _fract(a * F32(0.1031)), _fract(b * F32(0.1030)), _fract(a * F32(0.0973))
+    qd = (qa * (qb + F32(33.33)) + qb * (qa + F32(33.33)) + qc * (qc + F32(33.33))).astype(F32)
+    qa, qb, qc = (qa + qd).astype(F32), (qb + qd).astype(F32), (qc + qd).astype(F32)
+    return _fract((qa + qb) * qc), _fract((qa + qc) * qb), _fract((qb + qc) * qa)
 
 
 def presence(enc_trace, floor=0.0):
@@ -174,100 +152,14 @@ def _read(aux, px, py, aux_mode):
 
 # ------------------------------------------------------------------ E2 ---
 
-def noise_at(px, py, cell_px, seed=0, fill=None):
-    """Procedural noise, WORLD coordinates (never the pixel's rotated frame --
-    the cause of v1's origin-anchored rings): a hash of the lattice cell the
-    position falls in (weave's published hash form). `seed` shifts the lattice
-    by whole cells: a TEST HOOK so metrics can be averaged over independent
-    noise realisations; the codebox has no seed."""
-    ix = np.floor(px / F32(cell_px)) + F32(101 * seed)
-    iy = np.floor(py / F32(cell_px)) + F32(57 * seed)
-    h = hash12(ix, iy)
-    if fill is None:
-        return h                                  # dense: uniform white noise per cell
-    return (h < F32(fill)).astype(F32)           # sparse: a lit cell (1) with probability `fill`
-
-
-# --- band-limited ("blob") impulses (2026-10-29) ---------------------------------------
-# The lit-lattice-cell noise above paints cell-shaped patches (axis-aligned rectangles
-# wherever a path stays inside one cell). The blob noise replaces it: quintic value
-# noise on a ROTATED lattice (no pixel-axis bias), thresholded with a soft ramp so the
-# impulses are round blobs about a `grain` cell wide. The threshold is a CLOSED-FORM
-# cubic in `density` (fit by .specify/stable/f_tf_hatch/spike/blob_fit.py), so the GPU needs no
-# quantile lookup. Same hash12 as above, four taps per sample.
-BLOB_ROT = float(np.pi / 8)   # lattice rotation: 22.5 deg puts the pixel's 0 and 45 deg directions
-                              # mirror-symmetric about the noise lattice, so axis and diagonal
-                              # strokes see the same noise (0.3927 rad; cos 0.9238795, sin 0.3826834)
-BLOB_SOFT = 0.35         # ramp half-width, in std of the value noise
-BLOB_STD = 0.2259        # std of the value noise (fit, blob_fit.py 2026-10-29)
-# threshold(density) = c0 + c1 d + c2 d^2 + c3 d^3, so the soft-ramped coverage equals `fill`
-# (worst relative error 3.2% on an independent patch, 0.1-1% over most of the range). The
-# ramp never reaches 1 at low density (the noise peaks at 1): a low-density stroke is dimmer
-# at its peak but has the same expected coverage as a lit cell.
-BLOB_THR = (0.999341, -0.092880, 0.011592, -0.084665)
-
-
-def _fade5(t):
-    return t * t * t * (t * (t * F32(6) - F32(15)) + F32(10))
-
-
-def value_noise(px, py, cell_px, seed=0, extent=0.0):
-    """Quintic value noise on a rotated lattice, world coordinates. `extent` (= W + H, pixels)
-    offsets the lattice index so it stays positive after the rotation (the codebox does the same)."""
-    c, s = F32(np.cos(BLOB_ROT)), F32(np.sin(BLOB_ROT))
-    off = F32(extent / cell_px)
-    px, py = np.asarray(px, F32), np.asarray(py, F32)
-    u = (c * px - s * py) / F32(cell_px) + off + F32(17.3 * seed)
-    v = (s * px + c * py) / F32(cell_px) + off + F32(9.1 * seed)
-    iu, iv = np.floor(u), np.floor(v)
-    fu, fv = _fade5(u - iu), _fade5(v - iv)
-    return ((hash12(iu, iv) * (1 - fu) + hash12(iu + 1, iv) * fu) * (1 - fv)
-            + (hash12(iu, iv + 1) * (1 - fu) + hash12(iu + 1, iv + 1) * fu) * fv).astype(F32)
-
-
-def blob_threshold(density):
-    d = F32(density)
-    return F32(BLOB_THR[0] + d * (BLOB_THR[1] + d * (BLOB_THR[2] + d * BLOB_THR[3])))
-
-
-def blob_noise(px, py, cell_px, seed=0, fill=None, extent=0.0):
-    """Sparse blob impulses, 0..1 (a soft threshold of the value noise). `fill` is the same
-    lit probability the cells use; the closed form takes it as density = log2(fill/FILL_BASE)/FILL_SPAN."""
-    d = np.log2(float(fill) / FILL_BASE) / FILL_SPAN
-    thr, w = blob_threshold(d), F32(BLOB_SOFT * BLOB_STD)
-    return _smoothstep(thr - w, thr + w, value_noise(px, py, cell_px, seed, extent))
-
-
-# --- stroke texture (2026-10-29): an optional texture inlet replaces the blob impulses ---------
-# The marks are then whatever the texture is, streaked along the contours (LIC with an input
-# texture). Sampled by NEAREST (exact against the GPU) at the frame-normalized march position:
-#   Grain   = ZOOM. The texture is tiled T = 2^((1-grain)*GRAIN_SPAN) times across the frame in
-#             each axis (grain 1: once, the identity; grain 0: 64 tiles, features 64x smaller;
-#             the same six octaves as the blob cell size, and a bigger Grain = bigger marks).
-#   Density = a SOFT THRESHOLD on the texture's Rec.709 luma: impulse = smoothstep(thr - w,
-#             thr + w, luma), thr = (1 + w) - density * (1 + 2w), w = TEX_SOFT. density 0 lights
-#             nothing (luma <= 1), density 1 lights every texel (luma >= 0).
-#   Brightness = the mean impulse along the in-frame path (classic LIC), not blob coverage crossed.
-COH_RAMP = 0.2          # width of the coherence-termination ramp below coh_floor
-TEX_SOFT = 0.1
-LUMA = (0.2126, 0.7152, 0.0722)
-
-
-def texture_coord(px, py, W, H, grain):
-    """Grain-zoomed, wrapped (fract) texture coordinate of the frame position (px, py)."""
-    t = F32(2.0 ** ((1.0 - grain) * GRAIN_SPAN))
-    u, v = t * np.asarray(px, F32) / F32(W), t * np.asarray(py, F32) / F32(H)
-    return (u - np.floor(u)).astype(F32), (v - np.floor(v)).astype(F32)
-
-
-def texture_impulse(tex, px, py, W, H, grain, density):
-    """Soft-thresholded luma of the stroke texture at the frame position (px, py), 0..1."""
-    u, v = texture_coord(px, py, W, H, grain)
-    rgb = g.nearest(tex, u, v)
-    luma = (F32(LUMA[0]) * rgb[..., 0] + F32(LUMA[1]) * rgb[..., 1] + F32(LUMA[2]) * rgb[..., 2]).astype(F32)
-    w = F32(TEX_SOFT)
-    thr = F32(1.0 + TEX_SOFT) - F32(density) * F32(1.0 + 2.0 * TEX_SOFT)
-    return _smoothstep(thr - w, thr + w, luma)
+def stroke_geometry(H, length, grain, density):
+    """(total stroke length, width, cell size, steps per direction), in pixels: scalars the codebox computes."""
+    len_px = max(F32(length) * F32(0.5) * F32(H), F32(1.0))
+    sw = max(F32(WIDTH_MIN) * F32(2.0) ** (F32(WIDTH_OCT) * F32(grain)) * F32(H), F32(1.0))
+    share = F32(SHARE_MIN) + F32(SHARE_SPAN) * F32(density)
+    csz = max(np.sqrt(len_px * sw * F32(0.67) / share), sw + F32(2.0))
+    nst = int(np.clip(np.ceil(F32(0.5) * len_px / max(csz - sw, F32(1.0))), STEPS_MIN, STEPS_MAX))
+    return F32(len_px), F32(sw), F32(csz), nst
 
 
 # --- stroke-texture PRE-STAGE (2026-10-30): a separable box downsample ahead of E2 ----------------
@@ -321,118 +213,88 @@ def stage_prefilter(tex, ow, oh, f=PRE_F):
     return prefilter_v(prefilter_h(tex, ow, f), oh, f)
 
 
-def stage_e2(aux, n_steps=N_STEPS, length=0.5, grain=0.5, persist="mix",
-             persist_pow=PERSIST_POW, aux_mode="doubled", n_dirs=(1, -1), seed=0, fill=None,
-             noise="blobs", texture=None, coh_floor=0.0):
-    """Streamline march. `coh_floor` (0..1, default 0 = off) ends a stroke where the coherence along its path drops:
-    each step's contribution is scaled by smoothstep(coh_floor - 0.2, coh_floor, coherence at the step's start),
-    which is exactly 1 at coh_floor = 0 (2026-10-29, "Terminate"), and the pixel's own presence is scaled by the same
-    ramp on its OWN coherence, so an undirected region goes BLACK (Matt chose black over the pixel's own dot). `texture` (an RGBA array, the optional stroke-texture inlet) replaces the
-    impulse source (see above; it needs `fill`, from which Density is taken). `noise` picks the sparse impulse source ("blobs": band-limited value
-    noise, the 2026-10-29 default; "cells": the original lit lattice cells, kept as the A/B
-    reference); it only applies when `fill` is set (sparse). For each pixel, walk n_steps each way along the local
-    axis (sign-aligned against the previous step), accumulate noise_at() at
-    every position, box kernel. Coherence enters ONLY through `persist`.
-
-    aux2 (intermediate): (raw, pres, 0, 1): raw = mean noise along the path,
-    pres = presence at the starting pixel.
-    """
+def stage_e2(aux, length=0.5, grain=0.5, density=0.7, texture=None, coh_floor=0.0):
+    """Strokes as shapes (codebox_stage_e2.gen): aux = stage_e1(..., aux_mode="unsigned_nearest"). Returns
+    (ink, presence, coverage, 1). `texture` = the brush (already pre-filtered)."""
     H, W = aux.shape[:2]
     cy, cx = np.meshgrid(np.arange(H, dtype=F32), np.arange(W, dtype=F32), indexing="ij")
     x0, y0 = cx + F32(0.5), cy + F32(0.5)
-    idx = (cy * F32(W) + cx).astype(F32)
-    half_len = F32(length * HALF_LEN_FRAC * H)
-    step = half_len / F32(n_steps)
-    cells_per_h = 2.0 ** ((1.0 - grain) * GRAIN_SPAN + GRAIN_BASE)
-    cell_px = H / cells_per_h
+    len_px, sw, csz, nst = stroke_geometry(H, length, grain, density)
+    half_l = F32(0.5) * len_px
+    hs = half_l / F32(nst)
 
-    if texture is not None:
-        if fill is None:
-            raise ValueError("a stroke texture needs `fill` (Density is its soft threshold)")
-        dens = float(np.log2(float(fill) / FILL_BASE) / FILL_SPAN)
+    def read(px, py):
+        u = (np.clip(px, 0.5, W - 0.5).astype(F32) / F32(W)).astype(F32)
+        v = (np.clip(py, 0.5, H - 0.5).astype(F32) / F32(H)).astype(F32)
+        return g.nearest(aux, u, v)
 
-        def nf(px_, py_, cp, sd, fl):
-            return texture_impulse(texture, px_, py_, W, H, grain, dens)
-    elif fill is not None and noise == "blobs":
-        extent = F32(W + H)
+    def unit(ax, ay):
+        m = np.sqrt(ax * ax + ay * ay)
+        ok = m >= F32(1e-6)
+        return (np.where(ok, ax / np.maximum(m, F32(1e-6)), F32(1)).astype(F32),
+                np.where(ok, ay / np.maximum(m, F32(1e-6)), F32(0)).astype(F32), ok)
 
-        def nf(px_, py_, cp, sd, fl):
-            return blob_noise(px_, py_, cp, sd, fl, extent)
-    elif noise in ("blobs", "cells"):
-        nf = noise_at                  # dense (fill None) or the cell reference
-    else:
-        raise ValueError(noise)
+    def sign(v):
+        return np.where(v >= 0, F32(1), F32(-1))
 
-    acc = nf(x0, y0, cell_px, seed, fill).astype(F32)
-    wsum = F32(1.0)
-    s0 = _read(aux, x0, y0, aux_mode)
-    ca0, sa0 = _axis_from_aux(s0, aux_mode)
-    for sgn in n_dirs:
+    def seed_cov(ci, cj, px, py, dx, dy, t0, hl, sgn):
+        r1, r2, r3 = seed_hash(ci + F32(900), cj + F32(900))
+        sx, sy = (ci + r1) * csz, (cj + r2) * csz
+        rx, ry = sx - px, sy - py
+        t = np.clip(rx * dx + ry * dy, 0, hs)
+        dist = np.sqrt((rx - t * dx) ** 2 + (ry - t * dy) ** 2)
+        q = (t0 + t) / hl
+        hw = F32(0.5) * sw * np.clip(F32(1) - q * q, 0, 1)
+        cov = np.clip(hw - dist + F32(0.5), 0, 1) * np.clip(hw * F32(2), 0, 1)
+        if texture is not None:
+            cov = np.clip(F32(0.5) * sw - dist + F32(0.5), 0, 1) * (hl >= t0 + t)
+            at = read(sx, sy)
+            face = sign(at[..., 0] * dx + at[..., 1] * dy)
+            bu = (F32(0.5) - face * (t0 + t) / (F32(2) * hl)).astype(F32)
+            bv = (F32(0.5) + face * (dy * rx - dx * ry) / sw).astype(F32)
+            rgb = g.nearest(texture, np.clip(bu, 0.0001, 0.9999).astype(F32), np.clip(bv, 0.0001, 0.9999).astype(F32))
+            cov = cov * (F32(LUMA[0]) * rgb[..., 0] + F32(LUMA[1]) * rgb[..., 1] + F32(LUMA[2]) * rgb[..., 2])
+        cov = cov.astype(F32)
+        return (cov * (F32(SHADE_MIN) + F32(1.0 - SHADE_MIN) * r3)).astype(F32), cov
+
+    own = g.nearest(aux, (x0 / F32(W)).astype(F32), (y0 / F32(H)).astype(F32))
+    ca0, sa0, _ = unit(own[..., 0], own[..., 1])
+    ink, cover = np.zeros_like(x0), np.zeros_like(x0)
+    for sgn in (F32(1), F32(-1)):
         px, py = x0.copy(), y0.copy()
-        alive = np.ones_like(x0)      # a path that leaves the frame STOPS contributing (it used to
-                                      # clamp to the edge and re-count one cell: wedge artifacts)
-        dx, dy = F32(sgn) * ca0, F32(sgn) * sa0          # start direction
-        for k in range(1, n_steps + 1):
-            samp = _read(aux, px, py, aux_mode)
-            ax, ay = _axis_from_aux(samp, aux_mode)
-            flip = np.where(ax * dx + ay * dy < 0, F32(-1), F32(1))   # sign continuity
-            ax, ay = ax * flip, ay * flip
-            if persist == "mix":
-                w = np.clip(samp[..., 2], 0, 1) ** F32(persist_pow)
-                ang = F32(2 * np.pi) * hash13(cx, cy, F32(k + (32 if sgn < 0 else 0)))
-                rx, ry = np.cos(ang), np.sin(ang)
-                mx, my = w * ax + (F32(1) - w) * rx, w * ay + (F32(1) - w) * ry
-                mm = np.sqrt(mx * mx + my * my)
-                okm = mm > F32(1e-6)
-                ax = np.where(okm, mx / np.maximum(mm, F32(1e-6)), ax)
-                ay = np.where(okm, my / np.maximum(mm, F32(1e-6)), ay)
-            elif persist != "off":
-                raise ValueError(persist)
-            nx_, ny_ = px + step * ax, py + step * ay
-            alive = alive * ((nx_ >= 0) & (nx_ <= W) & (ny_ >= 0) & (ny_ <= H)).astype(F32)
-            alive = alive * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), samp[..., 2]).astype(F32)
-            px = np.clip(nx_, F32(0.5), F32(W) - F32(0.5)).astype(F32)   # reads stay in-bounds
-            py = np.clip(ny_, F32(0.5), F32(H) - F32(0.5)).astype(F32)
-            dx, dy = ax, ay
-            acc = acc + alive * nf(px, py, cell_px, seed, fill)
-            wsum = wsum + alive
-    if fill is None or texture is not None:
-        raw = (acc / wsum).astype(F32)                  # dense / texture: the mean along the (in-frame) path
-    else:
-        # sparse: lit CELLS crossed, so one impulse's stroke has brightness ~1 whatever
-        # `length` and `grain` are (each sample spans step/cell_px of a cell)
-        raw = (acc * F32(step / cell_px)).astype(F32)
-    # Coh Floor also fades the pixel itself to black, by the same ramp on its OWN coherence (Matt, 2026-10-29:
-    # the own-mark dots of an undirected pixel read as bright dots, not as black). Exactly 1 at coh_floor 0.
-    pres = (s0[..., 3] * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), s0[..., 2])).astype(F32)
-    return g.store_float32(np.stack([raw, pres, np.zeros_like(raw), np.ones_like(raw)], -1))
+        dx, dy = sgn * ca0, sgn * sa0
+        alive = np.ones_like(x0)
+        for k in range(nst):
+            here = read(px, py)
+            coh = here[..., 2]
+            fl = sign(here[..., 0] * dx + here[..., 1] * dy)
+            ax, ay = here[..., 0] * fl, here[..., 1] * fl
+            mid = read(px + F32(0.5) * hs * ax, py + F32(0.5) * hs * ay)
+            bx, by, ok = unit(mid[..., 0], mid[..., 1])
+            f2 = sign(bx * ax + by * ay)
+            dx, dy = np.where(ok, bx * f2, ax).astype(F32), np.where(ok, by * f2, ay).astype(F32)
+            alive = alive * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), coh).astype(F32)
+            hl = (half_l * (F32(0.2) + F32(0.8) * np.sqrt(np.clip(coh, 0, 1)))).astype(F32)
+            ci = np.floor((px + F32(0.5) * hs * dx) / csz - F32(0.5)).astype(F32)
+            cj = np.floor((py + F32(0.5) * hs * dy) / csz - F32(0.5)).astype(F32)
+            t0 = F32(k) * hs
+            for oi, oj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                i_, c_ = seed_cov(ci + F32(oi), cj + F32(oj), px, py, dx, dy, t0, hl, sgn)
+                ink = np.maximum(ink, alive * i_)
+                cover = np.maximum(cover, alive * c_)
+            px, py = (px + hs * dx).astype(F32), (py + hs * dy).astype(F32)
+    on = F32(np.clip(F32(length) * F32(50), 0, 1))
+    pres = own[..., 3] * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), own[..., 2])
+    return g.store_float32(np.stack([ink * on, pres, cover * on, np.ones_like(x0)], -1).astype(F32))
 
 
 # ------------------------------------------------------------------ E3 ---
 
-SPARSE_GAIN_LO = 0.6  # sparse input: raw is in lit-cells-crossed (one impulse ~ 1), so the gain is
-SPARSE_GAIN_HI = 2.0  # O(1): contrast 0 -> 0.6 (dim strokes), contrast 1 -> 2.0 (saturated).
-                      # PROVISIONAL exploration values.
-
-
-def stage_e3(aux2, n_steps=N_STEPS, contrast=0.5, line=0.0, bypass=0.0, fill=None):
-    """Normalize + style + presence + encode (the only clamp). The mean of
-    n_eff independent uniform samples has std SIGMA_UNIT/sqrt(n_eff), so raw LIC
-    is gray; `contrast` interpolates the gain from 1 to the stretch that puts
-    +-2 sigma at +-0.5. `line` blends the smooth field into a hard
-    engraved-line threshold at 0.5.
-
-    out0 = styled (luma on black, A=1); out1 = normalized unstyled field
-    (spec OQ4). Bypass -> black on both, A=1.
-    """
-    raw, pres = aux2[..., 0], aux2[..., 1]
-    n_eff = 2 * n_steps + 1
-    sigma = SIGMA_UNIT / np.sqrt(n_eff)
-    if fill is None:
-        gain = F32(1.0 + contrast * (0.25 / sigma - 1.0))
-        v = np.clip(F32(0.5) + (raw - F32(0.5)) * gain, 0, 1).astype(F32)
-    else:
-        v = np.clip(raw * F32(SPARSE_GAIN_LO + contrast * (SPARSE_GAIN_HI - SPARSE_GAIN_LO)), 0, 1).astype(F32)
+def stage_e3(aux2, contrast=0.5, line=0.0, bypass=0.0):
+    """Style + presence + encode. Contrast mixes coverage (every stroke white) with ink (each its own gray);
+    `line` blends the soft edge into a hard threshold at 0.5. out0 = styled, out1 = unstyled; bypass -> black."""
+    ink, pres, cov = aux2[..., 0], aux2[..., 1], aux2[..., 2]
+    v = np.clip(cov + (ink - cov) * F32(contrast), 0, 1).astype(F32)
     w = F32(0.5 + (0.03 - 0.5) * line)
     hard = _smoothstep(F32(0.5) - w, F32(0.5) + w, v)
     styled = (v + (hard - v) * F32(line)).astype(F32)
@@ -444,15 +306,11 @@ def stage_e3(aux2, n_steps=N_STEPS, contrast=0.5, line=0.0, bypass=0.0, fill=Non
             np.stack([o1, o1, o1, one], -1).astype(F32))
 
 
-def chain(tex, angle_offset=0.0, floor=0.0, aux_mode="doubled",
-          n_steps=N_STEPS, length=0.5, grain=0.5, persist="mix", persist_pow=PERSIST_POW,
-          contrast=0.5, line=0.0, bypass=0.0, seed=0, fill=None, noise="blobs", texture=None, coh_floor=0.0,
-          prefilter=PRE_F):
-    """`prefilter` = the texture pre-stage's reduction factor (the module's is PRE_F; 1 = off, the pre-2026-10-30 chain)."""
+def chain(tex, angle_offset=0.0, floor=0.0, length=0.5, grain=0.5, density=0.7, contrast=0.5, line=0.0,
+          bypass=0.0, texture=None, coh_floor=0.0, prefilter=PRE_F):
+    """`prefilter` = the texture pre-stage's reduction factor (the module's is PRE_F; 1 = off)."""
     if texture is not None and prefilter != 1:
         ow, oh = prefilter_size(tex.shape[1], tex.shape[0], prefilter)
         texture = stage_prefilter(texture, ow, oh, prefilter)
-    aux = stage_e1(tex, angle_offset, floor, aux_mode)
-    aux2 = stage_e2(aux, n_steps, length, grain, persist, persist_pow, aux_mode, seed=seed, fill=fill, noise=noise,
-                    texture=texture, coh_floor=coh_floor)
-    return stage_e3(aux2, n_steps, contrast, line, bypass, fill=fill)
+    aux = stage_e1(tex, angle_offset, floor, "unsigned_nearest")
+    return stage_e3(stage_e2(aux, length, grain, density, texture, coh_floor), contrast, line, bypass)

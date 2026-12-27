@@ -1,8 +1,9 @@
 # f_tf_hatch
 
 **Type:** Processor (f_tensor consumer, renderer)
-**Status:** two styles. **Strokes** (v2, built 2026-10-29): mirror and GPU bench green, live looks passed; dial defaults
-still provisional. **Lines** (built 2026-12-27): mirror and GPU bench green, seen running by Claude in Max on a still
+**Status:** two styles. **Strokes** (drawn as shapes, built 2026-12-27): mirror and GPU parity green; seen running by Claude in Max
+on a still; Matt's look at the module is open. Dial defaults provisional. It replaced the streamline smear (v2,
+2026-10-29), which left dots at longer Lengths; that code is in git. **Lines** (built 2026-12-27): mirror and GPU bench green, seen running by Claude in Max on a still
 with and without Tone; Matt's looks are open (T109, T110).
 (v1, a lattice of oriented marks, was replaced on 2026-10-28: it drew origin-anchored concentric
 rings in every source. v1 is archived as `.specify/stable/f_tf_hatch/spec_v1.md`, `plan_v1.md`,
@@ -15,28 +16,15 @@ rings in every source. v1 is archived as `.specify/stable/f_tf_hatch/spec_v1.md`
 The **Style** menu (header) picks one of two renderers for the same tensor. The sections below describe Strokes unless
 they say Lines; Lines has its own section.
 
-A per-pixel **streamline renderer** (line integral convolution) built to make a tensor field's
-**coherence and topology visible**. For every pixel it walks a bounded number of steps in both
-directions along the local structure axis decoded from an incoming structure tensor, adding up a
-sparse noise value at each step. The result:
+Hatch strokes drawn **as shapes** that follow the tensor's structure axis. One stroke seed sits in each cell of a
+jittered grid. Every pixel follows the axis a bounded number of steps both ways and measures its distance to the seeds
+near its path: along the path (`t`) and to the side (`u`). A seed within the stroke's half width at that `t` covers the
+pixel; the stroke tapers to a point at both ends.
 
-- **Coherent, smooth structure -> strokes.** Neighboring pixels on one streamline share most of
-  their samples, so each impulse is smeared into a stroke along the contour.
-- **Incoherent structure -> grain.** The march random-walks, neighbors share nothing, and an
-  impulse stays a small smudge.
-- **Degenerate points** (where the direction vanishes inside a coherent region) -> knots, wedges
-  and swirls where the strokes converge. That is the topology, and it comes from the field, not
-  from mark design.
-
-The noise is **sparse**: only a small fraction of the frame is lit, so the output is separate
-strokes with gaps, not a contour-streaked texture. The impulses are round blobs by default, or the
-marks can come from a texture (see Inlets): then the module streaks that texture along the
-contours.
-
-Coherence enters in exactly two places. It sets **how faithfully each step follows the axis**
-(persistence: a step goes along the axis weighted by `coherence^0.5` and in a random direction
-otherwise), and, only when **Coh Floor** is raised, it ends strokes and blacks out regions where
-direction is lost. There is no coherence-to-stroke-shape mapping (v1's `commit`/aspect is gone).
+- **Coherent, smooth structure -> long curved strokes** along the contour.
+- **Unclear direction -> short marks:** strokes shorten to a fifth as coherence falls to 0.
+- **Degenerate points** -> knots, wedges and swirls where the strokes converge. That is the topology, from the field.
+- **Overlaps do not add:** strokes combine by max, so Density and Length change how many and how long, not how bright.
 
 The decode is per-consumer (no `f_tf_decode` module): the canonical idiom from
 `.specify/stable/f_tf_glyph/plan.md` ADR-2, without dividing the tensormap's gain back out (axis and
@@ -53,8 +41,8 @@ Requires a tensor input (processor archetype, `driving_inlet`); no self-generati
 in0 (tensor)  -> stage E1  decode + presence            -> aux (ca, sa, coherence, presence)
 in1 (texture, optional) -> pre_h, pre_v  box filter to render size / 4 ---+
                                                                           v
-                 stage E2  streamline march (16 steps per direction, one pass) -> (raw, presence)
-                 stage E3  style + encode (the only stage that clamps)          -> outlets 0 and 1
+                 stage E2  strokes as shapes (8 to 48 steps each way) -> (ink, presence, coverage)
+                 stage E3  style + encode (the only stage that clamps) -> outlets 0 and 1
 E1/E2 intermediates stay unbounded float32 and are never outlets.
 ```
 
@@ -64,13 +52,10 @@ E1/E2 intermediates stay unbounded float32 and are never outlets.
   (below). Below the zero-tensor guard (`eps_trace`, 1e-4 on the encoded trace) the axis is unset
   and presence is 0: no strokes, never an arbitrary angle. The aux stores the axis as unsigned
   `(cos, sin)` and is read with `nearest` only.
-- **Stage E2** is the march. Per pixel and per direction: up to 16 steps of length
-  `half-length / 16`; the direction at each step is `normalize(w*axis + (1-w)*random)` with
-  `w = coherence^0.5` read at the current position, the axis sign-flipped to stay continuous with
-  the previous step; a path that leaves the frame stops contributing. The impulse is added at the
-  pixel itself and at every step. Blob impulses are described under Density and Grain below;
-  with a texture connected they are the texture's luma (Inlets).
-- **Stage E3** scales by Contrast, applies the Line style, multiplies by presence, and encodes
+- **Stage E2** draws the strokes. Each step goes the way the axis points half a step ahead (long straight steps jump
+  across forks) and checks the 2 x 2 seed cells around it, so a step plus the stroke width must fit in one cell; the
+  step count follows from Length, Width and Density. A path that leaves the frame carries on along the edge values.
+- **Stage E3** mixes each stroke's gray by Contrast, applies the Line style, multiplies by presence, and encodes
   both outlets. Bypass lives here (`bypass_mode "param"`: black on both outlets; E1/E2 keep
   running).
 
@@ -103,7 +88,7 @@ the panel's controls. E2 returns at once in Lines.
 
 The loop grows its lines out of a little fixed noise. It has no control; the message `inject <0.005-0.3>` sets it.
 
-**Line**, **Offset**, **Contrast** and **Floor** work in both styles. Length, Grain, Density and Coh Floor are Strokes
+**Line**, **Offset**, **Contrast** and **Floor** work in both styles. Length, Width, Density and Coh Floor are Strokes
 only and are hidden in Lines. Ranges have floors because lines do not grow below them (low Bite at wide Spacing, or no
 noise at all).
 
@@ -116,27 +101,15 @@ Outlet 0 is the styled lines, outlet 1 the same without Line. Bypass is black on
 | Inlet | Content | Notes |
 |---|---|---|
 | 0 | Tensor (`f_tf_tensormap` outlet 0 encoding, `f_tensor_type.md`) | Required. Packed (outlet 1) feeds are a wiring error: strokes at a doubled angle |
-| 1 | **Stroke texture** (optional) | The marks Hatch streaks along the contours. Unconnected (`vs_inState`) = the built-in blobs; the output is exactly the plain look. In **Lines** this inlet is instead the picture that Tone follows |
+| 1 | **Brush texture** (optional) | What each stroke is drawn with. Unconnected (`vs_inState`) = plain tapered strokes. In **Lines** this inlet is instead the picture that Tone follows |
 
-**With a stroke texture** the impulse at each step is the texture's Rec.709 luma, soft-thresholded,
-sampled by `nearest` at the frame-normalized march position:
+**With a brush** each stroke is a rectangle, Length by Width, filled with the texture's Rec.709 luma: the texture's x
+runs along the stroke and its y across it, facing the way the axis points at the stroke's seed. An axis has no arrow,
+so a lopsided brush flips where a line passes the axis's branch angle. White draws a full bar, black draws nothing,
+and an animated texture animates the strokes.
 
-- **Grain = zoom.** The texture is tiled `2^((1-Grain)*6)` times across the frame in each axis:
-  Grain 1 shows it once (the identity map), Grain 0 tiles it 64 times (features 64x smaller). As
-  with the blobs, a bigger Grain makes bigger marks.
-- **Density = a soft threshold on the luma:** `smoothstep(thr-0.1, thr+0.1, luma)` with
-  `thr = 1.1 - 1.2*Density`. Density 0 lights nothing, Density 1 lights every texel, 0.5 sits
-  mid-ramp.
-- **Brightness** is the mean impulse along the path (classic LIC), not blob coverage crossed, so
-  Contrast needs retuning when you switch modes.
-- An animated texture animates the strokes. Any Vsynth noise or pattern source works.
-
-**The stroke texture is pre-filtered** (2026-10-30): before E2 it is box-filtered down to 1/4 of the
-render size on each axis (two stages, `pre_h` and `pre_v`; 480x270 at 1080p, 270x270 at 1:1, so the
-aspect follows the render). The streaking averages fine detail away anyway, and E2's cost with a
-texture is its memory footprint times the tiling stride, so this cuts E2 from about 12 ms to 5. Smooth
-textures look the same (luma contrast x0.87-0.98); per-pixel noise loses contrast (x0.25), so
-Density's useful range is narrower for it. See Cost.
+**The brush is pre-filtered:** box-filtered down to 1/4 of the render size on each axis (two stages, `pre_h` and
+`pre_v`; 480x270 at 1080p) before E2 reads it, by `nearest`.
 
 ---
 
@@ -146,17 +119,17 @@ All defaults are **provisional**.
 
 | Param | Label | Range | Default | Description |
 |---|---|---|---|---|
-| `reach` | Length | 0-1 | 0.5 | Stroke length: the march's half-length, 0 to a quarter of the frame height on each side. Strokes reach it only where coherence is high; 0 draws nothing. With very fine Grain at full Length the march can skip noise cells and strokes get gaps |
-| `grain` | Grain | 0-1 | 0.5 | Feature scale of the noise the strokes are drawn from, log-mapped: low = fine, thin strokes; high = coarse, thick strokes, fewer of them. Blobs: the noise lattice has `2^((1-Grain)*6+3)` cells (8 to 512) per frame height. Texture: the zoom above |
-| `density` | Density | 0-1 | 0.7 | How many strokes. Blobs: how much of the frame the blobs cover, `0.25% * 2^(5*Density)` (0.25% at 0 to 8% at 1). Texture: the soft threshold above |
-| `contrast` | Contrast | 0-1 | 0.5 | Stroke brightness gain, 0.6x at 0 to 2x at 1 |
+| `reach` | Length | 0-1 | 0.5 | Total stroke length, 0 to half the frame height; 0 draws nothing. Strokes shorten where the direction is unclear |
+| `grain` | Width | 0-1 | 0.5 | Stroke width, `0.002 * 2^(4.6 x)` frame heights: hairlines to broad marks. (The message keeps its old name) |
+| `density` | Density | 0-1 | 0.7 | Share of the frame the strokes aim to cover, 0.05 to 0.8 (less where they overlap) |
+| `contrast` | Contrast | 0-1 | 0.5 | Strokes: how different their grays are, 0 = all white. Lines: edge gain |
 | `line_hard` | Line | 0-1 | 0 | Stroke style: 0 = soft, 1 = hard engraved lines (thresholded with a soft edge). Outlet 1 stays soft |
 | `structure_floor` | Floor | 0-1 | 0.1 | Draw nothing where there is too little structure **strength**. Reads the tensormap's trace scale (trace x its Strength; strong structure is ~1), squared for finer control at the low end; 0 = strokes wherever any structure exists. Not Strength-invariant: calibrate with the feeding tensormap's Strength. Gates brightness only, never the geometry |
 | `angle_offset` | Offset | -1 to 1 | 0 | Rotates the strokes relative to the structure axis: +-1 = +-90 degrees (the axis is an unoriented line, so +-90 spans the distinct layouts). 0 keeps strokes along structure |
-| `coh_floor` | Coh Floor | 0-1 | 0 | Where the tensor loses its **direction** (low coherence) the output goes black and strokes end, instead of smearing into clouds: below this coherence a path stops contributing, and the pixel fades to black by its own coherence (both ramped over the 0.2 below the dial). 0 = off, exactly: the plain look, bit for bit |
+| `coh_floor` | Coh Floor | 0-1 | 0 | Where the tensor loses its **direction** (low coherence) the output goes black and strokes end: below this coherence a path stops contributing, and the pixel fades to black by its own coherence (both ramped over the 0.2 below the dial). 0 = off, exactly: the plain look, bit for bit |
 | `bypass` | (toggle) | 0/1 | 0 | Black on both outlets |
 
-Internal (no control): `grid_w` / `grid_h` / `restart` (the Lines grid and Regrow), `src_stroke` (1 when the stroke-texture inlet is connected), `width` /
+Internal (no control): `grid_w` / `grid_h` / `restart` (the Lines grid and Regrow), `src_stroke` (1 when the brush inlet is connected), `width` /
 `height` (the render size, below) and `ow` / `oh` (the stroke-texture pre-stage's output size,
 floor(render / 4), at least 1; the same render-size plumbing sizes the two pre-stages).
 
@@ -190,8 +163,8 @@ resolution (it is read at `norm`).
 
 | Outlet | Content | Notes |
 |---|---|---|
-| 0 | Streaks | Hatch strokes, luma on black, `@type float32`: strokes follow the structure axis and lengthen where coherence is high, grain where it is low, nothing below the structure floor. Color is downstream's job |
-| 1 | Streak field | The same field without the Line style (soft strokes), for downstream styling or gating |
+| 0 | Streaks | Hatch strokes, luma on black, `@type float32`: strokes follow the structure axis, long where coherence is high and short where it is low, nothing below the structure floor. Color is downstream's job |
+| 1 | Streak field | The same field without the Line style, for downstream styling or gating |
 
 Neither outlet is a tensor or a vecfield (do not feed them to tensor consumers). The header
 `signal_type` reads "T_ in" (the tensor family's color) as the inlet tag only.
@@ -200,26 +173,16 @@ Neither outlet is a tensor or a vecfield (do not feed them to tensor consumers).
 
 ## Cost
 
-Bench numbers, 1080p, per pass (2026-10-30, clean machine): **E1 0.80 + E2 3.00 + E3 0.82 =
-4.62 ms** (E1 and E3 are upper bounds at the bench floor); the module gate is 5 ms. Coh Floor is
-free (E2 with it at 0.5 reads 2.96 ms).
+**Strokes as shapes** (bench 2026-12-27, 1080p, float32): E2 reads **2.0 ms** on a quiet GPU (test shader, same code
+path) and 2.5-2.75 ms with Max patches rendering alongside, against 3.1-3.2 for the streamline march it replaced,
+timed side by side. It hardly moves with Length, Width or Density (long thin dense 2.6-2.7), and a brush adds about
+0.3-0.4. The whole-module 5 ms check **read 5.8 and 6.1 ms in the runs that day, with the GPU loaded** (E1 and E3 read
+twice their usual value); not yet re-run on a quiet machine.
 
 **Lines** (bench 2026-12-27): the five loop stages at 960 x 540 are at most 1.53 ms together (a 4K reading divided by 16,
 so inferred), plus E1 and E3 at 1080p (about 0.75 each, upper bounds); E2 returns at once. With Lines wired in,
 Strokes' three stages read the same as before (E2 2.88 ms old and new; E3 0.74 old and new, side by side). The old
 whole-module check read 5.25 and 5.41 ms in two runs that day, on noisy upper bounds.
-
-**Stroke-texture mode** (bench 2026-10-30, 1080p, float32): E2 with the pre-staged 480x270 texture
-**5.0 ms** (12.2 with a full-size float32 texture, which is what the module did before the
-pre-stage; blobs 3.0), `pre_h` 0.37 and `pre_v` 0.25 (both upper bounds at the bench floor), so the
-module in texture mode is about **7.4 ms** (conservative: E1 and E3 are floors too); its gate is
-8 ms, the blob gate stays 5. The pre-stage's GPU passes match the mirror exactly (0.0 error, 16:9,
-1:1 and a size 4 does not divide). Why a pre-stage: probes
-(`.specify/stable/f_tf_hatch/spike/bench_cost_probe*.py`, `bench_downsample_probe.py`) showed the cost is
-the texture's memory footprint times the tiling stride, not the fetch count or the branch: a 4x4
-texture 2.7 ms, 256x256 4.8, 512x512 5.1, 1024x1024 6.9, 1920x1080 13.2; a box downsample is
-accurate to 1e-7 against NumPy. Vsynth's own textures may be 8-bit; that is not testable on the
-bench.
 
 ---
 
@@ -249,25 +212,15 @@ zero-tensor guard, since axis and coherence are ratios).
 ## Notes
 
 - **Tests.** NumPy mirror `tests/modules/tf_hatch/tf_hatch_mirror.py` and tier 1
-  `test_tf_hatch.py` (24 tests: decode vs `eigh`, headline behaviors on coherent / isotropic /
-  ring fields, blob coverage and axis bias, the texture mode, Coh Floor, the pre-stage); tier 2 GPU
-  bench `bench_tf_hatch.py` (13 tests: parity vs the mirror including the texture mode, Coh Floor
-  and the pre-stage, edge cases, cost). The build key and its static guard: `tests/build/test_render_dim.py`.
-- **The blobs.** Quintic value noise on a lattice rotated 22.5 degrees (so strokes along the axes
-  and the diagonals see the same noise), thresholded with a soft ramp; the threshold is a
-  closed-form cubic in Density (`BLOB_THR`, fit by `.specify/stable/f_tf_hatch/spike/blob_fit.py`). They
-  replaced the first lit-lattice-cell noise, whose squares painted cell-shaped patches.
-- **Dotted strokes** (2026-12-27, offline mirror, zoomed; not checked in Max): the 16 march steps leave comb-like dots
-  at default settings too, not only at fine Grain with full Length. For unbroken lines use the Lines style.
+  `test_tf_hatch.py` (strokes follow the axis, Length / Width / Density, coverage against Length, step count, Contrast,
+  Coh Floor, the brush, the pre-stage); tier 2 GPU
+  bench `bench_tf_hatch.py` (parity vs the mirror including the brush, Coh Floor and the pre-stage, edge cases, cost). The build key and its static guard: `tests/build/test_render_dim.py`.
 - **Lines tests:** `tf_hatch_lines_mirror.py`, `test_tf_hatch_lines.py`, `bench_tf_hatch_lines.py`,
   `tests/build/test_tf_hatch_wiring.py`. Spec, plan, tasks: `*_lines.md` in `.specify/stable/f_tf_hatch/`.
 - **Two GPU facts the loop depends on:** `sample()` read the nearest texel at the loop's coordinates, so it blends four
   `nearest()` reads by hand; and march steps of equal, whole-texel length let a ripple through along vertical lines, so
   the step lengths are uneven. Each step also looks half a step ahead: straight steps land outside a curve, and the lines
   then creep for as long as the loop runs.
-- **Spec OQ1 ("coherence only as persistence") is superseded** for `coh_floor > 0` (2026-10-29,
-  Matt): the first form kept each undirected pixel's own mark, which read as bright dots; the
-  chosen form fades them to black.
 - **Latent `dim` readers.** Hatch found this bug; the other readers moved to `render_dim` by
   2026-10-31 except `f_cmap` and `f_masonry`, which stay on the exemption list in
   `tests/build/test_render_dim.py`.
@@ -279,21 +232,22 @@ zero-tensor guard, since axis and coherence are ratios).
 
 - `docs/f-reference/f_tensor_type.md` - the tensor encoding contract.
 - `.specify/stable/f_tf_glyph/plan.md` ADR-2 - the canonical decode idiom (the basis of stage E1).
-- `.specify/stable/f_tf_hatch/spec.md`, `plan.md` - the v2 design (line integral convolution of sparse
-  impulses along the axis field; coherence as persistence).
+- `.specify/stable/f_tf_hatch/spec.md`, `plan.md` - the v2 streamline design that shapes replaced.
 - `build/spec.md` ("render_dim") and `docs/f-reference/f_wc.md` - the Vsynth `r dim` pattern.
 - `docs/f-reference/f_tf_tensormap.md`, `f_tf_smooth.md` - the upstream modules.
-- Cabral and Leedom 1993, "Imaging vector fields using line integral convolution" - the technique.
-- Coherence as direction persistence (the scattered step that turns lost direction into grain) is an original derivation (spec OQ1), not from an outside source.
+- Cabral and Leedom 1993, "Imaging vector fields using line integral convolution" - the earlier renderer; the idea of
+  walking a field from each pixel.
 
 ## Provenance
 
 - **Used:**
-  - Cabral and Leedom (1993), line integral convolution: the technique.
+  - Cabral and Leedom (1993), line integral convolution: walking the field from each pixel.
+  - Seeds on a jittered grid with a distance test per cell, as in cellular (Worley) noise (from model memory, not
+    checked): the idea, for Strokes.
   - Difference of Gaussians as a band-pass (from model memory, not checked): formula, the Lines sharpen.
   - Close prior art for the Lines loop, recalled after it was built, nothing taken: fingerprint synthesis by repeated
     oriented filtering of noise (SFinGe, Cappelli and others, about 2000; from model memory, not checked).
-  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the hashes, code taken.
 - **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
-- **Ours:** Coherence as direction persistence, and the v2 design.
+- **Ours:** strokes measured along and across a traced path, and the rest of the design.
 - **How known:** hash match traced 2026-12-12; the rest recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

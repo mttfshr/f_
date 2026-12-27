@@ -11,7 +11,8 @@ Param src_stroke(0.0);  // 1 when the second module inlet is connected
 
 raw = nearest(in1, norm).x;
 pres = nearest(in1, norm).y;
-v = clamp(raw * (0.6 + contrast * 1.4), 0.0, 1.0);
+// Strokes: Contrast 0 = every stroke white, 1 = each its own gray.
+v = clamp(mix(nearest(in1, norm).z, raw, contrast), 0.0, 1.0);
 if (lines_on > 0.5) {
     state = sample(in2, norm, boundmode="clamp").x;
     pres = nearest(in3, norm).w;
