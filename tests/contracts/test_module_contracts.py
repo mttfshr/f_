@@ -30,6 +30,7 @@ NOT_APPLICABLE = {
     "f_a_purr": "gen~ audio, no jit.gl.pix",
     "f_chladni_audio": "audio companion patch, no jit.gl.pix",
     "f_modules": "module menu, no jit.gl.pix",
+    "f_brush": "picture source: `brush` and `path` drive the script (js f_brush.js), not a pix; its one pix Param is wired from the Invert toggle (src/f_brush/build_brush_patcher.py)",
     "f_texrouter": "texture routing utility; routes drive routing logic, not pix Params",
     "f_lfo": "CPU LFO (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its texture outlet has its own bench, tests/modules/f_lfo/bench_lfo_module.py (f_lfo tasks.md T024)",
     "f_pendulum_lfo": "CPU pendulum control source (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its outlets have their own bench, tests/modules/f_pendulum_lfo/bench_pendulum_lfo_module.py (f_pendulum_lfo tasks.md T024)",

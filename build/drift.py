@@ -339,7 +339,9 @@ def shipped_names():
 def report(name):
     """{'module', 'status', 'how', 'counts', 'examples'}.
     status: ok | drift | no_definition | build_error"""
-    if not definition_path(name).exists():
+    script = builder_script(name)
+    builds_itself = script is not None and "\ndef build(" in script.read_text()   # a script-built module needs no definition.py
+    if not definition_path(name).exists() and not builds_itself:
         return {"module": name, "status": "no_definition", "how": None, "counts": {}, "examples": {}}
     try:
         built, how = build_module(name)

@@ -177,6 +177,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |
 | `f_gs` | Yellow | Gray-Scott equations and two feed/kill pairs from VisualPDE (MIT), credited; Hoskins' hash, MIT notice included. |
 | `f_ks` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_brush` | Green | Layout idea from Vsynth's movie source. |
 | `f_lfo` | Yellow | Reproduces `vs_lfo`'s interface and behavior, credited. |
 | `f_modules` | Yellow | Menu script takes Vsynth's `addmod.js` routine, credited. The "New patch" script follows `vs_newpatch.js`, credited. |
 | `f_nematic` | Yellow | Hoskins' hash, MIT notice included. |

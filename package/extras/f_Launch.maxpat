@@ -17215,15 +17215,17 @@
 							},
 							{
 								"box": {
-									"maxclass": "fpic",
+									"maxclass": "panel",
 									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
 									],
-									"autofit": 1,
-									"pic": "f_lfo_thumb.png",
-									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"hint": "f_brush\nSource of brush pictures for Hatch: built-in shapes, your own file or folder, Invert",
 									"patching_rect": [
 										140.0,
 										60.0,
@@ -17246,10 +17248,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"hint": "f_brush\nSource of brush pictures for Hatch: built-in shapes, your own file or folder, Invert",
 									"textjustification": 1,
-									"text": "LFO",
-									"varname": "card_f_lfo",
+									"text": "Brush",
+									"varname": "card_f_brush",
 									"patching_rect": [
 										140.0,
 										130.0,
@@ -17278,8 +17280,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
-									"varname": "open_f_lfo",
+									"hint": "f_brush\nSource of brush pictures for Hatch: built-in shapes, your own file or folder, Invert",
+									"varname": "open_f_brush",
 									"patching_rect": [
 										140.0,
 										154.0,
@@ -17310,7 +17312,7 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_lfo.maxhelp",
+									"text": "loadunique f_brush.maxhelp",
 									"id": "obj-6"
 								}
 							},
@@ -17323,8 +17325,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_pendulum_lfo_thumb.png",
-									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
+									"pic": "f_lfo_thumb.png",
+									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
 									"patching_rect": [
 										270.0,
 										60.0,
@@ -17347,10 +17349,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
+									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
 									"textjustification": 1,
-									"text": "Pendulum LFO",
-									"varname": "card_f_pendulum_lfo",
+									"text": "LFO",
+									"varname": "card_f_lfo",
 									"patching_rect": [
 										270.0,
 										130.0,
@@ -17379,8 +17381,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
-									"varname": "open_f_pendulum_lfo",
+									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"varname": "open_f_lfo",
 									"patching_rect": [
 										270.0,
 										154.0,
@@ -17411,7 +17413,7 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_pendulum_lfo.maxhelp",
+									"text": "loadunique f_lfo.maxhelp",
 									"id": "obj-10"
 								}
 							},
@@ -17424,8 +17426,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_util_vary_thumb.png",
-									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"pic": "f_pendulum_lfo_thumb.png",
+									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
 									"patching_rect": [
 										400.0,
 										60.0,
@@ -17448,10 +17450,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
 									"textjustification": 1,
-									"text": "Vary",
-									"varname": "card_f_util_vary",
+									"text": "Pendulum LFO",
+									"varname": "card_f_pendulum_lfo",
 									"patching_rect": [
 										400.0,
 										130.0,
@@ -17480,8 +17482,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
-									"varname": "open_f_util_vary",
+									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
+									"varname": "open_f_pendulum_lfo",
 									"patching_rect": [
 										400.0,
 										154.0,
@@ -17512,8 +17514,109 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_util_vary.maxhelp",
+									"text": "loadunique f_pendulum_lfo.maxhelp",
 									"id": "obj-14"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_util_vary_thumb.png",
+									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"patching_rect": [
+										530.0,
+										60.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										466.0,
+										44.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-15"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"textjustification": 1,
+									"text": "Vary",
+									"varname": "card_f_util_vary",
+									"patching_rect": [
+										530.0,
+										130.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										130.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-16"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"varname": "open_f_util_vary",
+									"patching_rect": [
+										530.0,
+										154.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										44.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-17"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										530.0,
+										182.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_util_vary.maxhelp",
+									"id": "obj-18"
 								}
 							},
 							{
@@ -17537,7 +17640,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-15"
+									"id": "obj-19"
 								}
 							},
 							{
@@ -17566,7 +17669,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-16"
+									"id": "obj-20"
 								}
 							},
 							{
@@ -17598,7 +17701,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-17"
+									"id": "obj-21"
 								}
 							},
 							{
@@ -17625,7 +17728,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-18"
+									"id": "obj-22"
 								}
 							},
 							{
@@ -17651,7 +17754,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-19"
+									"id": "obj-23"
 								}
 							},
 							{
@@ -17681,7 +17784,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-20"
+									"id": "obj-24"
 								}
 							},
 							{
@@ -17699,7 +17802,7 @@
 										22.0
 									],
 									"text": "loadunique f_util_profile.maxhelp",
-									"id": "obj-21"
+									"id": "obj-25"
 								}
 							},
 							{
@@ -17726,7 +17829,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-22"
+									"id": "obj-26"
 								}
 							},
 							{
@@ -17752,7 +17855,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-23"
+									"id": "obj-27"
 								}
 							},
 							{
@@ -17782,7 +17885,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-24"
+									"id": "obj-28"
 								}
 							},
 							{
@@ -17800,7 +17903,7 @@
 										22.0
 									],
 									"text": "loadunique f_singularities.maxhelp",
-									"id": "obj-25"
+									"id": "obj-29"
 								}
 							},
 							{
@@ -17829,7 +17932,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-26"
+									"id": "obj-30"
 								}
 							},
 							{
@@ -17861,7 +17964,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-27"
+									"id": "obj-31"
 								}
 							},
 							{
@@ -17885,7 +17988,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-28"
+									"id": "obj-32"
 								}
 							},
 							{
@@ -17914,7 +18017,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-29"
+									"id": "obj-33"
 								}
 							},
 							{
@@ -17946,7 +18049,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-30"
+									"id": "obj-34"
 								}
 							},
 							{
@@ -17975,7 +18078,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-31"
+									"id": "obj-35"
 								}
 							},
 							{
@@ -18007,7 +18110,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-32"
+									"id": "obj-36"
 								}
 							},
 							{
@@ -18036,7 +18139,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-33"
+									"id": "obj-37"
 								}
 							},
 							{
@@ -18068,7 +18171,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-34"
+									"id": "obj-38"
 								}
 							},
 							{
@@ -18097,7 +18200,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-35"
+									"id": "obj-39"
 								}
 							},
 							{
@@ -18129,7 +18232,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-36"
+									"id": "obj-40"
 								}
 							},
 							{
@@ -18153,7 +18256,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-37"
+									"id": "obj-41"
 								}
 							},
 							{
@@ -18182,7 +18285,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-38"
+									"id": "obj-42"
 								}
 							},
 							{
@@ -18214,7 +18317,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-39"
+									"id": "obj-43"
 								}
 							},
 							{
@@ -18243,7 +18346,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-40"
+									"id": "obj-44"
 								}
 							},
 							{
@@ -18275,7 +18378,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-41"
+									"id": "obj-45"
 								}
 							},
 							{
@@ -18304,7 +18407,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-42"
+									"id": "obj-46"
 								}
 							},
 							{
@@ -18336,12 +18439,12 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-43"
+									"id": "obj-47"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-44",
+									"id": "obj-48",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -18370,7 +18473,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-45",
+									"id": "obj-49",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -18388,7 +18491,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-46",
+									"id": "obj-50",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -18481,11 +18584,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-20",
+										"obj-17",
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-18",
 										0
 									]
 								}
@@ -18493,7 +18596,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-21",
+										"obj-18",
 										0
 									],
 									"destination": [
@@ -18529,11 +18632,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-44",
+										"obj-28",
 										0
 									],
 									"destination": [
-										"obj-45",
+										"obj-29",
 										0
 									]
 								}
@@ -18541,11 +18644,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-45",
+										"obj-29",
 										0
 									],
 									"destination": [
-										"obj-46",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-48",
+										0
+									],
+									"destination": [
+										"obj-49",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-49",
+										0
+									],
+									"destination": [
+										"obj-50",
 										0
 									]
 								}

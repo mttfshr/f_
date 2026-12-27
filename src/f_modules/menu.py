@@ -158,6 +158,7 @@ CATEGORIES = [
         ("Stamp", "vf_stamp", V),
     ]),
     ("Utility", [
+        ("Brush", "brush", N),
         ("LFO", "lfo", N),
         ("Matrix 2", "util_matrix_2", N),
         ("Pendulum LFO", "pendulum_lfo", N),

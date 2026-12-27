@@ -790,6 +790,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
     "title": "Control",
     "items": [
      {
+      "mod": "brush",
+      "name": "Brush",
+      "ports": "",
+      "desc": "Source of brush pictures for Hatch: built-in shapes, your own file or folder, Invert",
+      "words": "",
+      "where": "Utility \u203a Control"
+     },
+     {
       "mod": "lfo",
       "name": "LFO",
       "ports": "",
