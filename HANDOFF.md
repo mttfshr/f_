@@ -4,9 +4,9 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; **not looked at in Max**, and mattfisher.io is committed but not pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
+**Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
 
-**Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. **Neither looked at in Max.** mattfisher.io not pushed.
+**Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. Both look good in Max (Matt, live, 2026-12-27). Both repos pushed.
 
 **Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look at demos 26 to 38, demo 23's additions and the rest of the intro group (Crossed wires passed, Matt, live, 2026-12-27). Owed: `f_mobius` benches (`.specify/stable/f_mobius/tasks.md` T023). Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
 
