@@ -2,7 +2,7 @@
 theme: vector-field
 status: building
 checked: 2026-12-27
-summary: Continuous lines along a tensor field, grown by feedback. Scratch patch in Max looks good moving (Matt); spec, plan and tasks written, module not built.
+summary: Continuous lines along a tensor field, grown by feedback. Scratch patch in Max looks good moving (Matt); to be built as a Lines style in f_tf_hatch (Matt); not built.
 axes: emergent, derived, field, signal-marks
 ---
 
@@ -10,13 +10,14 @@ axes: emergent, derived, field, signal-marks
 
 _History: 2026-12-27, Claude with Matt. Matt noticed we keep reaching for `f_tf_hatch` to show tensors and asked for other
 showcases, brush features, and whether the gaps between its strokes could close. Offline mock, GPU check of the shaders, then
-a scratch patch in Max. Matt, live, 2026-12-27: "Good when moving". He chose a new module; hatch stays as it is._
+a scratch patch in Max. Matt, live, 2026-12-27: "Good when moving". Planned first as a separate module; the same day he asked why, and chose to put it in hatch._
 
 ## Gist
 
 Each frame, average the previous frame a short way along the tensor's lines, then subtract a wide blur from a narrow one
 across them, and feed the result back. A little fixed noise starts it. Evenly spaced stripes grow that follow the field,
-including the half-turn defects a vecfield cannot hold. Spec, plan and tasks: `.specify/f_tf_stripes/`; code in `spike/`.
+including the half-turn defects a vecfield cannot hold. Spec, plan and tasks: `.specify/stable/f_tf_hatch/` (`spec_lines.md` and the two beside it); code in
+`spike/lines/`.
 
 ## Why hatch has gaps
 
@@ -38,7 +39,8 @@ including the half-turn defects a vecfield cannot hold. Spec, plan and tasks: `.
 
 - **`f_engrave`** is the close one: it already draws continuous lines along a field, keeps state between frames and flips
   phase where a line's normal flips. It is built around the picture's tone areas, takes a vecfield, and runs nine stages.
-  Giving it a tensor inlet was the other route; Matt chose a separate module (2026-12-27).
+  Giving it a tensor inlet is another route; it was not put to Matt as a choice. (An earlier version of this line said he
+  chose a separate module over it; that overstated it, corrected 2026-12-27.)
 - `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur`: the other tensor consumers. None keeps state or makes continuous lines.
 - `f_gs` Maze, `f_ks`, `f_wc`, `f_swift`, `f_turing`: stripes that grow by themselves, without a field to follow.
 - `f_gabor` (not built): an oriented band-pass of a picture, not a pattern generator.
@@ -60,7 +62,7 @@ families from `f_tf_strain` (stretch and squeeze lines); brushed-metal highlight
 
 ## Open questions
 
-The design choices are listed in the spec (D1 to D6).
+The proposals are listed in `spec_lines.md` (L1 to L5); the cost of idle stages is measured first (T101).
 
 ## Sources
 

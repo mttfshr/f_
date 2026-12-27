@@ -1,7 +1,7 @@
 import json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "build"))
+sys.path.insert(0, str(HERE.parents[4] / "build"))
 import build_patcher as bp
 
 boxes, lines = [], []
@@ -56,7 +56,7 @@ bpatch("render", 20, 36, "vs_render.maxpat", 590, 240)
 
 # 1 picture
 note("n1", 640, 36, "1. Pick a picture: a still (menu; TURN makes it rotate) or the camera", 520, 20, big=True)
-stills = sorted(p.stem[len("f_still_"):] for p in (HERE.parents[2] / "package/media/stills").glob("*.png"))
+stills = sorted(p.stem[len("f_still_"):] for p in (HERE.parents[4] / "package/media/stills").glob("*.png"))
 items = []
 for s in stills:
     items += [s, ","]
@@ -221,6 +221,6 @@ ids = [b["box"]["id"] for b in boxes]
 assert len(ids) == len(set(ids))
 for l in lines:
     assert l["patchline"]["source"][0] in ids and l["patchline"]["destination"][0] in ids, l
-out = HERE.parents[2] / "scratch" / "stripes_looks.maxpat"
+out = HERE.parents[4] / "scratch" / "stripes_looks.maxpat"
 out.write_text(json.dumps(patch, indent="\t"))
 print(out)

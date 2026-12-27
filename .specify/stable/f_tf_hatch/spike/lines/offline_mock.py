@@ -1,6 +1,6 @@
 import sys, numpy as np
 from pathlib import Path
-R=Path(__file__).resolve().parents[3]
+R=Path(__file__).resolve().parents[5]
 sys.path[:0]=[str(R/'tests/lib'),str(R/'tests/modules/tf_hatch')]
 import tf_hatch_mirror as m
 from PIL import Image, ImageDraw

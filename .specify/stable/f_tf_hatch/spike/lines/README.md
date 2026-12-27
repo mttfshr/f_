@@ -1,4 +1,4 @@
-# f_tf_stripes spike (2026-12-27)
+# Hatch Lines style spike (2026-12-27; "stripes")
 
 The code behind the scratch patch Matt looked at. Not module code.
 

@@ -43,7 +43,7 @@ def test_loop():
             frames[i] = state.copy()
     pic = np.ones((H, W, 4), F32) * 0.5
     shown = go("show", [state, pic, ax], tone=0.0, cutoff=0.05)
-    np.savez(HERE.parents[2] / "scratch" / "stripes_loop.npz", shown=shown, **{f"f{k}": v for k, v in frames.items()})
+    np.savez(HERE.parents[4] / "scratch" / "stripes_loop.npz", shown=shown, **{f"f{k}": v for k, v in frames.items()})
     v = frames[30][..., 0]
     note("state std after 30 frames", float(v.std()))
     check("stripes grew (std above 0.25)", 0 if v.std() > 0.25 else 1, 0)

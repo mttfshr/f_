@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_tf_stripes`** (2026-12-27): new module chosen by Matt for unbroken lines along a tensor; `f_tf_hatch` unchanged. Spike only: the scratch patch looked good moving (Matt, live). Spec, plan, tasks and spike code in `.specify/f_tf_stripes/`; note `ideas/f_tf_stripes.md`. D1 to D6 in the spec are Claude's proposals. **Next:** Matt's word on D1 to D6, then T004 (mirror; near-vertical zigzag).
+**Hatch Lines style** (2026-12-27): unbroken lines along a tensor, as a Style menu in `f_tf_hatch` (Matt: "Put it in hatch"). Spike only: the scratch patch looked good moving (Matt, live). `.specify/stable/f_tf_hatch/` `spec_lines.md`, `plan_lines.md`, `tasks_lines.md`, `spike/lines/`; note `ideas/f_tf_stripes.md`. L1 to L5 are Claude's proposals. **Next:** T101, cost of five idle passes (bench); if it does not fit hatch's 5 ms, back to a separate module.
 
 **Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
 
