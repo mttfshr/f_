@@ -213,7 +213,7 @@ patcher = {
             "pix_target": "e2",
         },
         # Lines only (hidden in Strokes). Ranges: spec_lines.md L6; below them lines do not grow.
-        {"name": "line_gap", "type": "float", "min": 0.011, "max": 0.056, "default": 0.0222, "label": "Spacing",
+        {"name": "line_gap", "type": "float", "min": 0.0074, "max": 0.056, "default": 0.0222, "label": "Spacing",
          "hint": "Lines: distance from one line to the next, in frame heights.", "pix_target": ["along", "across"]},
         {"name": "bite", "type": "float", "min": 4.0, "max": 10.0, "default": 4.0, "label": "Bite",
          "hint": "Lines: how hard the pattern is sharpened each frame. Higher = harder-edged lines that settle sooner.",

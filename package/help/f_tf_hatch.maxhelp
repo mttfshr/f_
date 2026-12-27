@@ -100,7 +100,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nreach [0 – 1]\ngrain [0 – 1]\ndensity [0 – 1]\ncontrast [0 – 1]\nline_hard [0 – 1]\nstructure_floor [0 – 1]\nangle_offset [-1 – 1]\ncoh_floor [0 – 1]\nlines_on [0 Strokes, 1 Lines]\nline_gap [0.011 – 0.056]\nbite [4 – 10]\nsoften [0 – 0.075]\ntone [0 – 1]\ninject [0.005 – 0.3]\nregrow [1 hold, 0 let go]",
+     "text": "External Control Messages\n\nreach [0 – 1]\ngrain [0 – 1]\ndensity [0 – 1]\ncontrast [0 – 1]\nline_hard [0 – 1]\nstructure_floor [0 – 1]\nangle_offset [-1 – 1]\ncoh_floor [0 – 1]\nlines_on [0 Strokes, 1 Lines]\nline_gap [0.0074 – 0.056]\nbite [4 – 10]\nsoften [0 – 0.075]\ntone [0 – 1]\ninject [0.005 – 0.3]\nregrow [1 hold, 0 let go]",
      "fontsize": 12.0,
      "linecount": 10
     }

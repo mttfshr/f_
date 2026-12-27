@@ -77,8 +77,8 @@
 		</method>
 		<method name="line_gap">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Lines: distance from one line to the next, in frame heights. Range 0.011 to 0.056. Default 0.0222.</digest>
-			<description>Lines: distance from one line to the next, in frame heights. Range 0.011 to 0.056. Default 0.0222.</description>
+			<digest>Lines: distance from one line to the next, in frame heights. Range 0.0074 to 0.056. Default 0.0222.</digest>
+			<description>Lines: distance from one line to the next, in frame heights. Range 0.0074 to 0.056. Default 0.0222.</description>
 		</method>
 		<method name="bite">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

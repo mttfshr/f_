@@ -2936,7 +2936,7 @@
 							"parameter_linknames": 1,
 							"parameter_longname": "line_gap",
 							"parameter_mmax": 0.056,
-							"parameter_mmin": 0.011,
+							"parameter_mmin": 0.0074,
 							"parameter_modmode": 3,
 							"parameter_shortname": "line_gap",
 							"parameter_type": 0,
@@ -4206,7 +4206,7 @@
 					"jsarguments": [
 						"line_gap",
 						"line_pitch",
-						0.011,
+						0.0074,
 						0.056,
 						3.5,
 						0.0,

@@ -43,7 +43,7 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 - **L3 Second inlet:** in Lines it is the picture that Tone follows (line width); in Strokes it stays the stroke texture.
 - **L4 Panel:** the controls swap with Style, as in the table.
 - **L5 Soften:** acts on Lines only, so Strokes is untouched.
-- **L6 Dial ranges** (from the mirror, T103): Spacing 6 to 30 texels of a 540-row grid (0.011 to 0.056 frame heights), default
+- **L6 Dial ranges** (from the mirror, T103): Spacing 4 to 30 texels of a 540-row grid (0.0074 to 0.056 frame heights; the low end was 6 until Matt asked for finer lines, 2026-12-27; in the mirror 4 is clean, 3 is faint at Bite 4), default
   12; Bite 4 to 10, default 4; Restless 0.005 to 0.3, default 0.02. Below these, lines do not grow: Bite 4 fails at
   spacing 40, and with no noise a fresh start stays flat.
 

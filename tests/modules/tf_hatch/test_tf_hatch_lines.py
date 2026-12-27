@@ -131,7 +131,7 @@ def test_restart_regrows():
 
 
 def test_control_ends():
-    for sp in (6, 30):
+    for sp in (4, 30):
         for bite in (4.0, 10.0):
             for inject in (0.005, 0.3):
                 state, aux, _ = L.run(defects(), 60, spacing=sp, bite=bite, inject=inject)
