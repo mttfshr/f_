@@ -12703,7 +12703,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Module menu as a bar with search: open a heading, pick a module; not yet seen in Max",
+									"text": "Module menu as a bar with search: open a heading, pick a module; hover for ports and description",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
