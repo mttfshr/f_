@@ -1,4 +1,4 @@
-// New untitled patch with the Vsynth and f_ module menus, a render, an output
+// New untitled patch with the Vsynth module menu, the f_ menu bar, a render, an output
 // (corner pins), Vsynth presets and its pattrstorage. Opened from the f_Launch
 // "New patch" button. Modelled on Vsynth's vs_newpatch.js and its
 // "2. Synth Default Patch" clipping.
@@ -21,7 +21,8 @@ function bang() {
     p.message("gridonopen", 1);
 
     add(p, "vs_modules.maxpat", "vs_modules", 8, 10, 79, 316);
-    add(p, "f_modules.maxpat", "f_modules", 95, 10, 96, 460);
+    // the bar across the top; it opens downward over the patch, so it has no border and modules go under it
+    add(p, "f_menubar.maxpat", "f_menubar", 95, 10, 780, 30).message("border", 0);
     add(p, "vs_output.maxpat", "vs_output", 269, 520, 158, 23);
     add(p, "vs_render.maxpat", "vs_render", 695, 520, 97, 147);
     var presets = add(p, "vsc_presets.maxpat", "vs_presets", 800, 520, 170, 145);
