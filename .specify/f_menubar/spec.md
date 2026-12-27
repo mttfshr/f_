@@ -71,9 +71,15 @@ Open a menu, see all its sections side by side, click a module, and it is placed
 - Saving while a menu is open must not leave the bar saved at its open size.
 - Two copies of the bar in one patch.
 
-## Assumption to test first
+## Resizing to open a menu
 
-A custom-drawn box cannot draw outside its own edges, so the plan is for the script to enlarge its own bpatcher while a menu is open. **Not tested.** A comment in `build/generate_menu.py` says an overlay inside the old menu failed in Max, without saying why. If the resize does not behave, the fallback is a drawn bar over Max's own `umenu` popups, which gives up the columns.
+A custom-drawn box cannot draw outside its own edges, so the script enlarges its own bpatcher while a menu is open. The library already does this: the collapsible drawing under module panels (`package/javascript/f_panel_graph.js`, `panel_graph` in `build/spec.md`) sets the bpatcher's height, in patching and presentation views (Matt, 2026-12-26: "we are already enlarging some bpatchers"). The bar keeps one width, so only its height changes. No separate resize test is needed.
+
+What the drawing does not cover, to check in the first build:
+
+- **In front:** the open menu must draw over modules below it (`bringtofront`, as `f_addmod.js` does for a new module; the drawing script does not call it).
+- **Closing:** when the pointer leaves, or after a module is chosen.
+- **Saved closed:** the drawing keeps its open state with the parent patch on purpose; the bar must load closed.
 
 ## Placement (94 modules, 20 sections)
 
