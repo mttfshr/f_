@@ -890,16 +890,8 @@ var RH = 16, HEAD = 32, FOOT = 22, RESULTS = 10, CLOSE_MS = 600, FONT = "Ableton
 var SEARCH = 4;                        // `open` value for the search results; 0..3 are the menus, -1 closed
 var open = -1, hover = null, hits = [], heads = [], matches = [];
 var closer = new Task(function () { if (open !== SEARCH) show(-1); }, this);
-// A redraw asked for while the bpatcher is still short can paint only the bar, leaving the new area empty until
-// something else repaints it (seen by Matt 2026-12-26; cause inferred).  So draw again once the box has grown,
-// as f_panel_graph.js does from its poll.
-var REDRAW_MS = [30, 120], redraws = 0;
-var redrawer = new Task(function () {
-    mgraphics.redraw();
-    if (++redraws < REDRAW_MS.length) redrawer.schedule(REDRAW_MS[redraws] - REDRAW_MS[redraws - 1]);
-}, this);
-function freebang() { closer.cancel(); redrawer.cancel(); }
-function notifydeleted() { freebang(); }
+function freebang() { closer.cancel(); }
+function notifydeleted() { closer.cancel(); }
 
 function rows(i) {
     if (i === SEARCH) return Math.max(1, matches.length);
@@ -914,10 +906,8 @@ function resize(h) {
     if (!b) return;                    // the patcher opened by itself, not as a bpatcher
     r = b.rect;
     if (r[3] - r[1] !== h) b.rect = [r[0], r[1], r[2], r[1] + h];
-    if (b.getattr("presentation")) {
-        pr = b.getattr("presentation_rect");
-        if (pr[3] !== h) b.setattr("presentation_rect", pr[0], pr[1], pr[2], h);
-    }
+    pr = b.getboxattr("presentation_rect");         // a box attribute; null or short when there is none
+    if (pr && pr.length === 4 && pr[3] !== h) b.setboxattr("presentation_rect", pr[0], pr[1], pr[2], h);
     if (h > BAR) this.patcher.parentpatcher.bringtofront(b);
 }
 resize.local = 1;
@@ -928,9 +918,6 @@ function show(i) {
     closer.cancel();
     resize.call(this, heightOf(i));
     mgraphics.redraw();
-    redrawer.cancel();
-    redraws = 0;
-    redrawer.schedule(REDRAW_MS[0]);
 }
 show.local = 1;
 
