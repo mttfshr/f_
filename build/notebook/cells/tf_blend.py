@@ -29,5 +29,5 @@ def _draw(ctx):
     raw, _ = m.blend(a, b, n, n, mode=m.NAMES.index(p["mode"]), in1=float(p["in1"]), in2=float(p["in2"]),
                      master=float(p["master"]), level=int(p["level"] == "on"))
     if p["show"] == "hatch":
-        return ctx.viz.tex_to_rgb(ha.chain(raw, floor=.2, prefilter=1)[0])
+        return ctx.viz.tex_to_rgb(ha.chain(raw, floor=.2, grain=.9, density=.6, contrast=.35, prefilter=1)[0])
     return ctx.viz.tex_to_rgb(gl.glyph(raw, grid=16, thickness=.3, softness=.3, tex_w=n, tex_h=n))

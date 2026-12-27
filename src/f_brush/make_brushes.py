@@ -44,3 +44,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 for name, a in BRUSHES.items():
     Image.fromarray((a * 255 + 0.5).astype(np.uint8)).convert("RGB").save(OUT / f"f_brush_{name}.png")
 print("wrote", len(BRUSHES), "brushes to", OUT)
+
+# the module's picture in f_Launch and the menu bar: four of the shapes (it has no notebook cell for sync_thumbs.py)
+tile = [Image.fromarray((BRUSHES[n] * 255 + 0.5).astype(np.uint8)).resize((52, 52), Image.LANCZOS) for n in ("ring", "cross", "triangle", "bristles")]
+thumb = Image.new("RGB", (128, 128))
+for k, t in enumerate(tile):
+    thumb.paste(t.convert("RGB"), (8 + 60 * (k % 2), 8 + 60 * (k // 2)))
+thumb.save(OUT.parent / "thumbs" / "f_brush_thumb.png")

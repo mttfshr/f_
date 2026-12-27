@@ -25,7 +25,7 @@ def _draw(ctx):
     raw, _, _, spin = m.chain(ctx.src, size=float(p["size"]), average=float(p["average"]), gain=float(p["gain"]),
                                    floor_amt=float(p["floor"]), axis=int(p["axis"] == "squeeze"))
     if show == "hatch":
-        return ctx.viz.tex_to_rgb(ha.chain(raw, coh_floor=.1, floor=.02, prefilter=1)[0])
+        return ctx.viz.tex_to_rgb(ha.chain(raw, coh_floor=.1, floor=.02, grain=.9, density=.6, contrast=.35, prefilter=1)[0])
     if show == "glyphs":
         return ctx.viz.tex_to_rgb(gl.glyph(raw, grid=16, thickness=.3, softness=.3, tex_w=ctx.n, tex_h=ctx.n))
     return ctx.viz.tex_to_rgb(spin)

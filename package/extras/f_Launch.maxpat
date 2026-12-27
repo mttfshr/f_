@@ -17215,16 +17215,14 @@
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "fpic",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
 									],
+									"autofit": 1,
+									"pic": "f_brush_thumb.png",
 									"hint": "f_brush\nSource of brush pictures for Hatch: built-in shapes, your own file or folder, Invert",
 									"patching_rect": [
 										140.0,
