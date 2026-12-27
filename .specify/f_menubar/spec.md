@@ -1,7 +1,7 @@
 # Feature Specification: `f_menubar` (horizontal module menu)
 
 **Created**: 2026-12-26
-**Status**: Draft, for Matt's markup. Nothing built.
+**Status**: Reviewed by Matt 2026-12-26 ("this is great", with the Ginzburg-Landau rename and the ports on the hover line, both done). Nothing built. The open questions below stand at the draft's own answers unless Matt changes them: Marks stays under Generate, Time stays, the four menu names stay, the README keeps today's 13 categories while both menus exist, `T` sections keep pipeline order.
 **Agreed in chat (Matt, 2026-12-26):** a horizontal bar with dropdown menus, and several columns of sections inside each menu. **Not yet agreed:** everything below, including the names and placements.
 
 ## How to mark it up
@@ -41,7 +41,7 @@ Open a menu, see all its sections side by side, click a module, and it is placed
 
 ### 4. Read what a module does before adding it (P3)
 
-- **Given** an open menu, **when** the pointer rests on a name, **then** its README description shows along the bottom.
+- **Given** an open menu, **when** the pointer rests on a name, **then** its vecfield and tensor ports and its README description show along the bottom.
 - **Given** the pointer leaves the name, **then** the description clears.
 
 **Verify**: manual: hover in Max.
@@ -56,6 +56,7 @@ Open a menu, see all its sections side by side, click a module, and it is placed
 - **FR-006**: `f_menubar` is a new bpatcher. `f_modules` stays until Matt retires it.
 - **FR-007**: The open menu closes on a second click of its heading, on choosing a module, and when the pointer leaves (outside-click detection is assumed not possible; not tested).
 - **FR-008**: The placements come from one data file and a build check fails on a missing or doubled module.
+- **FR-009**: The hover line starts with the module's vector and tensor ports, then its description: `∇ in`, `∇ out`, `∇ in/out`, `T in`, `T out`, `T in/out`, cyan for `∇` and amber for `T`. A module with neither shows the description alone. The tag is kept as data, not typed into the README's 110 characters.
 
 ## Success criteria
 
@@ -78,7 +79,7 @@ A custom-drawn box cannot draw outside its own edges, so the plan is for the scr
 
 Rule used: **menus answer "what am I doing?", sections answer "what will I get?"** Generate 29, Fields 31, Image 24, Utility 10.
 
-"Today" is the current `f_modules` category. Descriptions are the README's; ⚠ means unfinished, unverified or undocumented there.
+"Ports" lists vecfield (∇) and tensor (T) inlets and outlets, optional ones included; blank means neither. It was entered by hand from the module inventory and is not checked against the patchers or in Max. Ginzburg-Landau is the new name for Complex Ginzburg-Landau (Matt, 2026-12-26). "Today" is the current `f_modules` category. Descriptions are the README's; ⚠ means unfinished, unverified or undocumented there.
 
 
 ### Generate (29)
@@ -88,61 +89,61 @@ Makes a picture with nothing patched in (inputs, where it has them, are optional
 
 #### Growth (9)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Branch | A tree that grows toward light and lets go; drag or cut it; tips, flow and flash drive other modules | Solvers |  | |
-| Complex Ginzburg-Landau | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet | Solvers |  | |
-| Crack | A drying film that cracks and heals; two fields and a flash from its cracks drive other modules | Solvers |  | |
-| FitzHugh-Nagumo | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl | Solvers |  | |
-| Gray-Scott | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable | Solvers |  | |
-| Kuramoto-Sivashinsky | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU | Solvers |  | |
-| Rayleigh-Taylor | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward | Solvers |  | |
-| Rivalry | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) | Solvers | Takes two pictures (optional). Or Image › Combine? | |
-| Wilson-Cowan | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it | Solvers |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Branch | ∇ out | A tree that grows toward light and lets go; drag or cut it; tips, flow and flash drive other modules | Solvers |  | |
+| Crack | ∇ out | A drying film that cracks and heals; two fields and a flash from its cracks drive other modules | Solvers |  | |
+| FitzHugh-Nagumo |  | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl | Solvers |  | |
+| Ginzburg-Landau | ∇ out | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet | Solvers |  | |
+| Gray-Scott | ∇ out | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable | Solvers |  | |
+| Kuramoto-Sivashinsky |  | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU | Solvers |  | |
+| Rayleigh-Taylor | ∇ out | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward | Solvers |  | |
+| Rivalry |  | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) | Solvers | Takes two pictures (optional). Or Image › Combine? | |
+| Wilson-Cowan |  | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it | Solvers |  | |
 
 
 #### Waves & flows (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Faraday | Standing waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out | ∇ Fields | Also puts out a slope field. | |
-| Pendulum Field | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials | Solvers |  | |
-| Soap | Draining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out | Solvers |  | |
-| Wave Field | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out | Solvers |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Faraday | ∇ out | Standing waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out | ∇ Fields | Also puts out a slope field. | |
+| Pendulum Field |  | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials | Solvers |  | |
+| Soap | ∇ in/out | Draining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out | Solvers |  | |
+| Wave Field | ∇ out | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out | Solvers |  | |
 
 
 #### Cells (5)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Bitfield | Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time | Cells |  | |
-| Cell Grid | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet | Cells |  | |
-| Rule Row | One-row automata: a rule number draws a scrolling history, rule changes stay as bands | Cells |  | |
-| Sandpile | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them | Cells |  | |
-| Substitution | Substitution tiles: one byte is the rule, expanding at every level and drifting | Cells |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Bitfield |  | Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time | Cells |  | |
+| Cell Grid |  | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet | Cells |  | |
+| Rule Row |  | One-row automata: a rule number draws a scrolling history, rule changes stay as bands | Cells |  | |
+| Sandpile | ∇ in | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them | Cells |  | |
+| Substitution |  | Substitution tiles: one byte is the rule, expanding at every level and drifting | Cells |  | |
 
 
 #### Geometry (5)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Chladni | Chladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet | Patterns |  | |
-| Masonry | Parametric masonry texture -- courses, bond, mortar, drift, color | Discrete Items |  | |
-| Quasi | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets | Patterns |  | |
-| Wavetable | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase | Patterns | Scans a table texture. Geometry is a loose fit. | |
-| Weave | Parametric distance-field line texture with per-line phase variation; optional across and along inlets | Discrete Items |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Chladni | ∇ out | Chladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet | Patterns |  | |
+| Masonry |  | Parametric masonry texture -- courses, bond, mortar, drift, color | Discrete Items |  | |
+| Quasi | ∇ out | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets | Patterns |  | |
+| Wavetable |  | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase | Patterns | Scans a table texture. Geometry is a loose fit. | |
+| Weave |  | Parametric distance-field line texture with per-line phase variation; optional across and along inlets | Discrete Items |  | |
 
 
 #### Marks (6)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Grain | Stochastic grain field with per-grain displacement and luma gating | Discrete Items |  | |
-| Jam | Discs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules | Discrete Items |  | |
-| Particles | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 | Discrete Items | Source picture optional; needs a field to move. | |
-| Seeds | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap | Discrete Items | Needs a vecfield and a shape, so it breaks the Generate rule. | |
-| Stamp | Gated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet) | Adapters | Needs a stamp texture; same problem as Seeds. | |
-| Stipple | Stipple grain, alone or from a picture; it can follow the lines of a tensor | Discrete Items |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Grain |  | Stochastic grain field with per-grain displacement and luma gating | Discrete Items |  | |
+| Jam | ∇ in | Discs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules | Discrete Items |  | |
+| Particles | ∇ in | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 | Discrete Items | Source picture optional; needs a field to move. | |
+| Seeds | ∇ in | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap | Discrete Items | Needs a vecfield and a shape, so it breaks the Generate rule. | |
+| Stamp | ∇ in/out | Gated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet) | Adapters | Needs a stamp texture; same problem as Seeds. | |
+| Stipple | T in | Stipple grain, alone or from a picture; it can follow the lines of a tensor | Discrete Items |  | |
 
 
 ### Fields (31)
@@ -152,69 +153,69 @@ Anything whose point is a vecfield or a tensor.
 
 #### ∇ Make (7)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Fieldmap | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg | ∇ Fields |  | |
-| Flow | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer | ∇ Fields |  | |
-| Lattice Boltzmann | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out | Solvers | Takes a mask, makes a flow. | |
-| Lucas Kanade | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets | ∇ Fields |  | |
-| Repulse | Texture-driven repulsion vecfield -- 16-sample ring accumulation, luma threshold, four accumulation modes | ∇ Fields |  | |
-| Vortex | Single fixed-point vortex field -- convergence, curl, position, 4 mod inlets | ∇ Fields |  | |
-| Vortex Multi | Three-site additive vortex field -- per-site position/conv/curl, 4 global mod inlets | ∇ Fields |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Fieldmap | ∇ out | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg | ∇ Fields |  | |
+| Flow | ∇ out | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer | ∇ Fields |  | |
+| Lattice Boltzmann | ∇ out | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out | Solvers | Takes a mask, makes a flow. | |
+| Lucas Kanade | ∇ out | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets | ∇ Fields |  | |
+| Repulse | ∇ out | Texture-driven repulsion vecfield -- 16-sample ring accumulation, luma threshold, four accumulation modes | ∇ Fields |  | |
+| Vortex | ∇ out | Single fixed-point vortex field -- convergence, curl, position, 4 mod inlets | ∇ Fields |  | |
+| Vortex Multi | ∇ out | Three-site additive vortex field -- per-site position/conv/curl, 4 global mod inlets | ∇ Fields |  | |
 
 
 #### ∇ Change (5)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Cahn-Hilliard | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out | Solvers | Blends two velocity fields. Was in Solvers. | |
-| Fluid | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow | Solvers | Takes a force field. Could read as ∇ Make. | |
-| Potential | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets | ∇ Effects | Field in, number per pixel out. Change is a loose fit. | |
-| Split | Splits an f_vecfield's X/Y channels to two separate grayscale outlets, unipolar or bipolar | Adapters | Field in, two gray textures out. Same. | |
-| Vorticity | Vorticity confinement ("curl amp"): adds back the fine swirl a vecfield's curl implies; shows via f_vf_advect | ∇ Fields |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Cahn-Hilliard | ∇ in/out | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out | Solvers | Blends two velocity fields. Was in Solvers. | |
+| Fluid | ∇ in/out | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow | Solvers | Takes a force field. Could read as ∇ Make. | |
+| Potential | ∇ in | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets | ∇ Effects | Field in, number per pixel out. Change is a loose fit. | |
+| Split | ∇ in | Splits an f_vecfield's X/Y channels to two separate grayscale outlets, unipolar or bipolar | Adapters | Field in, two gray textures out. Same. | |
+| Vorticity | ∇ in/out | Vorticity confinement ("curl amp"): adds back the fine swirl a vecfield's curl implies; shows via f_vf_advect | ∇ Fields |  | |
 
 
 #### ∇ Draw (8)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Advect | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable | ∇ Effects |  | |
-| Caustic | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets | ∇ Effects |  | |
-| Chroma | ⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets | ∇ Effects |  | |
-| Glow | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets | ∇ Effects |  | |
-| Prism | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets | ∇ Effects |  | |
-| Resonate | Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets | ∇ Effects |  | |
-| Streak | Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets | ∇ Effects |  | |
-| Warp | Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion | ∇ Effects |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Advect | ∇ in/out | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable | ∇ Effects |  | |
+| Caustic | ∇ in | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets | ∇ Effects |  | |
+| Chroma | ∇ in | ⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets | ∇ Effects |  | |
+| Glow | ∇ in | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets | ∇ Effects |  | |
+| Prism | ∇ in/out | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets | ∇ Effects |  | |
+| Resonate | ∇ in | Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets | ∇ Effects |  | |
+| Streak | ∇ in | Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets | ∇ Effects |  | |
+| Warp | ∇ in | Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion | ∇ Effects |  | |
 
 
 #### T Make (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Tensormap | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) | Tensor |  | |
-| Strain | Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets | Tensor |  | |
-| Author | Line field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it | Tensor |  | |
-| Nematic | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets | Solvers | A simulation, placed by what it puts out. | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Tensormap | T out | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) | Tensor |  | |
+| Strain | ∇ in · T out | Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets | Tensor |  | |
+| Author | T out | Line field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it | Tensor |  | |
+| Nematic | T out | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets | Solvers | A simulation, placed by what it puts out. | |
 
 
 #### T Change (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Tensor Blend | Blends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's | Tensor |  | |
-| Smooth | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames | Tensor |  | |
-| Sharpen | ⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed | Tensor |  | |
-| Axis Flow | Tensor map axis to a seam-free vecfield: flow along or across image edges | Tensor |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Tensor Blend | T in/out | Blends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's | Tensor |  | |
+| Smooth | T in/out | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames | Tensor |  | |
+| Sharpen | T in/out | ⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed | Tensor |  | |
+| Axis Flow | T in · ∇ out | Tensor map axis to a seam-free vecfield: flow along or across image edges | Tensor |  | |
 
 
 #### T Draw (3)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Aniso Blur | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction | Tensor |  | |
-| Glyph | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) | Tensor |  | |
-| Hatch | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks | Tensor |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Aniso Blur | T in | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction | Tensor |  | |
+| Glyph | T in | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) | Tensor |  | |
+| Hatch | T in | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks | Tensor |  | |
 
 
 ### Image (24)
@@ -224,62 +225,62 @@ Takes a picture and changes it.
 
 #### Warp (8)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Droste | Log-polar spiral transform -- Droste / Escher-style recursive zoom | Space & Optics |  | |
-| Lens | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation | Space & Optics |  | |
-| Mobius | Mobius transformation UV-space processor | Space & Optics |  | |
-| Ngon | Kaleidoscope fold of the input into a regular polygon, with live mirror count, rotation and scale | Space & Optics |  | |
-| Poincare | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera | Space & Optics |  | |
-| Rain | Rain on glass over your picture: drops join, run and bend it; landings and two fields drive others | Space & Optics | A simulation over your picture; Warp is a loose fit. | |
-| SIRDS | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern | Space & Optics | Stereogram, not really a warp. | |
-| Stereo | Stereographic projection display layer | Space & Optics |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Droste |  | Log-polar spiral transform -- Droste / Escher-style recursive zoom | Space & Optics |  | |
+| Lens |  | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation | Space & Optics |  | |
+| Mobius |  | Mobius transformation UV-space processor | Space & Optics |  | |
+| Ngon |  | Kaleidoscope fold of the input into a regular polygon, with live mirror count, rotation and scale | Space & Optics |  | |
+| Poincare |  | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera | Space & Optics |  | |
+| Rain | ∇ out | Rain on glass over your picture: drops join, run and bend it; landings and two fields drive others | Space & Optics | A simulation over your picture; Warp is a loose fit. | |
+| SIRDS |  | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern | Space & Optics | Stereogram, not really a warp. | |
+| Stereo |  | Stereographic projection display layer | Space & Optics |  | |
 
 
 #### Filter (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Convolve | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) | Space & Optics |  | |
-| Crossover | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm | Color / Tone |  | |
-| Dynamics | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal | Color / Tone |  | |
-| Phase Mag | Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid) | Space & Optics |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Convolve |  | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) | Space & Optics |  | |
+| Crossover |  | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm | Color / Tone |  | |
+| Dynamics |  | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal | Color / Tone |  | |
+| Phase Mag |  | Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid) | Space & Optics |  | |
 
 
 #### Time (2)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Slip | A picture whose rows lose their lock and catch it again: hit it, detune it, or let it bend itself | Space & Optics |  | |
-| Timemap | Per-pixel frame delay: slit scan and time displacement up to 120 frames back | Space & Optics |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Slip |  | A picture whose rows lose their lock and catch it again: hit it, detune it, or let it bend itself | Space & Optics |  | |
+| Timemap |  | Per-pixel frame delay: slit scan and time displacement up to 120 frames back | Space & Optics |  | |
 
 
 #### Color (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Channel Grader | Per-channel color grading | Color / Tone |  | |
-| Hue Processor | Hue-selective processing | Color / Tone |  | |
-| Luma Processor | Luminance-selective processing | Color / Tone |  | |
-| Tone Curve | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor | Color / Tone |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Channel Grader |  | Per-channel color grading | Color / Tone |  | |
+| Hue Processor |  | Hue-selective processing | Color / Tone |  | |
+| Luma Processor |  | Luminance-selective processing | Color / Tone |  | |
+| Tone Curve |  | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor | Color / Tone |  | |
 
 
 #### Combine (2)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Blend | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max | Color / Tone |  | |
-| Splitscreen | Splits the frame into up to four regions, one texture each; rect, angled, ring, spiral or stripes; mask out | Color / Tone |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Blend |  | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max | Color / Tone |  | |
+| Splitscreen |  | Splits the frame into up to four regions, one texture each; rect, angled, ring, spiral or stripes; mask out | Color / Tone |  | |
 
 
 #### Print (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Engrave | Engraving of a picture: lines, dashes and dots that define its tone areas | Print |  | |
-| Erode | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment | Print |  | |
-| Halftone | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color | Print |  | |
-| Separate | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite | Print |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Engrave | ∇ in | Engraving of a picture: lines, dashes and dots that define its tone areas | Print |  | |
+| Erode | ∇ in | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment | Print |  | |
+| Halftone |  | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color | Print |  | |
+| Separate |  | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite | Print |  | |
 
 
 ### Utility (10)
@@ -289,30 +290,30 @@ Control, routing, measurement and audio.
 
 #### Control (3)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| LFO | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display | Utility |  | |
-| Pendulum LFO | Double-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display | Utility |  | |
-| Vary | Control utility -- varies named control values per destination (amount, chance, groups, wobble) | Utility |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| LFO |  | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display | Utility |  | |
+| Pendulum LFO |  | Double-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display | Utility |  | |
+| Vary |  | Control utility -- varies named control values per destination (amount, chance, groups, wobble) | Utility |  | |
 
 
 #### Routing & measure (4)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Matrix 2 | ⚠ Draft. Modulation routing matrix (2 sources): textures in, scalar per-param routing messages out | Utility |  | |
-| Profile | CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation | Utility |  | |
-| Singularities | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only | Adapters | Also draws marks. | |
-| Tex Router | 4x4 texture routing matrix with preset system | Utility |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Matrix 2 |  | ⚠ Draft. Modulation routing matrix (2 sources): textures in, scalar per-param routing messages out | Utility |  | |
+| Profile |  | CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation | Utility |  | |
+| Singularities | ∇ in | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only | Adapters | Also draws marks. | |
+| Tex Router |  | 4x4 texture routing matrix with preset system | Utility |  | |
 
 
 #### Audio (3)
 
-| Module | What it does | Today | Question | Move to |
-|---|---|---|---|---|
-| Decorrelate | ⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard | Audio |  | |
-| Purr | ⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard | Audio |  | |
-| Ripple | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max | Audio |  | |
+| Module | Ports | What it does | Today | Question | Move to |
+|---|---|---|---|---|---|
+| Decorrelate |  | ⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard | Audio |  | |
+| Purr |  | ⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard | Audio |  | |
+| Ripple |  | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max | Audio |  | |
 
 
 ## Not placed

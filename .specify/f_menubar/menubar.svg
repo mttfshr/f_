@@ -20,46 +20,46 @@
 <text x="620" y="111" fill="#777777" font-size="11.5">search</text>
 <rect x="0" y="123" width="780" height="198" rx="5" fill="#000000" stroke="none"/>
 <text x="10" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Growth</text>
-<line x1="10" y1="145" x2="163" y2="145" stroke="#2a2f45"/>
+<line x1="10" y1="145" x2="144" y2="145" stroke="#2a2f45"/>
 <text x="10" y="161" fill="#d0d0d0" font-size="11.5">Branch</text>
-<text x="10" y="177" fill="#d0d0d0" font-size="11.5">Complex Ginzburg-Landau</text>
-<text x="10" y="193" fill="#d0d0d0" font-size="11.5">Crack</text>
-<text x="10" y="209" fill="#d0d0d0" font-size="11.5">FitzHugh-Nagumo</text>
+<text x="10" y="177" fill="#d0d0d0" font-size="11.5">Crack</text>
+<text x="10" y="193" fill="#d0d0d0" font-size="11.5">FitzHugh-Nagumo</text>
+<text x="10" y="209" fill="#d0d0d0" font-size="11.5">Ginzburg-Landau</text>
 <text x="10" y="225" fill="#d0d0d0" font-size="11.5">Gray-Scott</text>
 <text x="10" y="241" fill="#d0d0d0" font-size="11.5">Kuramoto-Sivashinsky</text>
 <text x="10" y="257" fill="#d0d0d0" font-size="11.5">Rayleigh-Taylor</text>
 <text x="10" y="273" fill="#d0d0d0" font-size="11.5">Rivalry</text>
 <text x="10" y="289" fill="#d0d0d0" font-size="11.5">Wilson-Cowan</text>
-<text x="175" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Waves &amp; flows</text>
-<line x1="175" y1="145" x2="291" y2="145" stroke="#2a2f45"/>
-<text x="175" y="161" fill="#d0d0d0" font-size="11.5">Faraday</text>
-<text x="175" y="177" fill="#d0d0d0" font-size="11.5">Pendulum Field</text>
-<text x="175" y="193" fill="#d0d0d0" font-size="11.5">Soap</text>
-<text x="175" y="209" fill="#d0d0d0" font-size="11.5">Wave Field</text>
-<text x="303" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Cells</text>
-<line x1="303" y1="145" x2="419" y2="145" stroke="#2a2f45"/>
-<text x="303" y="161" fill="#d0d0d0" font-size="11.5">Bitfield</text>
-<text x="303" y="177" fill="#d0d0d0" font-size="11.5">Cell Grid</text>
-<text x="303" y="193" fill="#d0d0d0" font-size="11.5">Rule Row</text>
-<text x="303" y="209" fill="#d0d0d0" font-size="11.5">Sandpile</text>
-<text x="303" y="225" fill="#d0d0d0" font-size="11.5">Substitution</text>
-<text x="431" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Geometry</text>
-<line x1="431" y1="145" x2="547" y2="145" stroke="#2a2f45"/>
-<text x="431" y="161" fill="#d0d0d0" font-size="11.5">Chladni</text>
-<text x="431" y="177" fill="#d0d0d0" font-size="11.5">Masonry</text>
-<text x="431" y="193" fill="#d0d0d0" font-size="11.5">Quasi</text>
-<text x="431" y="209" fill="#d0d0d0" font-size="11.5">Wavetable</text>
-<text x="431" y="225" fill="#d0d0d0" font-size="11.5">Weave</text>
-<text x="559" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Marks</text>
-<line x1="559" y1="145" x2="675" y2="145" stroke="#2a2f45"/>
-<text x="559" y="161" fill="#d0d0d0" font-size="11.5">Grain</text>
-<text x="559" y="177" fill="#d0d0d0" font-size="11.5">Jam</text>
-<text x="559" y="193" fill="#d0d0d0" font-size="11.5">Particles</text>
-<text x="559" y="209" fill="#d0d0d0" font-size="11.5">Seeds</text>
-<text x="559" y="225" fill="#d0d0d0" font-size="11.5">Stamp</text>
-<text x="559" y="241" fill="#d0d0d0" font-size="11.5">Stipple</text>
+<text x="156" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Waves &amp; flows</text>
+<line x1="156" y1="145" x2="272" y2="145" stroke="#2a2f45"/>
+<text x="156" y="161" fill="#d0d0d0" font-size="11.5">Faraday</text>
+<text x="156" y="177" fill="#d0d0d0" font-size="11.5">Pendulum Field</text>
+<text x="156" y="193" fill="#d0d0d0" font-size="11.5">Soap</text>
+<text x="156" y="209" fill="#d0d0d0" font-size="11.5">Wave Field</text>
+<text x="284" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Cells</text>
+<line x1="284" y1="145" x2="400" y2="145" stroke="#2a2f45"/>
+<text x="284" y="161" fill="#d0d0d0" font-size="11.5">Bitfield</text>
+<text x="284" y="177" fill="#d0d0d0" font-size="11.5">Cell Grid</text>
+<text x="284" y="193" fill="#d0d0d0" font-size="11.5">Rule Row</text>
+<text x="284" y="209" fill="#d0d0d0" font-size="11.5">Sandpile</text>
+<text x="284" y="225" fill="#d0d0d0" font-size="11.5">Substitution</text>
+<text x="412" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Geometry</text>
+<line x1="412" y1="145" x2="528" y2="145" stroke="#2a2f45"/>
+<text x="412" y="161" fill="#d0d0d0" font-size="11.5">Chladni</text>
+<text x="412" y="177" fill="#d0d0d0" font-size="11.5">Masonry</text>
+<text x="412" y="193" fill="#d0d0d0" font-size="11.5">Quasi</text>
+<text x="412" y="209" fill="#d0d0d0" font-size="11.5">Wavetable</text>
+<text x="412" y="225" fill="#d0d0d0" font-size="11.5">Weave</text>
+<text x="540" y="139" fill="#8a90b8" font-size="11.5" font-weight="bold">Marks</text>
+<line x1="540" y1="145" x2="656" y2="145" stroke="#2a2f45"/>
+<text x="540" y="161" fill="#d0d0d0" font-size="11.5">Grain</text>
+<text x="540" y="177" fill="#d0d0d0" font-size="11.5">Jam</text>
+<text x="540" y="193" fill="#d0d0d0" font-size="11.5">Particles</text>
+<text x="540" y="209" fill="#d0d0d0" font-size="11.5">Seeds</text>
+<text x="540" y="225" fill="#d0d0d0" font-size="11.5">Stamp</text>
+<text x="540" y="241" fill="#d0d0d0" font-size="11.5">Stipple</text>
 <line x1="10" y1="299" x2="770" y2="299" stroke="#1b2a4a"/>
-<text x="10" y="314" fill="#666666" font-size="11" font-style="italic">description of the module under the pointer</text>
+<text x="10" y="314" font-size="11" fill="#9a9a9a"><tspan fill="#ffffff">Soap</tspan><tspan dx="10" fill="#59bff2" font-weight="bold">∇ in/out</tspan><tspan dx="10">Draining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out</tspan></text>
 <text x="2" y="349" fill="#808080" font-size="12">Fields open (31)</text>
 <rect x="0" y="357" width="780" height="30" rx="5" fill="#000000" stroke="none"/>
 <text x="10" y="377" fill="#ffffff" font-size="13" font-style="italic">f_</text>
@@ -115,7 +115,7 @@
 <text x="650" y="442" fill="#d0d0d0" font-size="11.5">Glyph</text>
 <text x="650" y="458" fill="#d0d0d0" font-size="11.5">Hatch</text>
 <line x1="10" y1="548" x2="770" y2="548" stroke="#1b2a4a"/>
-<text x="10" y="563" fill="#666666" font-size="11" font-style="italic">description of the module under the pointer</text>
+<text x="10" y="563" font-size="11" fill="#9a9a9a"><tspan fill="#ffffff">Strain</tspan><tspan dx="10" fill="#59bff2" font-weight="bold">∇ in</tspan><tspan dx="10" fill="#d98c33" font-weight="bold">T out</tspan><tspan dx="10">Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets</tspan></text>
 <text x="2" y="598" fill="#808080" font-size="12">Image open (24)</text>
 <rect x="0" y="606" width="780" height="30" rx="5" fill="#000000" stroke="none"/>
 <text x="10" y="626" fill="#ffffff" font-size="13" font-style="italic">f_</text>
@@ -164,7 +164,7 @@
 <text x="650" y="707" fill="#d0d0d0" font-size="11.5">Halftone</text>
 <text x="650" y="723" fill="#d0d0d0" font-size="11.5">Separate</text>
 <line x1="10" y1="797" x2="770" y2="797" stroke="#1b2a4a"/>
-<text x="10" y="812" fill="#666666" font-size="11" font-style="italic">description of the module under the pointer</text>
+<text x="10" y="812" font-size="11" fill="#9a9a9a"><tspan fill="#ffffff">Rain</tspan><tspan dx="10" fill="#59bff2" font-weight="bold">∇ out</tspan><tspan dx="10">Rain on glass over your picture: drops join, run and bend it; landings and two fields drive others</tspan></text>
 <text x="2" y="847" fill="#808080" font-size="12">Utility open (10)</text>
 <rect x="0" y="855" width="780" height="30" rx="5" fill="#000000" stroke="none"/>
 <text x="10" y="875" fill="#ffffff" font-size="13" font-style="italic">f_</text>
@@ -193,5 +193,5 @@
 <text x="266" y="940" fill="#d0d0d0" font-size="11.5">Purr</text>
 <text x="266" y="956" fill="#d0d0d0" font-size="11.5">Ripple</text>
 <line x1="10" y1="982" x2="770" y2="982" stroke="#1b2a4a"/>
-<text x="10" y="997" fill="#666666" font-size="11" font-style="italic">description of the module under the pointer</text>
+<text x="10" y="997" font-size="11" fill="#9a9a9a"><tspan fill="#ffffff">LFO</tspan><tspan dx="10">CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display</tspan></text>
 </svg>

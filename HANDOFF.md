@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_menubar` draft spec** (2026-12-26): written, waiting on Matt's markup (`.specify/f_menubar/spec.md`, gate `G-menubar`). Next: fold in the markup; then a throwaway Max patch testing whether the bpatcher can enlarge itself for an open menu.
+**`f_menubar`** (2026-12-26): spec reviewed by Matt, nothing built (`.specify/f_menubar/spec.md`). Next, on Matt's go: a throwaway Max patch testing whether the bpatcher can enlarge itself for an open menu.
 
 **`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Committed, not pushed; pushed up to `0e708a17`. mattfisher.io is pushed (`875bcb3`).
 
