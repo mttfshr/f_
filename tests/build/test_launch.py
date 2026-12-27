@@ -68,15 +68,22 @@ def test_committed_file_is_current():
 
 def test_structure():
     d = _committed()
-    groups = _groups()
+    tabs = gl.launcher_tabs(_groups())
     check("root patcher hidden from tabs (showrootpatcherontab)", d.get("showrootpatcherontab"), 0)
-    check("tab count equals README group count", len(_tabs(d)), len(groups))
+    check("tab count equals the bar's menu count", len(_tabs(d)), len(tabs))
     check("every tab patcher has showontab 1", sum(t["patcher"].get("showontab") != 1 for t in _tabs(d)), 0)
     check("root scope: duplicate ids + dangling lines", _scope_problems(d), 0)
     check("tab scopes: duplicate ids + dangling lines", sum(_scope_problems(t["patcher"]) for t in _tabs(d)), 0)
-    want_labels = [gl.tab_box_text(gl.tab_label(h)) for h, _ in groups]
-    check("tab labels not matching README group order (1 = mismatch)",
-          0 if [t["text"] for t in _tabs(d)] == want_labels else 1, 0)
+    check("tab labels not matching the bar's menus (1 = mismatch)",
+          0 if [t["text"] for t in _tabs(d)] == [gl.tab_box_text(n) for n, _ in tabs] else 1, 0)
+    for t, (label, sections) in zip(_tabs(d), tabs):
+        heads = [b["box"]["text"] for b in t["patcher"]["boxes"] if b["box"].get("fontface") == 1]
+        check(f"{label}: section headings differ (1 = mismatch)", 0 if heads == [s for s, _ in sections] else 1, 0)
+
+
+def test_a_module_the_bar_does_not_file_is_refused():
+    groups = _groups() + [("Extra", [("f_not_filed", "A README row bar.py knows nothing of")])]
+    check("unfiled README module is rejected", _raises(gl.launcher_tabs, groups), 1)
 
 
 def test_every_module_listed_exactly_once():

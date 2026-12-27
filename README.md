@@ -43,7 +43,7 @@ Some modules pass each other more than pictures:
 
 The categories are the ones in the `f_modules` menu, plus Audio for the audio modules (`gen~`, `pfft~`, and the `f_chladni` companion). A few modules are not in the menu and are filed under the category they belong to. Two patchers in `package/patchers/` are internal parts and have no row: `f_a_decorrelate_inner` and `f_util_vary_row`.
 
-This table is also the source for the launcher, `package/extras/f_Launch.maxpat`.
+This table is also the source of the descriptions in the launcher, `package/extras/f_Launch.maxpat`; the launcher is grouped like the menu bar.
 
 ### Solvers
 

@@ -77,7 +77,7 @@ Added 2026-12-12. **When you use a source, or recall a technique from training, 
 
 ## Editing the README Patches table
 
-The table is the source for the launcher patcher `package/extras/f_Launch.maxpat`. Keep each description to 110 characters, and after editing the table run `build/py.sh build/generate_launch.py` to regenerate the launcher (`tests/run.sh tests/build/test_launch.py` fails if it is stale).
+The table is the source for the descriptions in the launcher patcher `package/extras/f_Launch.maxpat`; its tabs and sections come from `src/f_menubar/bar.py` (a module not in the bar is filed there under `LAUNCH_ONLY`). Keep each description to 110 characters, and after editing the table run `build/py.sh build/generate_launch.py` to regenerate the launcher (`tests/run.sh tests/build/test_launch.py` fails if it is stale).
 
 The pages Max's documentation window shows (`package/docs/*.maxref.xml`) are also generated, from that table, `docs/f-reference/`, the definitions and the built patchers. After editing any of those, run `build/py.sh build/generate_refpages.py` (`tests/build/test_refpages.py` fails if a page is stale).
 

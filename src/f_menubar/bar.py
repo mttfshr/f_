@@ -15,6 +15,7 @@ NAMES   {module: name shown in the bar, where it differs from the f_modules menu
 PORTS   {tag: "module ..."}  -- vecfield / tensor inlets and outlets, for the hover line.  Entered by hand
         from docs/f-reference/module-inventory.md; not checked against the patchers.
 WORDS   {module: extra search words}
+LAUNCH_ONLY  modules f_Launch lists and the bar does not.  f_Launch takes its tabs and sections from here too.
 """
 
 MENUS = [
@@ -61,6 +62,13 @@ PORTS = {
     "T in": "tf_aniso_blur tf_glyph tf_hatch stipple",
     "\u2207 in \u00b7 T out": "tf_strain",
     "T in \u00b7 \u2207 out": "tf_axisflow",
+}
+
+# README modules that are not in the bar, filed for f_Launch only: {(tab, section): "f_ module ..."}
+LAUNCH_ONLY = {
+    ("Generate", "Geometry"): "cmap",
+    ("Utility", "Audio"): "chladni_audio",
+    ("Utility", "Menus"): "menubar modules search",
 }
 
 WORDS = {

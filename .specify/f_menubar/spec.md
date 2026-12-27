@@ -334,6 +334,8 @@ Not in today's menu, and left out here: `f_search` (would become the bar's searc
 4. **README and launcher.** The menu build requires the README groups to match the menu categories. With 20 sections that would mean 20 launcher tabs. Options: the README follows the four menus with sections as subheadings (needs a change to the README reader), follows the 20 sections as they are, or keeps today's 13 while both menus exist (Claude's pick until `f_modules` is retired).
 5. **`T` sections.** Keep pipeline order, or alphabetical like the rest?
 
+**Added 2026-12-26 (Matt):** `f_Launch` is grouped like the bar (four tabs, the sections as headings), so question 4 is settled for the launcher. The README keeps its 13 categories for `f_modules`.
+
 ## Out of scope
 
 Recipes, favorites or recent modules, patching modules together, changing `f_modules`.

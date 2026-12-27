@@ -1,9 +1,10 @@
 #!/opt/homebrew/bin/python3.13
 """
-generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Patches table.
+generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Patches table and the menu bar's grouping.
 
 f_Launch is the package homepatcher (package-info.json "homepatcher"): the Package Manager
-"Launch" button and the Extras menu open it. One tab per README group, one row per module.
+"Launch" button and the Extras menu open it. One tab per menu of the bar (src/f_menubar/bar.py), with its
+sections as headings, one row per module.
 A module with package/help/<name>.maxhelp gets a clickable name that opens that helpfile
 (textbutton -> "loadunique <name>.maxhelp" -> pcontrol); a module without one gets plain gray
 text, because a click on a missing helpfile fails silently in Max.
@@ -11,8 +12,9 @@ A row shows package/media/thumbs/<name>_thumb.png when it exists (build/sync_thu
 there is also a helpfile, an invisible ubutton over the picture opens it like the name does.
 Every tab starts with a "New patch" button (package/javascript/f_newpatch.js).
 
-Source of truth: the README "## Patches" table. Never hand-edit f_Launch.maxpat -- edit the
-README and regenerate.
+Source of truth: the README "## Patches" table for which modules exist and their descriptions, and
+src/f_menubar/bar.py (MENUS, LAUNCH_ONLY) for the tabs, sections and order. Never hand-edit
+f_Launch.maxpat -- edit those and regenerate.
 
 Usage:
     build/py.sh build/generate_launch.py            # write package/extras/f_Launch.maxpat
@@ -21,6 +23,7 @@ Usage:
 Checks (any failure aborts, nothing is written):
     - every Patches row parses; no duplicate module names; no empty group
     - README rows and package/patchers/*.maxpat match in both directions
+    - every README module is in exactly one section of the bar data
     - every description is at most MAX_DESC characters
 """
 
@@ -53,6 +56,8 @@ NEW_TEXT, NEW_SCRIPT = "New patch", "f_newpatch.js"
 NAME_X, NAME_W = 84, 210
 DESC_X, DESC_W = 304, 720
 WIN_W, WIN_H_MAX = 1034, 700
+SECTION_H = 30  # a section heading
+SECTION_COLORS = {"\u2207": [0.0, 0.45, 0.7, 1.0], "T ": [0.7, 0.42, 0.05, 1.0]}  # darker than the bar's: white window
 TEXT_DY = (THUMB_SIZE - 22) // 2  # center the one-line name and description on the picture
 
 
@@ -127,13 +132,51 @@ def display(desc):
     return desc.replace("`", "")
 
 
-def build_tab(rows):
+def launcher_tabs(groups):
+    """[(tab, [(section, [(name, description), ...]), ...]), ...] as the menu bar groups the modules."""
+    import generate_menubar as mb                  # here: it imports generate_menu, which imports this file
+    desc = {n: d for _, rows in groups for n, d in rows}
+    try:
+        bar = mb.load_bar()
+        data = mb.data_of(bar, mb.menu_gen.load_menu(), desc)
+    except mb.BarError as e:
+        raise LaunchError(str(e))
+    tabs = [(m["name"], [(s["title"], ["f_" + i["mod"] for i in s["items"]]) for s in m["sections"]]) for m in data]
+    for (tab, section), mods in bar.LAUNCH_ONLY.items():
+        sections = dict(tabs)[tab]
+        if section not in dict(sections):
+            sections.append((section, []))
+        dict(sections)[section].extend("f_" + m for m in mods.split())
+    placed = [n for _, secs in tabs for _, names in secs for n in names]
+    problems = [f"{n} is filed twice" for n in sorted({n for n in placed if placed.count(n) > 1})]
+    problems += [f"{n} is in the README but in no section of bar.py" for n in sorted(set(desc) - set(placed))]
+    problems += [f"{n} is in bar.py but has no README row" for n in sorted(set(placed) - set(desc))]
+    if problems:
+        raise LaunchError("\n  ".join(["checks failed:"] + problems))
+    return [(tab, [(s, [(n, desc[n]) for n in names]) for s, names in secs]) for tab, secs in tabs]
+
+
+def build_tab(sections):
     boxes = [{"box": {"id": "obj-1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
                       "outlettype": [""], "patching_rect": [420.0, 20.0, 60.0, 22.0], "text": "pcontrol"}}]
     lines = []
     n = 2
-    for i, (name, desc) in enumerate(rows):
-        y = float(TOP + HEAD_H + ROW_H * i)
+    top, i = TOP + HEAD_H, -1
+    flat = [(title if k == 0 else None, row) for title, rows in sections for k, row in enumerate(rows)]
+    for title, (name, desc) in flat:
+        i += 1
+        if title:
+            head = {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "fontface": 1,
+                    "fontsize": 14.0, "patching_rect": [440.0, 20.0 + 60 * i, 150.0, 22.0], "text": title,
+                    "presentation": 1, "presentation_rect": [float(THUMB_X), float(top + 4), float(NAME_W), 22.0]}
+            color = next((c for k, c in SECTION_COLORS.items() if title.startswith(k)), None)
+            if color:
+                head["textcolor"] = color
+            boxes.append({"box": head})
+            n += 1
+            top += SECTION_H
+        y = float(top)
+        top += ROW_H
         clickable = (HELP_DIR / f"{name}.maxhelp").exists()
         py = 20.0 + 60 * i  # patching-view position (hidden: tabs open in presentation mode)
         if clickable:
@@ -192,12 +235,12 @@ def build_tab(rows):
     return boxes, lines
 
 
-def build_patcher(groups):
-    height = min(max(len(rows) for _, rows in groups) * ROW_H + HEAD_H + 2 * TOP + 4, WIN_H_MAX)
+def build_patcher(tabs):
+    height = min(max(sum(len(r) * ROW_H + SECTION_H for _, r in s) for _, s in tabs) + HEAD_H + 2 * TOP + 4,
+                 WIN_H_MAX)
     root_boxes = []
-    for i, (heading, rows) in enumerate(groups):
-        label = tab_label(heading)
-        boxes, lines = build_tab(rows)
+    for i, (label, sections) in enumerate(tabs):
+        boxes, lines = build_tab(sections)
         var = "tab_" + re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
         inner = {"fileversion": 1, "appversion": APP, "classnamespace": "box",
                  "rect": [0.0, 26.0, float(WIN_W), float(height)], "openinpresentation": 1,
@@ -215,10 +258,11 @@ def generate():
     """Return (file text, summary string). Raises LaunchError if any check fails."""
     groups = parse_readme(README.read_text(encoding="utf-8"))
     validate(groups)
-    text = json.dumps(build_patcher(groups), indent="\t", ensure_ascii=False) + "\n"
+    tabs = launcher_tabs(groups)
+    text = json.dumps(build_patcher(tabs), indent="\t", ensure_ascii=False) + "\n"
     rows = [(n, d) for _, g in groups for n, d in g]
     clickable = sum((HELP_DIR / f"{n}.maxhelp").exists() for n, _ in rows)
-    summary = (f"{len(groups)} tabs, {len(rows)} modules: {clickable} clickable, "
+    summary = (f"{len(tabs)} tabs, {len(rows)} modules: {clickable} clickable, "
                f"{len(rows) - clickable} grayed (no helpfile), {sum('⚠' in d for _, d in rows)} marked ⚠")
     return text, summary
 
@@ -234,7 +278,7 @@ def main(argv):
             print(f"STALE: {OUT.relative_to(REPO_ROOT)} does not exist; run build/py.sh build/generate_launch.py")
             return 1
         if OUT.read_text(encoding="utf-8") != text:
-            print(f"STALE: {OUT.relative_to(REPO_ROOT)} differs from the README; run build/py.sh build/generate_launch.py")
+            print(f"STALE: {OUT.relative_to(REPO_ROOT)} differs from the README or bar.py; run build/py.sh build/generate_launch.py")
             return 1
         print(f"up to date: {summary}")
         return 0
