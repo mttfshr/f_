@@ -114,102 +114,110 @@ Param coh_floor(0.0);     // 0..1: a stroke ends where the coherence along its p
 // Vsynth chain, found 2026-10-29: with dim ~ 1 the position clamp [0.5, dim - 0.5] pins every
 // march step to the frame centre, so nothing follows the tensor). Vsynth drives these two Params
 // (definition `render_dim`: `r dim` -> `prepend param width/height`); nobody sets them by hand.
+Param lines_on(0.0);
 Param width(1920.0);
 Param height(1080.0);
 
-wpx = width;
-hpx = height;
-x0 = norm.x * wpx;
-y0 = norm.y * hpx;
+// In Lines style (lines_on 1) nothing reads this stage, so it returns at once.
+o_raw = 0.0;
+o_pres = 0.0;
+if (lines_on < 0.5) {
+    wpx = width;
+    hpx = height;
+    x0 = norm.x * wpx;
+    y0 = norm.y * hpx;
 
-half_len = reach * 0.25 * hpx;
-h_step = half_len / 16.0;
-cell_px = hpx / pow(2.0, (1.0 - grain) * 6.0 + 3.0);
-// blob threshold: a closed-form cubic in density, fit so the soft-ramped coverage equals the
-// lit probability 0.0025 * 2^(5 density) (mirror BLOB_THR; blob_fit.py; worst error 3.2%)
-blob_thr = 0.999341 + density * (-0.092880 + density * (0.011592 + density * -0.084665));
-blob_wid = 0.079065;                  // 0.35 * 0.2259 (BLOB_SOFT * BLOB_STD)
-blob_ext = (wpx + hpx) / cell_px;
-persist_pow = 0.5;
-tex_on = step(0.5, src_stroke);
-tiles = pow(2.0, (1.0 - grain) * 6.0);
-tex_thr = 1.1 - 1.2 * density;
+    half_len = reach * 0.25 * hpx;
+    h_step = half_len / 16.0;
+    cell_px = hpx / pow(2.0, (1.0 - grain) * 6.0 + 3.0);
+    // blob threshold: a closed-form cubic in density, fit so the soft-ramped coverage equals the
+    // lit probability 0.0025 * 2^(5 density) (mirror BLOB_THR; blob_fit.py; worst error 3.2%)
+    blob_thr = 0.999341 + density * (-0.092880 + density * (0.011592 + density * -0.084665));
+    blob_wid = 0.079065;                  // 0.35 * 0.2259 (BLOB_SOFT * BLOB_STD)
+    blob_ext = (wpx + hpx) / cell_px;
+    persist_pow = 0.5;
+    tex_on = step(0.5, src_stroke);
+    tiles = pow(2.0, (1.0 - grain) * 6.0);
+    tex_thr = 1.1 - 1.2 * density;
 
-ca0 = nearest(in1, norm).x;
-sa0 = nearest(in1, norm).y;
-pres0 = nearest(in1, norm).w;
-coh0 = nearest(in1, norm).z;     // this pixel's own coherence (the Coh Floor black-out)
-// unset axis (0, 0) -> a fixed fallback axis (E3 multiplies by presence 0 there)
-m0 = sqrt(ca0 * ca0 + sa0 * sa0);
-ok0 = step(0.000001, m0);
-ca0 = mix(1.0, ca0 / max(m0, 0.000001), ok0);
-sa0 = mix(0.0, sa0 / max(m0, 0.000001), ok0);
+    ca0 = nearest(in1, norm).x;
+    sa0 = nearest(in1, norm).y;
+    pres0 = nearest(in1, norm).w;
+    coh0 = nearest(in1, norm).z;     // this pixel's own coherence (the Coh Floor black-out)
+    // unset axis (0, 0) -> a fixed fallback axis (E3 multiplies by presence 0 there)
+    m0 = sqrt(ca0 * ca0 + sa0 * sa0);
+    ok0 = step(0.000001, m0);
+    ca0 = mix(1.0, ca0 / max(m0, 0.000001), ok0);
+    sa0 = mix(0.0, sa0 / max(m0, 0.000001), ok0);
 
-imp = 0.0;
-if (tex_on > 0.5) {
-    tu = fract(tiles * x0 / wpx);
-    tv = fract(tiles * y0 / hpx);
-    tl = 0.2126 * nearest(in2, vec(tu, tv)).x + 0.7152 * nearest(in2, vec(tu, tv)).y + 0.0722 * nearest(in2, vec(tu, tv)).z;
-    imp = smoothstep(tex_thr - 0.1, tex_thr + 0.1, tl);
-} else {
-    imp = blob_noise(x0, y0, cell_px, blob_thr, blob_wid, blob_ext);
-}
-acc = imp;
-wsum = 1.0;
-px = x0;
-py = y0;
-dx = 0.0;
-dy = 0.0;
-alive = 1.0;
-sgn = 1.0;
-for (side = 0; side < 2; side += 1) {
+    imp = 0.0;
+    if (tex_on > 0.5) {
+        tu = fract(tiles * x0 / wpx);
+        tv = fract(tiles * y0 / hpx);
+        tl = 0.2126 * nearest(in2, vec(tu, tv)).x + 0.7152 * nearest(in2, vec(tu, tv)).y + 0.0722 * nearest(in2, vec(tu, tv)).z;
+        imp = smoothstep(tex_thr - 0.1, tex_thr + 0.1, tl);
+    } else {
+        imp = blob_noise(x0, y0, cell_px, blob_thr, blob_wid, blob_ext);
+    }
+    acc = imp;
+    wsum = 1.0;
     px = x0;
     py = y0;
+    dx = 0.0;
+    dy = 0.0;
     alive = 1.0;
-    sgn = 1.0 - 2.0 * side;
-    dx = sgn * ca0;
-    dy = sgn * sa0;
-    for (k = 1; k <= 16; k += 1) {
-        ux = px / wpx;      // px is clamped to [0.5, W-0.5]: strictly inside (0, 1)
-        uy = py / hpx;
-        ax = nearest(in1, vec(ux, uy)).x;
-        ay = nearest(in1, vec(ux, uy)).y;
-        coh = nearest(in1, vec(ux, uy)).z;
-        am = sqrt(ax * ax + ay * ay);
-        oka = step(0.000001, am);
-        ax = mix(1.0, ax / max(am, 0.000001), oka);
-        ay = mix(0.0, ay / max(am, 0.000001), oka);
-        dp = ax * dx + ay * dy;
-        flipv = 2.0 * step(0.0, dp) - 1.0;
-        ax = ax * flipv;
-        ay = ay * flipv;
-        wgt = pow(clamp(coh, 0.0, 1.0), persist_pow);
-        ang = twopi * hash13(floor(x0), floor(y0), k + 32.0 * side);
-        mx = wgt * ax + (1.0 - wgt) * cos(ang);
-        my = wgt * ay + (1.0 - wgt) * sin(ang);
-        mm = sqrt(mx * mx + my * my);
-        okm = step(0.000001, mm);
-        ax = mix(ax, mx / max(mm, 0.000001), okm);
-        ay = mix(ay, my / max(mm, 0.000001), okm);
-        nx = px + h_step * ax;
-        ny = py + h_step * ay;
-        alive = alive * step(0.0, nx) * step(nx, wpx) * step(0.0, ny) * step(ny, hpx);
-        alive = alive * smoothstep(coh_floor - 0.2, coh_floor, coh);   // 1 exactly at coh_floor 0
-        px = clamp(nx, 0.5, wpx - 0.5);
-        py = clamp(ny, 0.5, hpx - 0.5);
-        dx = ax;
-        dy = ay;
-        if (tex_on > 0.5) {
-            tu = fract(tiles * px / wpx);
-            tv = fract(tiles * py / hpx);
-            tl = 0.2126 * nearest(in2, vec(tu, tv)).x + 0.7152 * nearest(in2, vec(tu, tv)).y + 0.0722 * nearest(in2, vec(tu, tv)).z;
-            imp = smoothstep(tex_thr - 0.1, tex_thr + 0.1, tl);
-        } else {
-            imp = blob_noise(px, py, cell_px, blob_thr, blob_wid, blob_ext);
+    sgn = 1.0;
+    for (side = 0; side < 2; side += 1) {
+        px = x0;
+        py = y0;
+        alive = 1.0;
+        sgn = 1.0 - 2.0 * side;
+        dx = sgn * ca0;
+        dy = sgn * sa0;
+        for (k = 1; k <= 16; k += 1) {
+            ux = px / wpx;      // px is clamped to [0.5, W-0.5]: strictly inside (0, 1)
+            uy = py / hpx;
+            ax = nearest(in1, vec(ux, uy)).x;
+            ay = nearest(in1, vec(ux, uy)).y;
+            coh = nearest(in1, vec(ux, uy)).z;
+            am = sqrt(ax * ax + ay * ay);
+            oka = step(0.000001, am);
+            ax = mix(1.0, ax / max(am, 0.000001), oka);
+            ay = mix(0.0, ay / max(am, 0.000001), oka);
+            dp = ax * dx + ay * dy;
+            flipv = 2.0 * step(0.0, dp) - 1.0;
+            ax = ax * flipv;
+            ay = ay * flipv;
+            wgt = pow(clamp(coh, 0.0, 1.0), persist_pow);
+            ang = twopi * hash13(floor(x0), floor(y0), k + 32.0 * side);
+            mx = wgt * ax + (1.0 - wgt) * cos(ang);
+            my = wgt * ay + (1.0 - wgt) * sin(ang);
+            mm = sqrt(mx * mx + my * my);
+            okm = step(0.000001, mm);
+            ax = mix(ax, mx / max(mm, 0.000001), okm);
+            ay = mix(ay, my / max(mm, 0.000001), okm);
+            nx = px + h_step * ax;
+            ny = py + h_step * ay;
+            alive = alive * step(0.0, nx) * step(nx, wpx) * step(0.0, ny) * step(ny, hpx);
+            alive = alive * smoothstep(coh_floor - 0.2, coh_floor, coh);   // 1 exactly at coh_floor 0
+            px = clamp(nx, 0.5, wpx - 0.5);
+            py = clamp(ny, 0.5, hpx - 0.5);
+            dx = ax;
+            dy = ay;
+            if (tex_on > 0.5) {
+                tu = fract(tiles * px / wpx);
+                tv = fract(tiles * py / hpx);
+                tl = 0.2126 * nearest(in2, vec(tu, tv)).x + 0.7152 * nearest(in2, vec(tu, tv)).y + 0.0722 * nearest(in2, vec(tu, tv)).z;
+                imp = smoothstep(tex_thr - 0.1, tex_thr + 0.1, tl);
+            } else {
+                imp = blob_noise(px, py, cell_px, blob_thr, blob_wid, blob_ext);
+            }
+            acc = acc + alive * imp;
+            wsum = wsum + alive;
         }
-        acc = acc + alive * imp;
-        wsum = wsum + alive;
     }
+    raw = mix(acc * h_step / cell_px, acc / wsum, tex_on);
+    o_raw = raw;
+    o_pres = pres0 * smoothstep(coh_floor - 0.2, coh_floor, coh0);   // 1 exactly at coh_floor 0
 }
-raw = mix(acc * h_step / cell_px, acc / wsum, tex_on);
-out1 = vec(raw, pres0 * smoothstep(coh_floor - 0.2, coh_floor, coh0), 0.0, 1.0);   // 1 exactly at coh_floor 0
+out1 = vec(o_raw, o_pres, 0.0, 1.0);

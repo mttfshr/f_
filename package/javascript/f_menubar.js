@@ -548,7 +548,7 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "mod": "tf_hatch",
       "name": "Hatch",
       "ports": "T in",
-      "desc": "Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+      "desc": "Draws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
       "words": "hatching strokes",
       "where": "Fields \u203a T Draw"
      }

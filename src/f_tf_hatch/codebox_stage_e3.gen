@@ -1,26 +1,26 @@
-// Stage E3 (f_tf_hatch v2): style + presence + encode. in1 = E2's aux2
-// (raw lit-cells-crossed, pres, 0, 1). Mirrors tests/modules/tf_hatch/
-// tf_hatch_mirror.py stage_e3 (sparse mode). The ONLY stage that clamps.
-//
-//   contrast  0..1  gain on the raw lit-cells-crossed value, 0.6 -> 2.0
-//                   (PROVISIONAL, tier-3 confirms)
-//   line_hard 0..1  0 = smooth field, 1 = hard engraved strokes (threshold at
-//                   0.5 with a soft edge of half-width 0.5 -> 0.03)
-//   presence multiplies the styled field (structure floor)
-//   bypass_gate     black on both outlets, alpha 1 (outlet contract)
-//
-// out1 = module OUTLET 0: styled strokes, luma on black, A = 1 (color is
-// downstream's job). out2 = module OUTLET 1: the unstyled normalized field
-// (same luma without `line_hard`), A = 1 (spec OQ4).
-
+// Stage E3: style and encode. lines_on 0 (Strokes): E2's strokes. lines_on 1 (Lines): the loop state.
+// Mirrors: tf_hatch_mirror.py stage_e3 and tf_hatch_lines_mirror.py `draw`.
+// Inlets, left to right: E2's (raw, presence); the Lines state; the Lines axis stage (presence in alpha);
+// the picture for Tone.
 Param contrast(0.5);
 Param line_hard(0.0);
 Param bypass_gate(0.0);
+Param lines_on(0.0);    // 0 Strokes, 1 Lines
+Param tone(0.0);
+Param src_stroke(0.0);  // 1 when the second module inlet is connected
 
 raw = nearest(in1, norm).x;
 pres = nearest(in1, norm).y;
-
 v = clamp(raw * (0.6 + contrast * 1.4), 0.0, 1.0);
+if (lines_on > 0.5) {
+    state = sample(in2, norm, boundmode="clamp").x;
+    pres = nearest(in3, norm).w;
+    v = clamp((state - 0.5) * (0.6 + contrast * 1.4) + 0.5, 0.0, 1.0);
+    lum = 0.2126 * sample(in4, norm).x + 0.7152 * sample(in4, norm).y + 0.0722 * sample(in4, norm).z;
+    thr = mix(0.5, clamp(1.0 - lum, 0.08, 0.92), tone * step(0.5, src_stroke));
+    v = clamp(v + 0.5 - thr, 0.0, 1.0);
+}
+
 w = 0.5 + (0.03 - 0.5) * line_hard;
 hard = smoothstep(0.5 - w, 0.5 + w, v);
 styled = v + (hard - v) * line_hard;

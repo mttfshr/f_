@@ -12996,7 +12996,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_hatch_thumb.png",
-									"hint": "f_tf_hatch  ·  T in\nStreamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"patching_rect": [
 										400.0,
 										910.0,
@@ -13019,7 +13019,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_hatch  ·  T in\nStreamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"textjustification": 1,
 									"text": "Hatch",
 									"varname": "card_f_tf_hatch",
@@ -13051,7 +13051,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_hatch  ·  T in\nStreamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"varname": "open_f_tf_hatch",
 									"patching_rect": [
 										400.0,

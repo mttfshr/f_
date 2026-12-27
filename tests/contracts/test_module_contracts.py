@@ -148,6 +148,11 @@ for _list, _why in ((_SOAP_GRID, "set from the script's `grid` message on every 
             KNOWN_ISSUES[("f_soap", "undriven", f"#0_soap_{_s}.{_n}")] = _why + "; checked in test_soap.py, test_every_param_is_driven"
 for _s, _n in (("carry", "taps"), ("film", "pic_taps"), ("wall", "mask_taps")):
     KNOWN_ISSUES[("f_soap", "undriven", f"#0_soap_{_s}.{_n}")] = "how finely an inlet is averaged down: a correctness setting, fixed at its default (as f_vf_fluid's taps)"
+for _s, _n in (("blur_h", "grid_w"), ("blur_h", "grid_h"), ("along", "grid_w"), ("along", "grid_h"),
+               ("across", "grid_w"), ("across", "grid_h")):
+    KNOWN_ISSUES[("f_tf_hatch", "undriven", f"#0_hatch_stage_{_s}.{_n}")] = (
+        "the Lines grid: set by js f_hatch_style.js from the Style menu and the render size; "
+        "the cords are checked in tests/build/test_tf_hatch_wiring.py")
 KNOWN_ISSUES[("f_rain", "undriven", "#0_rain_pic.gw")] = (
     "set by the script (`param gw` from its outlet 7, with the stage's size) on every new frame shape, not by a control")
 for _n in ("frame_dt", "drop_size", "film_clear", "wipe_ax", "wipe_ay", "wipe_bx", "wipe_by", "wipe_r"):

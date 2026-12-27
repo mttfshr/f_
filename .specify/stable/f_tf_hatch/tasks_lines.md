@@ -25,12 +25,12 @@ Spec: `spec_lines.md`. Plan: `plan_lines.md`. Created 2026-12-27 (Claude). Each 
 
 ## Phase 3: module
 
-- [ ] T107 `definition.py`: stages, Style menu, panel swap, build; drift, contract, layout and render-size tests (`vsynth-bpatcher` skill first).
-- [ ] T108 Module contract bench; cost of both styles in the built module; the old hatch bench rerun. Commit.
-- [ ] T109 [US1, US2] Matt looks: old patches, camera, a wide frame.
+- [x] T107 `definition.py`: stages, Style menu, panel swap, build; drift, contract, layout and render-size tests (`vsynth-bpatcher` skill first). Done (Claude, 2026-12-27): `f_hatch_style.js`, `test_tf_hatch_wiring.py`; offline tests green.
+- [x] T108 Module contract bench; cost of both styles in the built module; the old hatch bench rerun. Commit. Done (Claude, live GPU, 2026-12-27): module contract bench 2/2, Lines bench 8/8; hatch bench 12/13, its 5 ms sum read 5.41 and 5.25 on upper bounds while E2 and E3 side by side with the old code were unchanged (about 4.4 ms). Lines and Tone seen running in the built module on the fruit still.
+- [ ] T109 [US1, US2] Matt looks: old patches, camera, a wide frame. Patch: `scratch/hatch_lines_looks.maxpat` (gitignored; `scratch/hatch_lines/gen_looks.py` writes it).
 - [ ] T110 [US3] Matt looks: each control in both styles.
 
 ## Phase 4: close-out
 
-- [ ] T111 `docs/f-reference/f_tf_hatch.md`, module-inventory and `f_tensor_type.md` rows, provenance and Sources.
+- [x] T111 `docs/f-reference/f_tf_hatch.md`, module-inventory and `f_tensor_type.md` rows, provenance and Sources. Done (Claude, 2026-12-27).
 - [ ] T112 Helpfile, README row, demo note, reference pages and launcher regenerated; preflight report cited.

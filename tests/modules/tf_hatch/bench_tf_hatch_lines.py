@@ -2,7 +2,7 @@
 
   blur_h, blur_v   Soften
   along, across    one step of the loop from a mirror state; then 40 frames closed on the GPU
-  e3_style         style 0 equals the shipped E3; style 1 equals the mirror's `draw`
+  stage_e3         Strokes ignores the line inputs; Lines equals the mirror's `draw`
   cost             the loop stages, measured at 3840 x 2160 and divided by 16 for the 960 x 540 grid (inferred scale)
 
 Sizes are non-square (97 x 64 and 128 x 96). Needs Max with tests/bench/bench.maxpat open.
@@ -128,21 +128,34 @@ def _draw_inputs():
     return aux2, state, aux, pic
 
 
-def test_draw_strokes_is_unchanged():
+def test_draw_strokes_ignores_the_line_inputs():
     aux2, state, aux, pic = _draw_inputs()
-    for p in ({"contrast": 0.5, "line_hard": 0.0, "bypass_gate": 0.0}, {"contrast": 0.8, "line_hard": 0.7, "bypass_gate": 0.0}):
-        old = gpu("stage_e3", [aux2], p, all_outputs=True)
-        new = gpu("stage_e3_style", [aux2, state, aux, pic], dict(p, style=0.0, tone=1.0, src_stroke=1.0), all_outputs=True)
+    for line, contrast in ((0.0, 0.5), (0.7, 0.8)):
+        p = {"contrast": contrast, "line_hard": line, "bypass_gate": 0.0, "lines_on": 0.0, "tone": 1.0, "src_stroke": 1.0}
+        out = gpu("stage_e3", [aux2, state, aux, pic], p, all_outputs=True)
+        ref = gpu("stage_e3", [aux2, aux2, aux2, aux2], dict(p, tone=0.0, src_stroke=0.0), all_outputs=True)
         for k in (0, 1):
-            close(f"strokes outlet {k}", new[k], old[k], 0.0)
+            close(f"strokes outlet {k}", out[k], ref[k], 0.0)
+
+
+def test_draw_lines_from_a_half_size_state():
+    """In the module the state is 960 x 540 and the frame is larger: the read must blend, not block."""
+    aux2, state, aux, _pic = _draw_inputs()
+    big = (H * 2, W * 2)
+    up = np.repeat(np.repeat(aux2, 2, 0), 2, 1)
+    p = {"contrast": 0.5, "line_hard": 0.0, "bypass_gate": 0.0, "lines_on": 1.0, "tone": 0.0, "src_stroke": 0.0}
+    out = gpu("stage_e3", [up, state, aux, up], p, size=big, all_outputs=True)[0][..., 0]
+    u, v = L._uv(*big)
+    ref = np.clip((g.sample(state, u, v, oob="clamp")[..., 0] - 0.5) * 1.3 + 0.5, 0, 1) * g.nearest(aux, u, v)[..., 3]
+    close("half-size state", out, ref, 4e-3)
 
 
 def test_draw_lines():
     aux2, state, aux, pic = _draw_inputs()
     for line, contrast, tone, src, byp in ((0.0, 0.5, 0.0, 0.0, 0.0), (1.0, 0.8, 1.0, 1.0, 0.0), (0.5, 0.2, 1.0, 0.0, 0.0),
                                            (0.0, 0.5, 0.0, 0.0, 1.0)):
-        p = {"contrast": contrast, "line_hard": line, "bypass_gate": byp, "style": 1.0, "tone": tone, "src_stroke": src}
-        out = gpu("stage_e3_style", [aux2, state, aux, pic], p, all_outputs=True)
+        p = {"contrast": contrast, "line_hard": line, "bypass_gate": byp, "lines_on": 1.0, "tone": tone, "src_stroke": src}
+        out = gpu("stage_e3", [aux2, state, aux, pic], p, all_outputs=True)
         ref = L.draw(state, aux, line, contrast, pic if src else None, tone, byp)
         for k in (0, 1):
             close(f"lines line={line} tone={tone} src={src} bypass={byp} outlet {k}", out[k][..., 0], ref[k], 2e-3)

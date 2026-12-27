@@ -137,7 +137,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_tf_aniso_blur` | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction |
 | `f_tf_glyph` | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) |
-| `f_tf_hatch` | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks |
+| `f_tf_hatch` | Draws a tensor field: hatch strokes, or unbroken lines that grow along its axis |
 
 ### Space & Optics
 

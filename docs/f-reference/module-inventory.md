@@ -106,7 +106,7 @@ The `f_tf_` family, in pipeline order: make a structure tensor, condition it, th
 | `f_tf_axisflow` | packed tensor → vecfield | Bridge from `f_tf_tensormap` outlet 1: projects a reference direction (the `angle` dial, or an optional per-pixel vecfield) onto the edge line (or its normal), so flow follows image structure with no sign seam. Feeds `f_vf_advect`, warp, caustic... Follows the render size (no width/height dials) |
 | `f_tf_aniso_blur` | raw tensor + tex → tex | Coherence-enhancing smoother: integrates the source along the tensor's major axis, ellipse width from the eigenvalue ratio, isotropic fallback (Weickert rationale). Straight-axis v1 |
 | `f_tf_glyph` | raw tensor + tex → tex | Glyph-field renderer: one closed-form ellipse per grid cell, aspect from the eigenvalue ratio, axis from the tensor, gated on trace. Doubles as the family's universal debug view |
-| `f_tf_hatch` | raw tensor (+ optional stroke tex) → tex (streaks) | Streamline (LIC) renderer: marches along the decoded axis through sparse noise, so strokes form where coherence is high and grain where it is low. 3 stages plus a 2-stage stroke-texture pre-filter, 16 steps per direction |
+| `f_tf_hatch` | raw tensor (+ optional stroke tex) → tex (streaks) | Streamline (LIC) renderer: marches along the decoded axis through sparse noise, so strokes form where coherence is high and grain where it is low. 3 stages plus a 2-stage stroke-texture pre-filter, 16 steps per direction. Style Lines: a feedback loop growing unbroken, evenly spaced lines |
 
 ## Solvers
 

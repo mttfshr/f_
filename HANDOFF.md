@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Hatch Lines style** (2026-12-27): unbroken lines along a tensor, as a Style menu in `f_tf_hatch` (Matt: "Put it in hatch"). Spike only: the scratch patch looked good moving (Matt, live). `.specify/stable/f_tf_hatch/` `spec_lines.md`, `plan_lines.md`, `tasks_lines.md`, `spike/lines/`; note `ideas/f_tf_stripes.md`. L1 to L5 are Claude's proposals. **T101 done:** idle stages at most 0.80 ms (floor readings), Lines stages at most 0.89 ms. **Mirror and tests done (T102 to T104):** zigzag fixed with uneven march steps; lines creep around defects; dial ranges in spec L6. **Shaders benched (T105, T106):** 7/7, not wired into the patcher. **Next:** T107, wiring, Style menu and panel swap.
+**Hatch Lines style** (2026-12-27): **built into `f_tf_hatch`** (Style menu in the header; T101 to T108, T111 done). Offline and GPU benches green, seen running by Claude on a still; hatch bench's 5 ms sum read 5.25 to 5.41 on upper bounds while its stages matched the old code side by side. **Next:** Matt's looks T109, T110 (`scratch/hatch_lines_looks.maxpat`; relaunch Max first if the module looks stale), then T112 close-out. L1 to L6 in `spec_lines.md` are still Claude's proposals.
 
 **Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
 

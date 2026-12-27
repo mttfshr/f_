@@ -74,7 +74,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "Makes a tensor field's structure visible: strokes where direction is sure, grain where it is lost",
+     "text": "Makes a tensor field's structure visible: hatch strokes, or (Style menu) unbroken lines that grow along it",
      "fontsize": 14.0,
      "linecount": 2,
      "varname": "autohelp_top_digest[3]"
@@ -86,12 +86,7 @@
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "patching_rect": [
-      15.0,
-      150.0,
-      270.0,
-      187.0
-     ],
+     "patching_rect": [ 15.0, 150.0, 270.0, 290.0 ],
      "fontface": 0,
      "fontname": "Ableton Sans Light",
      "bgcolor": [
@@ -105,7 +100,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nreach [0 – 1]\ngrain [0 – 1]\ndensity [0 – 1]\ncontrast [0 – 1]\nline_hard [0 – 1]\nstructure_floor [0 – 1]\nangle_offset [-1 – 1]\ncoh_floor [0 – 1]",
+     "text": "External Control Messages\n\nreach [0 – 1]\ngrain [0 – 1]\ndensity [0 – 1]\ncontrast [0 – 1]\nline_hard [0 – 1]\nstructure_floor [0 – 1]\nangle_offset [-1 – 1]\ncoh_floor [0 – 1]\nlines_on [0 Strokes, 1 Lines]\nline_gap [0.011 – 0.056]\nbite [4 – 10]\nsoften [0 – 0.075]\ntone [0 – 1]\ninject [0.005 – 0.3]\nregrow [1 hold, 0 let go]",
      "fontsize": 12.0,
      "linecount": 10
     }
@@ -116,12 +111,7 @@
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "patching_rect": [
-      15.0,
-      357.0,
-      270.0,
-      290.0
-     ],
+     "patching_rect": [ 15.0, 455.0, 270.0, 290.0 ],
      "fontface": 0,
      "fontname": "Ableton Sans Light",
      "bgcolor": [
@@ -299,7 +289,7 @@
       0.0
      ],
      "bubble": 1,
-     "text": "In 0: raw tensor, Tensor Map outlet 0.\nOn moving sources put f_tf_smooth\nbetween them: Hatch holds no state.\nIn 1 (optional): stroke texture; left\nunconnected = the built-in blobs.",
+     "text": "In 0: raw tensor, Tensor Map outlet 0.\nStrokes holds no state: on moving\nsources put f_tf_smooth between.\nIn 1 (optional): stroke texture; in\nLines, the picture Tone follows.",
      "fontsize": 12.0,
      "linecount": 5
     }
