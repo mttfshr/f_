@@ -1,14 +1,14 @@
-## START HERE (2026-12-25: `f_soap` closed, five live demos published; next module is Matt's pick)
+## START HERE (2026-12-27: intro demos and the site's demos page published; `f_mobius` has two paths)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look at demos 26 to 38, demo 23's additions and the intro group.
+**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look at demos 26 to 38, demo 23's additions and the rest of the intro group (Crossed wires passed, Matt, live, 2026-12-27). Owed: `f_mobius` benches (`.specify/stable/f_mobius/tasks.md` T023). Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 
-**`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Committed, not pushed; pushed up to `0e708a17`. mattfisher.io is pushed (`875bcb3`).
+**`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Pushed since.
 
 **First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
@@ -61,10 +61,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-25: f_soap closed, shader names fixed, site current
+## 2026-12-27: intro demos, the site's demos page, f_mobius two paths
 
-- **`f_soap` closed** on Matt's go (`.specify/stable/f_soap/tasks.md` T026): "the demo patch is really great! and all looks are good". Left for later: streaks behind a moving mask. Not run: five minutes at full size; the fresh-context text review.
-- **Two copies of a module in one patch** now work in 25 modules that shared a fixed shader name (`0de53589`, `build_cleanup` T034). Left: `f_masonry` (`G-masonry`), paused `f_vf_chroma`.
-- **mattfisher.io synced in full** (`web_notebook` T059), then **five live demos** made on "make all the missing demos" (T060). Run on the live pages by Claude, no errors.
-- **No demo, no picture math:** four audio modules, `f_modules`, `f_search`, `f_texrouter`, `f_util_matrix_2`.
-- **Kept:** the site's `f_vf_lbm` demo starts at 1.97, not the module's 1.8, for its swirling wake.
+- Demos 26 to 38 and demo 23's additions committed (`9584be02`); seven **Start here** intro demos (`98cbca38`, `e35c1726`).
+- `f_mobius`: Möbius path default, Joukowski second (`8a727744`). Benches not run.
+- mattfisher.io `/f/demos` published (`1372e5c`), 43 demos (curl, Claude).
+- Matt, live: Inv range switch works; Crossed wires is clear.
+- Demo scripts and the Möbius look patch are local only, in `scratch/demos/`.

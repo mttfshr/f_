@@ -45,3 +45,12 @@ _Last updated: 2026-05-26_
   work, move it off stable/ then (.specify/maintenance/SKILL.md).
 
 - [x] T021 **Tier-1 NumPy mirror (omp run mirror-build-1, landed 2026-10-19).** `tests/modules/mobius/{mobius_mirror,test_mobius}.py`, 10/10 offline. Checks: identity at neutral, the doc's zoom law 10^((zoom - 0.5) * 5), rotation and 1/z in complex float64, period under fract(), and a generic-parameter check (angle, zoom, centre and invert together; added 2026-10-20 after review found only special angles and the default centre were tested). See `HANDOFF.md` 2026-10-19.
+
+## Two paths (2026-12-27, Matt's call: Möbius default, Joukowski second)
+
+- [x] T022 `inv_path`: a true Möbius path (default) beside the old blend, now Joukowski; Inv 0-1 under Möbius,
+  0-10 under Joukowski; panel labels above the dials (`8a727744`). Offline test 12/12; range switch passed
+  Matt's look, live.
+- [ ] T023 GPU bench: tier 2 against the mirror (no `bench_mobius.py` exists) and the module contract bench
+  after the patcher change. Not run.
+- [ ] T024 Not tried: a preset saved in Joukowski with Inv above 1 may come back clipped to 1.

@@ -12,7 +12,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | Demo | Stage | Last look | Preset | Modules | Note |
 |---|---|---|---|---|---|
 | demo_uv_what | untriaged | | no | f_droste | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
-| demo_crossed | untriaged | | no | f_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_crossed | untriaged | | no | f_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap | intro group; built 2026-12-27 and cords laid out top to bottom after Matt found it unclear; Matt, live, 2026-12-27: clear. |
 | demo_vec_what | untriaged | | no | f_vf_vortex, f_lfo, f_vf_seeds, f_vf_warp | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
 | demo_tensor_what | untriaged | | no | f_tf_author, f_lfo, f_tf_glyph, f_tf_hatch | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |
 | demo_compare | untriaged | | no | f_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph | intro group; built 2026-12-27 and judged from a running screenshot by Claude; Matt's look open. |

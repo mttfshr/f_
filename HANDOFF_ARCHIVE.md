@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-25: f_soap closed, shader names fixed, site current
+
+- **`f_soap` closed** on Matt's go (`.specify/stable/f_soap/tasks.md` T026): "the demo patch is really great! and all looks are good". Left for later: streaks behind a moving mask. Not run: five minutes at full size; the fresh-context text review.
+- **Two copies of a module in one patch** now work in 25 modules that shared a fixed shader name (`0de53589`, `build_cleanup` T034). Left: `f_masonry` (`G-masonry`), paused `f_vf_chroma`.
+- **mattfisher.io synced in full** (`web_notebook` T059), then **five live demos** made on "make all the missing demos" (T060). Run on the live pages by Claude, no errors.
+- **No demo, no picture math:** four audio modules, `f_modules`, `f_search`, `f_texrouter`, `f_util_matrix_2`.
+- **Kept:** the site's `f_vf_lbm` demo starts at 1.97, not the module's 1.8, for its swirling wake.
+
 ## 2026-12-25: f_soap, looks passed and closed
 
 - **Matt, live:** "the demo patch is really great! and all looks are good". Nothing to tune.
