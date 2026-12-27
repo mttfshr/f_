@@ -40,8 +40,9 @@ def main(argv):
         subprocess.run(["sips", "-Z", str(SIZE), str(png), "--out", str(dest)], check=True,
                        stdout=subprocess.DEVNULL)
         written.add(dest)
-    for old in set(OUT.glob("*_thumb.png")) - written:
-        old.unlink()
+    for old in set(OUT.glob("*_thumb.png")) - written:   # keep one the site lacks while its module exists
+        if not (PATCHERS / f"{old.name.removesuffix('_thumb.png')}.maxpat").exists():
+            old.unlink()
     print(f"{len(written)} thumbnails in {OUT.relative_to(REPO_ROOT)}"
           + (f"; no patcher for: {', '.join(skipped)}" if skipped else ""))
     return 0

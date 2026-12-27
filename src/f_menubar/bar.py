@@ -71,6 +71,10 @@ LAUNCH_ONLY = {
     ("Utility", "Menus"): "menubar modules search",
 }
 
+# names under the pictures in f_Launch for the LAUNCH_ONLY modules
+LAUNCH_NAMES = {"cmap": "Cmap", "chladni_audio": "Chladni Audio", "menubar": "Menu Bar", "modules": "Modules",
+                "search": "Search"}
+
 WORDS = {
     "cgl": "complex spirals", "gs": "reaction diffusion", "fn": "reaction diffusion excitable waves",
     "ks": "chaos flame", "nematic": "liquid crystal", "vf_lbm": "fluid flow obstacle", "vf_fluid": "smoke ink",

@@ -55,9 +55,12 @@ def _tabs(d):
 
 
 def _name_boxes(tab):
-    """The per-row name boxes: a textbutton (clickable) or a gray comment (no helpfile)."""
-    return [b["box"] for b in tab["patcher"]["boxes"]
-            if b["box"].get("presentation_rect", [None])[0] == gl.NAME_X]
+    """The name under each card."""
+    return [b["box"] for b in tab["patcher"]["boxes"] if b["box"].get("varname", "").startswith("card_")]
+
+
+def _module(box):
+    return box["varname"].split("_", 1)[1]
 
 
 def test_committed_file_is_current():
@@ -88,7 +91,7 @@ def test_a_module_the_bar_does_not_file_is_refused():
 
 def test_every_module_listed_exactly_once():
     d = _committed()
-    listed = [b["text"] for t in _tabs(d) for b in _name_boxes(t)]
+    listed = [_module(b) for t in _tabs(d) for b in _name_boxes(t)]
     want = {n for _, rows in _groups() for n, _ in rows}
     check("modules listed but not in the README, or in the README but not listed", len(set(listed) ^ want), 0)
     check("module names listed more than once", len(listed) - len(set(listed)), 0)
@@ -107,14 +110,16 @@ def test_clickable_iff_helpfile_and_wired():
         for ln in t["patcher"]["lines"]:
             pl = ln["patchline"]
             out.setdefault(pl["source"][0], []).append(pl["destination"][0])
+        opens = {b["varname"].split("_", 1)[1]: b for b in boxes.values()
+                 if b.get("varname", "").startswith("open_")}
         for nb in _name_boxes(t):
-            name = nb["text"]
+            name = _module(nb)
             has_help = (gl.HELP_DIR / f"{name}.maxhelp").exists()
-            if (nb["maxclass"] == "textbutton") != has_help:
+            if (name in opens) != has_help:
                 wrong_kind += 1
                 continue
-            if nb["maxclass"] == "textbutton":
-                msgs = [boxes[x] for x in out.get(nb["id"], [])]
+            if has_help:
+                msgs = [boxes[x] for x in out.get(opens[name]["id"], [])]
                 ok = (len(msgs) == 1 and msgs[0]["text"] == f"loadunique {name}.maxhelp"
                       and any(boxes[y]["text"] == "pcontrol" for y in out.get(msgs[0]["id"], [])))
                 unwired += 0 if ok else 1
@@ -122,26 +127,21 @@ def test_clickable_iff_helpfile_and_wired():
     check("buttons not wired button -> loadunique <name>.maxhelp -> pcontrol", unwired, 0)
 
 
-def test_thumbnails():
-    shown, unwired = [], 0
+def test_thumbnails_and_hover_text():
+    shown, silent, overlap = [], 0, 0
     for t in _tabs(_committed()):
-        boxes = {b["box"]["id"]: b["box"] for b in t["patcher"]["boxes"]}
-        out = {ln["patchline"]["source"][0]: ln["patchline"]["destination"][0] for ln in t["patcher"]["lines"]}
-        for b in boxes.values():
-            if b["maxclass"] != "fpic":
-                continue
-            name = b["pic"].removesuffix("_thumb.png")
-            shown.append(name)
-            hits = [i for i, u in boxes.items()
-                    if u["maxclass"] == "ubutton" and u["presentation_rect"] == b["presentation_rect"]]
-            if (gl.HELP_DIR / f"{name}.maxhelp").exists():
-                ok = len(hits) == 1 and boxes.get(out.get(hits[0]), {}).get("text") == f"loadunique {name}.maxhelp"
-            else:
-                ok = not hits
-            unwired += 0 if ok else 1
+        boxes = [b["box"] for b in t["patcher"]["boxes"]]
+        shown += [b["pic"].removesuffix("_thumb.png") for b in boxes if b["maxclass"] == "fpic"]
+        silent += sum(not b.get("hint") for b in boxes
+                      if b["maxclass"] in ("fpic", "ubutton") or b.get("varname", "").startswith("card_"))
+        cards = [b["presentation_rect"] for b in boxes if b["maxclass"] in ("fpic", "panel")]
+        overlap += sum(a[0] < c[0] + c[2] and c[0] < a[0] + a[2] and a[1] < c[1] + c[3] and c[1] < a[1] + a[3]
+                       for i, a in enumerate(cards) for c in cards[i + 1:])
+        overlap += sum(c[0] + c[2] > gl.WIN_W for c in cards)
     have = {p.name.removesuffix("_thumb.png") for p in gl.THUMB_DIR.glob("*_thumb.png")}
     check("thumbnails on disk but not shown, or the reverse", len(set(shown) ^ have), 0)
-    check("thumbnails whose click does not match the helpfile", unwired, 0)
+    check("cards without hover text", silent, 0)
+    check("pictures that overlap or run off the window", overlap, 0)
 
 
 def test_new_patch_button_on_every_tab():

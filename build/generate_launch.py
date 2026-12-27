@@ -5,11 +5,11 @@ generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Pa
 f_Launch is the package homepatcher (package-info.json "homepatcher"): the Package Manager
 "Launch" button and the Extras menu open it. One tab per menu of the bar (src/f_menubar/bar.py), with its
 sections as headings, one row per module.
-A module with package/help/<name>.maxhelp gets a clickable name that opens that helpfile
-(textbutton -> "loadunique <name>.maxhelp" -> pcontrol); a module without one gets plain gray
-text, because a click on a missing helpfile fails silently in Max.
-A row shows package/media/thumbs/<name>_thumb.png when it exists (build/sync_thumbs.py); where
-there is also a helpfile, an invisible ubutton over the picture opens it like the name does.
+Each module is a card: its picture and its name in the bar. A module with package/help/<name>.maxhelp
+opens that helpfile on a click (ubutton -> "loadunique <name>.maxhelp" -> pcontrol); one without has a
+gray name, because a click on a missing helpfile fails silently in Max. The hover text gives the patch
+name, its vecfield / tensor ports and the README description. The picture is
+package/media/thumbs/<name>_thumb.png (build/sync_thumbs.py), or a plain square.
 Every tab starts with a "New patch" button (package/javascript/f_newpatch.js).
 
 Source of truth: the README "## Patches" table for which modules exist and their descriptions, and
@@ -48,17 +48,16 @@ MAX_DESC = 110
 APP = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}
 GRAY = [0.55, 0.55, 0.55, 1.0]
 
-# Layout (pixels). One-liners are at most 110 characters: about 720 px at 12 pt.
-ROW_H, TOP = 68, 12
-THUMB_X, THUMB_SIZE = 10, 64
-HEAD_H = 34  # the "New patch" button above the rows, repeated on every tab
+# Layout (pixels). One row of cards per section: the section name, then a picture with the module's name under it.
+# The description is the hover text ("hint"). A section longer than COLS wraps onto a second row.
+THUMB_SIZE, COL_W, COLS = 84, 112, 9
+TOP, HEAD_H = 10, 34       # HEAD_H: the "New patch" button above the rows, repeated on every tab
+LABEL_X, GRID_X = 12, 116
+NAME_H, ROW_H = 18, 112
 NEW_TEXT, NEW_SCRIPT = "New patch", "f_newpatch.js"
-NAME_X, NAME_W = 84, 210
-DESC_X, DESC_W = 304, 720
-WIN_W, WIN_H_MAX = 1034, 700
-SECTION_H = 30  # a section heading
+WIN_W, WIN_H_MAX = 1134, 740
 SECTION_COLORS = {"\u2207": [0.0, 0.45, 0.7, 1.0], "T ": [0.7, 0.42, 0.05, 1.0]}  # darker than the bar's: white window
-TEXT_DY = (THUMB_SIZE - 22) // 2  # center the one-line name and description on the picture
+TILE = [0.9, 0.9, 0.9, 1.0]        # the plain square where there is no picture
 
 
 class LaunchError(Exception):
@@ -132,8 +131,18 @@ def display(desc):
     return desc.replace("`", "")
 
 
+def hint(name, desc, ports):
+    return f"{name}{'  \u00b7  ' + ports if ports else ''}\n{display(desc)}"
+
+
+def rows_of(sections):
+    """[(section title or None on a wrapped row, [card, ...]), ...]"""
+    return [(title if k == 0 else None, cards[k:k + COLS])
+            for title, cards in sections for k in range(0, len(cards), COLS)]
+
+
 def launcher_tabs(groups):
-    """[(tab, [(section, [(name, description), ...]), ...]), ...] as the menu bar groups the modules."""
+    """[(tab, [(section, [(module, description, shown name, ports), ...]), ...]), ...] as the bar groups them."""
     import generate_menubar as mb                  # here: it imports generate_menu, which imports this file
     desc = {n: d for _, rows in groups for n, d in rows}
     try:
@@ -153,7 +162,10 @@ def launcher_tabs(groups):
     problems += [f"{n} is in bar.py but has no README row" for n in sorted(set(placed) - set(desc))]
     if problems:
         raise LaunchError("\n  ".join(["checks failed:"] + problems))
-    return [(tab, [(s, [(n, desc[n]) for n in names]) for s, names in secs]) for tab, secs in tabs]
+    items = {"f_" + i["mod"]: (i["name"], i["ports"]) for m in data for s in m["sections"] for i in s["items"]}
+    items.update({"f_" + m: (label, "") for m, label in bar.LAUNCH_NAMES.items()})
+    return [(tab, [(s, [(n, desc[n], *items.get(n, (n, ""))) for n in names]) for s, names in secs])
+            for tab, secs in tabs]
 
 
 def build_tab(sections):
@@ -161,70 +173,62 @@ def build_tab(sections):
                       "outlettype": [""], "patching_rect": [420.0, 20.0, 60.0, 22.0], "text": "pcontrol"}}]
     lines = []
     n = 2
-    top, i = TOP + HEAD_H, -1
-    flat = [(title if k == 0 else None, row) for title, rows in sections for k, row in enumerate(rows)]
-    for title, (name, desc) in flat:
-        i += 1
+
+    def add(box):
+        nonlocal n
+        box["id"] = f"obj-{n}"
+        n += 1
+        boxes.append({"box": box})
+        return box["id"]
+
+    py = 60.0                              # patching-view position (hidden: tabs open in presentation mode)
+    for r, (title, cards) in enumerate(rows_of(sections)):
+        y = float(TOP + HEAD_H + ROW_H * r)
         if title:
-            head = {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "fontface": 1,
-                    "fontsize": 14.0, "patching_rect": [440.0, 20.0 + 60 * i, 150.0, 22.0], "text": title,
-                    "presentation": 1, "presentation_rect": [float(THUMB_X), float(top + 4), float(NAME_W), 22.0]}
+            head = {"maxclass": "comment", "numinlets": 1, "numoutlets": 0, "fontface": 1, "fontsize": 13.0,
+                    "patching_rect": [20.0, py, 100.0, 22.0], "text": title, "presentation": 1,
+                    "presentation_rect": [float(LABEL_X), y + THUMB_SIZE / 2 - 11, float(GRID_X - LABEL_X), 22.0]}
             color = next((c for k, c in SECTION_COLORS.items() if title.startswith(k)), None)
             if color:
                 head["textcolor"] = color
-            boxes.append({"box": head})
-            n += 1
-            top += SECTION_H
-        y = float(top)
-        top += ROW_H
-        clickable = (HELP_DIR / f"{name}.maxhelp").exists()
-        py = 20.0 + 60 * i  # patching-view position (hidden: tabs open in presentation mode)
-        if clickable:
-            btn, msg = f"obj-{n}", f"obj-{n + 1}"
-            boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
-                                  "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
-                                  "patching_rect": [20.0, py, 150.0, 22.0], "text": name,
-                                  "presentation": 1, "presentation_rect": [float(NAME_X), y + TEXT_DY, float(NAME_W), 22.0]}})
-            boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
-                                  "outlettype": [""], "patching_rect": [20.0, py + 28, 230.0, 22.0],
-                                  "text": f"loadunique {name}.maxhelp"}})
-            lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
-            lines.append({"patchline": {"source": [msg, 0], "destination": ["obj-1", 0]}})
-            n += 2
-        else:
-            boxes.append({"box": {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0,
-                                  "patching_rect": [20.0, py, 150.0, 20.0], "text": name, "textcolor": GRAY,
-                                  "presentation": 1,
-                                  "presentation_rect": [float(NAME_X), y + TEXT_DY + 2, float(NAME_W), 20.0]}})
-            n += 1
-        desc_box = {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0,
-                    "patching_rect": [260.0, py, 150.0, 20.0], "text": display(desc),
-                    "presentation": 1, "presentation_rect": [float(DESC_X), y + TEXT_DY + 2, float(DESC_W), 20.0]}
-        if not clickable:
-            desc_box["textcolor"] = GRAY
-        boxes.append({"box": desc_box})
-        n += 1
-        thumb = f"{name}_thumb.png"
-        if (THUMB_DIR / thumb).exists():
-            rect = [float(THUMB_X), y, float(THUMB_SIZE), float(THUMB_SIZE)]
-            boxes.append({"box": {"id": f"obj-{n}", "maxclass": "fpic", "numinlets": 1, "numoutlets": 1,
-                                  "outlettype": ["jit_matrix"], "autofit": 1, "pic": thumb,
-                                  "patching_rect": [800.0, py, 64.0, 64.0],
-                                  "presentation": 1, "presentation_rect": rect}})
-            n += 1
-            if clickable:  # after the fpic in the list, so it sits in front and takes the click
-                boxes.append({"box": {"id": f"obj-{n}", "maxclass": "ubutton", "numinlets": 1,
-                                      "numoutlets": 4, "outlettype": ["bang", "bang", "", "int"],
-                                      "parameter_enable": 0, "patching_rect": [880.0, py, 64.0, 64.0],
-                                      "presentation": 1, "presentation_rect": rect}})
-                lines.append({"patchline": {"source": [f"obj-{n}", 0], "destination": [msg, 0]}})
-                n += 1
-    # Header button -> "bang" -> js. Kept off NAME_X, which marks the per-row name boxes.
+            add(head)
+        for c, (name, desc, label, ports) in enumerate(cards):
+            x = float(GRID_X + COL_W * c)
+            px = 140.0 + 130 * c
+            clickable = (HELP_DIR / f"{name}.maxhelp").exists()
+            tip = hint(name, desc, ports)
+            picture = [x + (COL_W - THUMB_SIZE) / 2, y, float(THUMB_SIZE), float(THUMB_SIZE)]
+            thumb = f"{name}_thumb.png"
+            if (THUMB_DIR / thumb).exists():
+                add({"maxclass": "fpic", "numinlets": 1, "numoutlets": 1, "outlettype": ["jit_matrix"],
+                     "autofit": 1, "pic": thumb, "hint": tip, "patching_rect": [px, py, 64.0, 64.0],
+                     "presentation": 1, "presentation_rect": picture})
+            else:
+                add({"maxclass": "panel", "numinlets": 1, "numoutlets": 0, "mode": 0, "bgcolor": TILE, "hint": tip,
+                     "patching_rect": [px, py, 64.0, 64.0], "presentation": 1, "presentation_rect": picture})
+            text = {"maxclass": "comment", "numinlets": 1, "numoutlets": 0, "fontsize": 11.0, "hint": tip,
+                    "textjustification": 1, "text": label, "varname": f"card_{name}",
+                    "patching_rect": [px, py + 70, 120.0, 20.0], "presentation": 1,
+                    "presentation_rect": [x, y + THUMB_SIZE + 2, float(COL_W), float(NAME_H)]}
+            if not clickable:
+                text["textcolor"] = GRAY
+            add(text)
+            if clickable:      # last, so it sits in front of the picture and the name and takes the click
+                btn = add({"maxclass": "ubutton", "numinlets": 1, "numoutlets": 4,
+                           "outlettype": ["bang", "bang", "", "int"], "parameter_enable": 0, "hint": tip,
+                           "varname": f"open_{name}", "patching_rect": [px, py + 94, 64.0, 24.0], "presentation": 1,
+                           "presentation_rect": [x, y, float(COL_W), float(THUMB_SIZE + 2 + NAME_H)]})
+                msg = add({"maxclass": "message", "numinlets": 2, "numoutlets": 1, "outlettype": [""],
+                           "patching_rect": [px, py + 122, 125.0, 22.0], "text": f"loadunique {name}.maxhelp"})
+                lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
+                lines.append({"patchline": {"source": [msg, 0], "destination": ["obj-1", 0]}})
+        py += 170
+    # Header button -> "bang" -> js.
     btn, msg, js = (f"obj-{n + k}" for k in range(3))
     boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
                           "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
                           "patching_rect": [620.0, 20.0, 150.0, 22.0], "text": NEW_TEXT,
-                          "presentation": 1, "presentation_rect": [float(DESC_X), float(TOP), 120.0, 24.0]}})
+                          "presentation": 1, "presentation_rect": [float(WIN_W - 140), float(TOP), 120.0, 24.0]}})
     boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
                           "outlettype": [""], "patching_rect": [620.0, 48.0, 40.0, 22.0], "text": "bang"}})
     boxes.append({"box": {"id": js, "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
@@ -236,8 +240,7 @@ def build_tab(sections):
 
 
 def build_patcher(tabs):
-    height = min(max(sum(len(r) * ROW_H + SECTION_H for _, r in s) for _, s in tabs) + HEAD_H + 2 * TOP + 4,
-                 WIN_H_MAX)
+    height = min(max(len(rows_of(s)) for _, s in tabs) * ROW_H + HEAD_H + 2 * TOP, WIN_H_MAX)
     root_boxes = []
     for i, (label, sections) in enumerate(tabs):
         boxes, lines = build_tab(sections)
