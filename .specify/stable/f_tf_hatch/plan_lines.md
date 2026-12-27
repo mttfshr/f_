@@ -33,7 +33,11 @@ tensor -> blur_h -> blur_v -> axis -> along <-> across --^
 - **Idle cost** (T101): at most 0.80 ms at full grid size, not resolved further; shrinking the idle stages should remove
   nearly all of it (not measured). The module bench (T106) checks Strokes against the 5 ms gate.
 - **Sizing by Style** is new beside `render_dim`'s `area`; settle how in T107.
-- **Zigzag in near-vertical lines** (seen on the GPU). Cause not known; candidates are the nearest-texel axis read and the
-  2 px march step. Settle it in the mirror.
+- **Zigzag in near-vertical lines** (seen on the GPU): settled in the mirror (T102). Equal march steps of a whole number of
+  texels pass a ripple of that period. The `along` codebox takes uneven steps (`uneven_steps` in the mirror).
+- **Creep around defects** (T103): on a still field with defects the lines keep moving slowly (mean change about 0.015 per
+  frame, no pixel jumps). Whether that looks alive or wrong is for Matt's look (T109); a blend with the previous state
+  would slow it, not tried.
+- **Tone is moderate:** on saturated lines it moves mean ink from about 0.38 (dark) to 0.58 (bright).
 - **Lines cost:** at most 0.89 ms for the five loop stages (T101), plus `e1` and `e3`.
 - **Settling speed depends on frame rate** (one sweep per frame).

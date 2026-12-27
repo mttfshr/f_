@@ -14,9 +14,9 @@ Spec: `spec_lines.md`. Plan: `plan_lines.md`. Created 2026-12-27 (Claude). Each 
 
 **Verify**: test: `tests/run.sh -q tests/modules/tf_hatch/test_tf_hatch_lines.py` -> all pass
 
-- [ ] T102 [US2] `tf_hatch_lines_mirror.py`, one function per stage. Find the cause of the near-vertical zigzag and fix it.
-- [ ] T103 [US2] Tests: direction and spacing on synthetic fields, defects without a seam, start from zero, restart, settling frames.
-- [ ] T104 [US3] Tests: controls at both ends, non-square and tall grids, zero tensor, unconnected input. Commit.
+- [x] T102 [US2] `tf_hatch_lines_mirror.py`, one function per stage. Find the cause of the near-vertical zigzag and fix it. Done (Claude, offline, 2026-12-27): `tf_hatch_lines_mirror.py`. **Zigzag cause:** equal march steps of a whole number of texels (vertical lines at spacing 10: ripple 0.33); **fix:** uneven steps, 0.7 to 1.3 of spacing/5 (0.003).
+- [x] T103 [US2] Tests: direction and spacing on synthetic fields, defects without a seam, start from zero, restart, settling frames. Done (Claude, offline, 2026-12-27): `test_tf_hatch_lines.py`. An even field comes to rest; around defects the lines creep.
+- [x] T104 [US3] Tests: controls at both ends, non-square and tall grids, zero tensor, unconnected input. Done (Claude, offline, 2026-12-27): same file. Dial limits in spec L6.
 
 ## Phase 2: codeboxes
 

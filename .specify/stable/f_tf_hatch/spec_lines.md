@@ -15,7 +15,8 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 ### 2. Lines that follow a picture (P1)
 **Verify**: test: mirror on synthetic fields (spacing, direction, no breaks); manual: Matt with a camera
 - **Given** Lines and a coherent field, **then** lines run along its axis at the set spacing, through half-turn defects without a seam.
-- **Given** a still picture, **then** the lines settle and hold without flicker.
+- **Given** a still picture, **then** the lines settle without flicker. An even field comes to rest; around defects the lines
+  keep creeping (T103).
 - **Given** a moving picture, **then** the lines follow it without restarting.
 - **Given** a switch to Lines, **then** lines are visible within one second with no button pressed.
 - **Given** nothing is patched, **then** the output is black.
@@ -42,6 +43,9 @@ tensor). Lines has memory, so its lines grow, move and rejoin.
 - **L3 Second inlet:** in Lines it is the picture that Tone follows (line width); in Strokes it stays the stroke texture.
 - **L4 Panel:** the controls swap with Style, as in the table.
 - **L5 Soften:** acts on Lines only, so Strokes is untouched.
+- **L6 Dial ranges** (from the mirror, T103): Spacing 6 to 30 texels of a 540-row grid (0.011 to 0.056 frame heights), default
+  12; Bite 4 to 10, default 4; Restless 0.005 to 0.3, default 0.02. Below these, lines do not grow: Bite 4 fails at
+  spacing 40, and with no noise a fresh start stays flat.
 
 ## Not in this round
 
