@@ -158,10 +158,10 @@
 					"patching_rect": [
 						20.0,
 						72.0,
-						200.0,
+						230.0,
 						20.0
 					],
-					"text": "The picture",
+					"text": "The picture (try another f_still_)",
 					"fontface": 1
 				}
 			},
@@ -173,99 +173,15 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						140.0,
+						224.0,
 						220.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name demo_lens_scene @adapt 0 @dim 640 640 @type char",
+					"text": "jit.gl.pix vsynth @name demo_lens_scene @adapt 0 @dim 640 360 @type char",
 					"outlettype": [
 						"jit_gl_texture",
 						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							600.0,
-							450.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "g0",
-									"maxclass": "newobj",
-									"text": "in 1",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										540.0,
-										20.0,
-										40.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g1",
-									"maxclass": "codebox",
-									"code": "Param drift_t(0);\np = norm - vec(0.5, 0.5);\nbg = mix(vec(0.08, 0.10, 0.28, 1.), vec(0.95, 0.80, 0.55, 1.), norm.y);\nc1 = vec(0.5 + 0.22 * cos(drift_t), 0.42 + 0.18 * sin(drift_t * 1.3));\nc2 = vec(0.5 + 0.25 * cos(drift_t * 0.7 + 2.5), 0.55 + 0.22 * sin(drift_t * 0.9 + 1.));\nc3 = vec(0.5 + 0.2 * cos(drift_t * 1.1 + 4.), 0.5 + 0.25 * sin(drift_t * 0.6 + 3.));\nd1 = length(norm - c1);\nd2 = length(norm - c2);\nd3 = length(norm - c3);\nball = clamp(1.25 - d1 / 0.2, 0, 1);\ncol = mix(bg, vec(0.9, 0.16, 0.12, 1.) * (0.55 + 0.75 * ball), 1 - smoothstep(0.195, 0.2, d1));\nring = 0.5 + 0.5 * sin(d2 * 120);\ncol = mix(col, mix(vec(0.02, 0.35, 0.45, 1.), vec(0.3, 0.9, 0.75, 1.), step(0.5, ring)), 1 - smoothstep(0.165, 0.17, d2));\ncol = mix(col, vec(0.98, 0.83, 0.1, 1.) * (1.2 - d3 * 3), 1 - smoothstep(0.125, 0.13, d3));\nout1 = vec(col.x, col.y, col.z, 1.);",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										20.0,
-										500.0,
-										300.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g2",
-									"maxclass": "newobj",
-									"text": "out 1",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										20.0,
-										340.0,
-										40.0,
-										22.0
-									]
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"source": [
-										"g1",
-										0
-									],
-									"destination": [
-										"g2",
-										0
-									]
-								}
-							}
-						]
-					}
+					]
 				}
 			},
 			{
@@ -275,105 +191,12 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
+						195.0,
 						112.0,
 						50.0,
 						22.0
 					],
 					"text": "r draw",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o8",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						200.0,
-						70.0,
-						22.0
-					],
-					"text": "loadmess 1",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o9",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						230.0,
-						70.0,
-						22.0
-					],
-					"text": "metro 33",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o10",
-					"maxclass": "newobj",
-					"numinlets": 5,
-					"numoutlets": 4,
-					"patching_rect": [
-						2900.0,
-						260.0,
-						70.0,
-						22.0
-					],
-					"text": "counter",
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o11",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						290.0,
-						60.0,
-						22.0
-					],
-					"text": "* 0.03",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o12",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						320.0,
-						70.0,
-						22.0
-					],
-					"text": "prepend param drift_t",
 					"outlettype": [
 						""
 					]
@@ -990,6 +813,43 @@
 						""
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "s1",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20.0,
+						140.0,
+						200.0,
+						22.0
+					],
+					"text": "importmovie f_still_petals.png"
+				}
+			},
+			{
+				"box": {
+					"id": "s2",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_matrix",
+						""
+					],
+					"patching_rect": [
+						20.0,
+						182.0,
+						170.0,
+						22.0
+					],
+					"text": "jit.matrix 4 char 1280 720"
+				}
 			}
 		],
 		"lines": [
@@ -1027,84 +887,6 @@
 					],
 					"destination": [
 						"render",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o7",
-						0
-					],
-					"destination": [
-						"pix6",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o8",
-						0
-					],
-					"destination": [
-						"o9",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o9",
-						0
-					],
-					"destination": [
-						"o10",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o10",
-						0
-					],
-					"destination": [
-						"o11",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o11",
-						0
-					],
-					"destination": [
-						"o12",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o12",
-						0
-					],
-					"destination": [
-						"pix6",
 						0
 					],
 					"hidden": 1
@@ -1502,6 +1284,54 @@
 						0
 					],
 					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"lb",
+						0
+					],
+					"destination": [
+						"s1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s1",
+						0
+					],
+					"destination": [
+						"s2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"o7",
+						0
+					],
+					"destination": [
+						"s2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s2",
+						0
+					],
+					"destination": [
+						"pix6",
+						0
+					]
 				}
 			}
 		]

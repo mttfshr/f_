@@ -125,6 +125,15 @@ def closure(roots, idx):
     return seen
 
 
+def scene_names():
+    """Names in build/notebook/runtime/scenes.py SCENES, read without importing it (it needs numpy)."""
+    import ast
+    for node in ast.parse((RUNTIME_DIR / "scenes.py").read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "SCENES":
+            return [e.id for e in node.value.generators[0].iter.elts]
+    raise SystemExit("scenes.py: no SCENES")
+
+
 def menu_places():
     """{module (no f_): (category, display, kinds, order)} from src/f_modules/menu.py, the f_modules menu's data,
     so the site groups cells the way the Max menu does. A module not in the menu gets no entry."""
@@ -190,6 +199,9 @@ def load_cells(idx):
         if "tensor" in kinds:
             roots.append("tf_tensormap_mirror")
         c["bundle"] = sorted(p.name for p in closure(roots, idx).values())
+        inp = c.get("inputs")
+        if inp and inp.get("kind") in ("image", "tensor"):    # the menu offers the drawn scenes after the cell's own
+            inp["sources"] = list(inp["sources"]) + [s for s in scene_names() if s not in inp["sources"]]
         # Where the cell's sources live in the repo (the site links to them on GitHub): the Max patcher, and the
         # mirror file(s) the adapter imports directly from tests/modules/.
         mirrors = sorted(str(idx[n].relative_to(REPO_ROOT)) for n in imports_of(CELLS_DIR / c["adapter"])

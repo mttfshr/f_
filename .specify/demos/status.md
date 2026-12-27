@@ -41,7 +41,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_dynamics | untriaged | | no | f_dynamics | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
 | demo_bands | untriaged | | no | f_crossover, f_halftone | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
 | demo_selective | untriaged | | no | f_hue_processor, f_luma_processor, f_tone_curve | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
-| demo_lens | untriaged | | no | f_channel_grader, f_ngon, f_lens, f_stereo, f_lfo | built 2026-12-26 and judged from a running screenshot by Claude; Matt's look open. |
+| demo_lens | untriaged | | no | f_channel_grader, f_ngon, f_lens, f_stereo, f_lfo | built 2026-12-26 and judged from a running screenshot by Claude; Matt's look open. 2026-12-27: the picture is now a still (`f_still_petals.png`); not opened in Max since. |
 | demo_route | untriaged | | no | f_texrouter, f_splitscreen, f_lfo, f_blend | built 2026-12-26 and judged from a running screenshot by Claude; Matt's look open. |
 | demo_transplant | untriaged | | no | f_convolve, f_phasemag, f_lfo | built 2026-12-26 and judged from a running screenshot by Claude; both halves show their effect; Matt's look open. |
 | demo_hidden | untriaged | | no | f_sirds | built 2026-12-26 and judged from a running screenshot by Claude; a stereogram renders; whether the hidden shapes read by eye is not checked; Matt's look open. |

@@ -5,6 +5,8 @@ Kinds and names: see .specify/notebook/contract.md section 3. Static sources are
 """
 import numpy as np
 
+import scenes
+
 F32 = np.float32
 KINDS = {
     "image": ["bars", "rings", "noise", "moving", "gradient"],
@@ -12,6 +14,9 @@ KINDS = {
     "scalar": ["blobs", "ramp", "noise"],
     "tensor": ["rings", "noise"],
 }
+# the drawn scenes are pictures too, so every cell that takes a picture (or a tensor made from one) offers them
+KINDS["image"] += list(scenes.SCENES)
+KINDS["tensor"] += list(scenes.SCENES)
 _cache = {}
 
 
@@ -45,6 +50,9 @@ def _smooth_noise(n, seed, cells=8):
 
 def _image(name, n, t):
     x, y = _xy(n)
+    if name in scenes.SCENES:
+        rgb = np.clip(scenes.SCENES[name](x, y, t), 0, 1).astype(F32)
+        return _tex(rgb[..., 0], rgb[..., 1], rgb[..., 2])
     if name == "bars":
         cols = np.array([[1, 1, 1], [1, 1, 0], [0, 1, 1], [0, 1, 0], [1, 0, 1], [1, 0, 0], [0, 0, 1]], F32)
         k = np.minimum((x * 7).astype(int), 6)
@@ -130,7 +138,7 @@ def _tensor(name, n, t):
 
 def get(kind, name, n, t=0):
     """The source texture for frame t. Static sources are cached; the caller must not modify it."""
-    moving = name == "moving"
+    moving = name == "moving" or name in scenes.ANIMATED
     key = (kind, name, n)
     if not moving and key in _cache:
         return _cache[key]

@@ -34,14 +34,14 @@
                         10.0,
                         200.0,
                         780.0,
-                        244.0
+                        290.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         0.0,
                         0.0,
                         780.0,
-                        244.0
+                        290.0
                     ],
                     "varname": "f_menubar_ui"
                 }

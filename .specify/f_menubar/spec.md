@@ -56,7 +56,7 @@ Open a menu, see all its sections side by side, click a module, and it is placed
 - **FR-006**: `f_menubar` is a new bpatcher. `f_modules` stays until Matt retires it.
 - **FR-007**: The open menu closes on a second click of its heading, on choosing a module, and when the pointer leaves (outside-click detection is assumed not possible; not tested).
 - **FR-008**: The placements come from one data file and a build check fails on a missing or doubled module.
-- **FR-009**: The hover line starts with the module's vector and tensor ports, then its description: `∇ in`, `∇ out`, `∇ in/out`, `T in`, `T out`, `T in/out`, cyan for `∇` and amber for `T`. A module with neither shows the description alone. The tag is kept as data, not typed into the README's 110 characters.
+- **FR-009**: The hover line starts with the module's vector and tensor ports, then its description: `∇ in`, `∇ out`, `∇ in/out`, `T in`, `T out`, `T in/out`, cyan for `∇` and amber for `T`. A module with neither shows the description alone. The tag is kept as data, not typed into the README's 110 characters. The footer shows the module's thumbnail beside the name and ports, with the description under them (Matt, 2026-12-27; not yet looked at in Max).
 
 ## Success criteria
 

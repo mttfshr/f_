@@ -886,7 +886,8 @@ var WIDTH = 780, BAR = 30, MENUS = [
 ];
 // END DATA
 
-var RH = 16, HEAD = 32, FOOT = 22, RESULTS = 10, CLOSE_MS = 600, FONT = "Ableton Sans Light";
+var RH = 16, HEAD = 32, FOOT = 68, RESULTS = 10, CLOSE_MS = 600, FONT = "Ableton Sans Light";
+var THUMB = 60;                        // the hovered module's picture in the footer
 var SEARCH = 4;                        // `open` value for the search results; 0..3 are the menus, -1 closed
 var open = -1, hover = null, hits = [], heads = [], matches = [];
 var typed = false;                     // the search field has text: draw the clear x beside it
@@ -1041,6 +1042,28 @@ function put_ports(x, y, ports) {
     return x + 4;
 }
 
+// package/media/thumbs/f_<module>_thumb.png, or null for a module that has none
+var thumbs = {};
+function thumb(mod) {
+    if (thumbs[mod] === undefined) {
+        var f = new File("f_" + mod + "_thumb.png");     // found on the search path, so no error when absent
+        var there = f.isopen;
+        if (there) f.close();
+        thumbs[mod] = there ? new Image("f_" + mod + "_thumb.png") : null;
+    }
+    return thumbs[mod];
+}
+thumb.local = 1;
+
+function put_thumb(img, x, y) {
+    mgraphics.save();
+    mgraphics.translate(x, y);
+    mgraphics.scale(THUMB / img.size[0], THUMB / img.size[1]);
+    mgraphics.image_surface_draw(img);
+    mgraphics.restore();
+}
+put_thumb.local = 1;
+
 function paint() {
     var i, s, k, x, y, h = heightOf(open), it, sec, cw, w;
     heads = [];
@@ -1104,12 +1127,14 @@ function paint() {
     }
     y = h - FOOT;
     fill(10, y, WIDTH - 20, 1, 0.1, 0.16, 0.3);
-    if (hover) {
+    if (hover) {                        // picture at the left; name and ports over the description
+        var img = thumb(hover.mod), tx = 10;
+        if (img) { put_thumb(img, 10, y + 4); tx += THUMB + 10; }
         font(11);
         color(1, 1, 1);
-        put(10, y + 15, hover.name);
-        x = put_ports(10 + wide(hover.name) + 12, y + 15, hover.ports);
+        put(tx, y + 27, hover.name);
+        put_ports(tx + wide(hover.name) + 12, y + 27, hover.ports);
         color(0.6, 0.6, 0.6);
-        put(x, y + 15, fit(hover.desc, WIDTH - x - 10));
+        put(tx, y + 46, fit(hover.desc, WIDTH - tx - 10));
     }
 }
