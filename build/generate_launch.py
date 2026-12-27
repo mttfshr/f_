@@ -4,7 +4,8 @@ generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Pa
 
 f_Launch is the package homepatcher (package-info.json "homepatcher"): the Package Manager
 "Launch" button and the Extras menu open it. One tab per menu of the bar (src/f_menubar/bar.py), with its
-sections as headings, one row per module.
+sections as headings, one row per module. Before them, a "Demos" tab (src/f_demos/demos.py): the
+name and description of each built demo patch in package/examples/, under headings, in two columns.
 Each module is a card: its picture and its name in the bar. A module with package/help/<name>.maxhelp
 opens that helpfile on a click (ubutton -> "loadunique <name>.maxhelp" -> pcontrol); one without has a
 gray name, because a click on a missing helpfile fails silently in Max. The hover text gives the patch
@@ -45,6 +46,12 @@ THUMB_DIR = REPO_ROOT / "package" / "media" / "thumbs"
 OUT = REPO_ROOT / "package" / "extras" / "f_Launch.maxpat"
 
 MAX_DESC = 110
+DEMOS = REPO_ROOT / "src" / "f_demos" / "demos.py"
+EXAMPLES_DIR = REPO_ROOT / "package" / "examples"
+DEMO_TAB = "Demos"
+MAX_DEMO_NAME, MAX_DEMO_DESC = 28, 60
+DEMO_COL_W, DEMO_NAME_W, DEMO_ROW_H, DEMO_HEAD_H = 556, 170, 24, 34
+LINK = [0.0, 0.35, 0.7, 1.0]
 APP = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}
 GRAY = [0.55, 0.55, 0.55, 1.0]
 
@@ -168,6 +175,93 @@ def launcher_tabs(groups):
             for tab, secs in tabs]
 
 
+def load_demos():
+    ns = {}
+    exec(compile(DEMOS.read_text(encoding="utf-8"), str(DEMOS), "exec"), ns)
+    return ns["COLUMNS"]
+
+
+def built_demos(columns, modules):
+    """Check the demo data; return the columns holding only the demos whose patch exists."""
+    rows = [d for col in columns for _, demos in col for d in demos]
+    files = [f for f, *_ in rows]
+    on_disk = {p.stem.removeprefix("f_demo_") for p in EXAMPLES_DIR.glob("f_demo_*.maxpat")}
+    problems = [f"demo {f} is listed twice" for f in sorted({x for x in files if files.count(x) > 1})]
+    problems += [f"package/examples/f_demo_{f}.maxpat is not in demos.py" for f in sorted(on_disk - set(files))]
+    for f, name, desc, mods in rows:
+        if len(name) > MAX_DEMO_NAME or len(desc) > MAX_DEMO_DESC:
+            problems.append(f"demo {f}: name over {MAX_DEMO_NAME} or description over {MAX_DEMO_DESC} characters")
+        problems += [f"demo {f}: no module f_{m}" for m in mods.split() if "f_" + m not in modules]
+    if problems:
+        raise LaunchError("\n  ".join(["checks failed:"] + problems))
+    cols = [[(head, [d for d in demos if d[0] in on_disk]) for head, demos in col] for col in columns]
+    return [[(head, demos) for head, demos in col if demos] for col in cols]
+
+
+def demo_height(columns):
+    return TOP + HEAD_H + max((sum(DEMO_HEAD_H + DEMO_ROW_H * len(d) for _, d in col) for col in columns), default=0)
+
+
+def build_demo_tab(columns):
+    boxes = [{"box": {"id": "obj-1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
+                      "outlettype": [""], "patching_rect": [420.0, 20.0, 60.0, 22.0], "text": "pcontrol"}}]
+    lines = []
+
+    def add(box):
+        box["id"] = f"obj-{len(boxes) + 1}"
+        boxes.append({"box": box})
+        return box["id"]
+
+    def comment(text, rect, py, **extra):
+        return add({"maxclass": "comment", "numinlets": 1, "numoutlets": 0, "fontsize": 12.0, "text": text,
+                    "patching_rect": [rect[0], py, rect[2], rect[3]], "presentation": 1,
+                    "presentation_rect": rect, **extra})
+
+    py = 120.0
+    for c, col in enumerate(columns):
+        x, y = float(LABEL_X + DEMO_COL_W * c), float(TOP + HEAD_H)
+        for head, demos in col:
+            comment(head, [x, y + 8, 300.0, 22.0], py, fontface=1, fontsize=13.0)
+            y += DEMO_HEAD_H
+            py += 30
+            for file, name, desc, mods in demos:
+                tip = f"f_demo_{file}\n" + ", ".join("f_" + m for m in mods.split())
+                comment(name, [x, y, float(DEMO_NAME_W), 20.0], py, textcolor=LINK, hint=tip,
+                        varname=f"demo_{file}")
+                comment(desc, [x + DEMO_NAME_W, y, float(DEMO_COL_W - DEMO_NAME_W - 10), 20.0], py, hint=tip)
+                btn = add({"maxclass": "ubutton", "numinlets": 1, "numoutlets": 4,
+                           "outlettype": ["bang", "bang", "", "int"], "parameter_enable": 0, "hint": tip,
+                           "varname": f"rundemo_{file}", "patching_rect": [700.0, py, 40.0, 22.0],
+                           "presentation": 1, "presentation_rect": [x, y, float(DEMO_COL_W - 10), 22.0]})
+                msg = add({"maxclass": "message", "numinlets": 2, "numoutlets": 1, "outlettype": [""],
+                           "patching_rect": [760.0, py, 200.0, 22.0], "text": f"loadunique f_demo_{file}.maxpat"})
+                lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
+                lines.append({"patchline": {"source": [msg, 0], "destination": ["obj-1", 0]}})
+                y += DEMO_ROW_H
+                py += 30
+    new_boxes, new_lines = new_patch_button(len(boxes) + 1)
+    return boxes + new_boxes, lines + new_lines
+
+
+def new_patch_button(n):
+    """Header button -> "bang" -> js; ids obj-n to obj-(n+2)."""
+    btn, msg, js = (f"obj-{n + k}" for k in range(3))
+    boxes = [
+        {"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
+                 "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
+                 "patching_rect": [620.0, 20.0, 150.0, 22.0], "text": NEW_TEXT,
+                 "presentation": 1, "presentation_rect": [float(LABEL_X), float(TOP), 120.0, 24.0]}},
+        {"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
+                 "outlettype": [""], "patching_rect": [620.0, 48.0, 40.0, 22.0], "text": "bang"}},
+        {"box": {"id": js, "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
+                 "outlettype": [""], "patching_rect": [620.0, 76.0, 120.0, 22.0],
+                 "text": f"js {NEW_SCRIPT}"}},
+    ]
+    lines = [{"patchline": {"source": [btn, 0], "destination": [msg, 0]}},
+             {"patchline": {"source": [msg, 0], "destination": [js, 0]}}]
+    return boxes, lines
+
+
 def build_tab(sections):
     boxes = [{"box": {"id": "obj-1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
                       "outlettype": [""], "patching_rect": [420.0, 20.0, 60.0, 22.0], "text": "pcontrol"}}]
@@ -223,27 +317,16 @@ def build_tab(sections):
                 lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
                 lines.append({"patchline": {"source": [msg, 0], "destination": ["obj-1", 0]}})
         py += 170
-    # Header button -> "bang" -> js.
-    btn, msg, js = (f"obj-{n + k}" for k in range(3))
-    boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
-                          "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
-                          "patching_rect": [620.0, 20.0, 150.0, 22.0], "text": NEW_TEXT,
-                          "presentation": 1, "presentation_rect": [float(LABEL_X), float(TOP), 120.0, 24.0]}})
-    boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
-                          "outlettype": [""], "patching_rect": [620.0, 48.0, 40.0, 22.0], "text": "bang"}})
-    boxes.append({"box": {"id": js, "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
-                          "outlettype": [""], "patching_rect": [620.0, 76.0, 120.0, 22.0],
-                          "text": f"js {NEW_SCRIPT}"}})
-    lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
-    lines.append({"patchline": {"source": [msg, 0], "destination": [js, 0]}})
-    return boxes, lines
+    new_boxes, new_lines = new_patch_button(n)
+    return boxes + new_boxes, lines + new_lines
 
 
-def build_patcher(tabs):
-    height = min(max(len(rows_of(s)) for _, s in tabs) * ROW_H + HEAD_H + 2 * TOP, WIN_H_MAX)
+def build_patcher(tabs, demos):
+    height = min(max([len(rows_of(s)) * ROW_H + HEAD_H + 2 * TOP for _, s in tabs] + [demo_height(demos) + TOP]),
+                 WIN_H_MAX)
     root_boxes = []
-    for i, (label, sections) in enumerate(tabs):
-        boxes, lines = build_tab(sections)
+    pages = [(DEMO_TAB, build_demo_tab(demos))] + [(label, build_tab(sections)) for label, sections in tabs]
+    for i, (label, (boxes, lines)) in enumerate(pages):
         var = "tab_" + re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
         inner = {"fileversion": 1, "appversion": APP, "classnamespace": "box",
                  "rect": [0.0, 26.0, float(WIN_W), float(height)], "openinpresentation": 1,
@@ -262,10 +345,12 @@ def generate():
     groups = parse_readme(README.read_text(encoding="utf-8"))
     validate(groups)
     tabs = launcher_tabs(groups)
-    text = json.dumps(build_patcher(tabs), indent="\t", ensure_ascii=False) + "\n"
+    demos = built_demos(load_demos(), {n for _, g in groups for n, _ in g})
+    text = json.dumps(build_patcher(tabs, demos), indent="\t", ensure_ascii=False) + "\n"
     rows = [(n, d) for _, g in groups for n, d in g]
     clickable = sum((HELP_DIR / f"{n}.maxhelp").exists() for n, _ in rows)
-    summary = (f"{len(tabs)} tabs, {len(rows)} modules: {clickable} clickable, "
+    built = sum(len(d) for col in demos for _, d in col)
+    summary = (f"{len(tabs) + 1} tabs, {built} demos, {len(rows)} modules: {clickable} clickable, "
                f"{len(rows) - clickable} grayed (no helpfile), {sum('⚠' in d for _, d in rows)} marked ⚠")
     return text, summary
 

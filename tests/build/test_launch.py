@@ -73,13 +73,13 @@ def test_structure():
     d = _committed()
     tabs = gl.launcher_tabs(_groups())
     check("root patcher hidden from tabs (showrootpatcherontab)", d.get("showrootpatcherontab"), 0)
-    check("tab count equals the bar's menu count", len(_tabs(d)), len(tabs))
+    check("tab count: Demos plus the bar's menus", len(_tabs(d)), len(tabs) + 1)
     check("every tab patcher has showontab 1", sum(t["patcher"].get("showontab") != 1 for t in _tabs(d)), 0)
     check("root scope: duplicate ids + dangling lines", _scope_problems(d), 0)
     check("tab scopes: duplicate ids + dangling lines", sum(_scope_problems(t["patcher"]) for t in _tabs(d)), 0)
     check("tab labels not matching the bar's menus (1 = mismatch)",
-          0 if [t["text"] for t in _tabs(d)] == [gl.tab_box_text(n) for n, _ in tabs] else 1, 0)
-    for t, (label, sections) in zip(_tabs(d), tabs):
+          0 if [t["text"] for t in _tabs(d)] == [gl.tab_box_text(n) for n in [gl.DEMO_TAB] + [n for n, _ in tabs]] else 1, 0)
+    for t, (label, sections) in zip(_tabs(d)[1:], tabs):
         heads = [b["box"]["text"] for b in t["patcher"]["boxes"] if b["box"].get("fontface") == 1]
         check(f"{label}: section headings differ (1 = mismatch)", 0 if heads == [s for s, _ in sections] else 1, 0)
 
@@ -155,6 +155,18 @@ def test_new_patch_button_on_every_tab():
     check("tabs without a wired New patch button", bad, 0)
     check("new-patch script missing (1 = missing)",
           0 if (gl.REPO_ROOT / "package" / "javascript" / gl.NEW_SCRIPT).exists() else 1, 0)
+
+
+def test_demos_tab():
+    boxes = {b["box"]["id"]: b["box"] for b in _tabs(_committed())[0]["patcher"]["boxes"]}
+    out = {ln["patchline"]["source"][0]: ln["patchline"]["destination"][0]
+           for ln in _tabs(_committed())[0]["patcher"]["lines"]}
+    opens = {b["varname"].removeprefix("rundemo_"): i for i, b in boxes.items()
+             if b.get("varname", "").startswith("rundemo_")}
+    on_disk = {p.stem.removeprefix("f_demo_") for p in gl.EXAMPLES_DIR.glob("f_demo_*.maxpat")}
+    check("demo patches and demo rows differ", len(set(opens) ^ on_disk), 0)
+    check("demo rows not wired to loadunique f_demo_<file>.maxpat",
+          sum(boxes[out[i]]["text"] != f"loadunique f_demo_{f}.maxpat" for f, i in opens.items()), 0)
 
 
 def test_validation_rejects_bad_readmes():

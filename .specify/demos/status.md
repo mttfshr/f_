@@ -6,10 +6,36 @@ A new patcher in `package/patchers/` gets an `unbuilt` stub row here in the same
 Stages: `unbuilt` (stub, no patcher yet) > `untriaged` > `needs-work` > `polishing` > `done`. Edit Stage, Last look and Note by hand.
 Last look = date Matt opened it live in Max. Note = what he saw. Patchers are `package/examples/f_<demo>.maxpat`.
 Modules were scanned from the patcher text by Claude 2026-11-21 (offline, not opened in Max); trust them loosely.
-Concepts and intent: [spec.md](spec.md).
+Concepts and intent: [spec.md](spec.md). The plan for the 25 new demos is [list.md](list.md); the earlier patches
+were moved to `archive/` on 2026-12-26, so their rows below describe archived files.
 
 | Demo | Stage | Last look | Preset | Modules | Note |
 |---|---|---|---|---|---|
+| demo_one_field | untriaged | | no | f_vf_vortex, f_vf_warp, f_vf_advect, f_caustic, f_lfo | first of the 2026-12-26 set ([list.md](list.md)); Matt, 2026-12-26: layout good, not expressive or clear; reworked (fine bars, caustic layer alone, f_lfo sweeps curl) and seen running in Max by Claude; Matt's second look open |
+| demo_soap | untriaged | | no | f_soap, f_lfo, f_vf_warp, f_vf_advect | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_rain | untriaged | | no | f_rain, f_lfo, f_vf_warp | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_cracks | untriaged | | no | f_crack, f_vf_warp, f_vf_glow | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_brushwork | untriaged | | no | f_nematic, f_tf_hatch, f_singularities | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_sand | untriaged | | no | f_chladni, f_particles | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_zoom | untriaged | | no | f_droste, f_lfo, f_poincare, f_mobius | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_stir | untriaged | | no | f_vf_lk, f_vf_fluid, f_vf_advect | built 2026-12-26; Matt's look open. Not seen with the camera: Claude ran a copy with an oscillator standing in. |
+| demo_wake | untriaged | | no | f_vf_lbm, f_vf_advect, f_vf_warp | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_two_fluids | untriaged | | no | f_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_plumes | untriaged | | no | f_rt | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_dish | untriaged | | no | f_faraday, f_caustic, f_vf_warp | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_ink | untriaged | | no | f_vf_erode, f_vf_vortex | built 2026-12-26, reworked the same day (painted strokes on a shaped and a flat sheet) and seen running in Max by Claude; Matt's look open. |
+| demo_strokes | untriaged | | no | f_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_press | untriaged | | no | f_separate, f_halftone, f_engrave | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_crowd | untriaged | | no | f_vf_vortex, f_jam, f_vf_seeds | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_echoes | untriaged | | no | f_fn, f_timemap | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_dynamics | untriaged | | no | f_dynamics | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_bands | untriaged | | no | f_crossover, f_halftone | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_selective | untriaged | | no | f_hue_processor, f_luma_processor, f_tone_curve | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_tree | untriaged | | no | f_branch, f_vf_glow, f_vf_warp | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_one_byte | untriaged | | no | f_rulerow, f_substitution, f_bitfield | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_avalanche | untriaged | | no | f_vf_vortex, f_sandpile, f_ca | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_pendulums | untriaged | | no | f_pendulum_field, f_timemap | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
+| demo_modulate | untriaged | | no | f_pendulum_lfo, f_quasi, f_vf_warp, f_hue_processor | built 2026-12-26 and seen running in Max by Claude; Matt's look open. |
 | demo_advect | untriaged | | yes | f_grain, f_lens, f_stipple, f_vf_advect, f_vf_fieldmap, f_vf_prism | |
 | demo_aniso_blur | untriaged | | yes | f_tf_aniso_blur, f_tf_tensormap | |
 | demo_axisflow | untriaged | | yes | f_tf_axisflow, f_tf_tensormap, f_vf_advect, f_vf_vortex | |
@@ -26,7 +52,6 @@ Concepts and intent: [spec.md](spec.md).
 | demo_glow | untriaged | | yes | f_channel_grader, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow, f_weave | |
 | demo_halftone | untriaged | |  | f_halftone, f_ks, f_lens, f_separate, f_vf_erode, f_vf_stamp, f_wave_field | |
 | demo_hatch | untriaged | |  | f_ngon, f_tf_hatch, f_tf_sharpen, f_tf_smooth, f_tf_tensormap, f_vf_advect, f_vf_fieldmap | |
-| demo_ink | untriaged | |  | f_grain, f_ks, f_lens, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_ks | untriaged | | yes | f_ks, f_vf_fieldmap, f_vf_fluid, f_vf_lbm, f_vf_split, f_weave | |
 | demo_lb | untriaged | |  | f_ink, f_ks, f_lens, f_stipple, f_vf_advect, f_vf_lbm | `f_ink` has no patcher in `package/patchers/` (found 2026-11-30, Claude, from the patcher text: it references `f_ink.maxpat`); the demo needs repointing or retiring |
 | demo_lbm | untriaged | 2026-12-24 | yes | f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_lbm | First preset at 1280 x 720: no speckle, sideways drift strong enough |
@@ -59,7 +84,6 @@ Concepts and intent: [spec.md](spec.md).
 | demo_blend | unbuilt | | | f_blend | stub 2026-12-10: no demo uses this patcher |
 | demo_splitscreen | unbuilt | | | f_splitscreen | stub 2026-12-18: no demo uses this patcher |
 | demo_crossover | untriaged | | no | f_crossover, f_halftone, f_ks | patcher saved from Max, committed 2026-11-27 (`c85344e0`); modules scanned from its text 2026-12-24 (Claude, offline); no look recorded |
-| demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_cgl | untriaged | | | f_cgl | patcher committed by Matt 2026-11-28 (`919a59a`); no look recorded |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
@@ -79,8 +103,6 @@ Concepts and intent: [spec.md](spec.md).
 | demo_slip | unbuilt | | | f_slip | stub 2026-12-23: no demo uses this patcher |
 | demo_crack | unbuilt | | | f_crack | stub 2026-12-23: no demo uses this patcher |
 | demo_branch | unbuilt | | | f_branch | stub 2026-12-23: no demo uses this patcher |
-| demo_rain | unbuilt | | | f_rain | stub 2026-12-23: no demo uses this patcher |
-| demo_soap | polishing | 2026-12-25 | no | f_soap, f_lfo, f_vf_advect, f_vf_lk, f_vf_vortex | Matt, live, as `scratch/soap_looks.maxpat`: "the demo patch is really great!"; since then only a title added and its pad script renamed (Claude); no presets |
 | demo_wavetable | untriaged | | no | f_wavetable | patcher saved from Max, committed 2026-11-27 (`c85344e0`); modules scanned from its text 2026-12-24 (Claude, offline); no look recorded |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
