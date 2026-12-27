@@ -20,13 +20,13 @@ Spec: `spec_lines.md`. Plan: `plan_lines.md`. Created 2026-12-27 (Claude). Each 
 
 ## Phase 2: codeboxes
 
-- [ ] T105 [US1 to US3] New codeboxes and the Style branch in E2 and E3 (`jit-gen-codebox` skill first).
-- [ ] T106 Bench: each stage against the mirror at a non-square size; Strokes parity unchanged; cost at 1080p both styles. Commit.
+- [x] T105 [US1 to US3] New codeboxes (Claude, 2026-12-27): `src/f_tf_hatch/codebox_lines_{blur_h,blur_v,along,across}.gen` and `codebox_stage_e3_style.gen` (E3 with the Style choice; style 0 equals the shipped E3 exactly). Not wired: the shipped patcher is unchanged. The E2 early-out and the idle early-outs moved to T107.
+- [x] T106 Bench (Claude, live GPU, 2026-12-27): `bench_tf_hatch_lines.py` 7/7 (`tests/logs/20261227-104234-bench.log`). **`sample()` read nearest at the loop's coordinates** (error to 0.03), so `along` and `across` blend four `nearest()` taps by hand. Five loop stages at most 1.53 ms at 960 x 540 (4K reading / 16, inferred). Cost of Strokes with the idle stages moved to T108.
 
 ## Phase 3: module
 
 - [ ] T107 `definition.py`: stages, Style menu, panel swap, build; drift, contract, layout and render-size tests (`vsynth-bpatcher` skill first).
-- [ ] T108 Module contract bench. Commit.
+- [ ] T108 Module contract bench; cost of both styles in the built module; the old hatch bench rerun. Commit.
 - [ ] T109 [US1, US2] Matt looks: old patches, camera, a wide frame.
 - [ ] T110 [US3] Matt looks: each control in both styles.
 

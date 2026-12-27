@@ -1,0 +1,80 @@
+// Lines style: average the previous state along the axis field, plus a little fixed noise.
+// Mirror: `along`, `uneven_steps`. Left inlet: the axis stage (stage E1's codebox). Right inlet: the previous state.
+// Step lengths are uneven on purpose: equal whole-texel steps ripple along vertical lines (T102).
+
+// Arithmetic hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt
+hash12(ha, hb) {
+    hx = fract(ha * 0.1031);
+    hy = fract(hb * 0.1031);
+    hz = hx;
+    hd = hx * (hy + 33.33) + hy * (hz + 33.33) + hz * (hx + 33.33);
+    hx = hx + hd;
+    hy = hy + hd;
+    hz = hz + hd;
+    return fract((hx + hy) * hz);
+}
+
+// The state at texel coordinate (qx, qy), blended by hand: sample() falls back to nearest at coordinates like these
+// (measured in T106), and the loop needs the blend.
+blend_state(qx, qy, gw, gh) {
+    tx = qx - 0.5;
+    ty = qy - 0.5;
+    ix = floor(tx);
+    iy = floor(ty);
+    fx = tx - ix;
+    fy = ty - iy;
+    u0 = (clamp(ix, 0.0, gw - 1.0) + 0.5) / gw;
+    u1 = (clamp(ix + 1.0, 0.0, gw - 1.0) + 0.5) / gw;
+    v0 = (clamp(iy, 0.0, gh - 1.0) + 0.5) / gh;
+    v1 = (clamp(iy + 1.0, 0.0, gh - 1.0) + 0.5) / gh;
+    top = mix(nearest(in2, vec(u0, v0)).x, nearest(in2, vec(u1, v0)).x, fx);
+    bot = mix(nearest(in2, vec(u0, v1)).x, nearest(in2, vec(u1, v1)).x, fx);
+    return mix(top, bot, fy);
+}
+
+Param line_gap(0.0222);
+Param inject(0.02);
+Param restart(0.0);
+Param grid_w(960.0);
+Param grid_h(540.0);
+
+base = line_gap * grid_h / 5.0;
+x0 = norm.x * grid_w;
+y0 = norm.y * grid_h;
+acc = sample(in2, norm, boundmode="clamp").x;
+ca0 = nearest(in1, norm).x;
+sa0 = nearest(in1, norm).y;
+ok0 = step(0.000001, sqrt(ca0 * ca0 + sa0 * sa0));
+ca0 = mix(1.0, ca0, ok0);
+sa0 = mix(0.0, sa0, ok0);
+px = x0;
+py = y0;
+dx = 0.0;
+dy = 0.0;
+for (side = 0; side < 2; side += 1) {
+    px = x0;
+    py = y0;
+    dx = ca0 * (1.0 - 2.0 * side);
+    dy = sa0 * (1.0 - 2.0 * side);
+    for (k = 1; k <= 8; k += 1) {
+        // the axis at the nearest texel centre (nearest() blends when a coordinate is off centre)
+        au = clamp(floor(px), 0.0, grid_w - 1.0) + 0.5;
+        av = clamp(floor(py), 0.0, grid_h - 1.0) + 0.5;
+        ax = nearest(in1, vec(au / grid_w, av / grid_h)).x;
+        ay = nearest(in1, vec(au / grid_w, av / grid_h)).y;
+        oka = step(0.000001, sqrt(ax * ax + ay * ay));
+        ax = mix(1.0, ax, oka);
+        ay = mix(0.0, ay, oka);
+        flipv = 2.0 * step(0.0, ax * dx + ay * dy) - 1.0;
+        dx = ax * flipv;
+        dy = ay * flipv;
+        hk = base * (0.7 + 0.6 * fract(k * 0.6180339887));
+        px = px + hk * dx;
+        py = py + hk * dy;
+        acc = acc + blend_state(px, py, grid_w, grid_h);
+    }
+}
+rnd = hash12(floor(x0), floor(y0));
+v = acc / 17.0 + inject * (rnd - 0.5);
+v = mix(v, rnd, restart);
+out1 = vec(v, v, v, 1.0);

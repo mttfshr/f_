@@ -1,0 +1,16 @@
+// Lines style, Soften, horizontal pass: 9 Gaussian taps of the raw tensor.
+// Mirror: tests/modules/tf_hatch/tf_hatch_lines_mirror.py `blur`. soften is in frame heights.
+Param soften(0.0222);
+Param grid_w(960.0);
+Param grid_h(540.0);
+
+st = soften * grid_h * 0.25 / grid_w;
+acc = sample(in1, norm, boundmode="clamp");
+wsum = 1.0;
+for (k = 1; k <= 4; k += 1) {
+    wk = exp(0.0 - k * k / 8.0);
+    acc = acc + wk * sample(in1, vec(norm.x + k * st, norm.y), boundmode="clamp");
+    acc = acc + wk * sample(in1, vec(norm.x - k * st, norm.y), boundmode="clamp");
+    wsum = wsum + 2.0 * wk;
+}
+out1 = acc / wsum;

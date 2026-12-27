@@ -1,0 +1,50 @@
+// Lines style: difference of Gaussians across the lines, around 0.5. The result is the loop's state.
+// Mirror: `across`. Left inlet: the smeared state. Right inlet: the axis stage.
+// The state at texel coordinate (qx, qy), blended by hand: sample() falls back to nearest at coordinates like these
+// (measured in T106), and the loop needs the blend.
+blend_state(qx, qy, gw, gh) {
+    tx = qx - 0.5;
+    ty = qy - 0.5;
+    ix = floor(tx);
+    iy = floor(ty);
+    fx = tx - ix;
+    fy = ty - iy;
+    u0 = (clamp(ix, 0.0, gw - 1.0) + 0.5) / gw;
+    u1 = (clamp(ix + 1.0, 0.0, gw - 1.0) + 0.5) / gw;
+    v0 = (clamp(iy, 0.0, gh - 1.0) + 0.5) / gh;
+    v1 = (clamp(iy + 1.0, 0.0, gh - 1.0) + 0.5) / gh;
+    top = mix(nearest(in1, vec(u0, v0)).x, nearest(in1, vec(u1, v0)).x, fx);
+    bot = mix(nearest(in1, vec(u0, v1)).x, nearest(in1, vec(u1, v1)).x, fx);
+    return mix(top, bot, fy);
+}
+
+Param line_gap(0.0222);
+Param bite(4.0);
+Param grid_w(960.0);
+Param grid_h(540.0);
+
+ca = nearest(in2, norm).x;
+sa = nearest(in2, norm).y;
+ok = step(0.000001, sqrt(ca * ca + sa * sa));
+ca = mix(1.0, ca, ok);
+sa = mix(0.0, sa, ok);
+stx = (0.0 - sa) * line_gap * grid_h * 0.09;    // one tap, in texels
+sty = ca * line_gap * grid_h * 0.09;
+x0 = norm.x * grid_w;
+y0 = norm.y * grid_h;
+c0 = sample(in1, norm, boundmode="clamp").x;
+a1 = c0;
+a2 = c0;
+s1 = 1.0;
+s2 = 1.0;
+for (k = 1; k <= 7; k += 1) {
+    pair = blend_state(x0 + k * stx, y0 + k * sty, grid_w, grid_h) + blend_state(x0 - k * stx, y0 - k * sty, grid_w, grid_h);
+    w1 = exp(0.0 - k * k / 5.78);
+    w2 = exp(0.0 - k * k / 23.12);
+    a1 = a1 + w1 * pair;
+    a2 = a2 + w2 * pair;
+    s1 = s1 + 2.0 * w1;
+    s2 = s2 + 2.0 * w2;
+}
+v = clamp(0.5 + bite * (a1 / s1 - a2 / s2), 0.0, 1.0);
+out1 = vec(v, v, v, 1.0);
