@@ -157,7 +157,7 @@ patcher = {
         {
             "name": "reach", "type": "float",
             "min": 0.0, "max": 1.0, "default": 0.5,
-            "hint": "Stroke length, from nothing to half the frame height. Strokes shorten where the direction is unclear.",
+            "hint": "Stroke length, from dots to half the frame height. Strokes shorten where the direction is unclear.",
             "label": "Length",
             "pix_target": "e2",
         },

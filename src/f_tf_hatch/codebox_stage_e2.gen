@@ -15,7 +15,7 @@
 // out1 = (ink, presence, coverage, 1): ink = coverage x the stroke's own shade, coverage without it. E3 mixes the
 // two by Contrast. All geometry is in pixels. Width / Height Params = the render size (live `dim` reads 1).
 //
-// Params: reach (Length) 0..1 = total stroke length 0 to half the frame height; grain (Width) = stroke width,
+// Params: reach (Length) 0..1 = total stroke length, from the width (dots) to half the frame height; grain (Width) = stroke width,
 // 0.002 x 2^(4.6 grain) frame heights; density 0..1 = share of the frame the strokes cover, 0.05 to 0.8.
 
 seed_hash(ha, hb) {
@@ -83,9 +83,9 @@ if (lines_on < 0.5) {
     hpx = height;
     x0 = norm.x * wpx;
     y0 = norm.y * hpx;
-    len_px = max(reach * 0.5 * hpx, 1.0);
-    half_l = 0.5 * len_px;
     sw = max(0.002 * pow(2.0, 4.6 * grain) * hpx, 1.0);
+    len_px = max(reach * 0.5 * hpx, sw);     // never shorter than wide: Length 0 draws dots
+    half_l = 0.5 * len_px;
     share = 0.05 + 0.75 * density;
     csz = max(sqrt(len_px * sw * 0.67 / share), sw + 2.0);
     nst = clamp(ceil(half_l / max(csz - sw, 1.0)), 8.0, 48.0);
@@ -133,7 +133,7 @@ if (lines_on < 0.5) {
             dx = mix(ax, bx * fl / max(bm, 0.000001), okb);
             dy = mix(ay, by * fl / max(bm, 0.000001), okb);
             alive = alive * smoothstep(coh_floor - 0.2, coh_floor, coh);   // 1 exactly at coh_floor 0
-            hl = half_l * (0.2 + 0.8 * sqrt(clamp(coh, 0.0, 1.0)));
+            hl = max(half_l * (0.2 + 0.8 * sqrt(clamp(coh, 0.0, 1.0))), 0.5 * sw);
             ci = floor((px + 0.5 * hs * dx) / csz - 0.5);
             cj = floor((py + 0.5 * hs * dy) / csz - 0.5);
             t0 = k * hs;
@@ -147,9 +147,6 @@ if (lines_on < 0.5) {
             py = py + hs * dy;
         }
     }
-    on = clamp(reach * 50.0, 0.0, 1.0);      // Length 0 draws nothing
-    ink = ink * on;
-    cover = cover * on;
     pres = pres0 * smoothstep(coh_floor - 0.2, coh_floor, coh0);
 }
 out1 = vec(ink, pres, cover, 1.0);

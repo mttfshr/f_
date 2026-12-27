@@ -154,8 +154,8 @@ def _read(aux, px, py, aux_mode):
 
 def stroke_geometry(H, length, grain, density):
     """(total stroke length, width, cell size, steps per direction), in pixels: scalars the codebox computes."""
-    len_px = max(F32(length) * F32(0.5) * F32(H), F32(1.0))
     sw = max(F32(WIDTH_MIN) * F32(2.0) ** (F32(WIDTH_OCT) * F32(grain)) * F32(H), F32(1.0))
+    len_px = max(F32(length) * F32(0.5) * F32(H), sw)     # never shorter than wide: Length 0 draws dots
     share = F32(SHARE_MIN) + F32(SHARE_SPAN) * F32(density)
     csz = max(np.sqrt(len_px * sw * F32(0.67) / share), sw + F32(2.0))
     nst = int(np.clip(np.ceil(F32(0.5) * len_px / max(csz - sw, F32(1.0))), STEPS_MIN, STEPS_MAX))
@@ -274,7 +274,7 @@ def stage_e2(aux, length=0.5, grain=0.5, density=0.7, texture=None, coh_floor=0.
             f2 = sign(bx * ax + by * ay)
             dx, dy = np.where(ok, bx * f2, ax).astype(F32), np.where(ok, by * f2, ay).astype(F32)
             alive = alive * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), coh).astype(F32)
-            hl = (half_l * (F32(0.2) + F32(0.8) * np.sqrt(np.clip(coh, 0, 1)))).astype(F32)
+            hl = np.maximum(half_l * (F32(0.2) + F32(0.8) * np.sqrt(np.clip(coh, 0, 1))), F32(0.5) * sw).astype(F32)
             ci = np.floor((px + F32(0.5) * hs * dx) / csz - F32(0.5)).astype(F32)
             cj = np.floor((py + F32(0.5) * hs * dy) / csz - F32(0.5)).astype(F32)
             t0 = F32(k) * hs
@@ -283,9 +283,8 @@ def stage_e2(aux, length=0.5, grain=0.5, density=0.7, texture=None, coh_floor=0.
                 ink = np.maximum(ink, alive * i_)
                 cover = np.maximum(cover, alive * c_)
             px, py = (px + hs * dx).astype(F32), (py + hs * dy).astype(F32)
-    on = F32(np.clip(F32(length) * F32(50), 0, 1))
     pres = own[..., 3] * _smoothstep(F32(coh_floor) - F32(COH_RAMP), F32(coh_floor), own[..., 2])
-    return g.store_float32(np.stack([ink * on, pres, cover * on, np.ones_like(x0)], -1).astype(F32))
+    return g.store_float32(np.stack([ink, pres, cover, np.ones_like(x0)], -1).astype(F32))
 
 
 # ------------------------------------------------------------------ E3 ---

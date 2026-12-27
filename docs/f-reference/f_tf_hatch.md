@@ -119,7 +119,7 @@ All defaults are **provisional**.
 
 | Param | Label | Range | Default | Description |
 |---|---|---|---|---|
-| `reach` | Length | 0-1 | 0.5 | Total stroke length, 0 to half the frame height; 0 draws nothing. Strokes shorten where the direction is unclear |
+| `reach` | Length | 0-1 | 0.5 | Total stroke length, up to half the frame height; a stroke is never shorter than its width, so 0 gives dots. Strokes shorten where the direction is unclear |
 | `grain` | Width | 0-1 | 0.5 | Stroke width, `0.002 * 2^(4.6 x)` frame heights: hairlines to broad marks. (The message keeps its old name) |
 | `density` | Density | 0-1 | 0.7 | Share of the frame the strokes aim to cover, 0.05 to 0.8 (less where they overlap) |
 | `contrast` | Contrast | 0-1 | 0.5 | Strokes: how different their grays are, 0 = all white. Lines: edge gain |

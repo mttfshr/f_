@@ -37,8 +37,8 @@
 		</method>
 		<method name="reach">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Stroke length, from nothing to half the frame height. Strokes shorten where the direction is unclear. Range 0 to 1. Default 0.5.</digest>
-			<description>Stroke length, from nothing to half the frame height. Strokes shorten where the direction is unclear. Range 0 to 1. Default 0.5.</description>
+			<digest>Stroke length, from dots to half the frame height. Strokes shorten where the direction is unclear. Range 0 to 1. Default 0.5.</digest>
+			<description>Stroke length, from dots to half the frame height. Strokes shorten where the direction is unclear. Range 0 to 1. Default 0.5.</description>
 		</method>
 		<method name="grain">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

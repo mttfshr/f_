@@ -105,7 +105,10 @@ def test_length_and_width():
     check("Length lengthens the marks", 0.0 if long > 2 * short else 1.0, 0.0)
     thin, fat = (run_lengths(e2(f, grain=v)[..., 2])[1] for v in (0.6, 1.0))
     check("Width thickens them", 0.0 if fat > 1.5 * thin else 1.0, 0.0)
-    check("Length 0 draws nothing", float(e2(f, length=0.0)[..., 2].max()), 0.0)
+    dots = e2(f, length=0.0, grain=1.0)[..., 2]
+    rx, ry = run_lengths(dots)
+    check("Length 0 still draws", 0.0 if (dots > 0.5).mean() > 0.1 else 1.0, 0.0)
+    check("Length 0 marks are about as long as wide", 0.0 if rx < 2 * ry else rx / ry, 0.0)
 
 
 def test_density_sets_coverage_and_length_does_not():
