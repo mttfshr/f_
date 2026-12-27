@@ -1,0 +1,60 @@
+Param cx(0.5);
+Param cy(0.5);
+Param rotate(0.0);
+Param zoom(0.5);
+Param invert(0.0);
+Param inv_path(0.0);
+Param bypass(0.0);
+
+TWO_PI = 6.28318530717959;
+
+// offset to transformation center
+zx = norm.x - cx;
+zy = norm.y - cy;
+
+// identity path: rotate + zoom
+angle = rotate * TWO_PI;
+scale = pow(10.0, (zoom - 0.5) * 5.0);
+cos_a = cos(angle);
+sin_a = sin(angle);
+rot_x = (cos_a * zx - sin_a * zy) * scale;
+rot_y = (sin_a * zx + cos_a * zy) * scale;
+
+// inversion path: 1/z = conjugate(z) / |z|^2, singularity guarded
+mag_sq = max(zx*zx + zy*zy, 0.0001);
+inv_x = zx / mag_sq;
+inv_y = -zy / mag_sq;
+
+// Joukowski (inv_path 1): a straight blend of the two paths, a*z + b/z between 0 and 1; it folds, so it is not Mobius
+fold_x = mix(rot_x, inv_x, invert);
+fold_y = mix(rot_y, inv_y, invert);
+
+// Mobius (inv_path 0): a Mobius transform at every setting. Rotate and zoom fade out as the sphere turns by
+// invert * 90 degrees about its x axis: (c*w + i*s) / (i*s*w + c), which is w at 0 and 1/w at 1
+left = 1.0 - clamp(invert, 0.0, 1.0);
+turn_scale = pow(10.0, (zoom - 0.5) * 5.0 * left);
+cos_t = cos(angle * left);
+sin_t = sin(angle * left);
+wx = (cos_t * zx - sin_t * zy) * turn_scale;
+wy = (sin_t * zx + cos_t * zy) * turn_scale;
+c = cos(invert * 1.57079632679);
+s = sin(invert * 1.57079632679);
+num_x = c * wx;
+num_y = c * wy + s;
+den_x = c - s * wy;
+den_y = s * wx;
+den_sq = max(den_x*den_x + den_y*den_y, 0.000001);
+true_x = (num_x * den_x + num_y * den_y) / den_sq;
+true_y = (num_y * den_x - num_x * den_y) / den_sq;
+
+use_jouk = step(0.5, inv_path);
+out_x = mix(true_x, fold_x, use_jouk);
+out_y = mix(true_y, fold_y, use_jouk);
+
+// offset back + repeat wrap
+uv_x = fract(out_x + cx);
+uv_y = fract(out_y + cy);
+
+// sample + bypass
+effect_out = sample(in1, vec(uv_x, uv_y, 0));
+out1 = mix(effect_out, sample(in1, norm), bypass);

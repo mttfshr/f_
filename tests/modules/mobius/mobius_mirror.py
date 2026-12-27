@@ -6,7 +6,7 @@ guarded by a mag_sq floor, the invert blend, the fract wrap, then bypass).
 in1 = source texture, (H, W, 4) float32, read through gpu_sim's bilinear clamp-to-edge
 `sample` at texel centres. Params are Python floats, converted to float32 exactly where the
 codebox reads them: cx, cy (transform centre), rotate (0-1, full sweep = one revolution),
-zoom (0.5 = identity, logarithmic), invert (blend from rotate+zoom toward 1/z), bypass.
+zoom (0.5 = identity, logarithmic), invert (from rotate+zoom to 1/z), inv_path (0 Mobius, 1 Joukowski: the straight blend), bypass.
 
 `bug` values are the mutations the tests must catch, each a plausible real mistake:
   "swap_rot_terms"  -- the rotation block written as the inverse (cos*zx + sin*zy, ...)
@@ -35,7 +35,7 @@ def _fract(x):
     return (x - np.floor(x)).astype(F32)
 
 
-def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, bug=None):
+def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, inv_path=0.0, bug=None):
     """One pass, whole frame. src: (H, W, 4) float32. Returns out1: (H, W, 4) float32."""
     h, w = src.shape[:2]
     norm_x, norm_y, _, _ = g.grid(h, w)
@@ -74,6 +74,20 @@ def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, bu
     # blend
     out_x = _mix(rot_x, inv_x, invert)
     out_y = _mix(rot_y, inv_y, invert)
+
+    if inv_path < 0.5:  # Mobius: rotate+zoom fades out while the sphere turns invert * 90 degrees
+        left = F32(1.0) - np.clip(invert, F32(0.0), F32(1.0))
+        turn_scale = F32(10.0) ** ((zoom - F32(0.5)) * F32(5.0) * left)
+        cos_t, sin_t = np.cos(angle * left).astype(F32), np.sin(angle * left).astype(F32)
+        wx = (cos_t * zx - sin_t * zy) * turn_scale
+        wy = (sin_t * zx + cos_t * zy) * turn_scale
+        c = np.cos(invert * F32(1.57079632679)).astype(F32)
+        s = np.sin(invert * F32(1.57079632679)).astype(F32)
+        num_x, num_y = c * wx, c * wy + s
+        den_x, den_y = c - s * wy, s * wx
+        den_sq = np.maximum(den_x * den_x + den_y * den_y, F32(0.000001))
+        out_x = (num_x * den_x + num_y * den_y) / den_sq
+        out_y = (num_y * den_x - num_x * den_y) / den_sq
 
     # offset back + repeat wrap
     if bug == "wrap_shift":

@@ -137,7 +137,7 @@ def _err_invert(bug=None):
     unguarded row, hence 1e-4."""
     n = 65
     src = ramp_tex(n)
-    out = mobius(src, invert=1.0, bug=bug)
+    out = mobius(src, invert=1.0, inv_path=1.0, bug=bug)
     ny, nx, _, _ = g.grid(n, n)
     uvy64 = ny.astype(np.float64)
     col = 32
@@ -173,7 +173,7 @@ def _err_guard(bug=None):
     n = 64
     src = ramp_tex(n)
     cx = F32(0.5078125)  # norm of column 32, exact in float32
-    out = mobius(src, cx=float(cx), invert=1.0, bug=bug)
+    out = mobius(src, cx=float(cx), invert=1.0, inv_path=1.0, bug=bug)
     err = float(np.abs(out[32, 32, :3].astype(np.float64)
                        - np.array([0.5078125, 0.375, 0.5])).max())
     if np.isnan(err):
@@ -220,7 +220,7 @@ def _err_generic(bug=None):
     recip = np.conj(z) / np.maximum(np.abs(z) ** 2, 1e-4)
     w = rotated * (1.0 - k) + recip * k
     uvx, uvy = np.mod(w.real + cx, 1.0), np.mod(w.imag + cy, 1.0)
-    out = mobius(src, cx=cx, cy=cy, rotate=rot, zoom=zoom, invert=k, bug=bug)
+    out = mobius(src, cx=cx, cy=cy, rotate=rot, zoom=zoom, invert=k, inv_path=1.0, bug=bug)
     return _uv_sample_err(out, uvx, uvy, _interior(uvx, uvy, n) & (np.abs(z) > 0.1))
 
 
@@ -278,6 +278,42 @@ def test_generic_parameters_closed_form():
     turn, or in the centre offset at the default 0.5 (adding or subtracting it wraps to the same uv). This one runs
     every dial at a generic value against the complex closed form."""
     check("generic rotate/zoom/centre/invert vs complex closed form, unwrapped pixels", _err_generic(), 1e-4)
+
+
+def _true_err(invert, expect, rotate=0.13, zoom=0.56):
+    n, cx, cy = 64, 0.43, 0.57
+    src = ramp_tex(n)
+    zx, zy = _z64(n, cx, cy)
+    z = zx + 1j * zy
+    w = expect(z, 10.0 ** ((zoom - 0.5) * 5.0) * np.exp(2j * np.pi * rotate))
+    uvx, uvy = np.mod(w.real + cx, 1.0), np.mod(w.imag + cy, 1.0)
+    out = mobius(src, cx=cx, cy=cy, rotate=rotate, zoom=zoom, invert=invert, inv_path=0.0)
+    return _uv_sample_err(out, uvx, uvy, _interior(uvx, uvy, n) & (np.abs(z) > 0.1))
+
+
+def test_mobius_path_ends_match():
+    """Mobius has the same ends as Joukowski: rotate+zoom at 0, plain 1/z at 1; and at 2 the sphere is back."""
+    check("Mobius at invert 0 is rotate+zoom", _true_err(0.0, lambda z, a: a * z), 1e-4)
+    check("Mobius at invert 1 is 1/z", _true_err(1.0, lambda z, a: 1.0 / z), 1e-4)
+    check("Mobius at invert 2 is z again", _true_err(2.0, lambda z, a: z), 1e-4)
+
+
+def test_mobius_path_is_mobius_between():
+    """A Mobius transform keeps the cross-ratio of four points, at any setting; Joukowski does not."""
+    def cross(p):
+        a, b, c, d = p
+        return (a - c) * (b - d) / ((a - d) * (b - c))
+
+    def warp(path):
+        return [complex(float(out_img[path][y, x, 0]) - 0.5, float(out_img[path][y, x, 1]) - 0.5) for x, y in pts]
+
+    src = ramp_tex(65)
+    out_img = {p: mobius(src, invert=0.4, zoom=0.45, inv_path=p) for p in (0.0, 1.0)}
+    pts = [(42, 34), (30, 44), (22, 28), (36, 20)]  # pixels well clear of the pole and the wrap
+    zin = [complex((x + 0.5) / 65 - 0.5, (y + 0.5) / 65 - 0.5) for x, y in pts]
+    errs = {p: abs(cross(warp(p)) - cross(zin)) for p in (0.0, 1.0)}
+    check("Mobius keeps the cross-ratio at invert 0.4", errs[0.0], 2e-3)
+    assert errs[1.0] > 0.05, f"Joukowski was expected to change the cross-ratio, got {errs[1.0]:.3e}"
 
 
 # --- mutations --------------------------------------------------------------------------

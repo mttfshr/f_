@@ -77,8 +77,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -89,10 +90,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						511.0,
 						22.0
 					],
-					"text": "route bypass cx cy rotate zoom invert"
+					"text": "route bypass cx cy rotate zoom invert inv_path"
 				}
 			},
 			{
@@ -142,7 +143,7 @@
 							},
 							{
 								"box": {
-									"code": "Param cx(0.5);\nParam cy(0.5);\nParam rotate(0.0);\nParam zoom(0.5);\nParam invert(0.0);\nParam bypass(0.0);\n\nTWO_PI = 6.28318530717959;\n\n// offset to transformation center\nzx = norm.x - cx;\nzy = norm.y - cy;\n\n// identity path: rotate + zoom\nangle = rotate * TWO_PI;\nscale = pow(10.0, (zoom - 0.5) * 5.0);\ncos_a = cos(angle);\nsin_a = sin(angle);\nrot_x = (cos_a * zx - sin_a * zy) * scale;\nrot_y = (sin_a * zx + cos_a * zy) * scale;\n\n// inversion path: 1/z = conjugate(z) / |z|^2, singularity guarded\nmag_sq = max(zx*zx + zy*zy, 0.0001);\ninv_x = zx / mag_sq;\ninv_y = -zy / mag_sq;\n\n// blend\nout_x = mix(rot_x, inv_x, invert);\nout_y = mix(rot_y, inv_y, invert);\n\n// offset back + repeat wrap\nuv_x = fract(out_x + cx);\nuv_y = fract(out_y + cy);\n\n// sample + bypass\neffect_out = sample(in1, vec(uv_x, uv_y, 0));\nout1 = mix(effect_out, sample(in1, norm), bypass);",
+									"code": "Param cx(0.5);\nParam cy(0.5);\nParam rotate(0.0);\nParam zoom(0.5);\nParam invert(0.0);\nParam inv_path(0.0);\nParam bypass(0.0);\n\nTWO_PI = 6.28318530717959;\n\n// offset to transformation center\nzx = norm.x - cx;\nzy = norm.y - cy;\n\n// identity path: rotate + zoom\nangle = rotate * TWO_PI;\nscale = pow(10.0, (zoom - 0.5) * 5.0);\ncos_a = cos(angle);\nsin_a = sin(angle);\nrot_x = (cos_a * zx - sin_a * zy) * scale;\nrot_y = (sin_a * zx + cos_a * zy) * scale;\n\n// inversion path: 1/z = conjugate(z) / |z|^2, singularity guarded\nmag_sq = max(zx*zx + zy*zy, 0.0001);\ninv_x = zx / mag_sq;\ninv_y = -zy / mag_sq;\n\n// Joukowski (inv_path 1): a straight blend of the two paths, a*z + b/z between 0 and 1; it folds, so it is not Mobius\nfold_x = mix(rot_x, inv_x, invert);\nfold_y = mix(rot_y, inv_y, invert);\n\n// Mobius (inv_path 0): a Mobius transform at every setting. Rotate and zoom fade out as the sphere turns by\n// invert * 90 degrees about its x axis: (c*w + i*s) / (i*s*w + c), which is w at 0 and 1/w at 1\nleft = 1.0 - clamp(invert, 0.0, 1.0);\nturn_scale = pow(10.0, (zoom - 0.5) * 5.0 * left);\ncos_t = cos(angle * left);\nsin_t = sin(angle * left);\nwx = (cos_t * zx - sin_t * zy) * turn_scale;\nwy = (sin_t * zx + cos_t * zy) * turn_scale;\nc = cos(invert * 1.57079632679);\ns = sin(invert * 1.57079632679);\nnum_x = c * wx;\nnum_y = c * wy + s;\nden_x = c - s * wy;\nden_y = s * wx;\nden_sq = max(den_x*den_x + den_y*den_y, 0.000001);\ntrue_x = (num_x * den_x + num_y * den_y) / den_sq;\ntrue_y = (num_y * den_x - num_x * den_y) / den_sq;\n\nuse_jouk = step(0.5, inv_path);\nout_x = mix(true_x, fold_x, use_jouk);\nout_y = mix(true_y, fold_y, use_jouk);\n\n// offset back + repeat wrap\nuv_x = fract(out_x + cx);\nuv_y = fract(out_y + cy);\n\n// sample + bypass\neffect_out = sample(in1, vec(uv_x, uv_y, 0));\nout1 = mix(effect_out, sample(in1, norm), bypass);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -507,7 +508,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						8.0,
-						20.0,
+						36.0,
 						27.0,
 						43.0
 					],
@@ -572,12 +573,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						77.0,
-						36.0,
+						12.0,
+						21.0,
+						35.0,
 						18.0
 					],
-					"text": "cx",
+					"text": "Cx",
 					"varname": "lbl_cx"
 				}
 			},
@@ -610,7 +611,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						20.0,
+						36.0,
 						27.0,
 						43.0
 					],
@@ -675,12 +676,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						77.0,
-						36.0,
+						47.0,
+						21.0,
+						35.0,
 						18.0
 					],
-					"text": "cy",
+					"text": "Cy",
 					"varname": "lbl_cy"
 				}
 			},
@@ -713,7 +714,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						20.0,
+						36.0,
 						27.0,
 						43.0
 					],
@@ -778,12 +779,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						77.0,
-						36.0,
+						79.0,
+						21.0,
+						35.0,
 						18.0
 					],
-					"text": "rot",
+					"text": "Rot",
 					"varname": "lbl_rotate"
 				}
 			},
@@ -816,7 +817,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						113.0,
-						20.0,
+						36.0,
 						27.0,
 						43.0
 					],
@@ -881,12 +882,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						113.0,
-						77.0,
-						36.0,
+						111.0,
+						21.0,
+						35.0,
 						18.0
 					],
-					"text": "zoom",
+					"text": "Zoom",
 					"varname": "lbl_zoom"
 				}
 			},
@@ -901,7 +902,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Circle inversion about the center: 0 is off, 1 is fully inverted, above 1 overshoots",
+					"hint": "Circle inversion about the center: 0 is off, 1 is fully inverted. The range is 0-1 under M\u00f6bius; Joukowski goes to 10 and overshoots above 1",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -919,7 +920,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						148.0,
-						20.0,
+						36.0,
 						27.0,
 						43.0
 					],
@@ -934,7 +935,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "invert",
-							"parameter_mmax": 10.0,
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "invert",
@@ -984,18 +985,105 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						148.0,
-						77.0,
-						36.0,
+						150.0,
+						21.0,
+						35.0,
 						18.0
 					],
-					"text": "inv",
+					"text": "Inv",
 					"varname": "lbl_invert"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-35",
+					"maxclass": "live.text",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"hint": "How Inv gets from 0 to 1. M\u00f6bius: a M\u00f6bius transform all the way, circles stay circles. Joukowski: a straight blend of the two ends; circles become ellipses and the picture folds over itself",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"param_connect": "#0_mob_pix::inv_path",
+					"parameter_enable": 1,
+					"patching_rect": [
+						459.0,
+						250.0,
+						66.5,
+						17.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						96.0,
+						3.0,
+						66.0,
+						17.0
+					],
+					"text": "M\u00f6bius",
+					"texton": "Joukowski",
+					"saved_attribute_attributes": {
+						"activebgcolor": {
+							"expression": ""
+						},
+						"activebgoncolor": {
+							"expression": ""
+						},
+						"activetextcolor": {
+							"expression": ""
+						},
+						"activetextoncolor": {
+							"expression": ""
+						},
+						"bgoncolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_enum": [
+								"M\u00f6bius",
+								"Joukowski"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "inv_path",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "inv_path",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "inv_path"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "inv_path",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1023,7 +1111,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-39",
 					"maxclass": "attrui",
 					"attr": "bypass",
 					"numinlets": 1,
@@ -1038,6 +1126,62 @@
 						22.0
 					],
 					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rng-sel",
+					"maxclass": "newobj",
+					"text": "sel 0 1",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"bang",
+						"bang",
+						""
+					],
+					"patching_rect": [
+						330.0,
+						542.0,
+						50.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rng-0",
+					"maxclass": "message",
+					"text": "_parameter_range 0. 1., bang",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						330.0,
+						572.0,
+						200.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rng-1",
+					"maxclass": "message",
+					"text": "_parameter_range 0. 10., bang",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						330.0,
+						602.0,
+						200.0,
+						22.0
+					]
 				}
 			},
 			{
@@ -1061,7 +1205,7 @@
 						"invert",
 						"inversion",
 						0.0,
-						10.0,
+						1.0,
 						147.5,
 						0.0
 					],
@@ -1071,14 +1215,14 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						542.0,
+						1202.0,
 						185.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						63.0,
+						79.0,
 						185.0,
 						12.0
 					]
@@ -1137,11 +1281,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-38",
 						0
 					],
 					"destination": [
-						"obj-36",
+						"obj-39",
 						0
 					]
 				}
@@ -1149,7 +1293,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-36",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -1165,7 +1309,7 @@
 						0
 					],
 					"destination": [
-						"obj-35",
+						"obj-38",
 						0
 					]
 				}
@@ -1409,6 +1553,102 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-rng-sel",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rng-sel",
+						0
+					],
+					"destination": [
+						"obj-rng-0",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rng-sel",
+						1
+					],
+					"destination": [
+						"obj-rng-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rng-0",
+						0
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rng-1",
+						0
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
@@ -1435,6 +1675,11 @@
 			"obj-32": [
 				"invert",
 				"invert",
+				0
+			],
+			"obj-35": [
+				"inv_path",
+				"inv_path",
 				0
 			],
 			"parameterbanks": {
