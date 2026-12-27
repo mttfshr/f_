@@ -105,7 +105,8 @@ Outlet 0 is the styled lines, outlet 1 the same without Line. Bypass is black on
 
 **With a brush** each stroke is a rectangle, Length by Width, filled with the texture's Rec.709 luma: the texture's x
 runs along the stroke and its y across it, facing the way the axis points at the stroke's seed. An axis has no arrow,
-so a lopsided brush flips where a line passes the axis's branch angle. White draws a full bar, black draws nothing,
+so a lopsided brush flips where a line passes the axis's branch angle. The stamp is read at each pixel's true offset
+from the stroke (no rounded end caps), so shapes with holes or arms stay crisp at Length 0. White draws a full bar, black draws nothing,
 and an animated texture animates the strokes.
 
 **The brush is pre-filtered:** box-filtered down to 1/4 of the render size on each axis (two stages, `pre_h` and
@@ -173,11 +174,10 @@ Neither outlet is a tensor or a vecfield (do not feed them to tensor consumers).
 
 ## Cost
 
-**Strokes as shapes** (bench 2026-12-27, 1080p, float32): E2 reads **2.0 ms** on a quiet GPU (test shader, same code
-path) and 2.5-2.75 ms with Max patches rendering alongside, against 3.1-3.2 for the streamline march it replaced,
-timed side by side. It hardly moves with Length, Width or Density (long thin dense 2.6-2.7), and a brush adds about
-0.3-0.4. The whole-module 5 ms check **read 5.8 and 6.1 ms in the runs that day, with the GPU loaded** (E1 and E3 read
-twice their usual value); not yet re-run on a quiet machine.
+**Strokes as shapes** (bench 2026-12-27, 1080p, float32, quiet machine, 10/10): E1 0.74 + E2 2.22 + E3 0.75 =
+**3.7 ms**, inside the 5 ms gate (E1 and E3 are upper bounds). With a brush E2 reads 2.62 and the module about 4.8
+including the two pre-stages (gate 8). E2 hardly moves with Length, Width or Density (long thin dense 2.28). The
+streamline march it replaced read 2.84-2.93 against 2.24-2.31, side by side.
 
 **Lines** (bench 2026-12-27): the five loop stages at 960 x 540 are at most 1.53 ms together (a 4K reading divided by 16,
 so inferred), plus E1 and E3 at 1080p (about 0.75 each, upper bounds); E2 returns at once. With Lines wired in,

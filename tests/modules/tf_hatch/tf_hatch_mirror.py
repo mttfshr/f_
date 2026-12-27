@@ -247,7 +247,10 @@ def stage_e2(aux, length=0.5, grain=0.5, density=0.7, texture=None, coh_floor=0.
         hw = F32(0.5) * sw * np.clip(F32(1) - q * q, 0, 1)
         cov = np.clip(hw - dist + F32(0.5), 0, 1) * np.clip(hw * F32(2), 0, 1)
         if texture is not None:
-            cov = np.clip(F32(0.5) * sw - dist + F32(0.5), 0, 1) * (hl >= t0 + t)
+            # the brush needs the TRUE offsets: only seeds abreast of this step, never the clamped end
+            t = rx * dx + ry * dy
+            abreast = (t >= F32(-0.5)) & (t <= hs + F32(0.5))
+            cov = np.clip(F32(0.5) * sw - np.abs(dy * rx - dx * ry) + F32(0.5), 0, 1) * (hl >= t0 + t) * abreast
             at = read(sx, sy)
             face = sign(at[..., 0] * dx + at[..., 1] * dy)
             bu = (F32(0.5) - face * (t0 + t) / (F32(2) * hl)).astype(F32)

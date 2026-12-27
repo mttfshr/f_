@@ -168,6 +168,14 @@ def test_brush_texture():
     half[:, 16:, :3] = 0.0
     a, b = e2(f, texture=white, length=0.8), e2(f, texture=half, length=0.8)
     check("half brush covers about half as much", 0.0 if 0.3 < lit(b) / lit(a) < 0.75 else lit(b) / lit(a), 0.0)
+    v, u = (np.mgrid[0:64, 0:64].astype(F32) + 0.5) / 32 - 1
+    ring = np.ones((64, 64, 4), F32)
+    ring[..., :3] = ((np.hypot(u, v) < 0.95) & (np.hypot(u, v) > 0.55)).astype(F32)[..., None]
+    disc = ring.copy()
+    disc[..., :3] = (np.hypot(u, v) < 0.95).astype(F32)[..., None]
+    kw = dict(length=0.0, grain=1.0, density=0.2)
+    ratio = lit(e2(f, texture=ring, **kw)) / lit(e2(f, texture=disc, **kw))
+    check("a ring brush keeps its hole at Length 0", 0.0 if ratio < 0.85 else ratio, 0.0)
     black = white.copy()
     black[..., :3] = 0.0
     check("black brush draws nothing", float(e2(f, texture=black)[..., 2].max()), 0.0)

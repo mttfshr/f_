@@ -46,7 +46,11 @@ seed_cov(ci, cj, csz, px, py, dx, dy, t0, hs, half_l, sw, sgn, brush, wpx, hpx) 
     cov = clamp(hw - dist + 0.5, 0.0, 1.0) * clamp(hw * 2.0, 0.0, 1.0);
     if (brush > 0.5) {
         hw = 0.5 * sw;
-        cov = clamp(hw - dist + 0.5, 0.0, 1.0) * step(t0 + s, half_l);
+        // the brush needs the TRUE offsets: only seeds abreast of this step, never the clamped end (which would
+        // smear the picture's middle column into both ends of the stamp)
+        s = rx * dx + ry * dy;
+        cov = clamp(hw - abs(dy * rx - dx * ry) + 0.5, 0.0, 1.0) * step(t0 + s, half_l)
+              * step(-0.5, s) * step(s, hs + 0.5);
         if (cov > 0.0) {
             au = clamp(sx, 0.5, wpx - 0.5) / wpx;
             av = clamp(sy, 0.5, hpx - 0.5) / hpx;
