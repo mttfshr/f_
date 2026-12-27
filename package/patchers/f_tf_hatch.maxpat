@@ -4156,6 +4156,24 @@
 			},
 			{
 				"box": {
+					"id": "obj-st-5",
+					"maxclass": "newobj",
+					"text": "prepend source",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						972.0,
+						90.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -4318,17 +4336,11 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"tone",
-						"swell",
-						0.0,
-						1.0,
-						5.0,
-						0.0,
 						"inject",
 						"grain_count",
 						0.005,
 						0.3,
-						42.0,
+						5.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -4338,14 +4350,14 @@
 					"patching_rect": [
 						30.0,
 						1252.0,
-						74.0,
+						37.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						76.0,
 						113.0,
-						74.0,
+						113.0,
+						37.0,
 						12.0
 					]
 				}
@@ -4384,6 +4396,38 @@
 						0.0,
 						113.0,
 						74.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-6",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"tone",
+						"swell",
+						0.0,
+						1.0,
+						5.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_6",
+					"patching_rect": [
+						30.0,
+						1292.0,
+						37.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						76.0,
+						113.0,
+						37.0,
 						12.0
 					]
 				}
@@ -5922,6 +5966,30 @@
 					],
 					"destination": [
 						"obj-st-0",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-101",
+						1
+					],
+					"destination": [
+						"obj-st-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-st-5",
+						0
+					],
+					"destination": [
+						"obj-st-4",
 						0
 					]
 				}

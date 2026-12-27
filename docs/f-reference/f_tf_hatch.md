@@ -98,7 +98,7 @@ the panel's controls. E2 returns at once in Lines.
 | `line_gap` | Spacing | 0.0074-0.056 | 0.022 | Distance from line to line, in frame heights |
 | `bite` | Bite | 4-10 | 4 | How hard the pattern is sharpened each frame |
 | `soften` | Soften | 0-0.075 | 0.022 | Blurs the field first, in frame heights: calmer, broader sweeps |
-| `tone` | Tone | 0-1 | 0 | Line width follows the picture on inlet 1 (bright = thicker). Mild; no effect when unconnected |
+| `tone` | Tone | 0-1 | 0 | Line width follows the picture on inlet 1 (bright = thicker). Mild. Shown only when inlet 1 is connected |
 | `inject` | Restless | 0.005-0.3 | 0.02 | Noise fed into the loop: more shifting and rejoining |
 | `regrow` | Regrow | button | | Hold: noise; let go: the lines grow again |
 

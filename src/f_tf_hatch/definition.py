@@ -287,8 +287,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "w": 111.0, "glyphs": [("line_gap", "line_pitch", 3.5), ("bite", "soft_edge", 40.5), ("soften", "spread", 77.5)]},
     {"y": 81.0, "x": 112.0, "glyphs": [("line_hard", "hard_lines", 114.5), ("angle_offset", "hatch_turn", 151.5)]},
     {"y": 113.0, "x": 76.0, "w": 37.0, "glyphs": [("coh_floor", "threshold", 81.0)]},
-    {"y": 113.0, "x": 76.0, "w": 74.0, "glyphs": [("tone", "swell", 81.0), ("inject", "grain_count", 118.0)]},
+    {"y": 113.0, "x": 113.0, "w": 37.0, "glyphs": [("inject", "grain_count", 118.0)]},
     {"y": 113.0, "w": 74.0, "glyphs": [("contrast", "contrast", 7.0), ("structure_floor", "threshold", 44.0)]},
+    {"y": 113.0, "x": 76.0, "w": 37.0, "glyphs": [("tone", "swell", 81.0)]},     # glyphs_6: with Tone (second inlet fed)
 ]
 
 # The Style menu and the render size -> the panel and the loop stages' size (f_hatch_style.js). Built ids: the menu is
@@ -306,11 +307,12 @@ patcher["raw_boxes"] = [
     _box(0, "prepend style", 1, 1, [700.0, 500.0, 90.0, 22.0]),
     _box(3, "prepend size", 1, 1, [800.0, 530.0, 80.0, 22.0]),
     _box(4, "js f_hatch_style.js", 1, 3, [700.0, 570.0, 130.0, 22.0]),
+    _box(5, "prepend source", 1, 1, [900.0, 500.0, 90.0, 22.0]),
 ]
 _LOOP = {"blur_h": "obj-64", "blur_v": "obj-65", "axis": "obj-66", "along": "obj-67", "across": "obj-68", "hold": "obj-69"}
 _LOOP_BLUR = _LOOP["blur_h"]
 patcher["raw_lines"] = (
-    [_cord("obj-20", 0, "obj-st-0", 0), _cord("obj-st-0", 0, "obj-st-4", 0), _cord("obj-rd-1", 0, "obj-st-3", 0), _cord("obj-st-3", 0, "obj-st-4", 0), _cord("obj-st-4", 0, "obj-13", 0),
+    [_cord("obj-20", 0, "obj-st-0", 0), _cord("obj-101", 1, "obj-st-5", 0), _cord("obj-st-5", 0, "obj-st-4", 0), _cord("obj-st-0", 0, "obj-st-4", 0), _cord("obj-rd-1", 0, "obj-st-3", 0), _cord("obj-st-3", 0, "obj-st-4", 0), _cord("obj-st-4", 0, "obj-13", 0),
      _cord("obj-3", 0, _LOOP_BLUR, 0)]      # the tensor also feeds the loop
     + [_cord("obj-st-4", 1, _LOOP[n], 0) for n in ("blur_h", "along", "across")]
     + [_cord("obj-st-4", 2, o, 0) for o in _LOOP.values()]

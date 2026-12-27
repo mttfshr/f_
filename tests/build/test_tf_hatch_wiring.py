@@ -34,6 +34,8 @@ def test_style_script_wiring():
     pre, size = find("prepend style"), find("prepend size")
     ok("menu -> prepend style -> script", ((menu, 0), (pre, 0)) in CORDS and ((pre, 0), (js, 0)) in CORDS)
     ok("render size -> script", ((find("route dim"), 0), (size, 0)) in CORDS and ((size, 0), (js, 0)) in CORDS)
+    state, src = [s[0] for (s, d) in CORDS if d[0] == find("prepend param src_stroke")][0], find("prepend source")
+    ok("second inlet's connected flag -> script", ((state, 1), (src, 0)) in CORDS and ((src, 0), (js, 0)) in CORDS)
     ok("script -> thispatcher", ((js, 0), (find("thispatcher"), 0)) in CORDS)
     for name in ("blur_h", "along", "across"):
         ok(f"grid params -> {name}", ((js, 1), (stage(name), 0)) in CORDS)
@@ -50,7 +52,7 @@ def test_loop():
 
 def test_script_names_exist():
     names = {b.get("varname") for b in BOX.values()}
-    listed = re.findall(r'"([a-z_0-9]+)"', JS[JS.index("var STROKES"):JS.index("function style")])
+    listed = re.findall(r'"([a-z_0-9]+)"', JS[JS.index("var PICTURE"):JS.index("function style")])
     missing = [n for n in listed if n not in names]
     ok(f"every scripted box exists (missing: {missing})", not missing)
 
