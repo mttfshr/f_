@@ -2,7 +2,8 @@
 twice over (two copies name their own buffers, node and pix), and its picture is black in bypass, and black while audio is off. Only outlet 0 is wired: outlets
 1 and 2 are audio and the bench carries textures.
 
-Needs Max with tests/bench/bench_module.maxpat (it opens it), Vsynth performance patches closed, and audio OFF.
+Needs Max with tests/bench/bench_module.maxpat (it opens it) and Vsynth performance patches closed. It turns Max's audio off for the captures and
+puts it back as it was.
 Run:  tests/bench.sh -q tests/modules/attractor/bench_attractor_module.py
 """
 GROUP = "regression"
@@ -10,6 +11,8 @@ ORDER = 332
 
 import json
 import sys
+import time
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -23,6 +26,24 @@ sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "caustic"))
 import caustic_runner as cr                 # noqa: E402
 
 W, H = 320, 180
+
+
+@contextmanager
+def audio_off():
+    """Max's audio off inside the block, then as it was (dspstate~ into a number box: 1 = on)."""
+    mb.bench_eval("""(function (p) { var d = p.newdefault(900, 900, "dspstate~"), n = p.newdefault(900, 940, "flonum"), m = p.newdefault(900, 980, "message");
+        d.varname = "bench_dsp"; n.varname = "bench_dsp_on"; m.varname = "bench_dsp_ask"; p.connect(d, 0, n, 0); p.connect(m, 0, d, 0);
+        m.message("set", "bang"); m.message("bang"); return 1; })(this.patcher)""")
+    time.sleep(1)
+    was_on = mb.bench_eval("""(function (p) { var v = Number(p.getnamed("bench_dsp_on").getvalueof());
+        ["bench_dsp", "bench_dsp_on", "bench_dsp_ask"].forEach(function (k) { p.remove(p.getnamed(k)); }); return v; })(this.patcher)""")["value"] == 1
+    mb.bench_eval('messnamed("dsp", "stop"); 1')
+    time.sleep(1)
+    try:
+        yield
+    finally:
+        if was_on:
+            mb.bench_eval('messnamed("dsp", "start"); 1')
 
 
 def play(copies):
@@ -40,7 +61,8 @@ def play(copies):
                                                     "patching_rect": [20.0 + 320 * k, 60.0, 300.0, 200.0]}})
     path = bc.BENCH_DIR / job["wrapper"]
     path.write_text(json.dumps(wrapper))
-    r = bc.run_job(job, job_dir, ports=bc.MODULE_PORTS)
+    with audio_off():
+        r = bc.run_job(job, job_dir, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):
         if old != path:
             old.unlink()
@@ -62,4 +84,4 @@ def test_two_copies_load():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

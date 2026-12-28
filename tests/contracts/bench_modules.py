@@ -43,12 +43,7 @@ ENV_NOISE = ("jpatcher: doesn't understand getattr",)
 
 # Known live issues, XFAIL with a pointer: {(module, kind, detail): why}. An entry that no longer occurs is reported as XPASS and
 # must be removed (test_known_live_issues_still_present).
-_AUDIO_NOTE = ("an audio (pfft~) module loaded here as a video module, so inlet~/outlet~/expr have no home: "
-               "not a bug in the module; see HANDOFF.md 2026-10-18 'audio modules - integration question TABLED'")
 KNOWN = {
-    ("f_a_decorrelate", "error", "inlet~: inlet~: No such object"): _AUDIO_NOTE,
-    ("f_a_decorrelate", "error", "outlet~: outlet~: No such object"): _AUDIO_NOTE,
-    ("f_a_decorrelate", "error", "expr: inlet: wrong message or type"): _AUDIO_NOTE,   # posted twice; one key
     ("f_wavetable", "param", "rotation"): ("by design, as vs_wfg_3: the bench sends every route message in order and the later "
                                            "`sync_lock` presets the rotation dial (45 x index), so the readback is the preset, not the sent value"),
     # 2026-11-29: f_singularities' count params go to the singularities_count.js (obj-raw-90), not to a pix, so there is no pix attribute to read back.
@@ -312,7 +307,9 @@ NEUTRAL_BYPASS_BY_DESIGN = {"f_tf_tensormap", "f_tf_axisflow", "f_vf_ch",
 # shape check.
 RENDER_DIM_SIZE = 640
 # Modules whose first N outlets are textures and the rest messages (floats, bangs): the bench can only capture textures.
-TEXTURE_OUTLETS = {"f_singularities": 2, "f_stylus": 1}   # f_stylus: outlets 1 and 2 are audio
+TEXTURE_OUTLETS = {"f_singularities": 2, "f_stylus": 1,   # f_stylus: outlets 1 and 2 are audio
+                   "f_attractor": 1,                        # outlets 1 and 2 are audio
+                   "f_firefly": 1}                          # outlets 1 to 10 are bangs and ints
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_sirds": RENDER_DIM_SIZE,   # 2026-12-25: every stage follows render_dim, so its bypass frame is render sized

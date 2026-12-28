@@ -78,8 +78,8 @@ def test_cost_1080():
     for name, inputs, params in (("fade", [new, old], dict(kr=.97, kg=.95, kb=.92)), ("look", [new], dict(gray=0., bypass_gate=0.))):
         r = bc.measure(code(name), inputs, chain=8, params=params)
         ms = r.get("ms_per_pass", r.get("ms_per_pass_upper_bound"))
-        note(f"{name} at 1920 x 1080: {'' if r.get('gpu_bound') else 'at most '}{ms:.3f} ms a pass")
+        note(f"{name} at 1920 x 1080", f"{'' if r.get('gpu_bound') else 'at most '}{ms:.3f} ms a pass")
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))
