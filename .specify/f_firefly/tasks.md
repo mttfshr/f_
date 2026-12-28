@@ -32,6 +32,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T010 `tests/modules/f_firefly/bench_firefly_module.py`: texture channels in the right order (P-5), bypass holds and sends nothing, two copies differ, script time against 0.2 ms. Done (Claude, live in Max, 2026-12-27): 1/1; channels right, bangs match the count, bypass holds, copies differ, .025 ms a tick with texture, bangs and display (an upper bound on the script). Listed as a module bench in `tests/bench.sh` and `tests/lib/benchdeps.py`. Module contract bench not run.
 
 Added after T010 (Matt, 2026-12-27): a Clocks menu (8, 12, 16) and outlet 10, the number of every clock that fires (spec D2, D3). Engine check passes with 12 and 16 (same firings as the mirror); module bench 1/1 live in Max (Claude), 0.021 ms a tick at most with 16 clocks among the jobs. The panel was seen once with 16 dots; how 12 or 16 sound or feel is not judged.
+
+Live (Matt, 2026-12-27), on the play patch: "works great -- keep 12 and 16". Which looks he played is not recorded; T011 and T012 are not ticked.
 - [x] CHECKPOINT: commit.
 - [ ] T011 **[Matt]** [US1, US2] Eight sounds, or eight pictures, for ten minutes; sweep Coupling and Balance.
 - [ ] T012 **[Matt]** [US3, US4] `scatter` and `nudge` on a beat; the texture into a module; the panel. He sets defaults.
