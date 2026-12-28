@@ -1,4 +1,4 @@
-## START HERE (2026-12-27: intro demos and the site's demos page published; `f_mobius` has two paths)
+## START HERE (2026-12-27: `f_stylus` merged; `f_attractor` and `f_meander` still on their branches)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -18,7 +18,9 @@
 
 **`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Pushed since.
 
-**In progress: three branches from their own sessions, not merged, not pushed** (2026-12-27): `claude/f-attractor-offline-e2de3d` (offline core and Max code; nothing run in Max; next the bench), `claude/f-meander-script-506341` (script, 11/11 offline; next the codeboxes), `claude/circle-sound-offline-fe2c20` (`f_orbit` renamed `f_stylus`, offline core; next the codeboxes). Their records are on those branches; the lines below are older. `f_firefly` is closed (`.specify/stable/f_firefly/`), as are the six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`).
+**In progress: two branches from their own sessions, not merged** (2026-12-27, per their commit subjects, records on the branches, not opened): `claude/f-attractor-offline-e2de3d` (module patcher built, "Matt tried the module in Max, 'It works'", T017) and `claude/f-meander-script-506341` (module bench and Matt's looks done, T012 to T015; timing T016 measured, 3,000 points dips below 60 fps). Both will need the menu, bar, launcher and README changes reconciled with `main` when they merge. `f_firefly` is closed (`.specify/stable/f_firefly/`), as are the six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`).
+
+**`f_stylus` (panel "Stylus"; was `f_orbit`): finished and merged** (2026-12-27, `7fdf497a`; `.specify/stable/f_stylus/tasks.md` T001 to T023). A circle through a picture played as sound; Audio in the menu. Matt's looks and helpfile passed (live, 2026-12-27). `build/py.sh build/preflight.py f_stylus`: 9 ok, 0 RED, 1 exempt (contracts), 3 owed (`carryover` source list to confirm by eye; `livelook` module and helpfile, which its tasks record as passed). Not run: the preflight's text review, the Max benches on the merged tree. No demo yet (`demo_stylus` is unbuilt).
 
 **Moving modules into stable (2026-12-25):** 25 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. `f_engrave` followed once its new Plate mode passed Matt's look, then `f_chladni`, `f_luma_processor` and `f_channel_grader`, then `f_hue_processor` (number boxes and strip now set the same band; passed Matt's look), then `f_ks` and `f_vf_repulse` (bypass now neutral). `f_vf_seeds` followed (field priority no longer breaks the marks; passed Matt's look). `f_sirds` followed, emptying the punchlist's section B. Owed: the `f_nematic` dial-extremes bench (T071).
 
@@ -31,7 +33,6 @@
 **Claude's, waiting on a go**
 
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** the script (T004); Phase 0 done 2026-12-23. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
-- **`f_orbit`** (2026-12-22): spec in `.specify/f_orbit/`, D1 to D5 decided by Matt, asked for by Matt after three offline clips ("these are all outstanding"); `f_orbit` not built. A circle through a picture played as sound. Plans and tasks written. **Next:** `f_orbit`, the script (T006), Phase 0 done 2026-12-23.
 - **`f_attractor`** (three chaotic circuits heard and seen at once): spec, plan and tasks in `.specify/f_attractor/`, D1 to D7 decided by Matt; nothing built. Sound tests and Max probes done 2026-12-23; sound and figure feel only "somewhat connected" to Matt (T008 says what to try). **Next:** read sources (T005), then the tables (T009). Results: `ideas/chaotic_circuits.md`.
 - **Tensor family: closed 2026-12-24**, nothing to do. Never tried in Max: `f_tf_blend` with Level off, a live camera, or Master in Hatch; Author into `f_tf_aniso_blur`.
 - **Vecfield units and labels** (Matt, 2026-12-24: follow the contract, x and y as fractions of the frame): merged to `main`, benched and pushed (2026-12-24). Shader, module and contract benches pass for the changed modules (`tests/logs/20261224-124156-bench.log`, `-125701-`, `-130643-`, `-131136-`, `-131340-`, `20261224-131922-bench.log`), except the timing row at Size 4 in `bench_particles_composite.py`, which timed out twice (its shader is unchanged; the same rows needed rerunning alone in November). `f_vf_lbm` pushes sideways 0.56 as hard on every frame shape. Later the same day, also merged, benched and pushed: `f_vf_lbm` default Omega 1.8 (was 1.97, broke up under a busy mask) and `f_chladni`'s vecfield blue 0.5. The seven ports still off on a wide frame (`f_vf_vorticity`, `f_vf_prism`, `f_vf_potential`, `f_chladni`, `f_wave_field`) are fixed (Claude, 2026-12-24, merged to `main` the same day, pushed): no `open` line is left in `tests/contracts/test_vecfield_ports.py`; codebox benches (`20261224-135621-bench.log`; prism `-135817-`), the new patchers live at 640 x 360 (`-140000-`) and the contract bench (`-140037-`) pass, logs in that worktree. Matt looked at `f_demo_vorticity`, `f_demo_ngon`, `f_demo_chladni`, `f_demo_wave_field` and `f_demo_wc` on a wide frame, 2026-12-24; no example patch has `f_vf_potential`, not looked at. Matt's live looks passed the same day: `f_demo_lbm` at 1280 x 720 on its first preset, and `f_chladni` outlet 1 moving `f_vf_fluid`. **Next:** his look on a wide frame at the erode, ink, glow and advect demos (where a demo has presets, click one first: `f_demo_lbm` opens on module defaults). `f_chladni` and `f_wave_field` are now round on a wide frame (Matt's choice, 2026-12-24; `c7c9b2ee`): codebox and contract benches pass (`tests/logs/20261224-141809-bench.log`, `-141813-`, `-142024-`, `-142031-`), and both were measured live at 640 x 360 (`20261224-142152-bench.log`). Patches using them on a wide frame look different. Matt's look passed 2026-12-24 on the wide demos, except that `f_wave_field`'s outlets were square textures; fixed the same day (they now follow the render size).
@@ -68,10 +69,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-27: intro demos, the site's demos page, f_mobius two paths
+## 2026-12-27: f_stylus built, closed and merged
 
-- Demos 26 to 38 and demo 23's additions committed (`9584be02`); seven **Start here** intro demos (`98cbca38`, `e35c1726`).
-- `f_mobius`: Möbius path default, Joukowski second (`8a727744`). Benches not run.
-- mattfisher.io `/f/demos` published (`1372e5c`), 43 demos (curl, Claude).
-- Matt, live: Inv range switch works; Crossed wires is clear.
-- Demo scripts and the Möbius look patch are local only, in `scratch/demos/`.
+- Built from the `f_orbit` spec, renamed on Matt's pick; merged to `main` (`7fdf497a`).
+- Matt, live: looks pass, helpfile fine. He accepted aliasing on loud, fine pictures.
+- A `jit.gl.pix` codebox reads `dim` as 1 inside a live module and the codebox bench does not show it; take the frame size as a Param.
+- Merged tree: build and contract tests pass except `f_mobius`'s `route bypass` check (Claude, offline).
