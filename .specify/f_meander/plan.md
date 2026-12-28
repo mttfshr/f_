@@ -43,6 +43,15 @@ of growth. They stay in the module's own files until a second line module exists
 **D-7. Two kinds of cost.** The bench measures the GPU chain (5 ms at 1080p). It does not see the script, so NF-001 is read from
 the script's own log in Max.
 
+## Built (Phase 1, 2026-12-27, Claude, offline; not reviewed)
+
+- **D-6 replaced:** the line is drawn with `package/javascript/f_lines.js`, the shared drawer `f_crack` and `f_branch` use (`f_crack` plan P-4). The line codebox can be `f_crack`'s `codebox_line` with the pad at 1; Phase 2 decides.
+- **D-3:** every fan triangle is colored (1, 0, 0, 1), not split into R and G by orientation; `mod(r + g, 2)` gives the same answer.
+- **Ranges** (panel units are pixels of a frame 720 high): grow 0 to .2 (.03), shrink .001 to .3 (.05), spacing 24 to 90 (36), stiffness 0 to .5 (.3; see tasks T006), speed whole steps 0 to 4 (1), width 1 to 60 (10, the line's full width), level 0 to 1 (.5). Point cap 3,000.
+- **Outlets of the script:** line vertices and colors, mask vertices and colors, the full-line note, timing (`timing 1`: step, drawing, slowest, points).
+- **Restart** takes the brightest 5 x 5 patch, the one nearest the middle among equals, so the middle in the dark. The first ring waits for 10 frames with a picture.
+- **Drift** is updated once a frame and shared among that frame's steps.
+
 ## Files
 
 ```
