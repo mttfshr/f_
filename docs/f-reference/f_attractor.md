@@ -2,7 +2,7 @@
 
 **Type:** Generator, with audio: one texture outlet, two audio outlets, one optional picture inlet
 **Status:** Built 2026-12-27. Offline tests and a recording in Max pass, with one accepted miss (`.specify/f_attractor/tasks.md`);
-Matt tried the module live the same day ("It works"). Its playing and panel pass (T019, T020) is still to come. Panel name: Attractor.
+Matt's playing and panel passes (T019, T020) passed 2026-12-28. Panel name: Attractor.
 
 _Written 2026-12-27 from `src/f_attractor/`, `package/javascript/f_attractor.js` and the spec._
 
