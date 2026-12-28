@@ -10,7 +10,7 @@ FIX = "--fix" in sys.argv; NAME = "fix_probe" if FIX else "draw_probe"
 if not FIX: open(LIB, "w").write(lib); open(os.path.join(OUT, "probe_lib_local.js"), "w").write(lib)
 
 def once(s, a, b): assert s.count(a) == 1, (s.count(a), a); return s.replace(a, b)
-g = rd(".specify/f_meander/spike/grow.js"); g = g[g.index("function make(o)"):g.index("const blob")]
+g = rd(".specify/stable/f_meander/spike/grow.js"); g = g[g.index("function make(o)"):g.index("const blob")]
 g = once(g, "const lim = 0.25 * L;", "const lim = 0.25 * L; let tests = 0;"); g = once(g, "if (j === i || j === a || j === b) continue;", "tests++; if (j === i || j === a || j === b) continue;"); g = once(g, "g.n = m; g.time++;", "g.n = m; g.time++; g.tests = tests;")
 t = rd("ideas/light_branches_speed.js"); t = t[t.index("class Tree {"):t.index("const FIVE")]
 tree = ("function makeTree(tx, ty, lev) {\n  const Math = globalThis.Math, A = 16 / 9, CAP = 16000, D = .0085, KD = .0125, W = 160, H = 90, WAIT = .15, RUNS = 3, LAG = .1, CELL = .025, GW = Math.ceil(A / CELL), GH = Math.ceil(1 / CELL), M = tx.length;\n"

@@ -1,7 +1,7 @@
 # Spec: f_branch (branches that reach for light and let go when it leaves)
 
 _Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). The script and its mirror are written and pass offline (2026-12-23, `tasks.md` Phase 1); the four codeboxes match it in Max (T012). The module is built and benched in Max (T013, T014, T018), and Matt looked at it live and kept the defaults (T015 to T017, 2026-12-23). Closed the same day on his go (T024).**_
-_Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/f_meander/spec.md`._
+_Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/stable/f_meander/spec.md`._
 
 A tree grows from a root into the bright parts of a picture. When the light leaves, the branches it held pull back along their
 own path. The tree is an object you can handle: drag it by the root, cut it, replant it.
@@ -113,7 +113,7 @@ Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
 ## Sources
 
 - Idea note: `ideas/dendrites_fractal_growth.md`. Tests: `ideas/light_branches_spike.py`, `ideas/light_branches_speed.js`, `ideas/light_branches_play.py`. Ours.
-- `.specify/f_meander/spec.md`, `ideas/beyond_pix.md`, `docs/f-reference/f_jam.md`, `docs/f-reference/module-inventory.md` (search), `.specify/constitution.md` (in part), read 2026-12-22. Took: form, drawing route, conventions, overlap.
+- `.specify/stable/f_meander/spec.md`, `ideas/beyond_pix.md`, `docs/f-reference/f_jam.md`, `docs/f-reference/module-inventory.md` (search), `.specify/constitution.md` (in part), read 2026-12-22. Took: form, drawing route, conventions, overlap.
 - "Modeling Trees with a Space Colonization Algorithm" (Adam Runions, Brendan Lane, Przemyslaw Prusinkiewicz; Eurographics Workshop on Natural Phenomena 2007, pp. 63-70), https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf, sections 1 to 4 read 2026-12-23 (Claude, extracted text; figures not looked at). License: "(c) The Eurographics Association 2007" on each page, no reuse terms stated; it is a paper, and no code was read. Took: idea, formula (each point pulls its nearest node; a new node one set length away along the normalized sum of unit vectors; a point is taken when a node comes within a kill distance). It credits its method to their 2005 leaf-vein paper (Runions et al., not read).
   - **Same in ours, from memory before the paper was read:** those three rules. Our kill distance is 1.47 segment lengths; the paper shows 2 and 20. Our width, a constant plus the square root of the tips carried, is close to its pipe model with exponent 2 (`r^n = r1^n + r2^n`).
   - **Not used:** the radius of influence (ours is unlimited, one of the paper's own cases), the bias for weight and tropism, node decimation, moving nodes toward the base, subdivision.

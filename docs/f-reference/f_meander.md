@@ -1,8 +1,8 @@
 # f_meander
 
 **Type:** Generator with memory (two outlets); a picture is optional
-**Status:** Built 2026-12-27. Benches pass and NF-001 is met (`.specify/f_meander/tasks.md` T010, T012, T016). Matt looked at it live the same
-day and passed it (T013 to T016). Close-out open. Panel name: Meander.
+**Status:** Built 2026-12-27. Benches pass and NF-001 is met (`.specify/stable/f_meander/tasks.md` T010, T012, T016). Matt looked at it and
+at its helpfile the same day and passed both (T013 to T016, T019). Closed 2026-12-27. Panel name: Meander.
 
 _Written 2026-12-27 from `src/f_meander/`, `package/javascript/f_meander.js` and the bench runs._
 
@@ -84,8 +84,8 @@ For the picture, the average brightness of each cell in a grid 64 cells on the l
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** growth and shrinking steered by a picture, the drift of a starved ring, the inside mask, every constant, the script and the
   codeboxes.
-- **How known:** recorded at the time, in `.specify/f_meander/spec.md` and `ideas/growing_line.md`.
+- **How known:** recorded at the time, in `.specify/stable/f_meander/spec.md` and `ideas/growing_line.md`.
 
 ## Sources
 
-- `.specify/f_meander/spec.md`, "Sources", and `ideas/growing_line.md`. Took: mechanism, limits.
+- `.specify/stable/f_meander/spec.md`, "Sources", and `ideas/growing_line.md`. Took: mechanism, limits.

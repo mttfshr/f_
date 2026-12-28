@@ -1,5 +1,5 @@
 """
-f_meander -- definition.py   (spec, plan, tasks: .specify/f_meander/)
+f_meander -- definition.py   (spec, plan, tasks: .specify/stable/f_meander/)
 
 A generator: one closed line that lengthens where a picture is bright, shortens where it is dark, and never crosses itself. With nothing
 patched it follows two slow lights of its own. Outlet 0 is the line, white over black; outlet 1 the inside of the line, white.

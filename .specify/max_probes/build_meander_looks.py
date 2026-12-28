@@ -1,5 +1,5 @@
 """
-The patch for Matt's looks at f_meander (.specify/f_meander/tasks.md T013 to T016).  Writes scratch/meander/meander_looks.maxpat, with copies of
+The patch for Matt's looks at f_meander (.specify/stable/f_meander/tasks.md T013 to T016).  Writes scratch/meander/meander_looks.maxpat, with copies of
 the module and its script beside it: Max's package path is the main checkout, so a module that is only on a branch is found no other way.
 Run from the repo root:  python3 .specify/max_probes/build_meander_looks.py
 """

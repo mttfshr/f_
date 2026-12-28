@@ -64,4 +64,4 @@ package/patchers/f_crack.maxpat (built)   package/help/f_crack.maxhelp   docs/f-
 
 ## Sources
 
-- `spec.md`; `.specify/cracks/spike/gl_cracks.js` and `cracks_result_1.txt`; `.specify/f_meander/plan.md`; `src/f_jam/definition.py` (in part), read 2026-12-22. Took: code, numbers, scene pattern.
+- `spec.md`; `.specify/cracks/spike/gl_cracks.js` and `cracks_result_1.txt`; `.specify/stable/f_meander/plan.md`; `src/f_jam/definition.py` (in part), read 2026-12-22. Took: code, numbers, scene pattern.

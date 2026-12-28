@@ -1,5 +1,5 @@
 // f_meander.js (v8) -- the line of f_meander: one closed curve that lengthens where a picture is bright, shortens where it is dark, and keeps
-// its distance from itself.  .specify/f_meander/spec.md and plan.md; mechanism: ideas/growing_line.md.
+// its distance from itself.  .specify/stable/f_meander/spec.md and plan.md; mechanism: ideas/growing_line.md.
 //
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); dim W H (the render size: only its shape counts, and a new shape starts over); the controls grow, shrink, spacing,
@@ -45,7 +45,7 @@ function makeLight() {
 
 // The line in a frame W x Hf: a small ring at cx, cy.  R: reach of the push between strands, L = R / 3 the resting link length.
 // step(o, light, vx, vy): o holds rate, shrink, stiff; light(x, y) is 0 to 1; vx, vy are added to every point, inside the step's speed limit.
-// The same arithmetic in the same order as .specify/f_meander/spike/grow.js, so the two agree to the bit (tests/modules/meander).
+// The same arithmetic in the same order as .specify/stable/f_meander/spike/grow.js, so the two agree to the bit (tests/modules/meander).
 function makeLine(W, Hf, R, cap, seed, cx, cy) {
     const Math = globalThis.Math, sqrt = Math.sqrt, push = PUSH, full = FULL;
     const L = R / 3, R2 = R * R, lim = 0.25 * L, edge = R / 2, hard = R / 4, cw = Math.ceil(W / R), ch = Math.ceil(Hf / R);

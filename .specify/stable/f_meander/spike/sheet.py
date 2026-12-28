@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw
-H=Path(__file__).parent; M=H.parents[2]/'package/media'; w,h=640,360
+H=Path(__file__).parent; M=H.parents[3]/'package/media'; w,h=640,360
 def still(name,k,width=5):
     X,Y=json.load(open(H/f'grow_{name}.json'))[str(k)]
     im=Image.new('L',(1280,720)); P=list(zip(X,Y)); P+=P[:2]

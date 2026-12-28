@@ -79,4 +79,4 @@ package/patchers/f_branch.maxpat (built)   package/help/f_branch.maxhelp   docs/
 
 ## Sources
 
-- `spec.md`; `ideas/light_branches_speed.js` and `light_branches_play.py` (in part); `.specify/f_meander/plan.md`; `.specify/cracks/spike/codebox_cracks.gen`, read 2026-12-22. Took: code, numbers, packing.
+- `spec.md`; `ideas/light_branches_speed.js` and `light_branches_play.py` (in part); `.specify/stable/f_meander/plan.md`; `.specify/cracks/spike/codebox_cracks.gen`, read 2026-12-22. Took: code, numbers, packing.

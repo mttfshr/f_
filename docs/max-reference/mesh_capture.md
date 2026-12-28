@@ -1,6 +1,6 @@
 # Drawing a script's mesh into a texture
 
-_Created 2026-12-23 (Claude). For modules where a `v8` script keeps a list (points, segments, drops) and draws it: `jit.gl.mesh` into a `jit.gl.node` with `@capture 1`, then a codebox turns the capture into a picture. Checked at 1280 x 720 in Matt's runs of 2026-12-22 and 2026-12-23, each picture compared with an exact answer: `.specify/f_meander/spike/zigzag_result.txt`, `.specify/max_probes/draw_result_1.txt`. Script speed is a separate matter: `v8_script_speed.md`._
+_Created 2026-12-23 (Claude). For modules where a `v8` script keeps a list (points, segments, drops) and draws it: `jit.gl.mesh` into a `jit.gl.node` with `@capture 1`, then a codebox turns the capture into a picture. Checked at 1280 x 720 in Matt's runs of 2026-12-22 and 2026-12-23, each picture compared with an exact answer: `.specify/stable/f_meander/spike/zigzag_result.txt`, `.specify/max_probes/draw_result_1.txt`. Script speed is a separate matter: `v8_script_speed.md`._
 
 ## Setup that worked
 
@@ -35,6 +35,6 @@ GPU cost of any of this, 1080p, other computers, and any of it inside a built mo
 
 ## Sources
 
-- Our own probes: `.specify/max_probes/`, `.specify/f_meander/spike/`.
+- Our own probes: `.specify/max_probes/`, `.specify/stable/f_meander/spike/`.
 - Attribute names: Max's reference pages for `jit.gl.mesh` and `jit.gl.node`. Additive settings: `src/f_caustic/scatter_scene.py`.
 - Counting triangles from one point for an inside test: from model memory, checked against an exact test.

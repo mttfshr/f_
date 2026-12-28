@@ -91,4 +91,4 @@ package/patchers/f_rain.maxpat (built)   package/help/f_rain.maxhelp   docs/f-re
 
 ## Sources
 
-- `spec.md`; `ideas/rain_glass_spike.py` (in part); `.specify/f_meander/plan.md`; `src/f_jam/definition.py` and the constitution's line on `f_caustic` (in part), read 2026-12-22. Took: code, numbers, scene pattern.
+- `spec.md`; `ideas/rain_glass_spike.py` (in part); `.specify/stable/f_meander/plan.md`; `src/f_jam/definition.py` and the constitution's line on `f_caustic` (in part), read 2026-12-22. Took: code, numbers, scene pattern.

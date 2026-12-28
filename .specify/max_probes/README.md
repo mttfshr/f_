@@ -54,5 +54,5 @@ Why not `benchclient.measure` per stage: it shares the bench's own frame time (a
 
 ## Sources
 
-- `.specify/f_meander/spike/` (`grow.js`, `build_growing.py`, `lz_lines.js`, `offline_d2_d3/mask.js`), `.specify/cracks/spike/gl_cracks.js`, `ideas/light_branches_speed.js`, `ideas/rain_glass_spike.py`: ours. Took: code.
+- `.specify/stable/f_meander/spike/` (`grow.js`, `build_growing.py`, `lz_lines.js`, `offline_d2_d3/mask.js`), `.specify/cracks/spike/gl_cracks.js`, `ideas/light_branches_speed.js`, `ideas/rain_glass_spike.py`: ours. Took: code.
 - `jit.gl.node` and `jit.gl.mesh` reference pages in Max: read for attribute names. Additive settings as in `src/f_caustic/scatter_scene.py`.

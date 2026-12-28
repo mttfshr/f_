@@ -105,7 +105,7 @@ const F = a => Buffer.from(Float32Array.from(a).buffer);
 
 // ---- jobs ----
 function same(q) {
-    const G = require(path.join(ROOT, ".specify/f_meander/spike/grow.js")), w = load(1), K = w.box.K, W = 1280;
+    const G = require(path.join(ROOT, ".specify/stable/f_meander/spike/grow.js")), w = load(1), K = w.box.K, W = 1280;
     const map = (x, y, t) => Math.max(0, Math.min(1, 0.5 + 0.9 * Math.sin(x / 150 + t / 200) * Math.cos(y / 140)));
     const a = G.make({ R: 36, L: 12, stiff: 0.3, push: 0.25, full: 4, rate: 0.03, shrink: 0.05, cap: 3000, seed: q.seed, map });
     const b = K.makeLine(W, H, 36, 3000, q.seed, W / 2, H / 2), o = { rate: 0.03, shrink: 0.05, stiff: 0.3 };

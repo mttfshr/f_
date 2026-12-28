@@ -88,7 +88,7 @@ The last one raises each segment along its center line (a tent) with a cone at e
 ## Suggested order (Claude's, not a decision)
 
 1. `jammed_grains.md`: done, `f_jam` (stable 2026-12-22).
-2. The line renderer: works in a scratch patch (tents and cones). Next `growing_line.md`: works in a scratch patch and Matt likes it (2026-12-22). Spec drafted: `.specify/f_meander/spec.md`.
+2. The line renderer: works in a scratch patch (tents and cones). Next `growing_line.md`: works in a scratch patch and Matt likes it (2026-12-22). Spec drafted: `.specify/stable/f_meander/spec.md`.
 3. `seed_distribution_beyond_grid.md` (relaxed points): partly covered, since `f_vf_seeds` reads `f_jam`'s center map. Spacing that follows a picture is what is missing.
 4. `sync_loss_state.md`: a small `gen~` job.
 5. `homeostat.md`: tested offline and closed 2026-12-21, not built (Matt).

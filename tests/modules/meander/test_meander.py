@@ -1,6 +1,6 @@
 """
 test_meander.py -- f_meander offline (tasks T005 to T007): the shipped script (package/javascript/f_meander.js and f_lines.js, run in Node)
-against the spike it came from, its limits from .specify/f_meander/spec.md, and its meshes against the NumPy mirror.  Nothing here runs Max.
+against the spike it came from, its limits from .specify/stable/f_meander/spec.md, and its meshes against the NumPy mirror.  Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/meander/test_meander.py
 

@@ -1,5 +1,5 @@
 """
-meander_mirror.py -- NumPy mirror of f_meander's picture stages (.specify/f_meander/plan.md): the two meshes the script writes, as the GPU
+meander_mirror.py -- NumPy mirror of f_meander's picture stages (.specify/stable/f_meander/plan.md): the two meshes the script writes, as the GPU
 draws them, and the three codeboxes in src/f_meander/.
 
 The line is drawn with f_lines.js, so its mesh and codebox are f_crack's (crack_mirror.py).  The mask is a fan of triangles added together;
