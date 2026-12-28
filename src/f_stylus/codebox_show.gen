@@ -1,4 +1,7 @@
 // f_stylus show: the picture with the two circles on it, white in a dark edge, the right one dimmer.
+// fw and fh are the frame's size, sent from outside: `dim` reads 1 inside a live jit.gl.pix.
+Param fw(1280);
+Param fh(720);
 Param center_x(0.5);
 Param center_y(0.5);
 Param radius(0.2);
@@ -6,13 +9,13 @@ Param stereo_width(0.5);
 Param bypass_gate(0);
 
 col = sample(in1, norm, boundmode="clamp");
-aspect = dim.x / dim.y;
+aspect = fw / fh;
 dx = (norm.x - center_x) * aspect;
 dy = norm.y - center_y;
-dist_l = abs(sqrt(dx * dx + dy * dy) - radius) * dim.y;
+dist_l = abs(sqrt(dx * dx + dy * dy) - radius) * fh;
 ex = dx - 0.08 * stereo_width;
 ey = dy - 0.06 * stereo_width;
-dist_r = abs(sqrt(ex * ex + ey * ey) - radius) * dim.y;
+dist_r = abs(sqrt(ex * ex + ey * ey) - radius) * fh;
 
 dark = col * vec(0, 0, 0, 1);
 res = switch(dist_r < 2.5, dark, col);

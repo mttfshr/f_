@@ -36,9 +36,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/stylus/bench_stylus_module.py` -> all pass
 
-- [ ] T014 [US1 to US3] `src/f_stylus/build_stylus_patcher.py`: picture inlet, picture outlet, two audio outlets, panel with the wave and the audio-off note, bypass (`vsynth-bpatcher` and `maxpat-json-authoring` skills first; `references/signal-model.md`). The `demo_stylus` stub row in `README.md` in the same change.
-- [ ] T015 `tests/modules/stylus/bench_stylus_module.py`: the picture passes with audio off; bypass is exact; two copies keep their own waves.
-- [ ] CHECKPOINT: commit.
+- [x] T014 [US1 to US3] `src/f_stylus/build_stylus_patcher.py`: picture inlet, picture outlet, two audio outlets, panel with the wave and the audio-off note, bypass (`vsynth-bpatcher` and `maxpat-json-authoring` skills first; `references/signal-model.md`). The `demo_stylus` stub row in `README.md` in the same change. 2026-12-27 (Claude, offline): built by `src/f_stylus/build_stylus_patcher.py`, display `f_stylus_display.js`, script outlet 2 feeds it. The demo stub row is in `.specify/demos/status.md` (the table moved there). No drift entry needed. Found by T015: `dim` reads 1 in a live pix, so both passes take the frame size as `fw`, `fh` from the render size; a picture of another size is read as if render-sized. README and menu are T021, so `test_launch`, `test_refpages` and `test_generate_menu` fail until then. Panel not seen on screen.
+- [x] T015 `tests/modules/stylus/bench_stylus_module.py`: the picture passes with audio off; bypass is exact; two copies keep their own waves. 2026-12-27 (Claude, live in Max by bench): 1 of 1 passed (picture with circles; two copies, each its own buffer and circle) and `bench_modules.py` for f_stylus 2 of 2 (loads, bypass exact); codebox bench 3 of 3 again. Run with the three files copied into `tests/bench/`, as Max loads the package from the main checkout. Audio was not heard.
+- [x] CHECKPOINT: commit.
 - [ ] T016 **[Matt]** [US1, US2] `f_ks` and `f_cgl`, a held note, then notes; move and resize the circle; freeze the picture.
 - [ ] T017 **[Matt]** [US3] The circle on the picture and the panel. Two copies as a chord. He sets the default Level and the rest.
 - [ ] T018 Tuning goes back into `src/f_stylus/` and the mirror; tests rerun. Commit.

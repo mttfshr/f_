@@ -1,7 +1,8 @@
 // f_stylus.js: turns the strip read from the picture (1024 x 2 float32: a circle for left, a circle for right) into
 // waves for the gen~ player. Runs in v8. Load with the name of this copy's buffer~: v8 f_stylus.js <name>.
 // In:  jit_matrix <name> (the strip, planes A R G B: R brightness, B which row), bypass <0|1>, refresh
-// Out: 0 to the player gen~ ("fade_ms f", then "slot n"), 1 to the buffer~ ("sizeinsamps n 2")
+// Out: 0 to the player gen~ ("fade_ms f", then "slot n"), 1 to the buffer~ ("sizeinsamps n 2"),
+//      2 to the panel's display ("left ...", "right ...": the newest wave, thinned, ten times a second)
 //
 // Each strip becomes ten versions of one cycle, each keeping half the harmonics of the one before, so the player can
 // pick the one that does not alias at its pitch. Version v keeps 512 >> v harmonics (version 0: 511) in 16 points
@@ -9,10 +10,11 @@
 // SLOTS waves are kept. A slot is written only when the player can no longer be reading it.
 autowatch = 1;
 inlets = 1;
-outlets = 2;
+outlets = 3;
 
 const PTS = 1024, VERS = 10, SLOTS = 16;
 const FADE_MIN = 8, FADE_MAX = 100, FADE_FIRST = 17, FADE_FOLLOW = 0.1;   // ms; how fast the fade follows the gaps
+const DRAWN = 128, DRAW_EVERY = 100;                                      // points the panel draws; ms between
 const MARGIN = 12;                                                       // ms of slack on top of two fades
 const LEN = [], OFF = [];
 let TOTAL = 0;
@@ -89,6 +91,7 @@ function unpack() {                                     // plane B says which ro
 const NAME = jsarguments.length > 1 ? String(jsarguments[1]) : "f_stylus_wave";
 const freedAt = [];                                     // when each slot stopped being the newest, and the fade then
 const heldFade = [];
+let drawnAt = -DRAW_EVERY;
 let buf = null, slot = 0, fade = FADE_FIRST, lastStrip = 0, bypassed = false;
 
 function ready() {
@@ -109,6 +112,17 @@ function follow(now) {
 function free(s, now) {
     return freedAt[s] === undefined || now - freedAt[s] >= 2 * Math.max(heldFade[s], fade) + MARGIN;
 }
+function thinned(wave) {                                // version 0, which starts the slot
+    const out = [], step = LEN[0] / DRAWN;
+    for (let i = 0; i < DRAWN; i++) out.push(wave[i * step]);
+    return out;
+}
+function draw(now) {
+    if (now - drawnAt < DRAW_EVERY) return;
+    drawnAt = now;
+    outlet(2, "left", ...thinned(waveL));
+    outlet(2, "right", ...thinned(waveR));
+}
 function publish(now) {
     const next = (slot + 1) % SLOTS;
     if (!free(next, now)) return;                       // the next strip will do
@@ -119,6 +133,7 @@ function publish(now) {
     slot = next;
     outlet(0, "fade_ms", fade);
     outlet(0, "slot", slot);
+    draw(now);
 }
 
 function jit_matrix(name) {

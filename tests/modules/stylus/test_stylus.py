@@ -294,7 +294,7 @@ for c in (dict(), dict(center_x=0.9, center_y=0.2, radius=0.45, stereo_width=1.0
     err = np.abs(got[..., [0, 2]] - want[..., [0, 2]]).max()
     check(err < 1e-4 and np.all(got[..., 3] == 1), f"codebox_ring against the mirror {kw or 'at the defaults'}: worst {err:.1e}")
     for gate in (0, 1):
-        got = run_gen(code["show"], W, H, pic, bypass_gate=gate, **c)[0]
+        got = run_gen(code["show"], W, H, pic, fw=W, fh=H, bypass_gate=gate, **c)[0]
         want = M.show(pic, bypass=gate, **kw)
         off = np.mean(np.abs(got - want).max(axis=2) > 1e-4)
         check(off < 0.002 and (not gate or off == 0), f"codebox_show against the mirror, bypass {gate}: {100 * off:.2f}% of pixels differ")

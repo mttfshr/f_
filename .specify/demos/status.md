@@ -55,6 +55,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_waves | untriaged | | no | f_wave_field, f_wavetable, f_rivalry | built 2026-12-26 and judged from a running screenshot by Claude; Wave Field, the oscillator and rivalry all move; Matt's look open. |
 | demo_hear | untriaged | | no | f_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio | built 2026-12-26 and judged from a running screenshot by Claude; opened with audio off; **no sound heard or meter seen moving with its own audio**, and Volume starts at 0; Matt's look open. |
 | demo_brush | unbuilt | | no | f_brush | |
+| demo_stylus | unbuilt | | no | f_stylus | |
 
 Coverage (Claude, 2026-12-26, offline from the patcher text): every module in `package/patchers/` is in a row above,
 except `f_a_decorrelate_inner` and `f_util_vary_row` (internal parts), `f_modules`, `f_menubar` and `f_search` (left out),

@@ -23,7 +23,7 @@ SRC = _paths.REPO / "src" / "f_stylus"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 BASE = {"center_x": 0.5, "center_y": 0.5, "radius": 0.2, "stereo_width": 0.5}
-PINNED = {"ring": {**BASE, "fw": 640, "fh": 640}, "show": {**BASE, "bypass_gate": 0}}
+PINNED = {"ring": {**BASE, "fw": 640, "fh": 640}, "show": {**BASE, "fw": 640, "fh": 640, "bypass_gate": 0}}
 CASES = (dict(), dict(center_x=0.9, center_y=0.2, radius=0.45, stereo_width=1.0), dict(stereo_width=0.0))
 MIRROR = dict(center_x="cx", center_y="cy", stereo_width="width")
 
@@ -63,15 +63,15 @@ def test_show():
     for h, w in SHAPES:
         im = noise(h, w)
         for case in CASES:
-            d = np.abs(gpu("show", im, (w, h), **case) - m.show(im, **mirrored(case))).max(axis=2)
+            d = np.abs(gpu("show", im, (w, h), fw=w, fh=h, **case) - m.show(im, **mirrored(case))).max(axis=2)
             check(f"{w} x {h} {mirrored(case) or 'defaults'}: share of pixels off", np.mean(d > 2e-4), 0.002)
-        check(f"{w} x {h}: bypass", np.abs(gpu("show", im, (w, h), bypass_gate=1) - im).max(), 1e-6)
+        check(f"{w} x {h}: bypass", np.abs(gpu("show", im, (w, h), fw=w, fh=h, bypass_gate=1) - im).max(), 1e-6)
 
 
 @slow
 def test_cost_at_1080p():
     im, total = noise(1080, 1920), 0.0
-    for stage, dim, extra in (("ring", (m.PTS, 2), {"fw": 1920, "fh": 1080}), ("show", (1920, 1080), {})):
+    for stage, dim, extra in (("ring", (m.PTS, 2), {"fw": 1920, "fh": 1080}), ("show", (1920, 1080), {"fw": 1920, "fh": 1080})):
         r = bc.measure(code(stage), [im], dim=dim, chain=8, params={**PINNED[stage], **extra})
         bound = r.get("gpu_bound")
         ms = r["ms_per_pass"] if bound else r.get("ms_per_pass_upper_bound", float("nan"))

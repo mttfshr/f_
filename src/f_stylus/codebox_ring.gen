@@ -1,6 +1,6 @@
 // f_stylus ring: two circles read from the picture into a strip 1024 x 2 (float32, fixed dim) for the script.
 // Top row the left channel, bottom row the right, its circle shifted by stereo_width. R brightness, B which row.
-// fw and fh are the picture's size, sent from outside: this pix is not the picture's size. Off the edge the edge value
+// fw and fh are the frame's size, sent from outside (`dim` reads 1 inside a live jit.gl.pix). Off the edge the edge value
 // is held. The four pixels around each point are blended here: sample() reads only the nearest one at these points
 // (bench, 2026-12-27).
 Param fw(1280);
