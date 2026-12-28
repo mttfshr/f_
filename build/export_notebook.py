@@ -135,14 +135,43 @@ def scene_names():
 
 
 def menu_places():
-    """{module (no f_): (category, display, kinds, order)} from src/f_modules/menu.py, the f_modules menu's data,
-    so the site groups cells the way the Max menu does. A module not in the menu gets no entry."""
+    """{module (no f_): (menu, display, kinds, order, section)} placed as the menu bar places it (src/f_menubar/bar.py,
+    LAUNCH_ONLY included), so the site groups cells the way the Max menu bar does. Display names and vecfield / tensor
+    marks come from src/f_modules/menu.py, with bar.py's own names over them. A module in neither list gets no entry."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("f_menu", REPO_ROOT / "src" / "f_modules" / "menu.py")
-    menu = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(menu)
-    return {mod: (cat, display, list(kinds), ci * 100 + ii)
-            for ci, (cat, items) in enumerate(menu.CATEGORIES) for ii, (display, mod, kinds) in enumerate(items)}
+
+    def load(name, rel):
+        spec = importlib.util.spec_from_file_location(name, REPO_ROOT / rel)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    menu, bar = load("f_menu", "src/f_modules/menu.py"), load("f_bar", "src/f_menubar/bar.py")
+    known = {mod: (display, list(kinds)) for _, items in menu.CATEGORIES for display, mod, kinds in items}
+    name = lambda m: bar.NAMES.get(m) or bar.LAUNCH_NAMES.get(m) or known.get(m, (m, []))[0]
+    sections = [[top, sec, mods.split()] for top, rows in bar.MENUS for sec, mods in rows]
+    for (tab, sec), mods in bar.LAUNCH_ONLY.items():
+        found = next((x for x in sections if x[0] == tab and x[1] == sec), None)
+        if found:
+            found[2] += mods.split()
+        else:                                   # a section the bar does not have goes at the end of its menu
+            last = max(i for i, x in enumerate(sections) if x[0] == tab)
+            sections.insert(last + 1, [tab, sec, mods.split()])
+    out = {}
+    for si, (top, sec, mods) in enumerate(sections):
+        if not sec.startswith("T "):            # bar.py's rule: names sorted, except the tensor pipeline sections
+            mods = sorted(mods, key=lambda m: name(m).lower())
+        label = "\u24c9 " + sec[2:] if sec.startswith("T ") else sec
+        for i, m in enumerate(mods):
+            out[m] = (top, name(m), known.get(m, (m, []))[1], si * 100 + i, label)
+    return out
+
+
+def menu_entry(places, module):
+    pl = places.get(module[2:])
+    if not pl:
+        return {"category": "Not in the menu", "section": "", "display": module[2:], "kinds": [], "order": 9999}
+    return {"category": pl[0], "section": pl[4], "display": pl[1], "kinds": pl[2], "order": pl[3]}
 
 
 def readme_descriptions():
@@ -171,14 +200,12 @@ def listed_modules(cells, entries):
     refs = {e["slug"] for e in entries if e["kind"] == "reference"}
     out = []
     for module in sorted(set(descs) - seen - paused):
-        pl = places.get(module[2:])
         patcher = f"package/patchers/{module}.maxpat"
         if not (REPO_ROOT / patcher).exists():
             continue
         out.append({"module": module, "desc": descs[module], "patcher": patcher,
                     "reference": module if module in refs else None,
-                    "menu": ({"category": pl[0], "display": pl[1], "kinds": pl[2], "order": pl[3]} if pl
-                             else {"category": "Not in the menu", "display": module[2:], "kinds": [], "order": 9999})})
+                    "menu": menu_entry(places, module)})
     return out
 
 
@@ -210,9 +237,7 @@ def load_cells(idx):
         mirrors = own or mirrors
         c["repo"] = {"patcher": f"package/patchers/{c['module']}.maxpat", "mirrors": mirrors}
         c["desc"] = descs.get(c["module"], "")
-        pl = places.get(c["module"][2:])
-        c["menu"] = ({"category": pl[0], "display": pl[1], "kinds": pl[2], "order": pl[3]} if pl
-                     else {"category": "Not in the menu", "display": c["module"][2:], "kinds": [], "order": 9999})
+        c["menu"] = menu_entry(places, c["module"])
         cells[c["id"]] = c
     return cells
 

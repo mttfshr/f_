@@ -69,7 +69,7 @@
   "reseed": true,
   "note": "chaotic_circuits",
   "reference": "f_attractor",
-  "blurb": "Three circuits that can turn chaotic, at audio rate. The module plays them and draws the same signal as fading light; this page draws the figure and is silent.",
+  "blurb": "Three circuits that can turn chaotic, at audio rate. The module plays them and draws the same signal as fading light; this page draws the figure and is silent. Its math is rewritten for this page from the module's tested model.",
   "controls": [
     "`circuit`: Chua, Duffing or Lorenz.",
     "`chaos` goes from a steady tone through doubled loops to chaos.",
