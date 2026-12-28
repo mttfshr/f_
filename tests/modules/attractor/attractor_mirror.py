@@ -335,6 +335,35 @@ GRID = np.linspace(0, 1, 401)
 NOTES = (110., 220., 440.)
 
 
+def levels(o):
+    """Level of each 50 ms window, every 10 ms, in dB."""
+    return np.array([10 * np.log10((o[i:i + 2400] ** 2).sum(1).mean() + 1e-30) for i in range(0, len(o) - 2399, 480)])
+
+
+def quiet_start(c, T, ST, i, y):
+    """A state to start from whose first second, at every note, is no quieter or louder than the circuit usually is (within 1.5 dB of the 5th and 95th
+    percentile over 10 s). Chaos has rare quiet stretches, and every switch starts from this one state: Lorenz at dial 1 dipped 4.6 dB, .56 s after every
+    switch. Moves on along the path until it passes; keeps the best of 20."""
+    k, d = NAMES.index(c), i / 40
+    best, state = np.inf, None
+    for _ in range(20):
+        at = ST.copy()
+        at[k, i] = y.s[:5]
+        worst = 0.
+        for hz in NOTES:
+            z = Synth(c, T, at, settled=d)
+            usual = levels(z.play(d, hz, 11., limit=False)[SR:])
+            lo, hi = np.percentile(usual, [5, 95])
+            first = levels(Synth(c, T, at, settled=d).play(d, hz, 1.1, limit=False)[int(.1 * SR):])
+            worst = max(worst, lo - first.min(), first.max() - hi)
+        if worst < best:
+            best, state = worst, at[k, i].copy()
+        if worst <= 1.5:
+            break
+        y.play(d, 220., .37, limit=False)
+    return state
+
+
 def measure():
     """Every number the gen~ holds in Data, measured offline. Slow (about a minute)."""
     T = np.zeros((3, 5, 401))
@@ -363,7 +392,7 @@ def measure():
         for i in range(41):
             y = Synth(c, T, ST)
             y.play(i / 40, 220., 4., limit=False)
-            ST[k, i] = y.s[:5]
+            ST[k, i] = quiet_start(c, T, ST, i, y)
     for k, c in enumerate(NAMES):       # settled peak over the dial: the worst of three notes, widened by two places each way
         v = []
         for d in np.linspace(0, 1, 101):
