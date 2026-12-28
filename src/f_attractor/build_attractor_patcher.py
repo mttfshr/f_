@@ -90,7 +90,8 @@ def build():
         box["id"] = "c_" + name
         boxes.append(b)
         if label:
-            add("l_" + name, "comment", [700 + 50 * n, 20, 50, 18], 1, 0, pres=[x + size[0] / 2 - 25, y - 18 if kind == "dial" else y - 16, 50, 18], text=label,
+            wide, up = (50, 18) if kind == "dial" else (40, 16)     # the number boxes' labels stay inside the panel
+            add("l_" + name, "comment", [700 + 50 * n, 20, wide, 18], 1, 0, pres=[x + size[0] / 2 - wide / 2, y - up, wide, 18], text=label,
                 fontname=bp.FONT, fontsize=bp.FONT_LABEL, textjustification=1)
     add("note", "comment", [700, 60, 150, 18], 1, 0, pres=[3, 146, 150, 18], text="", fontname=bp.FONT, fontsize=bp.FONT_LABEL, textjustification=1,
         textcolor=[0.9, 0.55, 0.2, 1.0])

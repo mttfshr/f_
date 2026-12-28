@@ -205,6 +205,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 
 | Patch | Description |
 |---|---|
+| `f_attractor` | Chaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it |
 | `f_a_decorrelate` | ⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard |
 | `f_a_purr` | ⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard |
 | `f_a_ripple` | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max |

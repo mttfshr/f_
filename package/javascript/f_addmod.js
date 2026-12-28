@@ -101,6 +101,7 @@ var SIZES = {
     "util_profile":   [200, 120],
     "texrouter":      [213, 130],
     "util_vary":      [372, 488],
+    "attractor":      [156, 168],
     "a_decorrelate":  [330, 152],
     "a_purr":         [330, 288],
     "a_ripple":       [330, 164]
@@ -206,6 +207,7 @@ var NAMES = [
     ["Profile", "util_profile", "profile", "Utility"],
     ["Tex Router", "texrouter", "tex router", "Utility"],
     ["Vary", "util_vary", "vary", "Utility"],
+    ["Attractor", "attractor", "attractor", "Audio"],
     ["Decorrelate", "a_decorrelate", "decorrelate", "Audio"],
     ["Purr", "a_purr", "purr", "Audio"],
     ["Ripple", "a_ripple", "ripple", "Audio"]

@@ -1,16 +1,9 @@
-"""attractor_bench.py -- f_attractor tier 2 (tasks.md T015): the fade, look and small-picture codeboxes on the GPU against the mirror, at a non-square size,
+"""bench_attractor.py -- f_attractor tier 2 (tasks.md T015): the fade, look and small-picture codeboxes on the GPU against the mirror, at a non-square size,
 and the cost of fade and look at 1080p. The lines themselves are a mesh, which the codebox bench cannot draw: their light and cost come from the recording
 patch (T016).
 
-NOT REGISTERED YET: to join `tests/bench.sh`, rename to bench_attractor.py and add to tests/lib/benchdeps.py, beside the other codebox benches:
-    "bench_attractor": _MACHINERY + ["src/f_attractor/codebox_*.gen", "tests/modules/attractor/attractor_mirror.py"],
-(It has this name because every tests/**/bench_*.py must have that entry, and the session that wrote it was not to edit that file.)
-
-Every job pins every Param. Tolerances: fade and look are one read a pixel at its own center and then arithmetic, 1e-5; the small picture sums 16 bilinear reads,
-whose 8-bit weights put each off by up to 1e-4 of the neighbors' difference, 1e-3 on a smooth source.
-
 Needs Max with tests/bench/bench.maxpat open.
-Run:  tests/bench.sh -q tests/modules/attractor/attractor_bench.py
+Run:  tests/bench.sh -q tests/modules/attractor/bench_attractor.py
 """
 GROUP = "regression"
 ORDER = 331

@@ -158,6 +158,8 @@ DATA = {
     "bench_poincare": _MACHINERY + ["src/f_poincare/codebox_*.gen"],
     "bench_poincare_module": _MODULE_BENCH + ["package/patchers/f_poincare.maxpat", "src/f_poincare/codebox_*.gen"],
     "bench_cmap": _MACHINERY + ["src/f_cmap/codebox_*.gen"],
+    "bench_attractor": _MACHINERY + ["src/f_attractor/codebox_*.gen", "tests/modules/attractor/attractor_mirror.py"],
+    "bench_attractor_module": _MODULE_BENCH + ["package/patchers/f_attractor.maxpat", "package/javascript/f_attractor.js", "package/javascript/f_attractor_tables.json", "src/f_attractor/codebox_*.gen"],
     "bench_wc": _MACHINERY + ["src/f_wc/codebox_*.gen"],
     "bench_wc_look": _MODULE_BENCH + ["package/patchers/f_wc.maxpat", "src/f_wc/codebox_*.gen"],
     "bench_vf_lbm": _MACHINERY + ["src/f_vf_lbm/codebox_*.gen"],

@@ -167,6 +167,7 @@ CATEGORIES = [
         ("Vary", "util_vary", N),
     ]),
     ("Audio", [
+        ("Attractor", "attractor", N),
         ("Decorrelate", "a_decorrelate", N),
         ("Purr", "a_purr", N),
         ("Ripple", "a_ripple", N),

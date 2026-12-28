@@ -170,6 +170,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_sirds` | Yellow | Follows a GPU Gems chapter, credited; two formulas match, no copied code found (2026-12-25). Matt: NVIDIA's terms don't matter here, we are fine (2026-12-25). |
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
 | `f_a_purr` | Yellow | Clustered tempo runs follow Purrli, credited; no code taken, run length our own. |
+| `f_attractor` | Yellow | Chua's circuit follows Rizzuti 2025 (CC BY 4.0), credited; Duffing and Lorenz are textbook equations; our own codeboxes, script and tables. Added 2026-12-27. |
 | `f_blend` | Yellow | Ports W3C formulas, with the W3C notice included. |
 | `f_bitfield` | Green | The bytebeat idea, credited; our own codebox and formulas, no code or constants taken. |
 | `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |

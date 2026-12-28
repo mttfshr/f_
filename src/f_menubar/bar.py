@@ -45,7 +45,7 @@ MENUS = [
     ("Utility", [
         ("Control", "brush lfo pendulum_lfo util_vary"),
         ("Routing & measure", "util_matrix_2 texrouter util_profile singularities"),
-        ("Audio", "a_decorrelate a_purr a_ripple"),
+        ("Audio", "attractor a_decorrelate a_purr a_ripple"),
     ]),
 ]
 

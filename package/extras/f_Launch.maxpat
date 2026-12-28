@@ -18001,7 +18001,7 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_a_decorrelate\n⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard",
+									"hint": "f_attractor\nChaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it",
 									"patching_rect": [
 										140.0,
 										400.0,
@@ -18024,10 +18024,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_a_decorrelate\n⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard",
+									"hint": "f_attractor\nChaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it",
 									"textjustification": 1,
-									"text": "Decorrelate",
-									"varname": "card_f_a_decorrelate",
+									"text": "Attractor",
+									"varname": "card_f_attractor",
 									"patching_rect": [
 										140.0,
 										470.0,
@@ -18041,73 +18041,54 @@
 										112.0,
 										18.0
 									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
 									"id": "obj-34"
 								}
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "ubutton",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
 									],
-									"hint": "f_a_purr\n⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard",
+									"parameter_enable": 0,
+									"hint": "f_attractor\nChaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it",
+									"varname": "open_f_attractor",
 									"patching_rect": [
-										270.0,
-										400.0,
+										140.0,
+										494.0,
 										64.0,
-										64.0
+										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										242.0,
+										116.0,
 										268.0,
-										84.0,
-										84.0
+										112.0,
+										104.0
 									],
 									"id": "obj-35"
 								}
 							},
 							{
 								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 11.0,
-									"hint": "f_a_purr\n⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard",
-									"textjustification": 1,
-									"text": "Purr",
-									"varname": "card_f_a_purr",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
 									"patching_rect": [
-										270.0,
-										470.0,
-										120.0,
-										20.0
+										140.0,
+										522.0,
+										125.0,
+										22.0
 									],
-									"presentation": 1,
-									"presentation_rect": [
-										228.0,
-										354.0,
-										112.0,
-										18.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
+									"text": "loadunique f_attractor.maxhelp",
 									"id": "obj-36"
 								}
 							},
@@ -18123,16 +18104,16 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_a_ripple\n⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
+									"hint": "f_a_decorrelate\n⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard",
 									"patching_rect": [
-										400.0,
+										270.0,
 										400.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
+										242.0,
 										268.0,
 										84.0,
 										84.0
@@ -18146,19 +18127,19 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_a_ripple\n⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
+									"hint": "f_a_decorrelate\n⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard",
 									"textjustification": 1,
-									"text": "Ripple",
-									"varname": "card_f_a_ripple",
+									"text": "Decorrelate",
+									"varname": "card_f_a_decorrelate",
 									"patching_rect": [
-										400.0,
+										270.0,
 										470.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
+										228.0,
 										354.0,
 										112.0,
 										18.0
@@ -18184,16 +18165,16 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"hint": "f_a_purr\n⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard",
 									"patching_rect": [
-										530.0,
+										400.0,
 										400.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
+										354.0,
 										268.0,
 										84.0,
 										84.0
@@ -18207,10 +18188,71 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"hint": "f_a_purr\n⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard",
 									"textjustification": 1,
-									"text": "Chladni Audio",
-									"varname": "card_f_chladni_audio",
+									"text": "Purr",
+									"varname": "card_f_a_purr",
+									"patching_rect": [
+										400.0,
+										470.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										340.0,
+										354.0,
+										112.0,
+										18.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"id": "obj-40"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "panel",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
+									],
+									"hint": "f_a_ripple\n⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
+									"patching_rect": [
+										530.0,
+										400.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										466.0,
+										268.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-41"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_a_ripple\n⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
+									"textjustification": 1,
+									"text": "Ripple",
+									"varname": "card_f_a_ripple",
 									"patching_rect": [
 										530.0,
 										470.0,
@@ -18230,7 +18272,68 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-40"
+									"id": "obj-42"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "panel",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
+									],
+									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"patching_rect": [
+										660.0,
+										400.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										578.0,
+										268.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-43"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"textjustification": 1,
+									"text": "Chladni Audio",
+									"varname": "card_f_chladni_audio",
+									"patching_rect": [
+										660.0,
+										470.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										354.0,
+										112.0,
+										18.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"id": "obj-44"
 								}
 							},
 							{
@@ -18254,7 +18357,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-41"
+									"id": "obj-45"
 								}
 							},
 							{
@@ -18283,7 +18386,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-42"
+									"id": "obj-46"
 								}
 							},
 							{
@@ -18315,7 +18418,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-43"
+									"id": "obj-47"
 								}
 							},
 							{
@@ -18344,7 +18447,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-44"
+									"id": "obj-48"
 								}
 							},
 							{
@@ -18376,7 +18479,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-45"
+									"id": "obj-49"
 								}
 							},
 							{
@@ -18405,7 +18508,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-46"
+									"id": "obj-50"
 								}
 							},
 							{
@@ -18437,12 +18540,12 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-47"
+									"id": "obj-51"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-48",
+									"id": "obj-52",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -18471,7 +18574,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-49",
+									"id": "obj-53",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -18489,7 +18592,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-50",
+									"id": "obj-54",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -18654,11 +18757,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-48",
+										"obj-35",
 										0
 									],
 									"destination": [
-										"obj-49",
+										"obj-36",
 										0
 									]
 								}
@@ -18666,11 +18769,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-49",
+										"obj-36",
 										0
 									],
 									"destination": [
-										"obj-50",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-52",
+										0
+									],
+									"destination": [
+										"obj-53",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-53",
+										0
+									],
+									"destination": [
+										"obj-54",
 										0
 									]
 								}

@@ -2122,6 +2122,7 @@
                         },
                         "valueof": {
                             "parameter_enum": [
+                                "Attractor",
                                 "Decorrelate",
                                 "Purr",
                                 "Ripple"
@@ -2131,7 +2132,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_12_disp",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -2162,6 +2163,7 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
+                                "attractor",
                                 "a_decorrelate",
                                 "a_purr",
                                 "a_ripple"
@@ -2171,7 +2173,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_12_file",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

@@ -864,6 +864,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
     "title": "Audio",
     "items": [
      {
+      "mod": "attractor",
+      "name": "Attractor",
+      "ports": "",
+      "desc": "Chaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it",
+      "words": "",
+      "where": "Utility \u203a Audio"
+     },
+     {
       "mod": "a_decorrelate",
       "name": "Decorrelate",
       "ports": "",

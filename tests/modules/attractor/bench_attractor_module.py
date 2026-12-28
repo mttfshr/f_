@@ -1,12 +1,9 @@
-"""attractor_module_bench.py -- the shipped f_attractor in the live module bench (.specify/f_attractor/tasks.md T018): it loads with no console errors, alone and
+"""bench_attractor_module.py -- the shipped f_attractor in the live module bench (.specify/f_attractor/tasks.md T018): it loads with no console errors, alone and
 twice over (two copies name their own buffers, node and pix), and its picture is black in bypass, and black while audio is off. Only outlet 0 is wired: outlets
 1 and 2 are audio and the bench carries textures.
 
-NOT REGISTERED YET: to join `tests/bench.sh`, rename to bench_attractor_module.py and add to tests/lib/benchdeps.py, beside the other module benches:
-    "bench_attractor_module": _MODULE_BENCH + ["package/patchers/f_attractor.maxpat", "package/javascript/f_attractor.js", "package/javascript/f_attractor_tables.json", "src/f_attractor/codebox_*.gen"],
-
 Needs Max with tests/bench/bench_module.maxpat (it opens it), Vsynth performance patches closed, and audio OFF.
-Run:  tests/bench.sh -q tests/modules/attractor/attractor_module_bench.py
+Run:  tests/bench.sh -q tests/modules/attractor/bench_attractor_module.py
 """
 GROUP = "regression"
 ORDER = 332

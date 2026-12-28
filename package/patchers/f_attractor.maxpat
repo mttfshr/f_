@@ -577,14 +577,14 @@
 					"patching_rect": [
 						950,
 						20,
-						50,
+						40,
 						18
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
+						1.0,
 						104,
-						50,
+						40,
 						18
 					],
 					"text": "Fade",
@@ -647,14 +647,14 @@
 					"patching_rect": [
 						1000,
 						20,
-						50,
+						40,
 						18
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						34.0,
+						39.0,
 						104,
-						50,
+						40,
 						18
 					],
 					"text": "Size",
@@ -717,14 +717,14 @@
 					"patching_rect": [
 						1050,
 						20,
-						50,
+						40,
 						18
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						72.0,
+						77.0,
 						104,
-						50,
+						40,
 						18
 					],
 					"text": "Push",
@@ -787,14 +787,14 @@
 					"patching_rect": [
 						1100,
 						20,
-						50,
+						40,
 						18
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						110.0,
+						115.0,
 						104,
-						50,
+						40,
 						18
 					],
 					"text": "Level",
