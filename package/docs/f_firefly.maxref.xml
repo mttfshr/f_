@@ -61,4 +61,5 @@
 			<description>int: the number of each clock that fired</description>
 		</outlet>
 	</outletlist>
+	<discussion><b>References</b><br/><br/>• Mirollo, Strogatz (1990). "Synchronization of Pulse-Coupled Biological Oscillators." SIAM J. Appl. Math. 50. https://www.iasi.cnr.it/~vbonifaci/semcn/Mirollo1990.pdf<br/><br/>The curve each clock fills along (their equation 2.15) and the pull rule are theirs. Pull for neighbors with push for the rest is ours.</discussion>
 </c74object>

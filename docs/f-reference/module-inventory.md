@@ -184,6 +184,7 @@ Control sources and plumbing. Little or no visual effect of their own. `f_module
 
 | Module | I/O | What it does |
 |---|---|---|
+| `f_firefly` | (control messages; `tick` on every `r draw`) → N x 1 texture + bangs + counts | 8, 12 or 16 clocks in a ring that pull their neighbors and push the rest, so triggers come in shifting groups: Rate, Coupling, Balance, Spread, Scatter, Nudge. Menu: Patterns. See `f_firefly.md` |
 | `f_lfo` | (control messages; `tick` on every `r draw`) → 1x1 float32 texture + float | CPU `js` LFO for control work: Sine, Triangle, Pulse, Wobble, Drunk; `freq` in Hz only (note values and BPM removed 2026-11-24), `cycles`, `steps`, `depth` / `offset`, `bipolar`, `curve`, `shape`, `ripple`, `restart`. Frame-rate independent (elapsed time, clamped to 250 ms per tick). Stands in for `vs_lfo` on a modulation inlet. Not built: multi-value outputs, one-shot or ADSR, trigger outlets, a texture inlet for FM or PM. Menu: Patterns. See `f_lfo.md` |
 | `f_pendulum_lfo` | (control messages; `tick` on every `r draw`) → 1x1 float32 texture (R G B A = angle 1, angle 2, speed 1, speed 2) + gray 1x1 texture (the Source menu's value) + list of the same four values | CPU `js` control source from a double pendulum (RK4, fixed step, deterministic, never settles once energetic): `speed` steps/s, `energy` or `theta1` / `theta2` start, `source`, `map`, `depth` / `offset`, `bipolar`, `restart`; display of the pendulum and the four sources. Reproducible from its start and step count (unlike `f_lfo`'s Wobble and Drunk); alpha carries speed 2. Not built: a built-in twin. Menu: Utility. See `f_pendulum_lfo.md` |
 | `f_brush` | (menu; a picture file) → tex | Brush pictures for `f_tf_hatch` inlet 1: built-in shapes, one file or a folder; Invert. `docs/f-reference/f_brush.md` |
@@ -358,6 +359,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 
 | Module | Inlets | Outlets | Driving texture | Bypass output |
 |---|---|---|---|---|
+| `f_firefly` | 1: control messages (it ticks itself on every `r draw`) | 11: tex (N x 1 float32, fill and flash per clock); 8 bangs (clocks 1 to 8); int (how many fired); int (number of each that fired) | None | Holds: no triggers, nothing changes |
 | `f_lfo` | 1: control messages (it ticks itself on every `r draw`) | 2: tex (1x1 float32); float | None | Holds: no output, the last value stays (the same as `enable 0`) |
 | `f_pendulum_lfo` | 1: control messages (it ticks itself on every `r draw`) | 3: tex (1x1 float32, the four sources in R G B A); tex (1x1 gray, the Source menu's value); list of the four values | None | Holds: no output, the last value stays |
 | `f_brush` | none: tex | 1: tex | Not required (makes its own picture) | none |

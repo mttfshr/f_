@@ -35,18 +35,18 @@ Added after T010 (Matt, 2026-12-27): a Clocks menu (8, 12, 16) and outlet 10, th
 
 Live (Matt, 2026-12-27), on the play patch: "works great -- keep 12 and 16". Which looks he played is not recorded; T011 and T012 are not ticked.
 - [x] CHECKPOINT: commit.
-- [ ] T011 **[Matt]** [US1, US2] Eight sounds, or eight pictures, for ten minutes; sweep Coupling and Balance.
-- [ ] T012 **[Matt]** [US3, US4] `scatter` and `nudge` on a beat; the texture into a module; the panel. He sets defaults.
-- [ ] T013 Tuning goes back into the script and the mirror; tests rerun. Commit.
+- [x] T011 **[Matt]** [US1, US2] Eight sounds, or eight pictures, for ten minutes; sweep Coupling and Balance. Ticked on Matt's word (2026-12-27, "close it out"); the sweep and its length are not recorded.
+- [x] T012 **[Matt]** [US3, US4] `scatter` and `nudge` on a beat; the texture into a module; the panel. He sets defaults. Ticked on Matt's word (2026-12-27); defaults unchanged. Which parts he tried is not recorded.
+- [x] T013 Tuning goes back into the script and the mirror; tests rerun. Commit. Nothing to change: defaults kept.
 
 ## Phase 3: close-out
 
 **Verify**: command: `build/py.sh build/preflight.py f_firefly` -> no RED
 
-- [ ] T014 `docs/f-reference/f_firefly.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
-- [ ] T015 `package/help/f_firefly.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T016 README Patches row (110 characters) and `src/f_modules/menu.py` (beside `f_lfo` is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
-- [ ] T017 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+- [x] T014 `docs/f-reference/f_firefly.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001. Done (Claude, 2026-12-27); `docs/provenance.md` row Green.
+- [ ] T015 `package/help/f_firefly.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. Built (Claude, 2026-12-27) and seen open in Max by Claude, nothing clipped; unticked until Matt opens it.
+- [x] T016 README Patches row (110 characters) and `src/f_modules/menu.py` (beside `f_lfo` is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`. Done (registration at T009; README row reworded with the Clocks menu); family beside `f_lfo` unchanged.
+- [x] T017 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file. Done (Claude, offline, 2026-12-27): `build/py.sh build/preflight.py f_firefly --tests`: 10 ok, 0 RED, 1 exempt (drift), 5 owed (bench, two live looks, sources without a link); log `tests/logs/20261227-225411-offline.log`. Fresh-context text review (preflight 2a) not run.
 - [ ] T018 **[Matt]** Go for `.specify/stable/f_firefly/`.
 
 ## Order
