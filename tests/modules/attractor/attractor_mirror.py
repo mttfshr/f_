@@ -442,3 +442,39 @@ class Figure:
         if gray:
             d = np.repeat(d @ np.array([.299, .587, .114])[:, None], 3, 2)
         return 1 - np.exp(-d * gain)
+
+
+# ---------------------------------------------------------------- the picture codeboxes (pictures are (H, W, 4) float32)
+def fade(new, old, keep):
+    """codebox_fade.gen: keep = (kr, kg, kb)."""
+    k = np.asarray(keep, np.float32)
+    old = np.where(np.abs(old[..., :3]) < 100000, old[..., :3], 0)
+    out = np.ones_like(new)
+    out[..., :3] = old * k + new[..., :3] * (1 - k)
+    return out
+
+
+def look(light, gray=False, bypass=False):
+    """codebox_look.gen."""
+    d = light[..., :3]
+    if gray:
+        d = np.repeat((d @ np.array([.299, .587, .114], np.float32))[..., None], 3, -1)
+    out = np.ones_like(light)
+    out[..., :3] = (1 - np.exp(-d)) * (0 if bypass else 1)
+    return out
+
+
+def small_picture(src, width=128, height=72):
+    """codebox_pic.gen: brightness, each cell the mean of 4 x 4 bilinear reads."""
+    h, w = src.shape[:2]
+    lum = src[..., :3] @ np.array([.299, .587, .114], np.float32)
+    at = lambda n, size, cells: ((((np.arange(cells) + .5) / cells)[:, None] + ((np.arange(n) + .5) / n - .5) / cells).ravel() * size - .5)
+    x, y = at(4, w, width), at(4, h, height)
+    ix, iy = np.clip(np.floor(x).astype(int), 0, w - 2), np.clip(np.floor(y).astype(int), 0, h - 2)
+    fx, fy = np.clip(x - ix, 0, 1), np.clip(y - iy, 0, 1)
+    v = ((lum[np.ix_(iy, ix)] * (1 - fx) + lum[np.ix_(iy, ix + 1)] * fx) * (1 - fy)[:, None]
+         + (lum[np.ix_(iy + 1, ix)] * (1 - fx) + lum[np.ix_(iy + 1, ix + 1)] * fx) * fy[:, None])
+    v = v.reshape(height, 4, width, 4).mean((1, 3)).astype(np.float32)
+    out = np.ones((height, width, 4), np.float32)
+    out[..., :3] = v[..., None]
+    return out
