@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: eight clocks nudge each other, so they fire in small groups. Each firing is a flash that drops a ripple in water."
+					"text": "Watch: eight clocks nudge each other, so they fire in small groups. The module's own texture, one column per clock, pushes a sheet of water."
 				}
 			},
 			{
@@ -373,146 +373,28 @@
 						340.0,
 						20.0
 					],
-					"text": "Their flashes, drawn around a ring",
+					"text": "Its texture: one column per clock",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "pix9",
-					"maxclass": "newobj",
+					"id": "c9",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						330.0,
-						220.0,
-						22.0
+						300.0,
+						340.0,
+						20.0
 					],
-					"text": "jit.gl.pix vsynth @name demo_firefly_dots @adapt 0 @dim 640 640 @type char",
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							600.0,
-							450.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "g0",
-									"maxclass": "newobj",
-									"text": "in 1",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										540.0,
-										20.0,
-										40.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g1",
-									"maxclass": "codebox",
-									"code": "out_v = 0.5;\ns = vec(0., 0., 0., 1.);\nfor (k = 0; k < 8; k += 1) {\n    a = twopi * k / 8;\n    c = vec(0.5 + 0.32 * cos(a), 0.5 + 0.32 * sin(a));\n    s = nearest(in1, vec((k + 0.5) / 8, 0.5));\n    disk = 1 - smoothstep(0.06, 0.07, length(norm - c));\n    out_v = mix(out_v, clamp(0.36 + 0.14 * s.x + 0.5 * s.y, 0, 1), disk);\n}\nout1 = vec(out_v, out_v, out_v, 1);",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										20.0,
-										500.0,
-										300.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g2",
-									"maxclass": "newobj",
-									"text": "out 1",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										20.0,
-										340.0,
-										40.0,
-										22.0
-									]
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"source": [
-										"g1",
-										0
-									],
-									"destination": [
-										"g2",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"g0",
-										0
-									],
-									"destination": [
-										"g1",
-										0
-									]
-								}
-							}
-						]
-					}
+					"text": "red: how full.  green: the flash"
 				}
 			},
 			{
 				"box": {
-					"id": "o10",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						20.0,
-						302.0,
-						50.0,
-						22.0
-					],
-					"text": "r draw",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "preview11",
+					"id": "preview10",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -523,7 +405,7 @@
 						340.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview11",
+					"varname": "preview10",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -539,7 +421,7 @@
 			},
 			{
 				"box": {
-					"id": "c12",
+					"id": "c11",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -549,13 +431,13 @@
 						340.0,
 						20.0
 					],
-					"text": "...pushing a sheet of water",
+					"text": "The same texture pushing water",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "field13",
+					"id": "field12",
 					"maxclass": "bpatcher",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -566,7 +448,7 @@
 						258.0
 					],
 					"name": "f_wave_field.maxpat",
-					"varname": "field13",
+					"varname": "field12",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -583,7 +465,7 @@
 			},
 			{
 				"box": {
-					"id": "m14",
+					"id": "m13",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -601,7 +483,7 @@
 			},
 			{
 				"box": {
-					"id": "preview15",
+					"id": "preview14",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -612,7 +494,7 @@
 						440.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview15",
+					"varname": "preview14",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -628,7 +510,7 @@
 			},
 			{
 				"box": {
-					"id": "c16",
+					"id": "c15",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -644,7 +526,7 @@
 			},
 			{
 				"box": {
-					"id": "m17",
+					"id": "m16",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -662,7 +544,7 @@
 			},
 			{
 				"box": {
-					"id": "c18",
+					"id": "c17",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -677,7 +559,7 @@
 			},
 			{
 				"box": {
-					"id": "m19",
+					"id": "m18",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -695,7 +577,7 @@
 			},
 			{
 				"box": {
-					"id": "c20",
+					"id": "c19",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -710,7 +592,7 @@
 			},
 			{
 				"box": {
-					"id": "m21",
+					"id": "m20",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -728,7 +610,7 @@
 			},
 			{
 				"box": {
-					"id": "c22",
+					"id": "c21",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -743,7 +625,7 @@
 			},
 			{
 				"box": {
-					"id": "m23",
+					"id": "m22",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -761,7 +643,7 @@
 			},
 			{
 				"box": {
-					"id": "c24",
+					"id": "c23",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -776,7 +658,7 @@
 			},
 			{
 				"box": {
-					"id": "m25",
+					"id": "m24",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -794,7 +676,7 @@
 			},
 			{
 				"box": {
-					"id": "c26",
+					"id": "c25",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -947,14 +829,13 @@
 			{
 				"patchline": {
 					"source": [
-						"o10",
+						"firefly6",
 						0
 					],
 					"destination": [
-						"pix9",
+						"preview10",
 						0
-					],
-					"hidden": 1
+					]
 				}
 			},
 			{
@@ -964,31 +845,7 @@
 						0
 					],
 					"destination": [
-						"pix9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix9",
-						0
-					],
-					"destination": [
-						"preview11",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix9",
-						0
-					],
-					"destination": [
-						"field13",
+						"field12",
 						0
 					]
 				}
@@ -1000,7 +857,7 @@
 						0
 					],
 					"destination": [
-						"m14",
+						"m13",
 						0
 					],
 					"hidden": 1
@@ -1009,11 +866,11 @@
 			{
 				"patchline": {
 					"source": [
-						"m14",
+						"m13",
 						0
 					],
 					"destination": [
-						"field13",
+						"field12",
 						0
 					],
 					"hidden": 1
@@ -1022,11 +879,11 @@
 			{
 				"patchline": {
 					"source": [
-						"field13",
+						"field12",
 						0
 					],
 					"destination": [
-						"preview15",
+						"preview14",
 						0
 					]
 				}
@@ -1034,19 +891,7 @@
 			{
 				"patchline": {
 					"source": [
-						"m17",
-						0
-					],
-					"destination": [
-						"firefly6",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m19",
+						"m16",
 						0
 					],
 					"destination": [
@@ -1058,7 +903,7 @@
 			{
 				"patchline": {
 					"source": [
-						"m21",
+						"m18",
 						0
 					],
 					"destination": [
@@ -1070,7 +915,7 @@
 			{
 				"patchline": {
 					"source": [
-						"m23",
+						"m20",
 						0
 					],
 					"destination": [
@@ -1082,7 +927,19 @@
 			{
 				"patchline": {
 					"source": [
-						"m25",
+						"m22",
+						0
+					],
+					"destination": [
+						"firefly6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m24",
 						0
 					],
 					"destination": [

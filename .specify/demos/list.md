@@ -181,7 +181,7 @@ After the group: go through the other demos for the same reader (names, one-line
 
 | Name | Heading | Modules (`f_`) | File | Watch for |
 |---|---|---|---|---|
-| Clocks that find a rhythm | Growth, rules & chaos | firefly, wave_field | firefly | flashes around a ring drop ripples; coupling and balance change the grouping |
+| Clocks that find a rhythm | Growth, rules & chaos | firefly, wave_field | firefly | the clocks' texture, one column each, pushes water (Matt, 2026-12-28: use the texture directly; meander, stylus and attractor great) |
 | A line that fills the light | Growth, rules & chaos | meander, blend | meander | the line folds as it grows; its inside cuts out a picture |
 | Play a picture | Sound | stylus, lfo | stylus | a sweeping circle changes the tone |
 | Hear and see chaos | Sound | attractor, lfo | attractor | one loop, then two, then a cloud, with the sound |
