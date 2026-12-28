@@ -798,6 +798,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "where": "Utility \u203a Control"
      },
      {
+      "mod": "firefly",
+      "name": "Firefly",
+      "ports": "",
+      "desc": "Eight clocks that nudge each other into shifting groups: eight bangs, a count and a texture",
+      "words": "clocks triggers rhythm",
+      "where": "Utility \u203a Control"
+     },
+     {
       "mod": "lfo",
       "name": "LFO",
       "ports": "",

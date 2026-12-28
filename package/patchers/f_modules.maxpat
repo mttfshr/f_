@@ -1967,6 +1967,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Brush",
+                                "Firefly",
                                 "LFO",
                                 "Matrix 2",
                                 "Pendulum LFO",
@@ -1979,7 +1980,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_11_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -2011,6 +2012,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "brush",
+                                "firefly",
                                 "lfo",
                                 "util_matrix_2",
                                 "pendulum_lfo",
@@ -2023,7 +2025,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_11_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

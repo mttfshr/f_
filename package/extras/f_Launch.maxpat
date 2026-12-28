@@ -17316,15 +17316,17 @@
 							},
 							{
 								"box": {
-									"maxclass": "fpic",
+									"maxclass": "panel",
 									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
 									],
-									"autofit": 1,
-									"pic": "f_lfo_thumb.png",
-									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"hint": "f_firefly\nEight clocks that nudge each other into shifting groups: eight bangs, a count and a texture",
 									"patching_rect": [
 										270.0,
 										60.0,
@@ -17347,10 +17349,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"hint": "f_firefly\nEight clocks that nudge each other into shifting groups: eight bangs, a count and a texture",
 									"textjustification": 1,
-									"text": "LFO",
-									"varname": "card_f_lfo",
+									"text": "Firefly",
+									"varname": "card_f_firefly",
 									"patching_rect": [
 										270.0,
 										130.0,
@@ -17364,7 +17366,66 @@
 										112.0,
 										18.0
 									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"id": "obj-8"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_lfo_thumb.png",
+									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"patching_rect": [
+										400.0,
+										60.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										354.0,
+										44.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-9"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"textjustification": 1,
+									"text": "LFO",
+									"varname": "card_f_lfo",
+									"patching_rect": [
+										400.0,
+										130.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										340.0,
+										130.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-10"
 								}
 							},
 							{
@@ -17382,19 +17443,19 @@
 									"hint": "f_lfo\nCPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
 									"varname": "open_f_lfo",
 									"patching_rect": [
-										270.0,
+										400.0,
 										154.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
+										340.0,
 										44.0,
 										112.0,
 										104.0
 									],
-									"id": "obj-9"
+									"id": "obj-11"
 								}
 							},
 							{
@@ -17406,13 +17467,13 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
+										400.0,
 										182.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_lfo.maxhelp",
-									"id": "obj-10"
+									"id": "obj-12"
 								}
 							},
 							{
@@ -17427,19 +17488,19 @@
 									"pic": "f_pendulum_lfo_thumb.png",
 									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
 									"patching_rect": [
-										400.0,
+										530.0,
 										60.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
+										466.0,
 										44.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-11"
+									"id": "obj-13"
 								}
 							},
 							{
@@ -17453,19 +17514,19 @@
 									"text": "Pendulum LFO",
 									"varname": "card_f_pendulum_lfo",
 									"patching_rect": [
-										400.0,
+										530.0,
 										130.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
+										452.0,
 										130.0,
 										112.0,
 										18.0
 									],
-									"id": "obj-12"
+									"id": "obj-14"
 								}
 							},
 							{
@@ -17483,19 +17544,19 @@
 									"hint": "f_pendulum_lfo\nDouble-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
 									"varname": "open_f_pendulum_lfo",
 									"patching_rect": [
-										400.0,
+										530.0,
 										154.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
+										452.0,
 										44.0,
 										112.0,
 										104.0
 									],
-									"id": "obj-13"
+									"id": "obj-15"
 								}
 							},
 							{
@@ -17507,13 +17568,13 @@
 										""
 									],
 									"patching_rect": [
-										400.0,
+										530.0,
 										182.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_pendulum_lfo.maxhelp",
-									"id": "obj-14"
+									"id": "obj-16"
 								}
 							},
 							{
@@ -17528,19 +17589,19 @@
 									"pic": "f_util_vary_thumb.png",
 									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
 									"patching_rect": [
-										530.0,
+										660.0,
 										60.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
+										578.0,
 										44.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-15"
+									"id": "obj-17"
 								}
 							},
 							{
@@ -17554,19 +17615,19 @@
 									"text": "Vary",
 									"varname": "card_f_util_vary",
 									"patching_rect": [
-										530.0,
+										660.0,
 										130.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
+										564.0,
 										130.0,
 										112.0,
 										18.0
 									],
-									"id": "obj-16"
+									"id": "obj-18"
 								}
 							},
 							{
@@ -17584,19 +17645,19 @@
 									"hint": "f_util_vary\nControl utility -- varies named control values per destination (amount, chance, groups, wobble)",
 									"varname": "open_f_util_vary",
 									"patching_rect": [
-										530.0,
+										660.0,
 										154.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
+										564.0,
 										44.0,
 										112.0,
 										104.0
 									],
-									"id": "obj-17"
+									"id": "obj-19"
 								}
 							},
 							{
@@ -17608,13 +17669,13 @@
 										""
 									],
 									"patching_rect": [
-										530.0,
+										660.0,
 										182.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_util_vary.maxhelp",
-									"id": "obj-18"
+									"id": "obj-20"
 								}
 							},
 							{
@@ -17638,7 +17699,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-19"
+									"id": "obj-21"
 								}
 							},
 							{
@@ -17667,7 +17728,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-20"
+									"id": "obj-22"
 								}
 							},
 							{
@@ -17699,7 +17760,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-21"
+									"id": "obj-23"
 								}
 							},
 							{
@@ -17726,7 +17787,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-22"
+									"id": "obj-24"
 								}
 							},
 							{
@@ -17752,7 +17813,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-23"
+									"id": "obj-25"
 								}
 							},
 							{
@@ -17782,7 +17843,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-24"
+									"id": "obj-26"
 								}
 							},
 							{
@@ -17800,7 +17861,7 @@
 										22.0
 									],
 									"text": "loadunique f_util_profile.maxhelp",
-									"id": "obj-25"
+									"id": "obj-27"
 								}
 							},
 							{
@@ -17827,7 +17888,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-26"
+									"id": "obj-28"
 								}
 							},
 							{
@@ -17853,7 +17914,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-27"
+									"id": "obj-29"
 								}
 							},
 							{
@@ -17883,7 +17944,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-28"
+									"id": "obj-30"
 								}
 							},
 							{
@@ -17901,7 +17962,7 @@
 										22.0
 									],
 									"text": "loadunique f_singularities.maxhelp",
-									"id": "obj-29"
+									"id": "obj-31"
 								}
 							},
 							{
@@ -17930,7 +17991,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-30"
+									"id": "obj-32"
 								}
 							},
 							{
@@ -17962,7 +18023,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-31"
+									"id": "obj-33"
 								}
 							},
 							{
@@ -17986,7 +18047,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-32"
+									"id": "obj-34"
 								}
 							},
 							{
@@ -18015,7 +18076,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-33"
+									"id": "obj-35"
 								}
 							},
 							{
@@ -18047,7 +18108,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-34"
+									"id": "obj-36"
 								}
 							},
 							{
@@ -18076,7 +18137,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-35"
+									"id": "obj-37"
 								}
 							},
 							{
@@ -18108,7 +18169,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-36"
+									"id": "obj-38"
 								}
 							},
 							{
@@ -18137,7 +18198,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-37"
+									"id": "obj-39"
 								}
 							},
 							{
@@ -18169,7 +18230,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-38"
+									"id": "obj-40"
 								}
 							},
 							{
@@ -18198,7 +18259,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-39"
+									"id": "obj-41"
 								}
 							},
 							{
@@ -18230,7 +18291,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-40"
+									"id": "obj-42"
 								}
 							},
 							{
@@ -18254,7 +18315,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-41"
+									"id": "obj-43"
 								}
 							},
 							{
@@ -18283,7 +18344,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-42"
+									"id": "obj-44"
 								}
 							},
 							{
@@ -18315,7 +18376,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-43"
+									"id": "obj-45"
 								}
 							},
 							{
@@ -18344,7 +18405,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-44"
+									"id": "obj-46"
 								}
 							},
 							{
@@ -18376,7 +18437,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-45"
+									"id": "obj-47"
 								}
 							},
 							{
@@ -18405,7 +18466,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-46"
+									"id": "obj-48"
 								}
 							},
 							{
@@ -18437,12 +18498,12 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-47"
+									"id": "obj-49"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-48",
+									"id": "obj-50",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -18471,7 +18532,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-49",
+									"id": "obj-51",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -18489,7 +18550,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-50",
+									"id": "obj-52",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -18534,11 +18595,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-9",
+										"obj-11",
 										0
 									],
 									"destination": [
-										"obj-10",
+										"obj-12",
 										0
 									]
 								}
@@ -18546,7 +18607,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-10",
+										"obj-12",
 										0
 									],
 									"destination": [
@@ -18558,11 +18619,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-13",
+										"obj-15",
 										0
 									],
 									"destination": [
-										"obj-14",
+										"obj-16",
 										0
 									]
 								}
@@ -18570,7 +18631,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-14",
+										"obj-16",
 										0
 									],
 									"destination": [
@@ -18582,11 +18643,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-17",
+										"obj-19",
 										0
 									],
 									"destination": [
-										"obj-18",
+										"obj-20",
 										0
 									]
 								}
@@ -18594,7 +18655,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-18",
+										"obj-20",
 										0
 									],
 									"destination": [
@@ -18606,11 +18667,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-24",
+										"obj-26",
 										0
 									],
 									"destination": [
-										"obj-25",
+										"obj-27",
 										0
 									]
 								}
@@ -18618,7 +18679,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-25",
+										"obj-27",
 										0
 									],
 									"destination": [
@@ -18630,11 +18691,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-28",
+										"obj-30",
 										0
 									],
 									"destination": [
-										"obj-29",
+										"obj-31",
 										0
 									]
 								}
@@ -18642,7 +18703,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-29",
+										"obj-31",
 										0
 									],
 									"destination": [
@@ -18654,23 +18715,23 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-48",
-										0
-									],
-									"destination": [
-										"obj-49",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-49",
-										0
-									],
-									"destination": [
 										"obj-50",
+										0
+									],
+									"destination": [
+										"obj-51",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-51",
+										0
+									],
+									"destination": [
+										"obj-52",
 										0
 									]
 								}

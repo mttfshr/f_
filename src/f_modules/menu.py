@@ -159,6 +159,7 @@ CATEGORIES = [
     ]),
     ("Utility", [
         ("Brush", "brush", N),
+        ("Firefly", "firefly", N),
         ("LFO", "lfo", N),
         ("Matrix 2", "util_matrix_2", N),
         ("Pendulum LFO", "pendulum_lfo", N),

@@ -191,6 +191,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | Patch | Description |
 |---|---|
 | `f_brush` | Source of brush pictures for Hatch: built-in shapes, your own file or folder, Invert |
+| `f_firefly` | Eight clocks that nudge each other into shifting groups: eight bangs, a count and a texture |
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_menubar` | Module menu as a bar with search: open a heading, pick a module; hover for ports and description |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |

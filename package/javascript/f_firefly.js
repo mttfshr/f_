@@ -101,7 +101,7 @@ function message(name, a) {
     case "spread": S.spread = clamp(num(a, 0, 0.5), 0, 1); break;
     case "coupling": S.coupling = clamp(num(a, 0, 0.3), 0, 0.38); break;
     case "balance": S.balance = clamp(num(a, 0, 1), 0, 1.25); break;
-    case "scatter": case "bang": if (!S.bypass) scatter(); break;
+    case "scatter": if (!S.bypass) scatter(); break;
     case "nudge": if (!S.bypass) kick = Math.max(kick, clamp(num(a, 0, 0.1), 0, 0.5)); break;
     case "bypass": S.bypass = num(a, 0, 0) ? 1 : 0; if (S.bypass) { last = null; kick = 0; } outlet(10, "active", 1 - S.bypass); break;
     case "phases": for (i = 0; i < N; i++) { p[i] = clamp(num(a, i, 0), 0, 0.999999); debt[i] = 0; flash[i] = 0; } last = null; break;

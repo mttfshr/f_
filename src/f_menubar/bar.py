@@ -43,7 +43,7 @@ MENUS = [
         ("Print", "engrave vf_erode halftone separate"),
     ]),
     ("Utility", [
-        ("Control", "brush lfo pendulum_lfo util_vary"),
+        ("Control", "brush firefly lfo pendulum_lfo util_vary"),
         ("Routing & measure", "util_matrix_2 texrouter util_profile singularities"),
         ("Audio", "a_decorrelate a_purr a_ripple"),
     ]),
@@ -83,5 +83,5 @@ WORDS = {
     "timemap": "slit scan delay", "halftone": "dots dither print", "engrave": "hatching lines",
     "tf_hatch": "hatching strokes", "vf_lk": "optical flow motion", "vf_glow": "bloom", "vf_streak": "motion blur",
     "vf_prism": "dispersion rainbow", "vf_warp": "displace distort", "lfo": "modulation oscillator",
-    "masonry": "brick wall", "weave": "stripes lines", "grain": "noise", "chladni": "sand plate",
+    "masonry": "brick wall", "firefly": "clocks triggers rhythm", "weave": "stripes lines", "grain": "noise", "chladni": "sand plate",
 }
