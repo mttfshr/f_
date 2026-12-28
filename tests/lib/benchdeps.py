@@ -144,6 +144,7 @@ DATA = {
     "bench_meander": _MACHINERY + ["src/f_meander/codebox_*.gen", "tests/modules/meander/*.py", "tests/modules/meander/run_script.js", "tests/modules/crack/crack_mirror.py", "package/javascript/f_meander.js", "package/javascript/f_lines.js"],
     "bench_branch_module_cost": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/bench_branch_module.py"],
     "bench_branch_module": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/*.py", "tests/modules/branch/run_script.js", "tests/modules/crack/crack_mirror.py"],
+    "bench_meander_module": _MODULE_BENCH + ["package/patchers/f_meander.maxpat", "package/javascript/f_meander.js", "package/javascript/f_lines.js", "tests/modules/meander/bench_meander_module.py"],
     "bench_slip": _MACHINERY + ["src/f_slip/codebox_*.gen", "tests/modules/slip/slip_mirror.py"],
     "bench_slip_module": _MODULE_BENCH + ["package/patchers/f_slip.maxpat", "package/javascript/f_slip.js", "tests/modules/slip/*.py", "tests/modules/slip/run_script.js"],
     "bench_jam_module": _MODULE_BENCH + ["package/patchers/f_jam.maxpat"],
