@@ -19,6 +19,8 @@ per frame:  the same two signals -> jit.catch~ -> f_attractor.js: a line from ea
 picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness under the pen -> gen~ (Push)
 ```
 
+**Changed by the offline tests (2026-12-27, Claude; `tasks.md` T010 to T012):** pitch is smoothed with the dial; the limiter comes before the Bright fold; the figure takes the pair before Level; a restart uses the stored settled state. The order above is the older one. **Open, Matt:** P-9's push read once a frame misses story 4 by far; reading every sample does much better.
+
 ## Decisions
 
 **P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. Agreed by Matt 2026-12-23 (T006).
