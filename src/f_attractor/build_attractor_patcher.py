@@ -177,16 +177,14 @@ def build():
     ln("circ", 0, "outl")
     ln("circ", 1, "outr")
 
-    # the render size
+    # the render size: r dim already sends the whole message, `dim W H`
     obj("rdim", "r dim", 960, 500, 0, 1)
-    obj("pdim", "prepend dim", 960, 530, 1, 1)
     obj("lb3", "loadbang", 1060, 500, 1, 1, ["bang"])
-    add("d0", "message", [1060, 530, 80, 22], 2, 1, text="640 640")
+    add("d0", "message", [1060, 530, 80, 22], 2, 1, text="dim 640 640")
     ln("lb3", 0, "d0")
-    ln("d0", 0, "pdim")
-    ln("rdim", 0, "pdim")
     for target in ("js", "node", "fade", "hold", "look"):
-        ln("pdim", 0, target)
+        ln("rdim", 0, target)
+        ln("d0", 0, target)
 
     # the picture at inlet 1, small, for the push
     obj("inst", "vs_inState", 700, 340, 1, 2, ["", ""])

@@ -2138,24 +2138,6 @@
 			},
 			{
 				"box": {
-					"id": "pdim",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						960,
-						530,
-						71,
-						22
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend dim"
-				}
-			},
-			{
-				"box": {
 					"id": "lb3",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2187,7 +2169,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "640 640"
+					"text": "dim 640 640"
 				}
 			},
 			{
@@ -3336,31 +3318,7 @@
 			{
 				"patchline": {
 					"source": [
-						"d0",
-						0
-					],
-					"destination": [
-						"pdim",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"rdim",
-						0
-					],
-					"destination": [
-						"pdim",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pdim",
 						0
 					],
 					"destination": [
@@ -3372,7 +3330,19 @@
 			{
 				"patchline": {
 					"source": [
-						"pdim",
+						"d0",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rdim",
 						0
 					],
 					"destination": [
@@ -3384,7 +3354,19 @@
 			{
 				"patchline": {
 					"source": [
-						"pdim",
+						"d0",
+						0
+					],
+					"destination": [
+						"node",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rdim",
 						0
 					],
 					"destination": [
@@ -3396,7 +3378,19 @@
 			{
 				"patchline": {
 					"source": [
-						"pdim",
+						"d0",
+						0
+					],
+					"destination": [
+						"fade",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rdim",
 						0
 					],
 					"destination": [
@@ -3408,7 +3402,31 @@
 			{
 				"patchline": {
 					"source": [
-						"pdim",
+						"d0",
+						0
+					],
+					"destination": [
+						"hold",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rdim",
+						0
+					],
+					"destination": [
+						"look",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d0",
 						0
 					],
 					"destination": [
