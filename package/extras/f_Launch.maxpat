@@ -7000,16 +7000,14 @@
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "fpic",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
 									],
+									"autofit": 1,
+									"pic": "f_meander_thumb.png",
 									"hint": "f_meander\nA line that grows in a picture's light and never crosses itself; its inside is a mask",
 									"patching_rect": [
 										920.0,
@@ -17951,16 +17949,14 @@
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "fpic",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
 									],
+									"autofit": 1,
+									"pic": "f_firefly_thumb.png",
 									"hint": "f_firefly\n8 to 16 clocks that nudge each other into shifting groups: bangs, clock numbers, a count and a texture",
 									"patching_rect": [
 										270.0,
@@ -18729,16 +18725,14 @@
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "fpic",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
 									],
+									"autofit": 1,
+									"pic": "f_attractor_thumb.png",
 									"hint": "f_attractor\nChaotic circuits you hear and see at once: two audio outlets and a glowing figure; pictures push it",
 									"patching_rect": [
 										140.0,
@@ -19015,16 +19009,14 @@
 							},
 							{
 								"box": {
-									"maxclass": "panel",
+									"maxclass": "fpic",
 									"numinlets": 1,
-									"numoutlets": 0,
-									"mode": 0,
-									"bgcolor": [
-										0.9,
-										0.9,
-										0.9,
-										1.0
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
 									],
+									"autofit": 1,
+									"pic": "f_stylus_thumb.png",
 									"hint": "f_stylus\nA circle through a moving picture, played as a note: hear the picture and see what is played",
 									"patching_rect": [
 										660.0,
