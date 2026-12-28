@@ -320,7 +320,7 @@ SRC = os.path.join(HERE, "../../../src/f_stylus/")
 code = {n: open(SRC + f"codebox_{n}.gen").read() for n in ("ring", "show")}
 pic = np.random.default_rng(9).random((H, W, 4)).astype(np.float32)
 for c in (dict(), dict(center_x=0.9, center_y=0.2, radius=0.45, stereo_width=1.0)):
-    got = run_gen(code["ring"], M.PTS, 2, pic, aspect=W / H, **c)[0]
+    got = run_gen(code["ring"], M.PTS, 2, pic, fw=W, fh=H, **c)[0]
     kw = {dict(center_x="cx", center_y="cy", stereo_width="width").get(k, k): v for k, v in c.items()}
     want = M.ring(pic, **kw)
     err = np.abs(got[..., [0, 2]] - want[..., [0, 2]]).max()
