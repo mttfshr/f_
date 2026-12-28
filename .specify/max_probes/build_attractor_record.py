@@ -70,7 +70,7 @@ function frame() {
     if (state === "done") return;
     if (++frames % 30 === 0) outlet(5, "bang");
     if (state === "wait") {
-        if (!dsp) { status("Turn audio on (the speaker button). The speaker volume starts low."); frames = 1; return; }
+        if (!dsp) { status("Turn audio on (the speaker button). The speaker volume starts low."); return; }
         if (frames < 90) return;
         outlet(0, "sr", sr); outlet(0, "level", LEVEL); send(PLAN[0].events[0][1]);
         outlet(3, "samptype", "int24"); outlet(3, "open", this_folder() + "attractor_record.wav", "wave"); outlet(3, 1);
