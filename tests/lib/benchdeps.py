@@ -132,6 +132,7 @@ DATA = {
     "bench_substitution": _MACHINERY + ["src/f_substitution/codebox_*.gen"],
     "bench_wavetable": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_wavetable_cost": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
+    "bench_firefly_module": _MODULE_BENCH + ["package/patchers/f_firefly.maxpat", "package/javascript/f_firefly*.js"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
     "bench_pendulum_lfo_module": _MODULE_BENCH + ["package/patchers/f_pendulum_lfo.maxpat", "package/javascript/f_pendulum_lfo.js"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],

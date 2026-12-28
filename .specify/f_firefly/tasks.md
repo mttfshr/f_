@@ -29,8 +29,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 - [x] T008 [US1] `package/javascript/f_firefly_display.js`: the ring of eight (P-7). Done (Claude, offline, 2026-12-27): syntax check only; not seen drawn in Max.
 - [x] T009 [US1 to US4] `src/f_firefly/build_firefly_patcher.py`, from `src/f_lfo/build_lfo_patcher.py`. Done (Claude, offline, 2026-12-27): patcher built; drift entry, menu, menu bar, README row, launcher and reference page registered (the tests need every shipped patcher filed, so that part of T016 came early; beside `f_lfo`, the family is still Matt's); `demo_firefly` stub in `.specify/demos/status.md` (not README). Panel: Rate, Coupling, Balance dials, Spread number box, Scatter and Nudge buttons, ring, bypass (Claude's choice). Offline tests green except the `f_mobius` one. Preflight 4 RED, all close-out work (doc, helpfile, provenance, carryover). Not opened in Max.
-- [ ] T010 `tests/modules/f_firefly/bench_firefly_module.py` (`bench-test-authoring` skill first): texture channels in the right order (P-5), bypass holds and sends nothing, two copies differ, script time against 0.2 ms.
-- [ ] CHECKPOINT: commit.
+- [x] T010 `tests/modules/f_firefly/bench_firefly_module.py`: texture channels in the right order (P-5), bypass holds and sends nothing, two copies differ, script time against 0.2 ms. Done (Claude, live in Max, 2026-12-27): 1/1; channels right, bangs match the count, bypass holds, copies differ, .025 ms a tick with texture, bangs and display (an upper bound on the script). Listed as a module bench in `tests/bench.sh` and `tests/lib/benchdeps.py`. Module contract bench not run.
+- [x] CHECKPOINT: commit.
 - [ ] T011 **[Matt]** [US1, US2] Eight sounds, or eight pictures, for ten minutes; sweep Coupling and Balance.
 - [ ] T012 **[Matt]** [US3, US4] `scatter` and `nudge` on a beat; the texture into a module; the panel. He sets defaults.
 - [ ] T013 Tuning goes back into the script and the mirror; tests rerun. Commit.
