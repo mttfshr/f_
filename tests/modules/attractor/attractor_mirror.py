@@ -24,6 +24,8 @@ TWOPI = 2 * np.pi
 NAMES = ("chua", "duffing", "lorenz")
 RMS = .16                               # each channel's level before Bright
 CAP = .9                                # the ceiling that holds whatever happens inside (FR-007)
+SCALE = np.array([1.083, 1.083, .833])  # frame heights per unit of output, by circuit: the figure's size, and where the pen reads a picture
+ASPECT = 16 / 9
 LOOK = 96                               # limiter look-ahead, samples (2 ms)
 OVER = 1.15                             # limiter ceiling over the settled peak
 RELEASE = .06                           # limiter release, s
@@ -71,10 +73,11 @@ def j0(x):
 
 # ---------------------------------------------------------------- the sound
 # s: 0-2 voltages, 3-4 DC, 5 fade (0..1), 6 smoothers set, 7 circuit, 8 fading out, 9 restarts, 10 limiter gain, 11 limiter index,
-#    12 limiter sum, 13 DC set, 14 last dial, 15 last hz, 16-22 first one-poles, 23-29 second (number, rate, gain L, gain R, peak, Bright, pitch)
+#    12 limiter sum, 13 DC set, 14 last dial, 15 last hz, 16-22 first one-poles, 23-29 second (number, rate, gain L, gain R, peak, Bright, pitch),
+#    30-31 the pen (last figure sample), 32 sum of the picture's push
 def fresh(circuit, seed=0):
     k = NAMES.index(circuit)
-    s = np.zeros(30)
+    s = np.zeros(33)
     s[:3] = START[k]
     s[:2] *= 1 + .3 * np.random.default_rng(seed).random(2)
     s[7] = k
@@ -96,9 +99,10 @@ load_settled_njit = njit(load_settled)
 
 
 @njit(nogil=True)
-def kernel(T, ST, s, lim, dial, hz, circ, bright, level, ext, pic, amount, limit):
-    """One block. dial, hz, circ, bright, level, ext (a push, per sample) are arrays. pic with amount != 0 pushes by the brightness under the pen,
-    read every sample (the spike's way, kept for comparison). limit False leaves the limiter out (used to measure the table's peaks).
+def kernel(T, ST, s, lim, dial, hz, circ, bright, level, ext, pic, push, limit):
+    """One block. dial, hz, circ, bright, level, ext (a steady push, per sample) are arrays. pic with push != 0 also pushes by the brightness under the pen,
+    read every sample (Matt, 2026-12-27; plan P-9): the script holds the small picture in a buffer~ and renews it once a frame. The picture covers the
+    frame, so the pen's place in it is the figure's place in the frame. limit False leaves the limiter out (used to measure the table's peaks).
     Returns (audio out, the pair the figure is drawn from), each (n, 2)."""
     n = len(dial)
     out = np.zeros((n, 2))
@@ -140,14 +144,16 @@ def kernel(T, ST, s, lim, dial, hz, circ, bright, level, ext, pic, amount, limit
         p, rate, gl, gr, peak, b, note = s[23], s[24], s[25], s[26], s[27], s[28], s[29]
         h = note / (rate * SR * N)
         u = ext[i]
-        if amount != 0:
-            a = min(max((s_fig(fig, i, 0) / 1.3 + .5) * (pw - 1), 0.), pw - 1.001)
-            c = min(max((.5 - s_fig(fig, i, 1) / 1.3) * (ph - 1), 0.), ph - 1.001)
+        if push != 0:
+            a = min(max((.5 + s[30] * SCALE[k] / ASPECT) * (pw - 1), 0.), pw - 1.001)
+            c = min(max((.5 - s[31] * SCALE[k]) * (ph - 1), 0.), ph - 1.001)
             ia = int(a)
             ic = int(c)
             a -= ia
             c -= ic
-            u += amount * ((pic[ic, ia] * (1 - a) + pic[ic, ia + 1] * a) * (1 - c) + (pic[ic + 1, ia] * (1 - a) + pic[ic + 1, ia + 1] * a) * c)
+            seen = push * PUSH[k] * ((pic[ic, ia] * (1 - a) + pic[ic, ia + 1] * a) * (1 - c) + (pic[ic + 1, ia] * (1 - a) + pic[ic + 1, ia + 1] * a) * c)
+            u += seen
+            s[32] += seen
         x, y, z = s[0], s[1], s[2]
         bad = False
         ml = 0.
@@ -204,14 +210,11 @@ def kernel(T, ST, s, lim, dial, hz, circ, bright, level, ext, pic, amount, limit
         yr = np.sin(yr * fg) * fs
         fig[i, 0] = yl
         fig[i, 1] = yr
+        s[30] = yl
+        s[31] = yr
         out[i, 0] = min(max(level[i] * yl, -CAP), CAP)
         out[i, 1] = min(max(level[i] * yr, -CAP), CAP)
     return out, fig
-
-
-@njit(inline="always")
-def s_fig(fig, i, c):
-    return fig[i - 1, c] if i > 0 else 0.
 
 
 NOPIC = np.zeros((2, 2))
@@ -237,46 +240,18 @@ class Synth:
         if settled is not None:
             load_settled(ST, s.s, s.circuit, settled)
 
-    def play(s, dial, hz=220., secs=None, circuit=None, bright=0., level=1., push=0., pic=NOPIC, amount=0., limit=True, both=False):
-        n = int(round(secs * SR)) if secs else max(np.size(v) for v in (dial, hz, circuit, bright, push) if v is not None)
+    def play(s, dial, hz=220., secs=None, circuit=None, bright=0., level=1., steady=0., pic=NOPIC, push=0., limit=True, both=False):
+        n = int(round(secs * SR)) if secs else max(np.size(v) for v in (dial, hz, circuit, bright, steady) if v is not None)
         arr = lambda v: np.broadcast_to(np.asarray(v, float), n).copy()
         if circuit is not None and not isinstance(circuit, np.ndarray):
             circuit = NAMES.index(circuit)
         if circuit is not None:
             s.circuit = circuit if np.ndim(circuit) == 0 else int(circuit[-1])
         c = arr(s.circuit if circuit is None else circuit)
-        out, fig = kernel(s.T, s.ST, s.s, s.lim, arr(dial), arr(hz), c, arr(bright), arr(level), arr(push), pic, float(amount), limit)
+        out, fig = kernel(s.T, s.ST, s.s, s.lim, arr(dial), arr(hz), c, arr(bright), arr(level), arr(steady), pic, float(push), limit)
         return (out, fig) if both else out
 
     restarts = property(lambda s: int(s.s[9]))
-
-
-def under_pen(pic, sample):
-    """Brightness of the picture where the pen is."""
-    h, w = pic.shape
-    a = min(max((sample[0] / 1.3 + .5) * (w - 1), 0.), w - 1.001)
-    b = min(max((.5 - sample[1] / 1.3) * (h - 1), 0.), h - 1.001)
-    i, j = int(a), int(b)
-    a, b = a - i, b - j
-    return (pic[j, i] * (1 - a) + pic[j, i + 1] * a) * (1 - b) + (pic[j + 1, i] * (1 - a) + pic[j + 1, i + 1] * a) * b
-
-
-def push_by_frame(synth, dial, hz, secs, pic, push, fps=60):
-    """Plan P-9: the script reads the small picture at the pen once a frame; the gen~ ramps to it over that frame.
-    Returns (audio, the push sent, per sample)."""
-    spf = SR // fps
-    outs, sent = [], []
-    last = 0.
-    pen = np.zeros(2)
-    for _ in range(int(secs * fps)):
-        target = push * PUSH[synth.circuit] * under_pen(pic, pen)
-        u = np.linspace(last, target, spf + 1)[1:]
-        last = target
-        o, f = synth.play(dial, hz, push=u, both=True)
-        pen = f[-1]
-        outs.append(o)
-        sent.append(u)
-    return np.concatenate(outs), np.concatenate(sent)
 
 
 # ---------------------------------------------------------------- the tables (read by src/f_attractor/tables.py)
@@ -403,7 +378,6 @@ LINES = 800
 TAUS = np.array([.55, .35, .2])         # red, green, blue: blue goes first, so old light turns warm
 TINT = np.array([.5, .75, 1.])
 LIGHT = .04                             # total light of a steady figure, in squared frame heights
-SCALE = np.array([1.083, 1.083, .833])  # frame heights per unit of output, by circuit
 
 
 @njit

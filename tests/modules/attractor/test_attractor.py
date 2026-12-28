@@ -12,7 +12,7 @@ LIMITS, written before the first run of this file (2026-12-27). K, P, C, L, B, R
   B  Bright (D5): loudness within 3 dB over its travel; the steady note moves at most 5 cents. (Its 12 dB brightness limit is not tested: Matt accepted that miss, 2026-12-23.)
   R  FR-007: 5 minutes at each corner and 5 minutes of jumps and sweeps: finite, no restart, never over the ceiling. After a bad number in a voltage it is back within 6 dB
      in 0.1 s and never passes twice its normal peak. A bad number on the dial or pitch is ignored.
-  G  story 4: brightness under the pen changes the sound more than a steady push of the same average size (four dial places, a picture of bars), on each circuit and place.
+  G  story 4: brightness under the pen, read every sample from a 128 x 72 picture, changes the sound more than a steady push of the same average size (four dial places, a picture of bars), on each circuit and place.
   H  story 4: under a hard push the level stays under the ceiling.
   F  FR-011, FR-008: the figure's light at 30 and 60 fps within 5% in total and .10 in shape (half the summed difference; .30 was the limit for two figures to differ);
      the square frame equals the middle of the wide one; it fades in the same time at both rates; Fade changes its steady brightness by at most 10%; a steady figure is
@@ -232,28 +232,21 @@ def bands(o, win=4800):
 
 
 cosd = lambda a, b: 1 - a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-30)
-yy, xx = np.mgrid[:128, :128] / 127.
+yy, xx = np.mgrid[:72, :128] / np.array([71., 127.])[:, None, None]
 bars = (np.sin(xx * 6 * np.pi) > 0).astype(float)
 for c in NAMES:
     cells = []
     for name, d in PLACES.items():
         base = bands(synth(c, d).play(d, 220., 6.)[SR:])
-        o, u = m.push_by_frame(synth(c, d), d, 220., 6., bars, 1.)
-        flat = synth(c, d).play(d, 220., 6., push=u.mean())
+        s = synth(c, d)
+        o = s.play(d, 220., 6., pic=bars, push=1.)
+        flat = synth(c, d).play(d, 220., 6., steady=s.s[32] / len(o))
         cells.append((name, cosd(bands(o[SR:]), base), cosd(bands(flat[SR:]), base)))
-    check(all(a > b for _, a, b in cells), f"G  {c}, read once a frame (plan P-9), picture/steady push: " + ", ".join(f"{n} {a:.4f}/{b:.4f}" for n, a, b in cells))
-    cells = []
-    for name, d in PLACES.items():                                  # for comparison only: read every sample, as the clip Matt heard did
-        base = bands(synth(c, d).play(d, 220., 6.)[SR:])
-        o, fig = synth(c, d).play(d, 220., 6., pic=bars, amount=m.PUSH[NAMES.index(c)], both=True)
-        mean = m.PUSH[NAMES.index(c)] * np.mean([m.under_pen(bars, s) for s in fig[::7]])
-        flat = synth(c, d).play(d, 220., 6., push=mean)
-        cells.append((name, cosd(bands(o[SR:]), base), cosd(bands(flat[SR:]), base)))
-    print(f"     {c}, for comparison, read every sample: " + ", ".join(f"{n} {a:.4f}/{b:.4f}" for n, a, b in cells))
+    check(all(a > b for _, a, b in cells), f"G  {c}, picture/steady push: " + ", ".join(f"{n} {a:.4f}/{b:.4f}" for n, a, b in cells))
     worst = 0.
     for d in PLACES.values():
-        for level_push in (1., 10.):
-            o, _ = m.push_by_frame(synth(c, d), d, 220., 4., np.ones((128, 128)), level_push)
+        for hard in (1., 10.):
+            o = synth(c, d).play(d, 220., 4., pic=np.ones((72, 128)), push=hard)
             worst = max(worst, np.abs(o).max()) if np.isfinite(o).all() else np.inf
     check(worst <= m.CAP, f"H  {c}: highest peak under a hard push {worst:.2f} (ceiling {m.CAP})")
 

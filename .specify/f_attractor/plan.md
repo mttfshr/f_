@@ -16,10 +16,10 @@ per sample: gen~: pitch and dial -> tables -> smooth -> 4 small steps of the cir
 per frame:  the same two signals -> jit.catch~ -> f_attractor.js: a line from each sample to the one a third of a cycle earlier
             -> jit.gl.mesh (additive) -> jit.gl.node (float32) -> new light
             new light + last frame -> fade (feedback) -> look (cool to warm, or gray) -> outlet 0; bypass black
-picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness under the pen -> gen~ (Push)
+picture (inlet 1) -> vs_inState -> pic (128 x 72) -> jit.gl.asyncread -> script -> buffer~ -> gen~ reads it at the pen, every sample (Push)
 ```
 
-**Changed by the offline tests (2026-12-27, Claude; `tasks.md` T010 to T012):** pitch is smoothed with the dial; the limiter comes before the Bright fold; the figure takes the pair before Level; a restart uses the stored settled state. The order above is the older one. **Open, Matt:** P-9's push read once a frame misses story 4 by far; reading every sample does much better.
+**Changed by the offline tests (2026-12-27, Claude; `tasks.md` T010 to T012):** pitch is smoothed with the dial; the limiter comes before the Bright fold; the figure takes the pair before Level; a restart uses the stored settled state. The order above is the older one. P-9's push is now read every sample (Matt, 2026-12-27).
 
 ## Decisions
 
@@ -39,7 +39,7 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 **P-8. Runaway.** If a voltage is not finite or passes 8 times its normal reach, the circuit restarts and fades in over 10 ms. The ceiling is after everything.
 
-**P-9. Push** reads the small picture at the pen's place, once a frame, and smooths it over that frame. Its strength is a table by circuit.
+**P-9. Push** reads the small picture at the pen's place **every sample** (Matt, 2026-12-27: "Read every sample"; first: once a frame, which missed story 4). The script holds the picture in a `buffer~` and renews it once a frame; `gen~` reads it. Its strength is a table by circuit. *Probe:* the cost of writing the buffer each frame.
 
 **P-10. Cost of the sound (NF-001).** The proposed number is at most 5% of one core per copy at 48 kHz. Measured 2026-12-23 (Matt live, 48 kHz): about .9% audio load a circuit, so it holds.
 

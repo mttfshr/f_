@@ -33,22 +33,23 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - The figure is drawn from the outlets' samples taken **before Level**, so a low Level does not shrink it.
   - A steady figure's light is set from the fade itself, so frame rate and Fade do not change its brightness (LIGHT .04 squared frame heights; bright pixels .80 to .93 of white).
 - [ ] T011 [US1, US2, US3] `tests/modules/attractor/test_attractor.py`: the spec's limits on all three: kinds each at least 10% of the dial, steady part within 50 cents, no clicks, at most 3 dB, five minutes at the corners, back within 0.1 s after a bad number. 2026-12-27 (Claude, offline; `tests/run.sh -q`, about 150 s, log `tests/logs/20261227-222225-offline.log`, local): **written and run; one limit missed, so not ticked.** Kinds, pitch (at most 1.8 cents), dial and pitch jumps (edge at most 1.13 times, extra level at most +2.0 dB), loudness over the dial (at most 2.2 dB), Bright, 25 minutes a circuit with no restart, and bad numbers all pass. **Miss:** 2 of 756 circuit switches (Chua or Duffing to Lorenz, dial 1.0, 110 Hz, Bright 0) dip to -19.7 dB at .56 s, against a settled range of -16.1 to -12.6 (limit: within 3 dB by .1 s). Edge and peak pass there. Lorenz left alone at that setting for 60 s also dips, to -19.3, so this looks like chaos wandering and not the switch (inferred).
-- [ ] T012 [US4, US5] Same file: a picture against a steady push; the figure at 30 and 60 fps and at 1:1 and 16:9. 2026-12-27 (Claude, offline, same run): **written and run; not ticked.** The figure and hard-push limits pass. **Miss: the picture against a steady push** (story 4), on all three circuits, with the push read once a frame as P-9 says. Sound difference from no push, picture/steady push (spectrum distance, 0 is the same), at tone, doubled, rough, noise-like:
+- [ ] T012 [US4, US5] Same file: a picture against a steady push; the figure at 30 and 60 fps and at 1:1 and 16:9. 2026-12-27 (Claude, offline, same run): **written and run; not ticked.** The figure and hard-push limits pass. **Miss: the picture against a steady push** (story 4) with the push read once a frame, as P-9 said: all three circuits, and far weaker than reading every sample (spectrum distance from no push, Chua doubled .0005, Lorenz noise-like .05).
+  **Matt, 2026-12-27: "Read every sample".** Done in the mirror the same day, with the pen now reading the picture at the figure's own place in a 16:9 frame (the spike used its own square mapping), from a 128 x 72 picture. Rerun (Claude, offline, log `tests/logs/20261227-224418-offline.log`, local), picture/steady push at tone, doubled, rough, noise-like (0 is the same as no push):
 
-  | | read once a frame (P-9) | read every sample (comparison, no limit) |
+  | | picture | steady push of the same average |
   |---|---|---|
-  | Chua | .0001/.0000, .0005/.0000, .0048/.0001, **.0015/.0042** | .0004/.0000, .0390/.0000, .0744/.0002, .0034/.0043 |
-  | Duffing | .0002/.0002, .0087/.0022, **.0009/.0136, .0125/.0189** | .0001/.0001, .0019/.0066, .0059/.0149, .0198/.0155 |
-  | Lorenz | .0005/.0004, **.0288/.0412, .0178/.1165**, .0509/.0365 | .0119/.0049, .0483/.0363, .2137/.1104, .6945/.0421 |
+  | Chua (passes) | .0188, .0112, .0124, .0259 | .0000, .0000, .0002, .0050 |
+  | Duffing (**misses**) | **.0001**, .0189, .0223, **.0114** | .0001, .0058, .0145, .0270 |
+  | Lorenz (passes) | .0556, .1133, .1361, .6951 | .0045, .0357, .1108, .0524 |
 
-  Bold is where the steady push changed more. **Reading every sample is what the clip Matt heard did; P-9's once a frame changes the sound far less** (Chua doubled .0005 against .039; Lorenz noise-like .05 against .69). It would need the small picture in a `buffer~` that `gen~` reads. Matt's call; the mirror does both.
+  Duffing at the tone place barely moves either way, and at noise-like the steady push moves it more. Not heard by anyone. Not ticked while this and T011's switch miss stand.
 - [ ] CHECKPOINT: commit.
 
 ## Phase 3: circuit and figure
 
 **Verify**: command: `tests/bench.sh -q tests/modules/attractor/bench_attractor.py` -> all pass
 
-- [ ] T013 [US1, US2, US3, US4] `src/f_attractor/codebox_circuit.gen` for `gen~` (`gen-tilde-codebox` skill first).
+- [ ] T013 [US1, US2, US3, US4] `src/f_attractor/codebox_circuit.gen` for `gen~` (`gen-tilde-codebox` skill first). Push reads a `buffer~` every sample (plan P-9): the pen is the last figure sample (before Level), placed as the figure places it (`SCALE` by circuit, times Size, over the frame's aspect). The cost of the script writing 128 x 72 into the `buffer~` each frame is not measured.
 - [ ] T014 [US1, US5] `package/javascript/f_attractor.js`, `src/f_attractor/codebox_pic.gen`, `codebox_fade.gen`, `codebox_look.gen` (`jit-gen-codebox` skill first).
 - [ ] T015 `tests/modules/attractor/bench_attractor.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): fade and look against T010 at a non-square size; the figure's cost at 1080p against 2 ms.
 - [ ] T016 [US1, US2, US3] A patch in `scratch/attractor/` that records a fixed run of notes, dial moves and switches. **[Matt]** runs it once; T011's limits run on the file.
