@@ -20,7 +20,7 @@ from harness import run     # noqa: E402
 FUNC = {"patcher": pf.check_patcher, "drift": pf.check_drift, "contracts": pf.check_contracts,
         "registration": pf.check_registration, "readme": pf.check_readme, "doc": pf.check_doc,
         "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass,
-        "provenance": pf.check_provenance, "carryover": pf.check_carryover}
+        "provenance": pf.check_provenance, "carryover": pf.check_carryover, "demo": pf.check_demo}
 
 
 def problems(exemptions, gates, shipped, still_red):
@@ -73,6 +73,19 @@ def test_problems_rules():
     assert len(problems({"f_a": {"bypass": {"reason": "r", "gate": "G-nope"}}}, gates, {"f_a"}, yes)) == 1
     assert len(problems({"f_a": {"bypass": {"reason": "r"}}}, gates, {"f_a"}, yes)) == 1
     assert len(problems({"f_a": {"nonsense": {"reason": "r", "gate": "G-x"}}}, gates, {"f_a"}, yes)) == 1
+
+
+def test_demo_is_owed_until_a_built_demo_lists_the_module():
+    d = Path(tempfile.mkdtemp())
+    table = d / "status.md"
+    table.write_text("| Demo | Stage | Last look | Preset | Modules | Note |\n|---|---|---|---|---|---|\n"
+                     "| demo_a | untriaged | | no | f_a, f_b | |\n| demo_c | unbuilt | | no | f_c | |\n"
+                     "| demo_sampleplatter | done | | no | f_d | |\n")
+    ctx = {**pf.default_ctx(), "demos": table, "repo_root": d}
+    status = lambda m: pf.check_demo(m, ctx)[0].status          # noqa: E731
+    assert status("f_a") == status("f_b") == "ok"
+    assert status("f_c") == status("f_d") == status("f_e") == "owed"
+    assert status("f_modules") == "exempt"
 
 
 def test_gate_ids_reads_the_table_first_column():

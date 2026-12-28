@@ -18,7 +18,7 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover, livelook.  Each reuses the
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover, demo, livelook.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
@@ -43,6 +43,7 @@ PACKAGE_DIR = REPO_ROOT / "package"
 PROVENANCE = REPO_ROOT / "docs" / "provenance.md"
 DOC_URL = "https://github.com/mttfshr/f_/blob/main/docs/f-reference/"
 GATES = REPO_ROOT / ".specify" / "gates.md"
+DEMOS = REPO_ROOT / ".specify" / "demos" / "status.md"
 
 for _d in ("build", "tests/lib", "tests/build", "tests/contracts"):   # appended: never shadow a build/ module
     if str(REPO_ROOT / _d) not in sys.path:
@@ -86,7 +87,7 @@ def check_patcher(module, ctx):
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
             "exemptions": EXEMPTIONS, "package_dir": PACKAGE_DIR, "provenance": PROVENANCE,
-            "src_dir": REPO_ROOT / "src", "repo_root": REPO_ROOT, "checks": None, "run_tests": None}
+            "demos": DEMOS, "src_dir": REPO_ROOT / "src", "repo_root": REPO_ROOT, "checks": None, "run_tests": None}
 
 
 def names_module(line, module):
@@ -398,6 +399,34 @@ def check_provenance(module, ctx):
     return [Result("provenance", "ok", "section, helpfile link, notices and level row present", src)]
 
 
+def demo_rows(path):
+    """(demo, stage, modules) for each row of the demo status table."""
+    rows = []
+    for line in path.read_text().splitlines() if path.exists() else []:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 5 and cells[0].startswith("demo_"):
+            rows.append((cells[0], cells[1], re.findall(r"f_\w+", cells[4])))
+    return rows
+
+
+def check_demo(module, ctx):
+    """A built demo patch lists the module. Coverage as CLAUDE.md "Demos": not demo_sampleplatter or an f_example_*
+    patch. `owed`, not RED: a missing demo is shown without blocking close-out."""
+    src = ".specify/demos/status.md (Modules column)"
+    import generate_launch
+    if module == "f_modules" or module in generate_launch.NOT_MODULES:
+        return [Result("demo", "exempt", "needs no demo (CLAUDE.md, Demos)", src)]
+    if (ctx["repo_root"] / ".specify" / "paused" / module).is_dir():
+        return [Result("demo", "exempt", "paused module", src)]
+    rows = [(d, st) for d, st, mods in demo_rows(ctx["demos"])
+            if module in mods and d != "demo_sampleplatter" and not d.startswith(("demo_example", "f_example"))]
+    built = [f"{d} ({st})" for d, st in rows if st != "unbuilt"]
+    if built:
+        return [Result("demo", "ok", "shown in " + ", ".join(built), src)]
+    detail = f"only unbuilt stubs: {', '.join(d for d, _ in rows)}" if rows else "no demo row lists it"
+    return [Result("demo", "owed", detail, src)]
+
+
 def check_livelook(module, ctx):
     """Part 2b (T022): the looks only Matt can take, in Max. Always `owed`: nothing here can see whether he has.
     The lines are for pasting into plan.md "Owed to Matt"; this tool never edits plan.md."""
@@ -411,10 +440,10 @@ def check_livelook(module, ctx):
 
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
 CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
-          check_helpfile, check_bypass, check_provenance, check_carryover, check_livelook]
+          check_helpfile, check_bypass, check_provenance, check_carryover, check_demo, check_livelook]
 
 
-CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover", "livelook")
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover", "demo", "livelook")
 
 
 def load_exemptions(path):
