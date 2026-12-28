@@ -1,10 +1,12 @@
-## START HERE (2026-12-27: `f_stylus` merged; `f_attractor` closed 2026-12-28)
+## START HERE (2026-12-28: notebook cells, demos and the site's Mirrors list for the new modules)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). Demo `demo_brush` is still unbuilt. Open, separate: `test_build_conventions` fails on `f_mobius`'s `route bypass`.
+**No module in progress.** Open from 2026-12-28: `demo_brush` is unbuilt; the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
+
+**`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). Demo `demo_brush` is still unbuilt.
 
 **Hatch Lines style and shape Strokes: closed** (2026-12-27; `tasks_lines.md` T097 to T112, T109 and T110 passed on Matt's word; pushed). Not looked at: old saved patches, camera, wide frame, the helpfile. No demo shows Lines yet. L1 to L6 in `spec_lines.md` are recorded as Claude's proposals.
 
@@ -20,7 +22,7 @@
 
 **`f_attractor` and `f_meander`: merged and closed** (`f_attractor` 2026-12-28, `.specify/stable/f_attractor/`; `f_meander`, `.specify/stable/f_meander/`). `f_firefly` is closed (`.specify/stable/f_firefly/`), as are the six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`).
 
-**`f_stylus` (panel "Stylus"; was `f_orbit`): finished and merged** (2026-12-27, `7fdf497a`; `.specify/stable/f_stylus/tasks.md` T001 to T023). A circle through a picture played as sound; Audio in the menu. Matt's looks and helpfile passed (live, 2026-12-27). `build/py.sh build/preflight.py f_stylus`: 9 ok, 0 RED, 1 exempt (contracts), 3 owed (`carryover` source list to confirm by eye; `livelook` module and helpfile, which its tasks record as passed). Not run: the preflight's text review, the Max benches on the merged tree. No demo yet (`demo_stylus` is unbuilt).
+**`f_stylus` (panel "Stylus"; was `f_orbit`): finished and merged** (2026-12-27, `7fdf497a`; `.specify/stable/f_stylus/tasks.md` T001 to T023). A circle through a picture played as sound; Audio in the menu. Matt's looks and helpfile passed (live, 2026-12-27). `build/py.sh build/preflight.py f_stylus`: 9 ok, 0 RED, 1 exempt (contracts), 3 owed (`carryover` source list to confirm by eye; `livelook` module and helpfile, which its tasks record as passed). Not run: the preflight's text review, the Max benches on the merged tree. `demo_stylus`, `demo_firefly`, `demo_meander` and `demo_attractor` are done (Matt, live, 2026-12-28; `.specify/demos/status.md`).
 
 **Moving modules into stable (2026-12-25):** 25 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. `f_engrave` followed once its new Plate mode passed Matt's look, then `f_chladni`, `f_luma_processor` and `f_channel_grader`, then `f_hue_processor` (number boxes and strip now set the same band; passed Matt's look), then `f_ks` and `f_vf_repulse` (bypass now neutral). `f_vf_seeds` followed (field priority no longer breaks the marks; passed Matt's look). `f_sirds` followed, emptying the punchlist's section B. Owed: the `f_nematic` dial-extremes bench (T071).
 
@@ -40,7 +42,7 @@
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun. Patcher taken out of `package/` 2026-12-24; it rebuilds from `src/`.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
-- **mattfisher.io action fails on every recent push:** "Pre-Build Cache Setup" runs `npm run generate-og-cache`, which `package.json` does not have (Claude, failed-run log, 2026-12-22; the run list shows it failing on all three pushes of 2026-12-25 too, logs not opened). The site still updates. Either drop the step or restore the script; not started.
+- **mattfisher.io "Pre-Build Cache Setup" workflow:** disabled on GitHub (per the demo session, 2026-12-28; not verified here), so pushes no longer fail on it. Deleting its file would only tidy that repo.
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
 - **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box. `stable/f_gradmix/tasks.md` still has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile.
 
@@ -69,9 +71,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-27: f_stylus built, closed and merged
+## 2026-12-28: new modules on the web notebook
 
-- Built from the `f_orbit` spec, renamed on Matt's pick; merged to `main` (`7fdf497a`).
-- Matt, live: looks pass, helpfile fine. He accepted aliasing on loud, fine pictures.
-- A `jit.gl.pix` codebox reads `dim` as 1 inside a live module and the codebox bench does not show it; take the frame size as a Param.
-- Merged tree: build and contract tests pass except `f_mobius`'s `route bypass` check (Claude, offline).
+- Cells for `f_firefly`, `f_stylus`, `f_meander`, `f_attractor`, `f_brush`; Matt marked all five seen (`web_notebook` T063).
+- The site's Mirrors list is grouped by the menu bar (`src/f_menubar/bar.py`): a full-width band per menu, each section a grid.
+- Preflight has a `demo` line (`a3232d07`). Four demos built in a separate session, looks passed (Matt, `.specify/demos/status.md`).
+- Attractor, stylus cells are silent; meander's and attractor's math is ported, compared once offline and not kept as a test.

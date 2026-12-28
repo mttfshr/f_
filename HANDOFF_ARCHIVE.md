@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-27: f_stylus built, closed and merged
+
+- Built from the `f_orbit` spec, renamed on Matt's pick; merged to `main` (`7fdf497a`).
+- Matt, live: looks pass, helpfile fine. He accepted aliasing on loud, fine pictures.
+- A `jit.gl.pix` codebox reads `dim` as 1 inside a live module and the codebox bench does not show it; take the frame size as a Param.
+- Merged tree: build and contract tests pass except `f_mobius`'s `route bypass` check (Claude, offline).
+
 ## 2026-12-27: intro demos, the site's demos page, f_mobius two paths
 
 - Demos 26 to 38 and demo 23's additions committed (`9584be02`); seven **Start here** intro demos (`98cbca38`, `e35c1726`).
