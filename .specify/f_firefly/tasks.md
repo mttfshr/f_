@@ -11,17 +11,17 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T001 Read and credit a source for clocks that push each other when they fire (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T004. 2026-12-23 (Claude, offline): Mirollo and Strogatz 1990 has our pull rule exactly; credit it.
 - [x] T002 [US1, US2] `.specify/f_firefly/spike/nudge_guard.py`: Rate 4 at 60 fps; 30 fps with split steps (P-3); Spread 0 with pull and push. Limits first: the same grouped measure as story 1. If Rate 4 fails, find the highest Rate that passes. 2026-12-23 (Claude, offline): Rate .25 to 4 passes (neighbors together 54 to 59%, against 10 to 20% with Coupling 0); 24, 30, 50, 120 and uneven 60 fps pass, within 2 points of 60. Spread 0 passes. Spread .02 and .1 miss one limit: groups form but trade members less than once in 10 s (0.4 and 0.7). Rate under .25 not run.
 - [x] T003 [US2] Same file: Balance from 0 to 1 breaks the lock within two seconds on 12 seeds, which the spec says is not measured. 2026-12-23 (Claude, offline): passes, 1.4 s at worst at Spread 0, .2 and .5. First run missed on 3 of 36 starts (up to 19.8 s): eight clocks firing on one step never push each other. New rule: then each starts its next cycle ahead by a fixed small share, at most .1 of a period.
-- [ ] CHECKPOINT: commit.
+- [x] CHECKPOINT: commit.
 
 ## Phase 1: engine
 
 **Verify**: test: `tests/run.sh -q tests/modules/f_firefly/test_firefly_engine.py` -> all pass
 
-- [ ] T004 [US1, US2, US3] `package/javascript/f_firefly.js`: `rung()` ported, split steps, guard, `scatter`, `nudge`, bypass that holds, output order (P-4).
-- [ ] T005 [US1, US2] `tests/modules/f_firefly/firefly_check.js`, `firefly_mirror.py` and `test_firefly_engine.py`: same firings as the mirror from the same start at six settings; the grouped measure at the defaults; ten minutes with no lock and no silence over 4 periods.
+- [x] T004 [US1, US2, US3] `package/javascript/f_firefly.js`: `rung()` ported, split steps, guard, `scatter`, `nudge`, bypass that holds, output order (P-4). Done (Claude, offline, 2026-12-27): also a `phases` message (eight start places), for the tests; `scatter` and `nudge` sent during bypass are ignored; script outlet 10 feeds the display.
+- [x] T005 [US1, US2] `tests/modules/f_firefly/firefly_check.js`, `firefly_mirror.py` and `test_firefly_engine.py`: same firings as the mirror from the same start at six settings; the grouped measure at the defaults; ten minutes with no lock and no silence over 4 periods. Done (Claude, offline, 2026-12-27): 22/22 (`tests/logs/20261227-221046-offline.log`); grouped, neighbors 53 to 56% on three starts, longest silence 1.66 periods.
 - [x] T006 **[Matt]** 2026-12-23: yes to listing `f_firefly` as out of scope in `tests/build/drift_baseline.json`, as `f_lfo` is.
-- [ ] T007 [US3, US4] Same tests: `scatter` spreads evenly; `nudge` pulls; a 2 s stall gives no burst; count, bangs, texture in that order; texture values equal the clocks'.
-- [ ] CHECKPOINT: commit.
+- [x] T007 [US3, US4] Same tests: `scatter` spreads evenly; `nudge` pulls; a 2 s stall gives no burst; count, bangs, texture in that order; texture values equal the clocks'. Done (Claude, offline, 2026-12-27): in the same run; nudge 4.7 times chance on the beat. Not run in Max.
+- [x] CHECKPOINT: commit.
 
 ## Phase 2: module
 
