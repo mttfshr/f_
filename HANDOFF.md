@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_brush`** (2026-12-27): new source of brush pictures for Hatch's second inlet; Matt, live: "it looks great". Not tried: its Browse, Folder, drop, Invert, helpfile. **Next:** those, then demo `demo_brush` (unbuilt). Open: `test_build_conventions` fails on `f_mobius`'s `route bypass` (not from this work).
+**`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). Demo `demo_brush` is still unbuilt. Open, separate: `test_build_conventions` fails on `f_mobius`'s `route bypass`.
 
 **Hatch Lines style and shape Strokes: closed** (2026-12-27; `tasks_lines.md` T097 to T112, T109 and T110 passed on Matt's word; pushed). Not looked at: old saved patches, camera, wide frame, the helpfile. No demo shows Lines yet. L1 to L6 in `spec_lines.md` are recorded as Claude's proposals.
 
