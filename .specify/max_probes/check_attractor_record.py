@@ -133,7 +133,7 @@ def judge(a, ref):
 
 if __name__ == "__main__":
     args = [x for x in sys.argv[1:] if x != "--rehearse"]
-    folder = args[0] if args else os.path.join(HERE, "../../scratch/attractor")
+    folder = args[0] if args else os.path.join(HERE, "../../tests/modules/attractor/record")
     ref = rehearse()
     if "--rehearse" in sys.argv:
         a = ref

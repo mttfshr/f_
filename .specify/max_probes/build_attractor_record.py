@@ -1,7 +1,7 @@
-"""Writes scratch/attractor/attractor_record.maxpat (f_attractor tasks.md T016): the shipped gen~ codebox, script and picture codeboxes wired as the module will be,
+"""Writes tests/modules/attractor/record/attractor_record.maxpat (f_attractor tasks.md T016): the shipped gen~ codebox, script and picture codeboxes wired as the module will be,
 a driver that plays a fixed run of notes, dial moves and circuit switches, and a recording of it. check_attractor_record.py judges the recording and the log.
 Run from the repo root: python3 .specify/max_probes/build_attractor_record.py
-The script and its tables are copied beside the patch, so Max uses this checkout's and not an installed package's."""
+The script and its tables are copied beside the patch, so Max uses this checkout's and not an installed package's; those two copies and the run's results are not committed."""
 import json
 import os
 import shutil
@@ -9,7 +9,7 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "../..")
 SRC = os.path.join(ROOT, "src/f_attractor")
-OUT = os.path.join(ROOT, "scratch/attractor")
+OUT = os.path.join(ROOT, "tests/modules/attractor/record")
 VER = dict(major=9, minor=1, revision=4, architecture="x64", modernui=1)
 CIRCUITS = ("chua", "duffing", "lorenz")
 
