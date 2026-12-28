@@ -6492,15 +6492,17 @@
 							},
 							{
 								"box": {
-									"maxclass": "fpic",
+									"maxclass": "panel",
 									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
 									],
-									"autofit": 1,
-									"pic": "f_rt_thumb.png",
-									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
+									"hint": "f_meander\nA line that grows in a picture's light and never crosses itself; its inside is a mask",
 									"patching_rect": [
 										920.0,
 										60.0,
@@ -6523,10 +6525,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
+									"hint": "f_meander\nA line that grows in a picture's light and never crosses itself; its inside is a mask",
 									"textjustification": 1,
-									"text": "Rayleigh-Taylor",
-									"varname": "card_f_rt",
+									"text": "Meander",
+									"varname": "card_f_meander",
 									"patching_rect": [
 										920.0,
 										130.0,
@@ -6555,8 +6557,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
-									"varname": "open_f_rt",
+									"hint": "f_meander\nA line that grows in a picture's light and never crosses itself; its inside is a mask",
+									"varname": "open_f_meander",
 									"patching_rect": [
 										920.0,
 										154.0,
@@ -6587,7 +6589,7 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_rt.maxhelp",
+									"text": "loadunique f_meander.maxhelp",
 									"id": "obj-30"
 								}
 							},
@@ -6600,8 +6602,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_rivalry_thumb.png",
-									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
+									"pic": "f_rt_thumb.png",
+									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
 									"patching_rect": [
 										1050.0,
 										60.0,
@@ -6624,10 +6626,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
+									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
 									"textjustification": 1,
-									"text": "Rivalry",
-									"varname": "card_f_rivalry",
+									"text": "Rayleigh-Taylor",
+									"varname": "card_f_rt",
 									"patching_rect": [
 										1050.0,
 										130.0,
@@ -6656,8 +6658,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
-									"varname": "open_f_rivalry",
+									"hint": "f_rt  ·  ∇ out\nRayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
+									"varname": "open_f_rt",
 									"patching_rect": [
 										1050.0,
 										154.0,
@@ -6688,7 +6690,7 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_rivalry.maxhelp",
+									"text": "loadunique f_rt.maxhelp",
 									"id": "obj-34"
 								}
 							},
@@ -6701,8 +6703,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_wc_thumb.png",
-									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"pic": "f_rivalry_thumb.png",
+									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
 									"patching_rect": [
 										1180.0,
 										60.0,
@@ -6725,10 +6727,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
 									"textjustification": 1,
-									"text": "Wilson-Cowan",
-									"varname": "card_f_wc",
+									"text": "Rivalry",
+									"varname": "card_f_rivalry",
 									"patching_rect": [
 										1180.0,
 										130.0,
@@ -6757,8 +6759,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
-									"varname": "open_f_wc",
+									"hint": "f_rivalry\nTwo pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
+									"varname": "open_f_rivalry",
 									"patching_rect": [
 										1180.0,
 										154.0,
@@ -6789,32 +6791,8 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_wc.maxhelp",
+									"text": "loadunique f_rivalry.maxhelp",
 									"id": "obj-38"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontface": 1,
-									"fontsize": 13.0,
-									"patching_rect": [
-										20.0,
-										230.0,
-										100.0,
-										22.0
-									],
-									"text": "Waves & flows",
-									"presentation": 1,
-									"presentation_rect": [
-										12.0,
-										187.0,
-										104.0,
-										22.0
-									],
-									"id": "obj-39"
 								}
 							},
 							{
@@ -6826,8 +6804,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_faraday_thumb.png",
-									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
+									"pic": "f_wc_thumb.png",
+									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
 									"patching_rect": [
 										140.0,
 										230.0,
@@ -6841,7 +6819,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-40"
+									"id": "obj-39"
 								}
 							},
 							{
@@ -6850,10 +6828,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
+									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
 									"textjustification": 1,
-									"text": "Faraday",
-									"varname": "card_f_faraday",
+									"text": "Wilson-Cowan",
+									"varname": "card_f_wc",
 									"patching_rect": [
 										140.0,
 										300.0,
@@ -6867,7 +6845,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-41"
+									"id": "obj-40"
 								}
 							},
 							{
@@ -6882,8 +6860,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
-									"varname": "open_f_faraday",
+									"hint": "f_wc\nWilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"varname": "open_f_wc",
 									"patching_rect": [
 										140.0,
 										324.0,
@@ -6897,7 +6875,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-42"
+									"id": "obj-41"
 								}
 							},
 							{
@@ -6914,7 +6892,31 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_faraday.maxhelp",
+									"text": "loadunique f_wc.maxhelp",
+									"id": "obj-42"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontface": 1,
+									"fontsize": 13.0,
+									"patching_rect": [
+										20.0,
+										400.0,
+										100.0,
+										22.0
+									],
+									"text": "Waves & flows",
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										299.0,
+										104.0,
+										22.0
+									],
 									"id": "obj-43"
 								}
 							},
@@ -6927,18 +6929,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_pendulum_field_thumb.png",
-									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
+									"pic": "f_faraday_thumb.png",
+									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
 									"patching_rect": [
-										270.0,
-										230.0,
+										140.0,
+										400.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										242.0,
-										156.0,
+										130.0,
+										268.0,
 										84.0,
 										84.0
 									],
@@ -6951,20 +6953,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
+									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
 									"textjustification": 1,
-									"text": "Pendulum Field",
-									"varname": "card_f_pendulum_field",
+									"text": "Faraday",
+									"varname": "card_f_faraday",
 									"patching_rect": [
-										270.0,
-										300.0,
+										140.0,
+										470.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
-										242.0,
+										116.0,
+										354.0,
 										112.0,
 										18.0
 									],
@@ -6983,18 +6985,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
-									"varname": "open_f_pendulum_field",
+									"hint": "f_faraday  ·  ∇ out\nStanding waves on a shaken liquid, played by pitch and loudness: stripes, squares, dots; slope vecfield out",
+									"varname": "open_f_faraday",
 									"patching_rect": [
-										270.0,
-										324.0,
+										140.0,
+										494.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
-										156.0,
+										116.0,
+										268.0,
 										112.0,
 										104.0
 									],
@@ -7010,12 +7012,12 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
-										352.0,
+										140.0,
+										522.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_pendulum_field.maxhelp",
+									"text": "loadunique f_faraday.maxhelp",
 									"id": "obj-47"
 								}
 							},
@@ -7028,18 +7030,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_soap_thumb.png",
-									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
+									"pic": "f_pendulum_field_thumb.png",
+									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
 									"patching_rect": [
+										270.0,
 										400.0,
-										230.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
-										156.0,
+										242.0,
+										268.0,
 										84.0,
 										84.0
 									],
@@ -7052,20 +7054,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
+									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
 									"textjustification": 1,
-									"text": "Soap",
-									"varname": "card_f_soap",
+									"text": "Pendulum Field",
+									"varname": "card_f_pendulum_field",
 									"patching_rect": [
-										400.0,
-										300.0,
+										270.0,
+										470.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										242.0,
+										228.0,
+										354.0,
 										112.0,
 										18.0
 									],
@@ -7084,18 +7086,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
-									"varname": "open_f_soap",
+									"hint": "f_pendulum_field\nA double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
+									"varname": "open_f_pendulum_field",
 									"patching_rect": [
-										400.0,
-										324.0,
+										270.0,
+										494.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										156.0,
+										228.0,
+										268.0,
 										112.0,
 										104.0
 									],
@@ -7111,12 +7113,12 @@
 										""
 									],
 									"patching_rect": [
-										400.0,
-										352.0,
+										270.0,
+										522.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_soap.maxhelp",
+									"text": "loadunique f_pendulum_field.maxhelp",
 									"id": "obj-51"
 								}
 							},
@@ -7129,18 +7131,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_wave_field_thumb.png",
-									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"pic": "f_soap_thumb.png",
+									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
 									"patching_rect": [
-										530.0,
-										230.0,
+										400.0,
+										400.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
-										156.0,
+										354.0,
+										268.0,
 										84.0,
 										84.0
 									],
@@ -7153,20 +7155,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
 									"textjustification": 1,
-									"text": "Wave Field",
-									"varname": "card_f_wave_field",
+									"text": "Soap",
+									"varname": "card_f_soap",
 									"patching_rect": [
-										530.0,
-										300.0,
+										400.0,
+										470.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										242.0,
+										340.0,
+										354.0,
 										112.0,
 										18.0
 									],
@@ -7185,18 +7187,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
-									"varname": "open_f_wave_field",
+									"hint": "f_soap  ·  ∇ in/out\nDraining soap film to pop, push, tilt and mask; color from thickness; thickness and flow vecfield out",
+									"varname": "open_f_soap",
 									"patching_rect": [
-										530.0,
-										324.0,
+										400.0,
+										494.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										156.0,
+										340.0,
+										268.0,
 										112.0,
 										104.0
 									],
@@ -7212,13 +7214,114 @@
 										""
 									],
 									"patching_rect": [
+										400.0,
+										522.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_soap.maxhelp",
+									"id": "obj-55"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_wave_field_thumb.png",
+									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"patching_rect": [
 										530.0,
-										352.0,
+										400.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										466.0,
+										268.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-56"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"textjustification": 1,
+									"text": "Wave Field",
+									"varname": "card_f_wave_field",
+									"patching_rect": [
+										530.0,
+										470.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										354.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-57"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_wave_field  ·  ∇ out\nSpectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"varname": "open_f_wave_field",
+									"patching_rect": [
+										530.0,
+										494.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										268.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-58"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										530.0,
+										522.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_wave_field.maxhelp",
-									"id": "obj-55"
+									"id": "obj-59"
 								}
 							},
 							{
@@ -7230,7 +7333,7 @@
 									"fontsize": 13.0,
 									"patching_rect": [
 										20.0,
-										400.0,
+										570.0,
 										100.0,
 										22.0
 									],
@@ -7238,11 +7341,11 @@
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										299.0,
+										411.0,
 										104.0,
 										22.0
 									],
-									"id": "obj-56"
+									"id": "obj-60"
 								}
 							},
 							{
@@ -7258,18 +7361,18 @@
 									"hint": "f_bitfield\nInteger formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time",
 									"patching_rect": [
 										140.0,
-										400.0,
+										570.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										130.0,
-										268.0,
+										380.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-57"
+									"id": "obj-61"
 								}
 							},
 							{
@@ -7284,115 +7387,14 @@
 									"varname": "card_f_bitfield",
 									"patching_rect": [
 										140.0,
-										470.0,
+										640.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										116.0,
-										354.0,
-										112.0,
-										18.0
-									],
-									"id": "obj-58"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_bitfield\nInteger formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time",
-									"varname": "open_f_bitfield",
-									"patching_rect": [
-										140.0,
-										494.0,
-										64.0,
-										24.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										116.0,
-										268.0,
-										112.0,
-										104.0
-									],
-									"id": "obj-59"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										140.0,
-										522.0,
-										125.0,
-										22.0
-									],
-									"text": "loadunique f_bitfield.maxhelp",
-									"id": "obj-60"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_ca_thumb.png",
-									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
-									"patching_rect": [
-										270.0,
-										400.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										242.0,
-										268.0,
-										84.0,
-										84.0
-									],
-									"id": "obj-61"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 11.0,
-									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
-									"textjustification": 1,
-									"text": "Cell Grid",
-									"varname": "card_f_ca",
-									"patching_rect": [
-										270.0,
-										470.0,
-										120.0,
-										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										228.0,
-										354.0,
+										466.0,
 										112.0,
 										18.0
 									],
@@ -7411,18 +7413,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
-									"varname": "open_f_ca",
+									"hint": "f_bitfield\nInteger formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time",
+									"varname": "open_f_bitfield",
 									"patching_rect": [
-										270.0,
-										494.0,
+										140.0,
+										664.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
-										268.0,
+										116.0,
+										380.0,
 										112.0,
 										104.0
 									],
@@ -7438,12 +7440,12 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
-										522.0,
+										140.0,
+										692.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_ca.maxhelp",
+									"text": "loadunique f_bitfield.maxhelp",
 									"id": "obj-64"
 								}
 							},
@@ -7456,18 +7458,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_rulerow_thumb.png",
-									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
+									"pic": "f_ca_thumb.png",
+									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
 									"patching_rect": [
-										400.0,
-										400.0,
+										270.0,
+										570.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
-										268.0,
+										242.0,
+										380.0,
 										84.0,
 										84.0
 									],
@@ -7480,20 +7482,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
+									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
 									"textjustification": 1,
-									"text": "Rule Row",
-									"varname": "card_f_rulerow",
+									"text": "Cell Grid",
+									"varname": "card_f_ca",
 									"patching_rect": [
-										400.0,
-										470.0,
+										270.0,
+										640.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										354.0,
+										228.0,
+										466.0,
 										112.0,
 										18.0
 									],
@@ -7512,18 +7514,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
-									"varname": "open_f_rulerow",
+									"hint": "f_ca\nGrid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
+									"varname": "open_f_ca",
 									"patching_rect": [
-										400.0,
-										494.0,
+										270.0,
+										664.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										268.0,
+										228.0,
+										380.0,
 										112.0,
 										104.0
 									],
@@ -7539,12 +7541,12 @@
 										""
 									],
 									"patching_rect": [
-										400.0,
-										522.0,
+										270.0,
+										692.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_rulerow.maxhelp",
+									"text": "loadunique f_ca.maxhelp",
 									"id": "obj-68"
 								}
 							},
@@ -7557,18 +7559,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_sandpile_thumb.png",
-									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
+									"pic": "f_rulerow_thumb.png",
+									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
 									"patching_rect": [
-										530.0,
 										400.0,
+										570.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
-										268.0,
+										354.0,
+										380.0,
 										84.0,
 										84.0
 									],
@@ -7581,20 +7583,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
+									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
 									"textjustification": 1,
-									"text": "Sandpile",
-									"varname": "card_f_sandpile",
+									"text": "Rule Row",
+									"varname": "card_f_rulerow",
 									"patching_rect": [
-										530.0,
-										470.0,
+										400.0,
+										640.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										354.0,
+										340.0,
+										466.0,
 										112.0,
 										18.0
 									],
@@ -7613,18 +7615,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
-									"varname": "open_f_sandpile",
+									"hint": "f_rulerow\nOne-row automata: a rule number draws a scrolling history, rule changes stay as bands",
+									"varname": "open_f_rulerow",
 									"patching_rect": [
-										530.0,
-										494.0,
+										400.0,
+										664.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										268.0,
+										340.0,
+										380.0,
 										112.0,
 										104.0
 									],
@@ -7640,12 +7642,12 @@
 										""
 									],
 									"patching_rect": [
-										530.0,
-										522.0,
+										400.0,
+										692.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_sandpile.maxhelp",
+									"text": "loadunique f_rulerow.maxhelp",
 									"id": "obj-72"
 								}
 							},
@@ -7658,18 +7660,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_substitution_thumb.png",
-									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
+									"pic": "f_sandpile_thumb.png",
+									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
 									"patching_rect": [
-										660.0,
-										400.0,
+										530.0,
+										570.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										578.0,
-										268.0,
+										466.0,
+										380.0,
 										84.0,
 										84.0
 									],
@@ -7682,20 +7684,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
+									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
 									"textjustification": 1,
-									"text": "Substitution",
-									"varname": "card_f_substitution",
+									"text": "Sandpile",
+									"varname": "card_f_sandpile",
 									"patching_rect": [
-										660.0,
-										470.0,
+										530.0,
+										640.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										354.0,
+										452.0,
+										466.0,
 										112.0,
 										18.0
 									],
@@ -7714,18 +7716,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
-									"varname": "open_f_substitution",
+									"hint": "f_sandpile  ·  ∇ in\nSandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them",
+									"varname": "open_f_sandpile",
 									"patching_rect": [
-										660.0,
-										494.0,
+										530.0,
+										664.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										268.0,
+										452.0,
+										380.0,
 										112.0,
 										104.0
 									],
@@ -7741,13 +7743,114 @@
 										""
 									],
 									"patching_rect": [
+										530.0,
+										692.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_sandpile.maxhelp",
+									"id": "obj-76"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_substitution_thumb.png",
+									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
+									"patching_rect": [
 										660.0,
-										522.0,
+										570.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										578.0,
+										380.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-77"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
+									"textjustification": 1,
+									"text": "Substitution",
+									"varname": "card_f_substitution",
+									"patching_rect": [
+										660.0,
+										640.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										466.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-78"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_substitution\nSubstitution tiles: one byte is the rule, expanding at every level and drifting",
+									"varname": "open_f_substitution",
+									"patching_rect": [
+										660.0,
+										664.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										380.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-79"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										660.0,
+										692.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_substitution.maxhelp",
-									"id": "obj-76"
+									"id": "obj-80"
 								}
 							},
 							{
@@ -7759,7 +7862,7 @@
 									"fontsize": 13.0,
 									"patching_rect": [
 										20.0,
-										570.0,
+										740.0,
 										100.0,
 										22.0
 									],
@@ -7767,11 +7870,11 @@
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										411.0,
+										523.0,
 										104.0,
 										22.0
 									],
-									"id": "obj-77"
+									"id": "obj-81"
 								}
 							},
 							{
@@ -7787,18 +7890,18 @@
 									"hint": "f_chladni  ·  ∇ out\nChladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet",
 									"patching_rect": [
 										140.0,
-										570.0,
+										740.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										130.0,
-										380.0,
+										492.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-78"
+									"id": "obj-82"
 								}
 							},
 							{
@@ -7813,115 +7916,14 @@
 									"varname": "card_f_chladni",
 									"patching_rect": [
 										140.0,
-										640.0,
+										810.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										116.0,
-										466.0,
-										112.0,
-										18.0
-									],
-									"id": "obj-79"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_chladni  ·  ∇ out\nChladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet",
-									"varname": "open_f_chladni",
-									"patching_rect": [
-										140.0,
-										664.0,
-										64.0,
-										24.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										116.0,
-										380.0,
-										112.0,
-										104.0
-									],
-									"id": "obj-80"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										140.0,
-										692.0,
-										125.0,
-										22.0
-									],
-									"text": "loadunique f_chladni.maxhelp",
-									"id": "obj-81"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_masonry_thumb.png",
-									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
-									"patching_rect": [
-										270.0,
-										570.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										242.0,
-										380.0,
-										84.0,
-										84.0
-									],
-									"id": "obj-82"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 11.0,
-									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
-									"textjustification": 1,
-									"text": "Masonry",
-									"varname": "card_f_masonry",
-									"patching_rect": [
-										270.0,
-										640.0,
-										120.0,
-										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										228.0,
-										466.0,
+										578.0,
 										112.0,
 										18.0
 									],
@@ -7940,18 +7942,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
-									"varname": "open_f_masonry",
+									"hint": "f_chladni  ·  ∇ out\nChladni plate figures (Bessel-style modes) played by note and amp, with a vecfield outlet",
+									"varname": "open_f_chladni",
 									"patching_rect": [
-										270.0,
-										664.0,
+										140.0,
+										834.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
-										380.0,
+										116.0,
+										492.0,
 										112.0,
 										104.0
 									],
@@ -7967,12 +7969,12 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
-										692.0,
+										140.0,
+										862.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_masonry.maxhelp",
+									"text": "loadunique f_chladni.maxhelp",
 									"id": "obj-85"
 								}
 							},
@@ -7985,18 +7987,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_quasi_thumb.png",
-									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"pic": "f_masonry_thumb.png",
+									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
 									"patching_rect": [
-										400.0,
-										570.0,
+										270.0,
+										740.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
-										380.0,
+										242.0,
+										492.0,
 										84.0,
 										84.0
 									],
@@ -8009,20 +8011,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
 									"textjustification": 1,
-									"text": "Quasi",
-									"varname": "card_f_quasi",
+									"text": "Masonry",
+									"varname": "card_f_masonry",
 									"patching_rect": [
-										400.0,
-										640.0,
+										270.0,
+										810.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										466.0,
+										228.0,
+										578.0,
 										112.0,
 										18.0
 									],
@@ -8041,18 +8043,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
-									"varname": "open_f_quasi",
+									"hint": "f_masonry\nParametric masonry texture -- courses, bond, mortar, drift, color",
+									"varname": "open_f_masonry",
 									"patching_rect": [
-										400.0,
-										664.0,
+										270.0,
+										834.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										380.0,
+										228.0,
+										492.0,
 										112.0,
 										104.0
 									],
@@ -8068,12 +8070,12 @@
 										""
 									],
 									"patching_rect": [
-										400.0,
-										692.0,
+										270.0,
+										862.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_quasi.maxhelp",
+									"text": "loadunique f_masonry.maxhelp",
 									"id": "obj-89"
 								}
 							},
@@ -8086,18 +8088,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_wavetable_thumb.png",
-									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"pic": "f_quasi_thumb.png",
+									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
 									"patching_rect": [
-										530.0,
-										570.0,
+										400.0,
+										740.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
-										380.0,
+										354.0,
+										492.0,
 										84.0,
 										84.0
 									],
@@ -8110,20 +8112,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
 									"textjustification": 1,
-									"text": "Wavetable",
-									"varname": "card_f_wavetable",
+									"text": "Quasi",
+									"varname": "card_f_quasi",
 									"patching_rect": [
-										530.0,
-										640.0,
+										400.0,
+										810.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										466.0,
+										340.0,
+										578.0,
 										112.0,
 										18.0
 									],
@@ -8142,18 +8144,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
-									"varname": "open_f_wavetable",
+									"hint": "f_quasi  ·  ∇ out\nShepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"varname": "open_f_quasi",
 									"patching_rect": [
-										530.0,
-										664.0,
+										400.0,
+										834.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										380.0,
+										340.0,
+										492.0,
 										112.0,
 										104.0
 									],
@@ -8169,12 +8171,12 @@
 										""
 									],
 									"patching_rect": [
-										530.0,
-										692.0,
+										400.0,
+										862.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_wavetable.maxhelp",
+									"text": "loadunique f_quasi.maxhelp",
 									"id": "obj-93"
 								}
 							},
@@ -8187,18 +8189,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_weave_thumb.png",
-									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"pic": "f_wavetable_thumb.png",
+									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
 									"patching_rect": [
-										660.0,
-										570.0,
+										530.0,
+										740.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										578.0,
-										380.0,
+										466.0,
+										492.0,
 										84.0,
 										84.0
 									],
@@ -8211,20 +8213,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
 									"textjustification": 1,
-									"text": "Weave",
-									"varname": "card_f_weave",
+									"text": "Wavetable",
+									"varname": "card_f_wavetable",
 									"patching_rect": [
-										660.0,
-										640.0,
+										530.0,
+										810.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										466.0,
+										452.0,
+										578.0,
 										112.0,
 										18.0
 									],
@@ -8243,18 +8245,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
-									"varname": "open_f_weave",
+									"hint": "f_wavetable\nTexture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"varname": "open_f_wavetable",
 									"patching_rect": [
-										660.0,
-										664.0,
+										530.0,
+										834.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										380.0,
+										452.0,
+										492.0,
 										112.0,
 										104.0
 									],
@@ -8270,13 +8272,114 @@
 										""
 									],
 									"patching_rect": [
+										530.0,
+										862.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_wavetable.maxhelp",
+									"id": "obj-97"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_weave_thumb.png",
+									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"patching_rect": [
 										660.0,
-										692.0,
+										740.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										578.0,
+										492.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-98"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"textjustification": 1,
+									"text": "Weave",
+									"varname": "card_f_weave",
+									"patching_rect": [
+										660.0,
+										810.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										578.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-99"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_weave\nParametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"varname": "open_f_weave",
+									"patching_rect": [
+										660.0,
+										834.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										492.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-100"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										660.0,
+										862.0,
 										125.0,
 										22.0
 									],
 									"text": "loadunique f_weave.maxhelp",
-									"id": "obj-97"
+									"id": "obj-101"
 								}
 							},
 							{
@@ -8292,18 +8395,18 @@
 									"hint": "f_cmap\n⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed",
 									"patching_rect": [
 										790.0,
-										570.0,
+										740.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										690.0,
-										380.0,
+										492.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-98"
+									"id": "obj-102"
 								}
 							},
 							{
@@ -8318,14 +8421,14 @@
 									"varname": "card_f_cmap",
 									"patching_rect": [
 										790.0,
-										640.0,
+										810.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										676.0,
-										466.0,
+										578.0,
 										112.0,
 										18.0
 									],
@@ -8335,7 +8438,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-99"
+									"id": "obj-103"
 								}
 							},
 							{
@@ -8347,7 +8450,7 @@
 									"fontsize": 13.0,
 									"patching_rect": [
 										20.0,
-										740.0,
+										910.0,
 										100.0,
 										22.0
 									],
@@ -8355,11 +8458,11 @@
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										523.0,
+										635.0,
 										104.0,
 										22.0
 									],
-									"id": "obj-100"
+									"id": "obj-104"
 								}
 							},
 							{
@@ -8375,18 +8478,18 @@
 									"hint": "f_grain\nStochastic grain field with per-grain displacement and luma gating",
 									"patching_rect": [
 										140.0,
-										740.0,
+										910.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										130.0,
-										492.0,
+										604.0,
 										84.0,
 										84.0
 									],
-									"id": "obj-101"
+									"id": "obj-105"
 								}
 							},
 							{
@@ -8401,115 +8504,14 @@
 									"varname": "card_f_grain",
 									"patching_rect": [
 										140.0,
-										810.0,
+										980.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										116.0,
-										578.0,
-										112.0,
-										18.0
-									],
-									"id": "obj-102"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_grain\nStochastic grain field with per-grain displacement and luma gating",
-									"varname": "open_f_grain",
-									"patching_rect": [
-										140.0,
-										834.0,
-										64.0,
-										24.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										116.0,
-										492.0,
-										112.0,
-										104.0
-									],
-									"id": "obj-103"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										140.0,
-										862.0,
-										125.0,
-										22.0
-									],
-									"text": "loadunique f_grain.maxhelp",
-									"id": "obj-104"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_jam_thumb.png",
-									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
-									"patching_rect": [
-										270.0,
-										740.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										242.0,
-										492.0,
-										84.0,
-										84.0
-									],
-									"id": "obj-105"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 11.0,
-									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
-									"textjustification": 1,
-									"text": "Jam",
-									"varname": "card_f_jam",
-									"patching_rect": [
-										270.0,
-										810.0,
-										120.0,
-										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										228.0,
-										578.0,
+										690.0,
 										112.0,
 										18.0
 									],
@@ -8528,18 +8530,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
-									"varname": "open_f_jam",
+									"hint": "f_grain\nStochastic grain field with per-grain displacement and luma gating",
+									"varname": "open_f_grain",
 									"patching_rect": [
-										270.0,
-										834.0,
+										140.0,
+										1004.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
-										492.0,
+										116.0,
+										604.0,
 										112.0,
 										104.0
 									],
@@ -8555,12 +8557,12 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
-										862.0,
+										140.0,
+										1032.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_jam.maxhelp",
+									"text": "loadunique f_grain.maxhelp",
 									"id": "obj-108"
 								}
 							},
@@ -8573,18 +8575,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_particles_thumb.png",
-									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
+									"pic": "f_jam_thumb.png",
+									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
 									"patching_rect": [
-										400.0,
-										740.0,
+										270.0,
+										910.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										354.0,
-										492.0,
+										242.0,
+										604.0,
 										84.0,
 										84.0
 									],
@@ -8597,20 +8599,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
+									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
 									"textjustification": 1,
-									"text": "Particles",
-									"varname": "card_f_particles",
+									"text": "Jam",
+									"varname": "card_f_jam",
 									"patching_rect": [
-										400.0,
-										810.0,
+										270.0,
+										980.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										578.0,
+										228.0,
+										690.0,
 										112.0,
 										18.0
 									],
@@ -8629,18 +8631,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
-									"varname": "open_f_particles",
+									"hint": "f_jam  ·  ∇ in\nDiscs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules",
+									"varname": "open_f_jam",
 									"patching_rect": [
-										400.0,
-										834.0,
+										270.0,
+										1004.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										340.0,
-										492.0,
+										228.0,
+										604.0,
 										112.0,
 										104.0
 									],
@@ -8656,12 +8658,12 @@
 										""
 									],
 									"patching_rect": [
-										400.0,
-										862.0,
+										270.0,
+										1032.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_particles.maxhelp",
+									"text": "loadunique f_jam.maxhelp",
 									"id": "obj-112"
 								}
 							},
@@ -8674,18 +8676,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_vf_seeds_thumb.png",
-									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
+									"pic": "f_particles_thumb.png",
+									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
 									"patching_rect": [
-										530.0,
-										740.0,
+										400.0,
+										910.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										466.0,
-										492.0,
+										354.0,
+										604.0,
 										84.0,
 										84.0
 									],
@@ -8698,20 +8700,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
+									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
 									"textjustification": 1,
-									"text": "Seeds",
-									"varname": "card_f_vf_seeds",
+									"text": "Particles",
+									"varname": "card_f_particles",
 									"patching_rect": [
-										530.0,
-										810.0,
+										400.0,
+										980.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										578.0,
+										340.0,
+										690.0,
 										112.0,
 										18.0
 									],
@@ -8730,18 +8732,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
-									"varname": "open_f_vf_seeds",
+									"hint": "f_particles  ·  ∇ in\nParticles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
+									"varname": "open_f_particles",
 									"patching_rect": [
-										530.0,
-										834.0,
+										400.0,
+										1004.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										452.0,
-										492.0,
+										340.0,
+										604.0,
 										112.0,
 										104.0
 									],
@@ -8757,12 +8759,12 @@
 										""
 									],
 									"patching_rect": [
-										530.0,
-										862.0,
+										400.0,
+										1032.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_vf_seeds.maxhelp",
+									"text": "loadunique f_particles.maxhelp",
 									"id": "obj-116"
 								}
 							},
@@ -8775,18 +8777,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_vf_stamp_thumb.png",
-									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
+									"pic": "f_vf_seeds_thumb.png",
+									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
 									"patching_rect": [
-										660.0,
-										740.0,
+										530.0,
+										910.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										578.0,
-										492.0,
+										466.0,
+										604.0,
 										84.0,
 										84.0
 									],
@@ -8799,20 +8801,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
+									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
 									"textjustification": 1,
-									"text": "Stamp",
-									"varname": "card_f_vf_stamp",
+									"text": "Seeds",
+									"varname": "card_f_vf_seeds",
 									"patching_rect": [
-										660.0,
-										810.0,
+										530.0,
+										980.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										578.0,
+										452.0,
+										690.0,
 										112.0,
 										18.0
 									],
@@ -8831,18 +8833,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
-									"varname": "open_f_vf_stamp",
+									"hint": "f_vf_seeds  ·  ∇ in\nDiscrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
+									"varname": "open_f_vf_seeds",
 									"patching_rect": [
-										660.0,
-										834.0,
+										530.0,
+										1004.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										564.0,
-										492.0,
+										452.0,
+										604.0,
 										112.0,
 										104.0
 									],
@@ -8858,12 +8860,12 @@
 										""
 									],
 									"patching_rect": [
-										660.0,
-										862.0,
+										530.0,
+										1032.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_vf_stamp.maxhelp",
+									"text": "loadunique f_vf_seeds.maxhelp",
 									"id": "obj-120"
 								}
 							},
@@ -8876,18 +8878,18 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_stipple_thumb.png",
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"pic": "f_vf_stamp_thumb.png",
+									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
 									"patching_rect": [
-										790.0,
-										740.0,
+										660.0,
+										910.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										690.0,
-										492.0,
+										578.0,
+										604.0,
 										84.0,
 										84.0
 									],
@@ -8900,20 +8902,20 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
 									"textjustification": 1,
-									"text": "Stipple",
-									"varname": "card_f_stipple",
+									"text": "Stamp",
+									"varname": "card_f_vf_stamp",
 									"patching_rect": [
-										790.0,
-										810.0,
+										660.0,
+										980.0,
 										120.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										676.0,
-										578.0,
+										564.0,
+										690.0,
 										112.0,
 										18.0
 									],
@@ -8932,18 +8934,18 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
-									"varname": "open_f_stipple",
+									"hint": "f_vf_stamp  ·  ∇ in/out\nGated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
+									"varname": "open_f_vf_stamp",
 									"patching_rect": [
-										790.0,
-										834.0,
+										660.0,
+										1004.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										676.0,
-										492.0,
+										564.0,
+										604.0,
 										112.0,
 										104.0
 									],
@@ -8959,18 +8961,119 @@
 										""
 									],
 									"patching_rect": [
-										790.0,
-										862.0,
+										660.0,
+										1032.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_stipple.maxhelp",
+									"text": "loadunique f_vf_stamp.maxhelp",
 									"id": "obj-124"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-125",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_stipple_thumb.png",
+									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"patching_rect": [
+										790.0,
+										910.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										690.0,
+										604.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-125"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"textjustification": 1,
+									"text": "Stipple",
+									"varname": "card_f_stipple",
+									"patching_rect": [
+										790.0,
+										980.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										676.0,
+										690.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-126"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"varname": "open_f_stipple",
+									"patching_rect": [
+										790.0,
+										1004.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										676.0,
+										604.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-127"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										790.0,
+										1032.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_stipple.maxhelp",
+									"id": "obj-128"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-129",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -8999,7 +9102,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-126",
+									"id": "obj-130",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -9017,7 +9120,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-127",
+									"id": "obj-131",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -9254,11 +9357,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-42",
+										"obj-41",
 										0
 									],
 									"destination": [
-										"obj-43",
+										"obj-42",
 										0
 									]
 								}
@@ -9266,7 +9369,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-43",
+										"obj-42",
 										0
 									],
 									"destination": [
@@ -9350,11 +9453,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-59",
+										"obj-58",
 										0
 									],
 									"destination": [
-										"obj-60",
+										"obj-59",
 										0
 									]
 								}
@@ -9362,7 +9465,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-60",
+										"obj-59",
 										0
 									],
 									"destination": [
@@ -9470,11 +9573,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-80",
+										"obj-79",
 										0
 									],
 									"destination": [
-										"obj-81",
+										"obj-80",
 										0
 									]
 								}
@@ -9482,7 +9585,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-81",
+										"obj-80",
 										0
 									],
 									"destination": [
@@ -9590,11 +9693,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-103",
+										"obj-100",
 										0
 									],
 									"destination": [
-										"obj-104",
+										"obj-101",
 										0
 									]
 								}
@@ -9602,7 +9705,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-104",
+										"obj-101",
 										0
 									],
 									"destination": [
@@ -9734,11 +9837,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-125",
+										"obj-127",
 										0
 									],
 									"destination": [
-										"obj-126",
+										"obj-128",
 										0
 									]
 								}
@@ -9746,11 +9849,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-126",
+										"obj-128",
 										0
 									],
 									"destination": [
-										"obj-127",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-129",
+										0
+									],
+									"destination": [
+										"obj-130",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-130",
+										0
+									],
+									"destination": [
+										"obj-131",
 										0
 									]
 								}

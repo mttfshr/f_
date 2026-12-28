@@ -66,6 +66,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "where": "Generate \u203a Growth"
      },
      {
+      "mod": "meander",
+      "name": "Meander",
+      "ports": "",
+      "desc": "A line that grows in a picture's light and never crosses itself; its inside is a mask",
+      "words": "differential growth curve",
+      "where": "Generate \u203a Growth"
+     },
+     {
       "mod": "rt",
       "name": "Rayleigh-Taylor",
       "ports": "\u2207 out",

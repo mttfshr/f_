@@ -60,6 +60,7 @@ CATEGORIES = [
         ("Gray-Scott", "gs", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Lattice Boltzmann", "vf_lbm", V),
+        ("Meander", "meander", N),
         ("Nematic", "nematic", T),
         ("Pendulum Field", "pendulum_field", N),
         ("Rayleigh-Taylor", "rt", V),

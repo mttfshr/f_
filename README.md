@@ -55,6 +55,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |
 | `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
+| `f_meander` | A line that grows in a picture's light and never crosses itself; its inside is a mask |
 | `f_nematic` | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
 | `f_pendulum_field` | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials |
 | `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |

@@ -20,7 +20,7 @@ LAUNCH_ONLY  modules f_Launch lists and the bar does not.  f_Launch takes its ta
 
 MENUS = [
     ("Generate", [
-        ("Growth", "branch cgl crack fn gs ks rt rivalry wc"),
+        ("Growth", "branch cgl crack fn gs ks meander rt rivalry wc"),
         ("Waves & flows", "faraday pendulum_field soap wave_field"),
         ("Cells", "bitfield ca rulerow sandpile substitution"),
         ("Geometry", "chladni quasi wavetable masonry weave"),
@@ -78,7 +78,7 @@ LAUNCH_NAMES = {"cmap": "Cmap", "chladni_audio": "Chladni Audio", "menubar": "Me
 WORDS = {
     "cgl": "complex spirals", "gs": "reaction diffusion", "fn": "reaction diffusion excitable waves",
     "ks": "chaos flame", "nematic": "liquid crystal", "vf_lbm": "fluid flow obstacle", "vf_fluid": "smoke ink",
-    "ca": "life automata", "rulerow": "automata wolfram", "bitfield": "bytebeat glitch", "ngon": "kaleidoscope",
+    "meander": "differential growth curve", "ca": "life automata", "rulerow": "automata wolfram", "bitfield": "bytebeat glitch", "ngon": "kaleidoscope",
     "poincare": "hyperbolic tiling", "droste": "escher spiral zoom", "sirds": "stereogram magic eye",
     "timemap": "slit scan delay", "halftone": "dots dither print", "engrave": "hatching lines",
     "tf_hatch": "hatching strokes", "vf_lk": "optical flow motion", "vf_glow": "bloom", "vf_streak": "motion blur",
