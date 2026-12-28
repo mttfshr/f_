@@ -45,7 +45,7 @@ OPS = dict(vec=_vec, nearest=_nearest, sample=_sample, pi=F(np.pi), switch=np.wh
 def python(code):
     """The codebox as Python text, and its Params with their defaults"""
     code = re.sub(r"//[^\n]*", "", code)
-    stored = [n for n in re.findall(r"\b([A-Za-z_]\w*)\.[xyzwrgba]\b", code) if n != "norm"]
+    stored = [n for n in re.findall(r"\b([A-Za-z_]\w*)\.[xyzwrgba]\b", code) if n not in ("norm", "dim")]
     if stored: raise ValueError(f"component of a stored variable (black in Max): {stored}")
     if re.search(r"-\s*\(", re.sub(r"[\w.)]\s*-\s*\(", "", code)): raise ValueError("unary minus before a parenthesis")
     params, out, depth, args, used = {}, [], 0, None, set()
@@ -71,7 +71,7 @@ def run_gen(code, w, h, *inputs, **params):
     text, known = python(code)
     if set(params) - set(known): raise ValueError(f"no such Param: {set(params) - set(known)}")
     y, x = np.mgrid[:h, :w]
-    env = dict(OPS, __builtins__={"range": range, "int": int}, norm=_vec((x + F(.5)) / F(w), (y + F(.5)) / F(h)), **{k: F(v) for k, v in {**known, **params}.items()})
+    env = dict(OPS, __builtins__={"range": range, "int": int}, norm=_vec((x + F(.5)) / F(w), (y + F(.5)) / F(h)), dim=_vec(w, h), twopi=F(2 * np.pi), **{k: F(v) for k, v in {**known, **params}.items()})
     env.update({f"in{i + 1}": np.asarray(t, F) for i, t in enumerate(inputs)})
     exec(text, env)
     outs = [env[f"out{k}"] for k in range(1, 10) if f"out{k}" in env]

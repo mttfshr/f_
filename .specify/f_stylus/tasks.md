@@ -26,8 +26,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/stylus/bench_stylus.py` -> all pass
 
-- [ ] T010 [US1, US3] `src/f_stylus/codebox_ring.gen` and `codebox_show.gen` (`jit-gen-codebox` skill first).
-- [ ] T011 [US1, US2] `src/f_stylus/codebox_play.gen` for `gen~` (`gen-tilde-codebox` skill first; a trigger is never named `reset`).
+- [x] T010 [US1, US3] `src/f_stylus/codebox_ring.gen` and `codebox_show.gen` (`jit-gen-codebox` skill first). 2026-12-27 (Claude, offline, after Matt's "continue"): `codebox_ring.gen` and `codebox_show.gen`, their own text run in NumPy against the mirror by `test_stylus.py` (`tests/logs/20261227-224947-offline.log`). Not compiled in Max. `dim` added to `tests/lib/gen_numpy.py`; `f_rain`, `f_soap` and drift tests pass with it (`tests/logs/20261227-225017-offline.log`). For T012: ring uses bilinear `sample()`, which the GPU may not follow exactly at these coordinates.
+- [x] T011 [US1, US2] `src/f_stylus/codebox_play.gen` for `gen~` (`gen-tilde-codebox` skill first; a trigger is never named `reset`). 2026-12-27 (Claude, offline): `codebox_play.gen`, its own text run one sample at a time by `play_codebox.py` against the mirror, the same to 1e-9 (same log). **Not compiled in gen~**: reserved names, `peek` on two channels, `log2`, `sign`, loop use and cost are unchecked. T014 gives each copy its own `buffer~` name in place of `f_stylus_wave`.
 - [ ] T012 `tests/modules/stylus/bench_stylus.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): ring and show against T007 at a non-square size; GPU cost at 1080p.
 - [ ] T013 [US1, US2] A patch in `scratch/stylus/` that records ten seconds of the player to a file from a fixed wave and a moving one. **[Matt]** runs it once; T008's limits run on the file.
 - [ ] CHECKPOINT: commit.

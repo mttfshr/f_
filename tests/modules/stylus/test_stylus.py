@@ -312,6 +312,47 @@ for pname, picture in (("broad", SMOOTH(0)), ("fine", FINE(0)), ("noise", NOISE)
     worst, at_hz = max(res)
     check(worst <= -60, f"aliasing, {pname} picture, 40 to 2000 Hz: worst {worst:.0f} dB at {at_hz:g} Hz (-60)")
 
+# ---- the codeboxes' own text against the mirror ----
+from gen_numpy import run_gen
+from play_codebox import Codebox
+
+SRC = os.path.join(HERE, "../../../src/f_stylus/")
+code = {n: open(SRC + f"codebox_{n}.gen").read() for n in ("ring", "show")}
+pic = np.random.default_rng(9).random((H, W, 4)).astype(np.float32)
+for c in (dict(), dict(center_x=0.9, center_y=0.2, radius=0.45, stereo_width=1.0)):
+    got = run_gen(code["ring"], M.PTS, 2, pic, aspect=W / H, **c)[0]
+    kw = {dict(center_x="cx", center_y="cy", stereo_width="width").get(k, k): v for k, v in c.items()}
+    want = M.ring(pic, **kw)
+    err = np.abs(got[..., [0, 2]] - want[..., [0, 2]]).max()
+    check(err < 1e-4 and np.all(got[..., 3] == 1), f"codebox_ring against the mirror {kw or 'at the defaults'}: worst {err:.1e}")
+    for gate in (0, 1):
+        got = run_gen(code["show"], W, H, pic, bypass_gate=gate, **c)[0]
+        want = M.show(pic, bypass=gate, **kw)
+        off = np.mean(np.abs(got - want).max(axis=2) > 1e-4)
+        check(off < 0.002 and (not gate or off == 0), f"codebox_show against the mirror, bypass {gate}: {100 * off:.2f}% of pixels differ")
+
+# the player: waves arriving, slot changes, note jumps both ways, glide, level, bypass
+waves = np.zeros((2, M.SLOTS * M.TOTAL), np.float32)
+for s, p in enumerate((SMOOTH(0), FINE(0), NOISE), start=1):
+    d = script([["refresh", 0], ["strip", 17]], [M.strip(M.ring(p))])
+    waves[:, s * M.TOTAL:(s + 1) * M.TOTAL] = d["data"][0]
+p = M.Player(level=0.8)
+p.buffer[:] = waves
+p.va = p.vb = 0                                               # the codebox starts there, and silent
+p.gain = p.gate = 0.0
+box = Codebox(SRC + "codebox_play.gen", waves)
+box.set(level=0.8)
+steps = [dict(slot=1), dict(hz=1568.0), dict(slot=2, fade_ms=40.0), dict(slot=3), dict(hz=41.0),
+         dict(glide=20.0, hz=880.0), dict(level=3.0), dict(bypass=1)]
+worst, peak = 0.0, 0.0
+for change in [dict()] + steps:
+    for k, v in change.items():
+        setattr(p, k, v)
+        box.set(**{dict(bypass="bypass_gate").get(k, k): v})
+    a, b = box.run(1500), p.run(1500)
+    worst, peak = max(worst, np.abs(a - b).max()), max(peak, np.abs(a).max())
+check(worst < 1e-9 and peak > 0.3, f"codebox_play against the mirror over {len(steps)} changes: worst {worst:.1e}, peak {peak:.2f}")
+
 res = []
 d = script([["refresh", 0], ["strip", 17]], [M.strip(M.ring(FINE(0)))])
 for hz in NOTES:

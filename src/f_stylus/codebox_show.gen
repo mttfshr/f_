@@ -1,0 +1,22 @@
+// f_stylus show: the picture with the two circles on it, white in a dark edge, the right one dimmer.
+Param center_x(0.5);
+Param center_y(0.5);
+Param radius(0.2);
+Param stereo_width(0.5);
+Param bypass_gate(0);
+
+col = sample(in1, norm, boundmode="clamp");
+aspect = dim.x / dim.y;
+dx = (norm.x - center_x) * aspect;
+dy = norm.y - center_y;
+dist_l = abs(sqrt(dx * dx + dy * dy) - radius) * dim.y;
+ex = dx - 0.08 * stereo_width;
+ey = dy - 0.06 * stereo_width;
+dist_r = abs(sqrt(ex * ex + ey * ey) - radius) * dim.y;
+
+dark = col * vec(0, 0, 0, 1);
+res = switch(dist_r < 2.5, dark, col);
+res = switch(dist_r < 1, dark + vec(0.6, 0.6, 0.6, 0), res);
+res = switch(dist_l < 2.5, dark, res);
+res = switch(dist_l < 1, dark + vec(1, 1, 1, 0), res);
+out1 = switch(bypass_gate > 0.5, col, res);
