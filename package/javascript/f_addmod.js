@@ -103,7 +103,8 @@ var SIZES = {
     "util_vary":      [372, 488],
     "a_decorrelate":  [330, 152],
     "a_purr":         [330, 288],
-    "a_ripple":       [330, 164]
+    "a_ripple":       [330, 164],
+    "stylus":         [196, 168]
 };
 // END SIZES
 
@@ -208,7 +209,8 @@ var NAMES = [
     ["Vary", "util_vary", "vary", "Utility"],
     ["Decorrelate", "a_decorrelate", "decorrelate", "Audio"],
     ["Purr", "a_purr", "purr", "Audio"],
-    ["Ripple", "a_ripple", "ripple", "Audio"]
+    ["Ripple", "a_ripple", "ripple", "Audio"],
+    ["Stylus", "stylus", "stylus", "Audio"]
 ];
 // END NAMES
 

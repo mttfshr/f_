@@ -199,6 +199,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_rivalry` | Green | Rivalry mechanism from memory; constants chosen in our own mirror; our own codeboxes. |
 | `f_fn` | Green | FitzHugh-Nagumo equations and spiral seeds from memory; constants chosen in our own mirror and spike; our own codeboxes. VisualPDE preset looked at, not used. |
 | `f_rulerow` | Green | Elementary automata and a modular hash from memory; our own codeboxes. |
+| `f_stylus` | Green | Band-limited wave tables, four-point reading and an FFT from memory, compared afterward with one article; our own script, codeboxes and constants. Added 2026-12-27. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_vf_fluid` | Yellow | Follows Stam's FFT solver, cited. |

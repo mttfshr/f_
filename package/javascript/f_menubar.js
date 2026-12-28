@@ -886,6 +886,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "desc": "\u26a0 De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
       "words": "",
       "where": "Utility \u203a Audio"
+     },
+     {
+      "mod": "stylus",
+      "name": "Stylus",
+      "ports": "",
+      "desc": "A circle through a moving picture, played as a note: hear the picture and see what is played",
+      "words": "sound audio synth picture to sound sonify wavetable",
+      "where": "Utility \u203a Audio"
      }
     ]
    }

@@ -18184,7 +18184,7 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"hint": "f_stylus\nA circle through a moving picture, played as a note: hear the picture and see what is played",
 									"patching_rect": [
 										530.0,
 										400.0,
@@ -18207,10 +18207,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"hint": "f_stylus\nA circle through a moving picture, played as a note: hear the picture and see what is played",
 									"textjustification": 1,
-									"text": "Chladni Audio",
-									"varname": "card_f_chladni_audio",
+									"text": "Stylus",
+									"varname": "card_f_stylus",
 									"patching_rect": [
 										530.0,
 										470.0,
@@ -18224,13 +18224,116 @@
 										112.0,
 										18.0
 									],
+									"id": "obj-40"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_stylus\nA circle through a moving picture, played as a note: hear the picture and see what is played",
+									"varname": "open_f_stylus",
+									"patching_rect": [
+										530.0,
+										494.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										268.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-41"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										530.0,
+										522.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_stylus.maxhelp",
+									"id": "obj-42"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "panel",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
+									],
+									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"patching_rect": [
+										660.0,
+										400.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										578.0,
+										268.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-43"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_chladni_audio\n⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; f_chladni now takes note/amp instead",
+									"textjustification": 1,
+									"text": "Chladni Audio",
+									"varname": "card_f_chladni_audio",
+									"patching_rect": [
+										660.0,
+										470.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										354.0,
+										112.0,
+										18.0
+									],
 									"textcolor": [
 										0.55,
 										0.55,
 										0.55,
 										1.0
 									],
-									"id": "obj-40"
+									"id": "obj-44"
 								}
 							},
 							{
@@ -18254,7 +18357,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-41"
+									"id": "obj-45"
 								}
 							},
 							{
@@ -18283,7 +18386,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-42"
+									"id": "obj-46"
 								}
 							},
 							{
@@ -18315,7 +18418,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-43"
+									"id": "obj-47"
 								}
 							},
 							{
@@ -18344,7 +18447,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-44"
+									"id": "obj-48"
 								}
 							},
 							{
@@ -18376,7 +18479,7 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-45"
+									"id": "obj-49"
 								}
 							},
 							{
@@ -18405,7 +18508,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-46"
+									"id": "obj-50"
 								}
 							},
 							{
@@ -18437,12 +18540,12 @@
 										0.55,
 										1.0
 									],
-									"id": "obj-47"
+									"id": "obj-51"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-48",
+									"id": "obj-52",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -18471,7 +18574,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-49",
+									"id": "obj-53",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -18489,7 +18592,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-50",
+									"id": "obj-54",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -18654,11 +18757,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-48",
+										"obj-41",
 										0
 									],
 									"destination": [
-										"obj-49",
+										"obj-42",
 										0
 									]
 								}
@@ -18666,11 +18769,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-49",
+										"obj-42",
 										0
 									],
 									"destination": [
-										"obj-50",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-52",
+										0
+									],
+									"destination": [
+										"obj-53",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-53",
+										0
+									],
+									"destination": [
+										"obj-54",
 										0
 									]
 								}

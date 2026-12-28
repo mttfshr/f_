@@ -45,7 +45,7 @@ MENUS = [
     ("Utility", [
         ("Control", "brush lfo pendulum_lfo util_vary"),
         ("Routing & measure", "util_matrix_2 texrouter util_profile singularities"),
-        ("Audio", "a_decorrelate a_purr a_ripple"),
+        ("Audio", "a_decorrelate a_purr a_ripple stylus"),
     ]),
 ]
 
@@ -76,7 +76,7 @@ LAUNCH_NAMES = {"cmap": "Cmap", "chladni_audio": "Chladni Audio", "menubar": "Me
                 "search": "Search"}
 
 WORDS = {
-    "cgl": "complex spirals", "gs": "reaction diffusion", "fn": "reaction diffusion excitable waves",
+    "cgl": "complex spirals", "stylus": "sound audio synth picture to sound sonify wavetable", "gs": "reaction diffusion", "fn": "reaction diffusion excitable waves",
     "ks": "chaos flame", "nematic": "liquid crystal", "vf_lbm": "fluid flow obstacle", "vf_fluid": "smoke ink",
     "ca": "life automata", "rulerow": "automata wolfram", "bitfield": "bytebeat glitch", "ngon": "kaleidoscope",
     "poincare": "hyperbolic tiling", "droste": "escher spiral zoom", "sirds": "stereogram magic eye",

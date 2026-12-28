@@ -201,6 +201,7 @@ MSP / `gen~` / `pfft~` modules with no texture path and no GL context. Audio run
 | `f_a_decorrelate` | audio → audio | Applies the Yukhnovich et al. (2025) cross-frequency de-correlating modulation to arbitrary input audio via `pfft~` (per-bin AM gain or PM phase), with dry/wet and a `tanh` ceiling. The processor version of `f_a_ripple` |
 | `f_a_purr` | audio (breath phase, optional) → audio; breath phase | Cat-purr generator: a jittered click train through a resonator, with a breath layer (rate, level, noise, inhale/exhale contrast, tempo runs) whose 0-1 phase is outlet 1; an external breath phase can drive it (`breath_src`). Built 2026-11-16 from the 2026-07 to 2026-11 scratch codebox; ⚠ the realism code has never been compiled or heard in Max; no helpfile |
 | `f_a_ripple` | (params) → audio | Generator of the same stimulus: a harmonic carrier with a dynamic spectral ripple on one octave band, a new random f0 every `stim_dur` seconds, forever, self-timed. AM or PM, hearing-correction profiles. Rebuilt 2026-11-16 as a bpatcher (live controls, Bypass, `gain` default 0.1); ⚠ not yet heard in Max; no helpfile |
+| `f_stylus` | tex → tex + audio L/R, **picture to sound** | Brightness along a circle through a moving picture is one cycle of a wave, played at a chosen note (a script, `buffer~`, `gen~`). Outlet 0 is the picture with the circles. Panel Stylus. See `f_stylus.md` |
 | `f_chladni_audio` | audio → 8 messages | Eight resonant band-pass bands with envelope followers, emitting `m0amp`…`m7amp` every 20 ms (Log or Bessel tuning). ⚠ Unverified, and out of step with `f_chladni`: that module now takes `note` / `amp`, not the eight amplitudes, so this patch cannot drive it. The planned `sigmund~` / `peakamp~` `note` / `amp` patch is unbuilt. The Log/Bessel switch looks inert from its wiring (untested in Max) |
 
 ---
@@ -373,6 +374,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_a_decorrelate` (audio) | 2: audio signal; control messages (`<param> <value>`, `bypass 0/1`) | 1: audio signal (35 ms latency) | Required (audio in) | Bypass crossfades (about 5 ms) to the input delayed by the wet latency |
 | `f_a_purr` (audio) | 2: breath phase 0-1 (signal, used when `breath_src` = 1); control messages | 2: purr; breath phase 0-1 | Optional | Bypass mutes outlet 0 only (about 5 ms slew); the breath phase keeps running |
 | `f_a_ripple` (audio) | 1: control messages (`<param> <value>`, `bypass 0/1`) | 1: audio (`outlet~`, mono) | None (self-timed generator, new stimulus every `stim_dur`) | Bypass mutes the output (about 5 ms slew), a generator's neutral being silence |
+| `f_stylus` | 1: tex + ctrl | 3: tex (picture with circles); audio left; audio right | Required | Inlet 0; sound fades to silence |
 | `f_chladni_audio` (audio to control) | 1: audio signal | 1 wired: messages `m0amp` … `m7amp` every 20 ms (a second outlet object exists, unwired) | Required (audio in) | No bypass control |
 
 ---

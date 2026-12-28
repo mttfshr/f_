@@ -170,6 +170,7 @@ CATEGORIES = [
         ("Decorrelate", "a_decorrelate", N),
         ("Purr", "a_purr", N),
         ("Ripple", "a_ripple", N),
+        ("Stylus", "stylus", N),
     ]),
 ]
 
