@@ -1,0 +1,63 @@
+{
+  "id": "stylus",
+  "title": "f_stylus: a circle through a picture, read as a sound wave (NumPy mirror, silent)",
+  "module": "f_stylus",
+  "class": "P",
+  "adapter": "stylus.py",
+  "size": 256,
+  "params": {
+    "radius": {
+      "label": "radius",
+      "default": 0.3,
+      "min": 0.02,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "center_x": {
+      "label": "x",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "center_y": {
+      "label": "y",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "width": {
+      "label": "width",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "moving",
+      "rings",
+      "noise",
+      "bars",
+      "gradient"
+    ],
+    "default": "rings"
+  },
+  "buttons": [],
+  "reseed": false,
+  "note": "solver_sound",
+  "reference": "f_stylus",
+  "blurb": "A circle drawn through a picture: the brightness along it is one cycle of a sound wave, so the tone moves with the picture. The module plays it; this page only draws the two waves.",
+  "controls": [
+    "`radius` is the size of the circle. A bigger one crosses more of the picture.",
+    "`x` moves the circle left and right.",
+    "`y` moves it up and down.",
+    "`width` is how far the right channel's circle sits from the left's. At 0 the two waves are the same.",
+    "The input menu picks the picture."
+  ],
+  "status": "checked"
+}

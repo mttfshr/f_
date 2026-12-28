@@ -1,0 +1,36 @@
+{
+  "id": "firefly",
+  "title": "f_firefly: clocks that nudge each other into groups (NumPy mirror)",
+  "module": "f_firefly",
+  "class": "S",
+  "adapter": "firefly.py",
+  "size": 256,
+  "fps": 60,
+  "params": {
+    "clocks": {"label": "clocks", "type": "choice", "options": ["8", "12", "16"], "default": "8"},
+    "rate": {"label": "rate (Hz)", "default": 1, "min": 0.05, "max": 4, "step": 0.05},
+    "coupling": {"label": "coupling", "default": 0.3, "min": 0, "max": 0.38, "step": 0.01},
+    "balance": {"label": "balance", "default": 1, "min": 0, "max": 1.25, "step": 0.05},
+    "spread": {"label": "spread", "default": 0.5, "min": 0, "max": 1, "step": 0.02},
+    "beat": {"label": "beat", "type": "choice", "options": ["off", "once a second"], "default": "off"}
+  },
+  "fixed": {},
+  "inputs": null,
+  "buttons": [{"id": "scatter", "label": "Scatter"}, {"id": "nudge", "label": "Nudge"}],
+  "reseed": true,
+  "note": "firefly_clocks",
+  "reference": "f_firefly",
+  "blurb": "Clocks in a ring, each firing a trigger. A firing pulls its two neighbors along and pushes the rest back, so they fire in small groups that trade members. Top: the ring. Bottom: who fired over the last few seconds.",
+  "controls": [
+    "`clocks`: 8, 12 or 16.",
+    "`rate` is how often a clock fires, on average.",
+    "`coupling` is how hard a firing pulls the neighbors. At 0 the clocks run on their own.",
+    "`balance` is how hard it pushes the rest. At 0 they all fall into step; back at 1 the groups break apart.",
+    "`spread` is how different the clocks' speeds are.",
+    "`beat` nudges every clock once a second, and the groups lean toward it.",
+    "`Scatter` moves every clock to a random place.",
+    "`Nudge` pushes every clock toward firing, once.",
+    "Reseed starts the clocks somewhere else."
+  ],
+  "status": "checked"
+}

@@ -1,0 +1,85 @@
+{
+  "id": "brush",
+  "title": "f_brush: pictures stamped along hatching strokes (NumPy mirror)",
+  "module": "f_brush",
+  "class": "P",
+  "adapter": "brush.py",
+  "size": 256,
+  "params": {
+    "brush": {
+      "label": "brush",
+      "type": "choice",
+      "options": [
+        "dot",
+        "ring",
+        "square",
+        "diamond",
+        "cross",
+        "triangle",
+        "bristles",
+        "chalk"
+      ],
+      "default": "bristles"
+    },
+    "invert": {
+      "label": "invert",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    },
+    "length": {
+      "label": "length",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "width": {
+      "label": "width",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "density": {
+      "label": "density",
+      "default": 0.55,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "contrast": {
+      "label": "contrast",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "tensor",
+    "sources": [
+      "rings",
+      "noise"
+    ],
+    "default": "rings"
+  },
+  "buttons": [],
+  "reseed": false,
+  "reference": "f_brush",
+  "blurb": "A menu of brush pictures for f_tf_hatch: each stroke is stamped with the picture, white drawing and black not. The square at top left is the brush.",
+  "controls": [
+    "`brush` picks one of the module's built-in pictures. The module can also load your own file or folder.",
+    "`invert` swaps black and white, for black drawings on white.",
+    "`length` is Hatch's stroke length.",
+    "`width` is Hatch's stroke width.",
+    "`density` is how much of the frame the strokes cover.",
+    "`contrast` is how different the strokes' grays are.",
+    "The input menu picks the field the strokes follow."
+  ],
+  "status": "checked"
+}

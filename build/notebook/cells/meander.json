@@ -1,0 +1,110 @@
+{
+  "id": "meander",
+  "title": "f_meander: a line that grows in the light (NumPy mirror, growth ported from the script)",
+  "module": "f_meander",
+  "class": "S",
+  "adapter": "meander.py",
+  "size": 256,
+  "fps": 60,
+  "params": {
+    "speed": {
+      "label": "speed",
+      "default": 2,
+      "min": 0,
+      "max": 4,
+      "step": 1
+    },
+    "grow": {
+      "label": "grow",
+      "default": 0.03,
+      "min": 0,
+      "max": 0.2,
+      "step": 0.005
+    },
+    "level": {
+      "label": "level",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "spacing": {
+      "label": "spacing",
+      "default": 36,
+      "min": 24,
+      "max": 90,
+      "step": 1
+    },
+    "stiffness": {
+      "label": "stiff",
+      "default": 0.3,
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "width": {
+      "label": "width",
+      "default": 10,
+      "min": 1,
+      "max": 40,
+      "step": 1
+    },
+    "light": {
+      "label": "light",
+      "type": "choice",
+      "options": [
+        "two lights",
+        "input picture"
+      ],
+      "default": "two lights"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "line over the light",
+        "line",
+        "inside mask"
+      ],
+      "default": "line over the light"
+    }
+  },
+  "fixed": {
+    "shrink": 0.05
+  },
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "moving",
+      "rings",
+      "noise",
+      "gradient",
+      "bars"
+    ],
+    "default": "moving"
+  },
+  "buttons": [
+    {
+      "id": "restart",
+      "label": "Restart"
+    }
+  ],
+  "reseed": true,
+  "note": "growing_line",
+  "reference": "f_meander",
+  "blurb": "One closed line that lengthens where a picture is bright and shortens where it is dark, and never crosses itself, so it folds to fill the bright shape. The growth follows the module's script, rewritten for this page.",
+  "controls": [
+    "`speed` is how many growth steps a frame. 0 holds the line still.",
+    "`grow` is how quickly the line lengthens in the light.",
+    "`level` is the brightness where the picture changes from shrinking the line to growing it.",
+    "`spacing` is how far the line keeps from itself. A change starts over.",
+    "`stiff` is how much it resists bending; low is crinkled.",
+    "`width` is how thick it is drawn.",
+    "`light`: the module's own two slow lights, or the picture from the input menu.",
+    "`show`: the line over a dim view of the light (this page only), or one of the outlets: the line, or its inside as a mask.",
+    "`Restart` starts a small ring in the brightest part.",
+    "The input menu picks the picture, used when light is set to it.",
+    "Reseed starts a different ring."
+  ],
+  "status": "checked"
+}

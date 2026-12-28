@@ -1,0 +1,84 @@
+{
+  "id": "attractor",
+  "title": "f_attractor: three chaotic circuits, drawn as they would sound (silent here)",
+  "module": "f_attractor",
+  "class": "S",
+  "adapter": "attractor.py",
+  "size": 256,
+  "fps": 60,
+  "params": {
+    "circuit": {
+      "label": "circuit",
+      "type": "choice",
+      "options": [
+        "chua",
+        "duffing",
+        "lorenz"
+      ],
+      "default": "chua"
+    },
+    "dial": {
+      "label": "chaos",
+      "default": 0.75,
+      "min": 0,
+      "max": 1,
+      "step": 0.005
+    },
+    "pitch": {
+      "label": "pitch (Hz)",
+      "default": 110,
+      "min": 40,
+      "max": 1000,
+      "step": 1,
+      "scale": "log"
+    },
+    "fade": {
+      "label": "fade",
+      "default": 1,
+      "min": 0.25,
+      "max": 4,
+      "step": 0.05
+    },
+    "size": {
+      "label": "size",
+      "default": 1,
+      "min": 0.2,
+      "max": 2,
+      "step": 0.05
+    },
+    "color": {
+      "label": "color",
+      "type": "choice",
+      "options": [
+        "light",
+        "gray"
+      ],
+      "default": "light"
+    }
+  },
+  "fixed": {
+    "gain": 3.5
+  },
+  "inputs": null,
+  "buttons": [
+    {
+      "id": "restart",
+      "label": "Restart"
+    }
+  ],
+  "reseed": true,
+  "note": "chaotic_circuits",
+  "reference": "f_attractor",
+  "blurb": "Three circuits that can turn chaotic, at audio rate. The module plays them and draws the same signal as fading light; this page draws the figure and is silent.",
+  "controls": [
+    "`circuit`: Chua, Duffing or Lorenz.",
+    "`chaos` goes from a steady tone through doubled loops to chaos.",
+    "`pitch` is the note. It changes how fast the figure is traced.",
+    "`fade` is how long old light stays.",
+    "`size` is the size of the figure.",
+    "`color`: cool light that turns warm as it fades, or gray.",
+    "`Restart` starts the circuit again from its stored state.",
+    "Reseed starts from a slightly different place."
+  ],
+  "status": "checked"
+}
