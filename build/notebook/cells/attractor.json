@@ -80,5 +80,5 @@
     "`Restart` starts the circuit again from its stored state.",
     "Reseed starts from a slightly different place."
   ],
-  "status": "checked"
+  "status": "seen"
 }

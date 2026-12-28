@@ -32,5 +32,5 @@
     "`Nudge` pushes every clock toward firing, once.",
     "Reseed starts the clocks somewhere else."
   ],
-  "status": "checked"
+  "status": "seen"
 }
