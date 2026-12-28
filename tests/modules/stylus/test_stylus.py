@@ -1,11 +1,11 @@
-"""test_orbit.py -- tier-1 check of f_orbit (T006 to T009): package/javascript/f_orbit.js under Node with a Max v8 shim
-and a fake clock, its waves played by orbit_mirror.py's player. Offline only: nothing here has run in Max.
+"""test_stylus.py -- tier-1 check of f_stylus (T006 to T009): package/javascript/f_stylus.js under Node with a Max v8 shim
+and a fake clock, its waves played by stylus_mirror.py's player. Offline only: nothing here has run in Max.
 
 The pictures are made here (drifting gratings), not by a solver. The arrival gaps are drawn to fit the percentiles
 logged live in T004 (.specify/max_probes/orbit_result_2.txt); only those percentiles were logged, so the spread
 between them is assumed. A strip shows the picture two frames old, as logged.
 
-Run:  tests/run.sh -q tests/modules/orbit/test_orbit.py
+Run:  tests/run.sh -q tests/modules/stylus/test_stylus.py
 """
 import json
 import os
@@ -18,11 +18,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import orbit_mirror as M
+import stylus_mirror as M
 
 node = shutil.which("node")
 if node is None:
-    print("SKIP: node not found; the f_orbit script check was not run")
+    print("SKIP: node not found; the f_stylus script check was not run")
     sys.exit(0)
 
 SR, NOTE, FR, LATE = M.SR, 98.0, 1000 / 60, 2

@@ -1,4 +1,4 @@
-# Plan: f_orbit
+# Plan: f_stylus
 
 Spec: `spec.md` (D1 to D5, Matt 2026-12-22). Created 2026-12-22 (Claude, offline). The decisions below are Claude's and have not been reviewed. *Probe* marks what is inferred until run in Max.
 
@@ -10,8 +10,8 @@ waves, and `gen~` plays them at the note's pitch, fading from each wave to the n
 ## Chain
 
 ```
-per frame:  picture (inlet 0) -> ring (1024 x 2, float32) -> jit.gl.asyncread -> f_orbit.js
-            f_orbit.js: remove average, limit harmonics, write the idle slot, say which slot and how long the fade is
+per frame:  picture (inlet 0) -> ring (1024 x 2, float32) -> jit.gl.asyncread -> f_stylus.js
+            f_stylus.js: remove average, limit harmonics, write the idle slot, say which slot and how long the fade is
             picture -> show (draws the circle) -> outlet 0; bypass passes the picture
 per sample: gen~: phase from pitch; read old and new slot, left and right; crossfade; gain; soft ceiling -> outlets 1 and 2
 ```
@@ -44,10 +44,10 @@ per sample: gen~: phase from pitch; read old and new slot, left and right; cross
 ## Files
 
 ```
-src/f_orbit/build_orbit_patcher.py, codebox_{ring,show}.gen, codebox_play.gen (gen~)
-package/javascript/f_orbit.js
-tests/modules/orbit/: run_script.js, orbit_mirror.py, test_orbit.py, bench_orbit.py, bench_orbit_module.py
-package/patchers/f_orbit.maxpat (built)   package/help/f_orbit.maxhelp   docs/f-reference/f_orbit.md
+src/f_stylus/build_stylus_patcher.py, codebox_{ring,show}.gen, codebox_play.gen (gen~)
+package/javascript/f_stylus.js
+tests/modules/stylus/: run_script.js, stylus_mirror.py, test_stylus.py, bench_stylus.py, bench_stylus_module.py
+package/patchers/f_stylus.maxpat (built)   package/help/f_stylus.maxhelp   docs/f-reference/f_stylus.md
 ```
 
 ## Blocks

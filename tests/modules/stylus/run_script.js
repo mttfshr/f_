@@ -1,4 +1,4 @@
-// node run_script.js in.bin out.bin < job.json : runs package/javascript/f_orbit.js under a small Max v8 shim and a
+// node run_script.js in.bin out.bin < job.json : runs package/javascript/f_stylus.js under a small Max v8 shim and a
 // fake clock. job: {"ops": [["strip", ms], ["bypass", ms, 0|1], ["refresh", ms], ["resize", ms]]}; the n-th "strip"
 // op reads the n-th strip (1024 x 2 x 4 float32, ARGB) of in.bin. Every slot written is appended to out.bin, left
 // then right. Prints {total, log: [[ms, outlet, ...]], writes: [[ms, slot]], size, ms: script time per strip}.
@@ -22,7 +22,7 @@ function JitterMatrix_() {
   this.planecount = 4; this.type = "float32"; this.dim = [1024, 2];
   this.copymatrixtoarray = function (a) { a.set(current); };
 }
-var ctx = {jsarguments: ["f_orbit.js", "test_wave"], Buffer: Buffer_, JitterMatrix: JitterMatrix_, Date: {now: function () { return clock; }},
+var ctx = {jsarguments: ["f_stylus.js", "test_wave"], Buffer: Buffer_, JitterMatrix: JitterMatrix_, Date: {now: function () { return clock; }},
   Math: Math, Float32Array: Float32Array, Float64Array: Float64Array, Uint32Array: Uint32Array,
   post: function () { posts.push(Array.prototype.join.call(arguments, " ")); },
   outlet: function () {
@@ -31,7 +31,7 @@ var ctx = {jsarguments: ["f_orbit.js", "test_wave"], Buffer: Buffer_, JitterMatr
     log.push([clock].concat(a));
   }};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "../../../package/javascript/f_orbit.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../../../package/javascript/f_stylus.js"), "utf8"), ctx);
 job.ops.forEach(function (op) {
   clock = op[1];
   if (op[0] === "strip") {

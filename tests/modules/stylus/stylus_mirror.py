@@ -1,4 +1,4 @@
-"""orbit_mirror.py -- f_orbit offline: the two picture passes (ring, show), the script's waves, and the gen~ player one
+"""stylus_mirror.py -- f_stylus offline: the two picture passes (ring, show), the script's waves, and the gen~ player one
 sample at a time. The reference the codeboxes (T010, T011) are written from. Offline only; nothing here has run in Max.
 
 Claude's choices, not reviewed: Width 0..1 moves the right circle by (.08, .06) x Width in shares of the frame height;
@@ -63,7 +63,7 @@ def show(picture, cx=0.5, cy=0.5, radius=0.2, width=0.5, bypass=0):
 
 
 def waves(x):
-    """The script's ten versions of one channel's 1024 brightnesses, by numpy: the check on f_orbit.js."""
+    """The script's ten versions of one channel's 1024 brightnesses, by numpy: the check on f_stylus.js."""
     spec = np.fft.rfft(np.asarray(x, np.float64))
     out = np.zeros(TOTAL)
     for v in range(VERS):

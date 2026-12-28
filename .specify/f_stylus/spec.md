@@ -1,9 +1,9 @@
-# Spec: f_orbit (a circle through a moving picture, played as sound)
+# Spec: f_stylus (a circle through a moving picture, played as sound)
 
 _Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/solver_sound.md` (test and numbers)._
 
-**"Orbit" will not ship** (Matt, 2026-12-27). `f_orbit` is the working name in file paths only; no user-facing text uses it until Matt picks the name. D1 is superseded on the name.
+**The name is `f_stylus`, panel name Stylus** (Matt, 2026-12-27). "Orbit" will not ship. Until that day the module was `f_orbit`; dated records and the probe files in `.specify/max_probes/` keep the old name.
 
 A circle is drawn through a picture. The brightness along it is one cycle of a sound wave, repeated at the pitch you choose. As
 the picture moves, the tone moves with it, so what you see and what you hear have one cause.
@@ -75,7 +75,7 @@ Other paths (lines, spirals, drawn by hand), chords and polyphony, envelopes, MI
 
 Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`: "Agree with all".
 
-- **D1** The name is `f_orbit`, panel name Orbit. _Superseded 2026-12-27: Orbit will not ship; a new name is waiting on Matt._
+- **D1** The name is `f_orbit`, panel name Orbit. _Superseded 2026-12-27 (Matt): the name is `f_stylus`, panel name Stylus._
 - **D2** It works on any picture; tuned on `f_ks` and `f_cgl`.
 - **D3** Outlets: the picture with the circle, then left and right audio.
 - **D4** One note at a time. For a chord, use several copies.

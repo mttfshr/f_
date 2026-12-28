@@ -1,5 +1,5 @@
-// f_orbit.js: turns the strip read from the picture (1024 x 2 float32: a circle for left, a circle for right) into
-// waves for the gen~ player. Runs in v8. Load with the name of this copy's buffer~: v8 f_orbit.js <name>.
+// f_stylus.js: turns the strip read from the picture (1024 x 2 float32: a circle for left, a circle for right) into
+// waves for the gen~ player. Runs in v8. Load with the name of this copy's buffer~: v8 f_stylus.js <name>.
 // In:  jit_matrix <name> (the strip, planes A R G B: R brightness, B which row), bypass <0|1>, refresh
 // Out: 0 to the player gen~ ("fade_ms f", then "slot n"), 1 to the buffer~ ("sizeinsamps n 2")
 //
@@ -86,7 +86,7 @@ function unpack() {                                     // plane B says which ro
 }
 
 // ---- slots and fade ----
-const NAME = jsarguments.length > 1 ? String(jsarguments[1]) : "f_orbit_wave";
+const NAME = jsarguments.length > 1 ? String(jsarguments[1]) : "f_stylus_wave";
 const freedAt = [];                                     // when each slot stopped being the newest, and the fade then
 const heldFade = [];
 let buf = null, slot = 0, fade = FADE_FIRST, lastStrip = 0, bypassed = false;
