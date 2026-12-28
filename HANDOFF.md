@@ -18,7 +18,7 @@
 
 **`f_sirds` moved to stable** (2026-12-25, its own session): benched, the positive-depth bug fixed (T006), Matt passed the module and helpfile. Matt cleared its source terms for release (2026-12-25). Pushed since.
 
-**First job next session: Matt picks the next module.** The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
+**Module in progress: `f_firefly`** (Matt picked it, 2026-12-27; below). The six from plan item 8 (`f_slip`, `f_crack`, `f_branch`, `f_rain`, `f_faraday`, `f_soap`) are closed. Specified, probed and ready for their scripts: `f_meander`, `f_firefly`, `f_orbit`, `f_attractor` (below).
 
 **Moving modules into stable (2026-12-25):** 25 moved on Matt's word (ten with only a helpfile check left or nothing; then seven more, "the defaults are fine", which closed `G-tensor-t3`). The rest are in `.specify/stable_punchlist.md`. `f_engrave` followed once its new Plate mode passed Matt's look, then `f_chladni`, `f_luma_processor` and `f_channel_grader`, then `f_hue_processor` (number boxes and strip now set the same band; passed Matt's look), then `f_ks` and `f_vf_repulse` (bypass now neutral). `f_vf_seeds` followed (field priority no longer breaks the marks; passed Matt's look). `f_sirds` followed, emptying the punchlist's section B. Owed: the `f_nematic` dial-extremes bench (T071).
 
