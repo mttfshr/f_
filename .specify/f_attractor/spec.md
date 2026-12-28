@@ -56,6 +56,7 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 **Verify**: test: a picture against a steady push of the same average size, sound difference larger; manual: Matt patches live video
 - **Given** a picture on inlet 1 and Push above 0, **then** the brightness under the drawing point nudges the circuit.
 - **Given** a hard push, **then** the level stays under the ceiling.
+- **Accepted miss** (Matt, 2026-12-27): Duffing does not meet the test above at two of four dial places (`tasks.md` T012).
 
 ### 5. Use the figure (P2)
 **Verify**: manual: Matt feeds outlet 0 to other modules

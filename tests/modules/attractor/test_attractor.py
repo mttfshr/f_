@@ -13,6 +13,7 @@ LIMITS, written before the first run of this file (2026-12-27). K, P, C, L, B, R
   R  FR-007: 5 minutes at each corner and 5 minutes of jumps and sweeps: finite, no restart, never over the ceiling. After a bad number in a voltage it is back within 6 dB
      in 0.1 s and never passes twice its normal peak. A bad number on the dial or pitch is ignored.
   G  story 4: brightness under the pen, read every sample from a 128 x 72 picture, changes the sound more than a steady push of the same average size (four dial places, a picture of bars), on each circuit and place.
+     (Duffing is printed and not required: Matt accepted that miss, 2026-12-27.)
   H  story 4: under a hard push the level stays under the ceiling.
   F  FR-011, FR-008: the figure's light at 30 and 60 fps within 5% in total and .10 in shape (half the summed difference; .30 was the limit for two figures to differ);
      the square frame equals the middle of the wide one; it fades in the same time at both rates; Fade changes its steady brightness by at most 10%; a steady figure is
@@ -242,7 +243,12 @@ for c in NAMES:
         o = s.play(d, 220., 6., pic=bars, push=1.)
         flat = synth(c, d).play(d, 220., 6., steady=s.s[32] / len(o))
         cells.append((name, cosd(bands(o[SR:]), base), cosd(bands(flat[SR:]), base)))
-    check(all(a > b for _, a, b in cells), f"G  {c}, picture/steady push: " + ", ".join(f"{n} {a:.4f}/{b:.4f}" for n, a, b in cells))
+    met = all(a > b for _, a, b in cells)
+    line = f"G  {c}, picture/steady push: " + ", ".join(f"{n} {a:.4f}/{b:.4f}" for n, a, b in cells)
+    if c == "duffing":                          # accepted miss (tasks.md T012): shown, not required
+        print(("ok   " if met else "miss accepted ") + line)
+    else:
+        check(met, line)
     worst = 0.
     for d in PLACES.values():
         for hard in (1., 10.):
