@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**No module in progress.** Open from 2026-12-28: `demo_brush` is built, Matt's look open (the site's `/f/demos` not synced); the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
+**No module in progress.** Open from 2026-12-28: `demo_brush` is built, Matt's look open (on the site's `/f/demos` since 2026-12-28, mattfisher.io `e09d93a`); the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). `demo_brush` built 2026-12-28.
 
