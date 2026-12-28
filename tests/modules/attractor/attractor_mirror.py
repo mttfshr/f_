@@ -5,7 +5,7 @@ Order per sample: dial -> tables (blended by hand); tables and pitch -> two one-
 -> limiter, 2 ms look-ahead -> Bright (fold) -> [this pair draws the figure] -> Level, ceiling -> audio outlets.
 Two changes to plan.md's chain, found by the tests: the pitch is smoothed like the dial (an instant change of step leaves a corner), and the limiter comes before
 the fold (after it, a jump's overshoot had already been folded into sharp edges).
-The circuit tables come from src/f_attractor/tables.json (written by tables.py from measure() below), so the tests judge the numbers that ship.
+The circuit tables come from package/javascript/f_attractor_tables.json (written by src/f_attractor/tables.py from measure() below), so the tests judge the numbers that ship.
 
 ## Sources
 - ideas/chaos_audio_spike.py and ideas/chaos_audio_gaps.py (ours), which list the Rizzuti paper and the Wikipedia pages for equations and constants. Took: circuits, table
@@ -35,7 +35,7 @@ START = np.array([[.1, .1, .1], [.1, .1, 0.], [1., 1., 20.]])
 MAPS = {"chua": [(0, 7.4), (.3, 8.49), (.3, 8.505), (.5, 8.79), (.5, 8.81), (.7, 9.13), (.7, 9.2), (1, 10.4)],
         "duffing": [(0, .18), (.3, .264), (.3, .267), (.5, .2915), (.5, .294), (.7, .301), (.7, .43), (1, .497)],
         "lorenz": [(0, 330), (.3, 231), (.3, 229), (.5, 215.6), (.5, 214.5), (.7, 180), (.7, 140), (1, 28)]}
-TABLES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../src/f_attractor/tables.json")
+TABLES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../package/javascript/f_attractor_tables.json")
 
 
 @njit(inline="always")
@@ -90,7 +90,7 @@ def fresh(circuit, seed=0):
 
 
 def load_settled(ST, s, k, d):
-    i = int(round(min(max(d, 0.), 1.) * 40))
+    i = int(min(max(d, 0.), 1.) * 40 + .5)
     s[0:5] = ST[k, i]
     s[13] = 1
 

@@ -49,8 +49,14 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/attractor/bench_attractor.py` -> all pass
 
-- [ ] T013 [US1, US2, US3, US4] `src/f_attractor/codebox_circuit.gen` for `gen~` (`gen-tilde-codebox` skill first). Push reads a `buffer~` every sample (plan P-9): the pen is the last figure sample (before Level), placed as the figure places it (`SCALE` by circuit, times Size, over the frame's aspect). The cost of the script writing 128 x 72 into the `buffer~` each frame is not measured.
-- [ ] T014 [US1, US5] `package/javascript/f_attractor.js`, `src/f_attractor/codebox_pic.gen`, `codebox_fade.gen`, `codebox_look.gen` (`jit-gen-codebox` skill first).
+- [x] T013 [US1, US2, US3, US4] `src/f_attractor/codebox_circuit.gen` for `gen~` (`gen-tilde-codebox` skill first). Push reads a `buffer~` every sample (plan P-9): the pen is the last figure sample (before Level), placed as the figure places it (`SCALE` by circuit, times Size, over the frame's aspect). The cost of the script writing 128 x 72 into the `buffer~` each frame is not measured. 2026-12-27 (Claude, offline): written. `tests/run.sh -q tests/modules/attractor/test_attractor_codebox.py` all ok (log `tests/logs/20261227-225114-offline.log`, local): rewritten as JavaScript and run under node, it matches the mirror to 1e-13 through notes, jumps, switches and restarts, and in chaos up to the growth of rounding. **Never compiled by `gen~`.** Buffers are named by message (`att_tab <name>`), from memory.
+- [x] T014 [US1, US5] `package/javascript/f_attractor.js`, `src/f_attractor/codebox_pic.gen`, `codebox_fade.gen`, `codebox_look.gen` (`jit-gen-codebox` skill first). 2026-12-27 (Claude, offline): written, with `codebox_hold.gen`. `tests/run.sh -q tests/modules/attractor/test_attractor_script.py` all ok (log `tests/logs/20261227-225231-offline.log`, local): buffers, line geometry and light, fade, push picture, controls. **The four picture codeboxes have not run anywhere.** The tables moved to `package/javascript/f_attractor_tables.json`, where the script can find them. **To check in Max** (T015, T016), all inferred until then:
+  - `gen~` compiles the circuit codebox, and `att_tab <name>` rebinds its buffers.
+  - A bad voltage (not a number) is still caught there.
+  - Audio load: the limiter reads 96 samples and Bright sums a 15-term series every sample, on top of the probe's .9%. Limit 5% (NF-001).
+  - `File` reads the 70 KB table; `Buffer.poke` takes 9,216 values each frame while Push is up, and what that costs.
+  - The small picture reads back with its top row first.
+  - The lines deposit the light the script computes (on the mirror a steady figure sits below white).
 - [ ] T015 `tests/modules/attractor/bench_attractor.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): fade and look against T010 at a non-square size; the figure's cost at 1080p against 2 ms.
 - [ ] T016 [US1, US2, US3] A patch in `scratch/attractor/` that records a fixed run of notes, dial moves and switches. **[Matt]** runs it once; T011's limits run on the file.
 - [ ] CHECKPOINT: commit.

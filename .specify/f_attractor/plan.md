@@ -51,8 +51,8 @@ picture (inlet 1) -> vs_inState -> pic (128 x 72) -> jit.gl.asyncread -> script 
 ## Files
 
 ```
-src/f_attractor/build_attractor_patcher.py, tables.py, codebox_circuit.gen (gen~), codebox_{pic,fade,look}.gen
-package/javascript/f_attractor.js
+src/f_attractor/build_attractor_patcher.py, tables.py, codebox_circuit.gen (gen~), codebox_{pic,fade,hold,look}.gen
+package/javascript/f_attractor.js, f_attractor_tables.json (written by tables.py)
 tests/modules/attractor/: attractor_mirror.py, test_attractor.py, bench_attractor.py, bench_attractor_module.py
 package/patchers/f_attractor.maxpat (built)   package/help/f_attractor.maxhelp   docs/f-reference/f_attractor.md
 ```

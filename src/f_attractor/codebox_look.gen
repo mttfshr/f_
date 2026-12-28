@@ -1,0 +1,13 @@
+// f_attractor: light to screen brightness. gray 1: for coloring downstream. bypass_gate 1: black.
+Param gray(0);
+Param bypass_gate(0);
+
+lr = sample(in1, norm).x;
+lg = sample(in1, norm).y;
+lb = sample(in1, norm).z;
+mono = lr * 0.299 + lg * 0.587 + lb * 0.114;
+kept = switch(bypass_gate > 0.5, 0, 1);
+outr = (1 - exp(0 - switch(gray > 0.5, mono, lr))) * kept;
+outg = (1 - exp(0 - switch(gray > 0.5, mono, lg))) * kept;
+outb = (1 - exp(0 - switch(gray > 0.5, mono, lb))) * kept;
+out1 = vec(outr, outg, outb, 1);

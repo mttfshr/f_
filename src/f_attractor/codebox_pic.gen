@@ -1,0 +1,11 @@
+// f_attractor: the picture the push reads, as brightness on a 128 x 72 grid (the pix's dim). in1: the picture inlet.
+acc = 0;
+for (j = 0; j < 4; j += 1) {
+	for (i = 0; i < 4; i += 1) {
+		tu = norm.x + ((i + 0.5) / 4 - 0.5) / 128;
+		tv = norm.y + ((j + 0.5) / 4 - 0.5) / 72;
+		acc += sample(in1, vec(tu, tv)).x * 0.299 + sample(in1, vec(tu, tv)).y * 0.587 + sample(in1, vec(tu, tv)).z * 0.114;
+	}
+}
+v = acc / 16;
+out1 = vec(v, v, v, 1);

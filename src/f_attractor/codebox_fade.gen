@@ -1,0 +1,14 @@
+// f_attractor: the last light dimmed, plus this frame's. in1: the lines as drawn. in2: the last result (through codebox_hold).
+// kr, kg, kb: what is left of the old light, per color; the new light gets the rest, so a steady figure keeps its brightness at any frame rate and Fade.
+// Blue goes first, so old light turns warm. A bad number is dropped, or the loop would keep it for good.
+Param kr(0.97);
+Param kg(0.95);
+Param kb(0.92);
+
+pr = sample(in2, norm).x;
+pg = sample(in2, norm).y;
+pb = sample(in2, norm).z;
+gr = switch(abs(pr) < 100000, pr, 0) * kr + sample(in1, norm).x * (1 - kr);
+gg = switch(abs(pg) < 100000, pg, 0) * kg + sample(in1, norm).y * (1 - kg);
+gb = switch(abs(pb) < 100000, pb, 0) * kb + sample(in1, norm).z * (1 - kb);
+out1 = vec(gr, gg, gb, 1);

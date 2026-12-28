@@ -1,4 +1,4 @@
-"""Writes src/f_attractor/tables.json: the numbers f_attractor's gen~ holds in Data, for all three circuits (tasks.md T009; plan P-3).
+"""Writes package/javascript/f_attractor_tables.json, which f_attractor.js reads: the numbers f_attractor's gen~ holds in Data, for all three circuits (tasks.md T009; plan P-3).
 Measured offline by tests/modules/attractor/attractor_mirror.py, measure(). A second run gives the same file.
 
 Per circuit, over the dial (401 places): number (the circuit's own number), rate (cycles per unit of circuit time), gain_l, gain_r, peak (the settled

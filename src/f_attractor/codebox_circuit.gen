@@ -1,0 +1,409 @@
+// f_attractor: the circuit, for gen~ (tasks.md T013). Follows tests/modules/attractor/attractor_mirror.py, kernel(), sample for sample.
+// out1, out2: the audio outlets (after Level). out3, out4: the same pair before Level, which the figure is drawn from. out5: restarts so far.
+// att_tab: buffer~, 5 channels (number, rate, gain L, gain R, settled peak), circuit k at samples k*401 to k*401+400.
+// att_st: buffer~, 5 channels (x, y, z, DC left, DC right), circuit k at samples k*41 to k*41+40.
+// att_pic: buffer~, 1 channel, the small picture's brightness, 128 x 72, rows from the top.
+// The patch names the three buffers by message (att_tab <name>), one set an instance; the script fills them.
+rk_chua(x, y, z, p, h, u) {
+	a = p * (y - x - (-0.72245 * x - 0.20798 * (abs(x + 1) - abs(x - 1)))) + u;
+	b = x - y + z;
+	c = -14.79032 * y - 0.01607 * z;
+	x2 = x + h / 2 * a;
+	y2 = y + h / 2 * b;
+	z2 = z + h / 2 * c;
+	d = p * (y2 - x2 - (-0.72245 * x2 - 0.20798 * (abs(x2 + 1) - abs(x2 - 1)))) + u;
+	ee = x2 - y2 + z2;
+	g = -14.79032 * y2 - 0.01607 * z2;
+	x3 = x + h / 2 * d;
+	y3 = y + h / 2 * ee;
+	z3 = z + h / 2 * g;
+	l = p * (y3 - x3 - (-0.72245 * x3 - 0.20798 * (abs(x3 + 1) - abs(x3 - 1)))) + u;
+	m = x3 - y3 + z3;
+	n = -14.79032 * y3 - 0.01607 * z3;
+	x4 = x + h * l;
+	y4 = y + h * m;
+	z4 = z + h * n;
+	q = p * (y4 - x4 - (-0.72245 * x4 - 0.20798 * (abs(x4 + 1) - abs(x4 - 1)))) + u;
+	r = x4 - y4 + z4;
+	s = -14.79032 * y4 - 0.01607 * z4;
+	return x + h / 6 * (a + 2 * d + 2 * l + q), y + h / 6 * (b + 2 * ee + 2 * m + r), z + h / 6 * (c + 2 * g + 2 * n + s);
+}
+
+rk_duffing(x, y, z, p, h, u) {
+	a = y;
+	b = -0.3 * y + x - x * x * x + p * cos(z) + u;
+	x2 = x + h / 2 * a;
+	y2 = y + h / 2 * b;
+	z2 = z + h / 2 * 1.2;
+	d = y2;
+	ee = -0.3 * y2 + x2 - x2 * x2 * x2 + p * cos(z2) + u;
+	x3 = x + h / 2 * d;
+	y3 = y + h / 2 * ee;
+	l = y3;
+	m = -0.3 * y3 + x3 - x3 * x3 * x3 + p * cos(z2) + u;
+	x4 = x + h * l;
+	y4 = y + h * m;
+	z4 = z + h * 1.2;
+	q = y4;
+	r = -0.3 * y4 + x4 - x4 * x4 * x4 + p * cos(z4) + u;
+	return x + h / 6 * (a + 2 * d + 2 * l + q), y + h / 6 * (b + 2 * ee + 2 * m + r), mod(z + h / 6 * (1.2 + 2 * 1.2 + 2 * 1.2 + 1.2), twopi);
+}
+
+rk_lorenz(x, y, z, p, h, u) {
+	a = 10 * (y - x);
+	b = x * (p - z) - y + u;
+	c = x * y - 8 / 3 * z;
+	x2 = x + h / 2 * a;
+	y2 = y + h / 2 * b;
+	z2 = z + h / 2 * c;
+	d = 10 * (y2 - x2);
+	ee = x2 * (p - z2) - y2 + u;
+	g = x2 * y2 - 8 / 3 * z2;
+	x3 = x + h / 2 * d;
+	y3 = y + h / 2 * ee;
+	z3 = z + h / 2 * g;
+	l = 10 * (y3 - x3);
+	m = x3 * (p - z3) - y3 + u;
+	n = x3 * y3 - 8 / 3 * z3;
+	x4 = x + h * l;
+	y4 = y + h * m;
+	z4 = z + h * n;
+	q = 10 * (y4 - x4);
+	r = x4 * (p - z4) - y4 + u;
+	s = x4 * y4 - 8 / 3 * z4;
+	return x + h / 6 * (a + 2 * d + 2 * l + q), y + h / 6 * (b + 2 * ee + 2 * m + r), z + h / 6 * (c + 2 * g + 2 * n + s);
+}
+
+Buffer att_tab;
+Buffer att_st;
+Buffer att_pic;
+Data need(512);
+Data held(512);
+Data dl(512);
+Data dr(512);
+
+Param chaos(0.15);
+Param hz(220);
+Param circuit(0);
+Param bright(0);
+Param level(0.25);
+Param push_amt(0);
+Param figsize(1);
+Param aspect(1.7777777777777777);
+Param bypass_gate(0);
+
+History started(0);
+History vx(0);
+History vy(0);
+History vz(0);
+History dcl(0);
+History dcr(0);
+History fade(0);
+History smoothed(0);
+History cur(0);
+History leaving(0);
+History restarts(0);
+History lg(1);
+History li(0);
+History lsum(0);
+History dial_held(0);
+History hz_held(220);
+History pen_x(0);
+History pen_y(0);
+History lv(0);
+History pv(0);
+History live(0);
+History a0(0);
+History a1(0);
+History a2(0);
+History a3(0);
+History a4(0);
+History a5(0);
+History a6(0);
+History b0(0);
+History b1(0);
+History b2(0);
+History b3(0);
+History b4(0);
+History b5(0);
+History b6(0);
+
+ol = 0;
+or2 = 0;
+fl = 0;
+fr2 = 0;
+
+// nothing runs until the script has filled the tables
+if (peek(att_tab, 0, 0) > 1) {
+	g4 = 1 - exp(-1 / (0.004 * samplerate));
+	dcg = 1 - exp(-twopi * 8 / samplerate);
+	rel = 1 - exp(-1 / (0.06 * samplerate));
+	look = min(floor(0.002 * samplerate + 0.5), 512);
+
+	dial = clamp(chaos, 0, 1);
+	note = hz_held;
+	if (hz > 0) {
+		note = hz;
+	}
+	dial_held = dial;
+	hz_held = note;
+
+	k = cur;
+	want = floor(clamp(circuit, 0, 2) + 0.5);
+	going = leaving;
+	f = fade;
+	was_smoothed = smoothed;
+	reload = 0;
+	if (started == 0) {
+		for (i = 0; i < look; i += 1) {
+			poke(need, 1, i);
+			poke(held, 1, i);
+			poke(dl, 0, i);
+			poke(dr, 0, i);
+		}
+		k = want;
+		f = 0;
+		reload = 1;
+		lg = 1;
+		li = 0;
+		lsum = look;
+		lv = level;
+		pv = push_amt;
+		live = switch(bypass_gate > 0.5, 0, 1);
+		started = 1;
+	}
+	if (want != k) {
+		going = 1;
+	}
+	if (going > 0 && f <= 0) {
+		k = want;
+		going = 0;
+		was_smoothed = 0;
+		reload = 1;
+	}
+
+	// the dial's tables, blended by hand
+	v = dial * 400;
+	j = min(floor(v), 399);
+	frc = v - j;
+	cell_at = k * 401 + j;
+	t0 = peek(att_tab, cell_at, 0) + frc * (peek(att_tab, cell_at + 1, 0) - peek(att_tab, cell_at, 0));
+	t1 = peek(att_tab, cell_at, 1) + frc * (peek(att_tab, cell_at + 1, 1) - peek(att_tab, cell_at, 1));
+	t2 = peek(att_tab, cell_at, 2) + frc * (peek(att_tab, cell_at + 1, 2) - peek(att_tab, cell_at, 2));
+	t3 = peek(att_tab, cell_at, 3) + frc * (peek(att_tab, cell_at + 1, 3) - peek(att_tab, cell_at, 3));
+	t4 = peek(att_tab, cell_at, 4) + frc * (peek(att_tab, cell_at + 1, 4) - peek(att_tab, cell_at, 4));
+	t5 = clamp(bright, 0, 1);
+	t6 = note;
+	q0 = t0;
+	q1 = t1;
+	q2 = t2;
+	q3 = t3;
+	q4 = t4;
+	q5 = t5;
+	q6 = t6;
+	r0 = t0;
+	r1 = t1;
+	r2 = t2;
+	r3 = t3;
+	r4 = t4;
+	r5 = t5;
+	r6 = t6;
+	if (was_smoothed > 0) {
+		q0 = a0;
+		q1 = a1;
+		q2 = a2;
+		q3 = a3;
+		q4 = a4;
+		q5 = a5;
+		q6 = a6;
+		r0 = b0;
+		r1 = b1;
+		r2 = b2;
+		r3 = b3;
+		r4 = b4;
+		r5 = b5;
+		r6 = b6;
+	}
+	q0 = q0 + g4 * (t0 - q0);
+	q1 = q1 + g4 * (t1 - q1);
+	q2 = q2 + g4 * (t2 - q2);
+	q3 = q3 + g4 * (t3 - q3);
+	q4 = q4 + g4 * (t4 - q4);
+	q5 = q5 + g4 * (t5 - q5);
+	q6 = q6 + g4 * (t6 - q6);
+	r0 = r0 + g4 * (q0 - r0);
+	r1 = r1 + g4 * (q1 - r1);
+	r2 = r2 + g4 * (q2 - r2);
+	r3 = r3 + g4 * (q3 - r3);
+	r4 = r4 + g4 * (q4 - r4);
+	r5 = r5 + g4 * (q5 - r5);
+	r6 = r6 + g4 * (q6 - r6);
+	a0 = q0;
+	a1 = q1;
+	a2 = q2;
+	a3 = q3;
+	a4 = q4;
+	a5 = q5;
+	a6 = q6;
+	b0 = r0;
+	b1 = r1;
+	b2 = r2;
+	b3 = r3;
+	b4 = r4;
+	b5 = r5;
+	b6 = r6;
+	smoothed = 1;
+	h = r6 / (r1 * samplerate * 4);
+
+	// the circuit's stored settled state, for a start or a switch
+	si = k * 41 + floor(dial * 40 + 0.5);
+	x = vx;
+	y = vy;
+	z = vz;
+	cl = dcl;
+	cr = dcr;
+	if (reload > 0) {
+		x = peek(att_st, si, 0);
+		y = peek(att_st, si, 1);
+		z = peek(att_st, si, 2);
+		cl = peek(att_st, si, 3);
+		cr = peek(att_st, si, 4);
+	}
+
+	// push by the brightness under the pen
+	pv = pv + g4 * (push_amt - pv);
+	u = 0;
+	if (pv > 0.00001) {
+		sc = switch(k > 1.5, 0.833, 1.083) * figsize;
+		amt = switch(k > 1.5, 150, switch(k > 0.5, 0.05, 0.15));
+		pa = min(max((0.5 + pen_x * sc / aspect) * 127, 0), 126.999);
+		pc = min(max((0.5 - pen_y * sc) * 71, 0), 70.999);
+		ia = floor(pa);
+		ic = floor(pc);
+		wa = pa - ia;
+		wc = pc - ic;
+		top = peek(att_pic, ic * 128 + ia, 0) * (1 - wa) + peek(att_pic, ic * 128 + ia + 1, 0) * wa;
+		bot = peek(att_pic, ic * 128 + 128 + ia, 0) * (1 - wa) + peek(att_pic, ic * 128 + 128 + ia + 1, 0) * wa;
+		u = pv * amt * (top * (1 - wc) + bot * wc);
+	}
+
+	// four steps of the chosen circuit; a voltage that is not a number, or far out of reach, restarts it
+	rx = switch(k > 1.5, 480, switch(k > 0.5, 14.4, 20.8));
+	ry = switch(k > 1.5, 1200, switch(k > 0.5, 17.6, 5.6));
+	rz = switch(k > 1.5, 4000, switch(k > 0.5, 8000000000, 32));
+	bad = 0;
+	ml = 0;
+	mr = 0;
+	nx = 0;
+	ny = 0;
+	nz = 0;
+	for (i = 0; i < 4; i += 1) {
+		if (bad == 0) {
+			if (k < 0.5) {
+				nx, ny, nz = rk_chua(x, y, z, r0, h, u);
+			} else if (k < 1.5) {
+				nx, ny, nz = rk_duffing(x, y, z, r0, h, u);
+			} else {
+				nx, ny, nz = rk_lorenz(x, y, z, r0, h, u);
+			}
+			x = nx;
+			y = ny;
+			z = nz;
+			if (abs(x) < rx && abs(y) < ry && abs(z) < rz) {
+				ml = ml + x / 4;
+				mr = mr + switch(k > 1.5, z, y) / 4;
+			} else {
+				bad = 1;
+			}
+		}
+	}
+	if (bad > 0) {
+		x = peek(att_st, si, 0);
+		y = peek(att_st, si, 1);
+		z = peek(att_st, si, 2);
+		cl = peek(att_st, si, 3);
+		cr = peek(att_st, si, 4);
+		f = 0;
+		restarts = restarts + 1;
+		ml = x;
+		mr = switch(k > 1.5, z, y);
+	}
+	vx = x;
+	vy = y;
+	vz = z;
+	cl = cl + dcg * (ml - cl);
+	cr = cr + dcg * (mr - cr);
+	dcl = cl;
+	dcr = cr;
+
+	// 5 ms out, 10 ms in
+	if (going > 0) {
+		f = max(0, f - 1 / (0.005 * samplerate));
+	} else {
+		f = min(1, f + 1 / (0.01 * samplerate));
+	}
+	fade = f;
+	cur = k;
+	leaving = going;
+	sn = sin(halfpi * f);
+	env = sn * sn;
+	yl = r2 * (ml - cl) * env;
+	yr = r3 * (mr - cr) * env;
+
+	// limiter, 2 ms look-ahead: lowest gain needed over the window, released slowly, averaged over the window
+	c = li;
+	peak = max(abs(yl), abs(yr));
+	poke(need, min(1, 1.15 * r4 / (peak + 0.000000000001)), c);
+	low = 1;
+	for (i = 0; i < look; i += 1) {
+		low = min(low, peek(need, i, 0));
+	}
+	g = lg;
+	if (low < g) {
+		g = low;
+	} else {
+		g = g + rel * (low - g);
+	}
+	lg = g;
+	s2 = lsum + (g - peek(held, c, 0));
+	lsum = s2;
+	poke(held, g, c);
+	poke(dl, yl, c);
+	poke(dr, yr, c);
+	c = c + 1;
+	if (c >= look) {
+		c = 0;
+	}
+	li = c;
+	gn = s2 / look;
+	yl = peek(dl, c, 0) * gn;
+	yr = peek(dr, c, 0) * gn;
+
+	// Bright: a fold, its level made up from the formula for a sine (J0 by its series)
+	amp = 0.2 * pow(13, r5);
+	term = 1;
+	bessel = 1;
+	arg = 0 - amp * amp;
+	for (i = 1; i < 16; i += 1) {
+		term = term * arg / (i * i);
+		bessel = bessel + term;
+	}
+	fg = amp / (0.16 * sqrt2);
+	fs = 0.16 / sqrt((1 - bessel) / 2);
+	fl = sin(yl * fg) * fs;
+	fr2 = sin(yr * fg) * fs;
+	pen_x = fl;
+	pen_y = fr2;
+
+	// bypass fades the sound out; Level; the ceiling
+	lv = lv + g4 * (level - lv);
+	live = clamp(live + switch(bypass_gate > 0.5, -1, 1) / (0.01 * samplerate), 0, 1);
+	opened = live;
+	ol = clamp(lv * fl, -0.9, 0.9) * opened;
+	or2 = clamp(lv * fr2, -0.9, 0.9) * opened;
+}
+out1 = ol + in1 * 0;
+out2 = or2;
+out3 = fl;
+out4 = fr2;
+out5 = restarts;

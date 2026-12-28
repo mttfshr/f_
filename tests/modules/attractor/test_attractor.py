@@ -3,7 +3,7 @@
 Run:  tests/run.sh -q tests/modules/attractor/test_attractor.py      (a few minutes; needs numba, which uv adds by itself)
 
 LIMITS, written before the first run of this file (2026-12-27). K, P, C, L, B, R, G, H, F below name them in the output.
-  T  tables.json is what tables.py writes today.
+  T  f_attractor_tables.json is what tables.py writes today.
   K  FR-004: of 201 dial places, steady, doubled and chaotic each hold at least 10%, at 40, 220 and 1000 Hz, on every circuit.
   P  story 2: in the steady part the note is within 50 cents of the one asked, at 40, 220 and 1000 Hz, with Bright 0 and 1.
   C  FR-006, story 3: on dial jumps, pitch jumps and every circuit switch (6 switches x 21 dial places x 3 notes), the biggest second difference within 30 ms is at most 1.5 times
@@ -82,7 +82,7 @@ def edge_peak(o, J):
 
 # T ---------------------------------------------------------------
 with open(m.TABLES_PATH) as f:
-    check(f.read() == tables_script.text(tables_script.build()), "T  tables.json is what tables.py writes")
+    check(f.read() == tables_script.text(tables_script.build()), "T  f_attractor_tables.json is what tables.py writes")
 
 # K ---------------------------------------------------------------
 d201 = np.linspace(0, 1, 201)
