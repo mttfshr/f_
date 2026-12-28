@@ -1,6 +1,6 @@
 """Judges the recording attractor_record.maxpat makes (f_attractor T016): T011's limits on sound that came out of Max, and each section against the offline mirror.
 Run from the repo root:  uv run --no-project --with numpy --with numba python3 .specify/max_probes/check_attractor_record.py [folder]
-                         ... --rehearse   makes the recording with the mirror instead of Max, to check this judge itself
+                         ... --rehearse [--44100]   makes the recording with the mirror instead of Max, to check this judge itself
 Limits (spec, tasks.md T011): a steady or doubled note within 50 cents; on a jump or switch the biggest second difference within 30 ms at most 1.5 times the settled one
 and the peak within 100 ms at most 3 dB over the louder settled peak; no restarts; never over the ceiling; bypass silent. Against the mirror: level within 1 dB."""
 import os
@@ -18,6 +18,13 @@ import build_attractor_record as b
 SR, LEVEL = 48000, .5
 dB = lambda v: 20 * np.log10(np.maximum(v, 1e-12))
 ok = lambda x: "ok  " if x else "MISS"
+
+
+def at_rate(sr):
+    """The judge and the mirror at the recording's sample rate. Call before the mirror first runs: numba fixes these when it compiles."""
+    global SR
+    SR = m.SR = sr
+    m.LOOK = int(round(.002 * sr))          # as the codebox does
 
 
 def rehearse():
@@ -46,7 +53,8 @@ def rehearse():
 
 def load(path):
     w = wave.open(path, "rb")
-    assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (4, 3, SR), (w.getnchannels(), w.getsampwidth(), w.getframerate())
+    assert (w.getnchannels(), w.getsampwidth()) == (4, 3), (w.getnchannels(), w.getsampwidth())
+    at_rate(w.getframerate())
     raw = np.frombuffer(w.readframes(w.getnframes()), np.uint8).reshape(-1, 3).astype(np.int32)
     v = raw[:, 0] | raw[:, 1] << 8 | raw[:, 2] << 16
     return ((v - ((v & 0x800000) << 1)) / 2 ** 23).reshape(-1, 4)
@@ -132,15 +140,17 @@ def judge(a, ref):
 
 
 if __name__ == "__main__":
-    args = [x for x in sys.argv[1:] if x != "--rehearse"]
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
     folder = args[0] if args else os.path.join(HERE, "../../tests/modules/attractor/record")
-    ref = rehearse()
     if "--rehearse" in sys.argv:
-        a = ref
+        if "--44100" in sys.argv:
+            at_rate(44100)
+        a = ref = rehearse()
         print("REHEARSAL: the mirror's own sound, not Max's")
     else:
         log = os.path.join(folder, "attractor_record.txt")
         print(open(log).read() if os.path.exists(log) else "no log")
         a = load(os.path.join(folder, "attractor_record.wav"))
+        ref = rehearse()
     n = judge(a, ref)
     print(f"{n} missed" if n else "all ok")
