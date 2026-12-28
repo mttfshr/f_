@@ -17326,7 +17326,7 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_firefly\nEight clocks that nudge each other into shifting groups: eight bangs, a count and a texture",
+									"hint": "f_firefly\n8 to 16 clocks that nudge each other into shifting groups: bangs, clock numbers, a count and a texture",
 									"patching_rect": [
 										270.0,
 										60.0,
@@ -17349,7 +17349,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_firefly\nEight clocks that nudge each other into shifting groups: eight bangs, a count and a texture",
+									"hint": "f_firefly\n8 to 16 clocks that nudge each other into shifting groups: bangs, clock numbers, a count and a texture",
 									"textjustification": 1,
 									"text": "Firefly",
 									"varname": "card_f_firefly",

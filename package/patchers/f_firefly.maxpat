@@ -191,7 +191,7 @@
 						84,
 						84
 					],
-					"hint": "the eight clocks: neighbors in the ring pull each other"
+					"hint": "the clocks: neighbors in the ring pull each other"
 				}
 			},
 			{
@@ -604,6 +604,87 @@
 			},
 			{
 				"box": {
+					"id": "c_clockmenu",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						820,
+						210,
+						60,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						2,
+						46,
+						15
+					],
+					"hint": "how many clocks",
+					"varname": "clockmenu",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"8",
+								"12",
+								"16"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "clockmenu",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "clockmenu",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "l_clocks",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						760,
+						190,
+						40,
+						16
+					],
+					"text": "Clocks",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66,
+						2,
+						42,
+						15
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "pt_rate",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -828,6 +909,62 @@
 			},
 			{
 				"box": {
+					"id": "pt_clockmenu",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						780,
+						420,
+						110,
+						22
+					],
+					"text": "pattr f_firefly_clockmenu"
+				}
+			},
+			{
+				"box": {
+					"id": "p_clockmenu",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						780,
+						450,
+						90,
+						22
+					],
+					"text": "prepend clockmenu"
+				}
+			},
+			{
+				"box": {
+					"id": "s_clockmenu",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						880,
+						450,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
 					"id": "p_bypass",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -881,7 +1018,7 @@
 						30,
 						30
 					],
-					"comment": "messages: rate spread coupling balance scatter nudge bypass"
+					"comment": "messages: clocks rate spread coupling balance scatter nudge bypass"
 				}
 			},
 			{
@@ -889,8 +1026,9 @@
 					"id": "js",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 11,
+					"numoutlets": 12,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -906,7 +1044,7 @@
 					"patching_rect": [
 						20,
 						70,
-						560,
+						615,
 						22
 					],
 					"text": "js f_firefly.js",
@@ -1038,7 +1176,7 @@
 						30,
 						30
 					],
-					"comment": "texture, 8 x 1 float32: red how full, green flash"
+					"comment": "texture, one texel per clock, float32: red how full, green flash"
 				}
 			},
 			{
@@ -1174,6 +1312,21 @@
 						30
 					],
 					"comment": "int: how many clocks fired on this frame"
+				}
+			},
+			{
+				"box": {
+					"id": "out10",
+					"maxclass": "outlet",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						590,
+						160,
+						30,
+						30
+					],
+					"comment": "int: the number of each clock that fired"
 				}
 			}
 		],
@@ -1469,6 +1622,66 @@
 			{
 				"patchline": {
 					"source": [
+						"c_clockmenu",
+						0
+					],
+					"destination": [
+						"pt_clockmenu",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_clockmenu",
+						0
+					],
+					"destination": [
+						"p_clockmenu",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_clockmenu",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_clockmenu",
+						0
+					],
+					"destination": [
+						"s_clockmenu",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_clockmenu",
+						0
+					],
+					"destination": [
+						"c_clockmenu",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"c_bypass",
 						0
 					],
@@ -1506,7 +1719,7 @@
 				"patchline": {
 					"source": [
 						"js",
-						10
+						11
 					],
 					"destination": [
 						"disp",
@@ -1702,6 +1915,18 @@
 					],
 					"destination": [
 						"out9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"js",
+						10
+					],
+					"destination": [
+						"out10",
 						0
 					]
 				}

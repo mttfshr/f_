@@ -3,9 +3,9 @@
 written back here). Spec: .specify/f_firefly/spec.md.
 
 Signal flow:  r draw -> `tick` -> js f_firefly.js -> outlet 0 jit_matrix -> jit.gl.texture vsynth (8 x 1 float32) -> outlet 0
-                                                  -> outlets 1 to 8 bangs -> outlets 1 to 8;  outlet 9 count -> outlet 9
-                                                  -> outlet 10 -> jsui f_firefly_display.js
-Panel: Rate, Coupling, Balance dials (ridden), Spread number box (set), Scatter and Nudge buttons, the ring, the bypass pill.
+                                                  -> outlets 1 to 8 bangs -> outlets 1 to 8;  outlet 9 count -> outlet 9;  outlet 10 clock numbers -> outlet 10
+                                                  -> outlet 11 -> jsui f_firefly_display.js
+Panel: Rate, Coupling, Balance dials (ridden), Spread number box (set), Scatter and Nudge buttons, the ring, the bypass pill, a Clocks menu (8, 12, 16) in the title bar.
 
     python3 src/f_firefly/build_firefly_patcher.py
 """
@@ -73,7 +73,7 @@ add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "pat
      "presentation": 1, "presentation_rect": [10.5, 0.0, 70.0, 21.0]})
 bypass_pill(W)
 add({"id": "disp", "maxclass": "jsui", "filename": "f_firefly_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 84, 84],
-     "presentation": 1, "presentation_rect": [164, 22, 84, 84], "hint": "the eight clocks: neighbors in the ring pull each other"})
+     "presentation": 1, "presentation_rect": [164, 22, 84, 84], "hint": "the clocks: neighbors in the ring pull each other"})
 
 HINTS = {"rate": "average speed of a clock, Hz", "coupling": "how hard a firing pulls its two neighbors", "balance": "how hard a firing pushes the other five, as a share of the pull; 0 lets them lock",
          "spread": "how different the clocks' speeds are"}
@@ -94,24 +94,31 @@ for k, (nm, x, hint) in enumerate((("scatter", 58, "throw every clock to a rando
          "presentation": 1, "presentation_rect": [x, 99, 46, 16], "fontname": FONT, "fontsize": 9.0, "hint": hint})
     msg("m_" + nm, nm, [680 + 60 * k, 240, 50, 22]); ln("b_" + nm, 0, "m_" + nm, 0); ln("m_" + nm, 0, "js", 0)
 
+add({"id": "c_clockmenu", "maxclass": "live.menu", "fontname": FONT, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "float"], "parameter_enable": 1,
+     "patching_rect": [820, 210, 60, 20], "presentation": 1, "presentation_rect": [108, 2, 46, 15], "hint": "how many clocks", "varname": "clockmenu",
+     "saved_attribute_attributes": {"valueof": {"parameter_enum": ["8", "12", "16"], "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
+                                                "parameter_longname": "clockmenu", "parameter_mmax": 2.0, "parameter_mmin": 0.0, "parameter_modmode": 0,
+                                                "parameter_shortname": "clockmenu", "parameter_type": 2, "parameter_unitstyle": 0}}})
+com("l_clocks", "Clocks", [760, 190, 40, 16], [66, 2, 42, 15])
+
 # ---- persistence ----
-for k, nm in enumerate(("rate", "coupling", "balance", "spread")):
+for k, nm in enumerate(("rate", "coupling", "balance", "spread", "clockmenu")):
     persist(nm, 20 + 190 * k, 420)
 obj("p_bypass", "prepend bypass", [20, 500, 90, 22], 1, 1); ln("c_bypass", 0, "p_bypass", 0); ln("p_bypass", 0, "js", 0)
 obj("autop", "autopattr", [140, 500, 60, 22], 1, 4, ["", "", "", ""], varname="f_firefly_autopattr")
 
 # ---- engine, outputs, tick ----
-add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "messages: rate spread coupling balance scatter nudge bypass"})
-obj("js", "js f_firefly.js", [20, 70, 560, 22], 1, 11, varname="eng"); ln("in0", 0, "js", 0); ln("js", 10, "disp", 0)
+add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "messages: clocks rate spread coupling balance scatter nudge bypass"})
+obj("js", "js f_firefly.js", [20, 70, 615, 22], 1, 12, varname="eng"); ln("in0", 0, "js", 0); ln("js", 11, "disp", 0)
 obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [270, 20, 40, 22]); ln("draw", 0, "tick", 0); ln("tick", 0, "js", 0)
 obj("ld", "loadbang", [340, 20, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [410, 20, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0)
 msg("refm", "refresh", [480, 20, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 obj("tex", "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest", [20, 120, 330, 22], 1, 2, ["jit_gl_texture", ""]); ln("js", 0, "tex", 0)
-add({"id": "out0", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [20, 160, 30, 30], "comment": "texture, 8 x 1 float32: red how full, green flash"})
+add({"id": "out0", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [20, 160, 30, 30], "comment": "texture, one texel per clock, float32: red how full, green flash"})
 ln("tex", 0, "out0", 0)
-for i in range(1, 10):
+for i in range(1, 11):
     add({"id": "out%d" % i, "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [40 + 55 * i, 160, 30, 30],
-         "comment": "bang: clock %d" % i if i < 9 else "int: how many clocks fired on this frame"})
+         "comment": "bang: clock %d" % i if i < 9 else ("int: how many clocks fired on this frame" if i == 9 else "int: the number of each clock that fired")})
     ln("js", i, "out%d" % i, 0)
 
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",

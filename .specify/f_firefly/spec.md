@@ -82,7 +82,7 @@ _Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/loo
 ## Requirements
 
 - **FR-001** Inlet 0: control messages and the frame tick. No other inlet.
-- **FR-002** Outlets (D3): 0 an 8x1 float32 texture (R fill 0 to 1, G flash 1 fading to 0, B 0, A 1); 1 to 8 a bang per clock; 9 how many clocks fired on this frame, sent only when at least one did.
+- **FR-002** Outlets (D3): 0 an N x 1 float32 texture, N the Clocks menu (R fill 0 to 1, G flash 1 fading to 0, B 0, A 1); 1 to 8 a bang for each of clocks 1 to 8; 9 how many clocks fired on this frame, sent only when at least one did; 10 the number, 1 to N, of every clock that fired. With N above 8 the far pull is shared by N - 3 clocks, and each count has its own fixed speed order. Clocks added while running start at random places; the others keep theirs. The panel stories below are written for eight.
 - **FR-003** On each frame the count goes out first, then the bangs, then the texture, so a patch can use the group size to decide what a bang does.
 - **FR-004** Clocks sit in a ring: 0 and 7 are neighbors.
 - **FR-005** A firing can set off its neighbors in the same frame. A clock fires at most once per frame.
@@ -129,8 +129,8 @@ picture made of clocks, chance or Euclidean triggers.
 Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
 
 - **D1** The name is `f_firefly`, panel name Firefly.
-- **D2** Eight clocks, fixed.
-- **D3** Ten outlets: the texture, eight separate bangs, and the group size.
+- **D2** Eight clocks by default; a Clocks menu gives 8, 12 or 16 (Matt, 2026-12-27; was eight, fixed). 24 and 32 were left out: offline, groups settle at those counts whatever Balance and Coupling do (Claude, 2026-12-27: 0.3 to 1.0 group changes per clock per 10 s, against 1.4 at eight).
+- **D3** Eleven outlets: the texture, a bang for each of clocks 1 to 8, the group size, and the number of each clock that fired (the last added 2026-12-27, Matt).
 - **D4** Balance reaches 0, so the clocks can lock.
 - **D5** An outside beat can nudge the clocks (`nudge`), if the offline test works. That test comes before the plan.
 - **D6** No everyone-hears-everyone wiring.

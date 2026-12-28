@@ -1,5 +1,5 @@
-// f_firefly_display.js -- jsui ring of f_firefly's eight clocks. It holds no clock math: f_firefly.js sends everything.
-//   ring <8 fills> <8 flashes>   how full each clock is (0..1) and its flash (1 on firing, fading to 0)
+// f_firefly_display.js -- jsui ring of f_firefly's clocks (8, 12 or 16). It holds no clock math: f_firefly.js sends everything.
+//   ring <N fills> <N flashes>   how full each clock is (0..1) and its flash (1 on firing, fading to 0)
 //   active 0|1                   0 dims the drawing
 // Clock 0 is at the top, the rest clockwise; neighbors in the ring are the neighbors that pull each other.
 inlets = 1; outlets = 0;
@@ -12,10 +12,10 @@ var N = 8, fills = [], flashes = [], on = 1, shown = "";
 
 function ring() {
   var a = arrayfromargs(arguments).map(Number), key;
-  if (a.length < 2 * N) return;
+  if (a.length < 16) return;
   key = a.map(function (v) { return Math.round(v * 50); }).join(",");     // redraw only when something visible changed (P-7)
   if (key === shown) return;
-  shown = key; fills = a.slice(0, N); flashes = a.slice(N, 2 * N);
+  shown = key; N = a.length / 2; fills = a.slice(0, N); flashes = a.slice(N, 2 * N);
   mgraphics.redraw();
 }
 function anything() { if (messagename == "active") { on = Number(arguments[0]) ? 1 : 0; mgraphics.redraw(); } }
@@ -28,7 +28,7 @@ function dims() {                                                          // th
 }
 function paint() {
   var d = dims(), g = mgraphics, w = d[0], h = d[1], a = on ? 1 : 0.35, i, t;
-  var cx = w / 2, cy = h / 2, big = Math.min(w, h) * 0.11, R = Math.min(w, h) / 2 - big - 2;
+  var cx = w / 2, cy = h / 2, big = Math.min(w, h) * 0.88 / N, R = Math.min(w, h) / 2 - big - 2;
   function X(k) { return cx + R * Math.sin(2 * Math.PI * k / N); }
   function Y(k) { return cy - R * Math.cos(2 * Math.PI * k / N); }
   g.set_source_rgba(0.05, 0.05, 0.05, 1); g.rectangle(0, 0, w, h); g.fill();

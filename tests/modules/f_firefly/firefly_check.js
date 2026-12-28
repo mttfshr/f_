@@ -9,7 +9,7 @@ var ctx = {post: function () { posts.push(Array.prototype.join.call(arguments, "
   Date: FakeDate, JitterMatrix: JitterMatrix, messagename: "",
   outlet: function () {
     var a = Array.prototype.slice.call(arguments);
-    if (job.keep === "bangs" && (a[0] === 0 || a[0] === 10)) return;
+    if (job.keep === "bangs" && (a[0] === 0 || a[0] === 11)) return;
     if (a[0] === 0) a.push(JSON.parse(JSON.stringify(mats[a[2]])));
     log.push([n].concat(a));
   }};
