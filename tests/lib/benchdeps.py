@@ -67,6 +67,8 @@ DATA = {
     "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_sandpile": _MACHINERY + ["src/f_sandpile/codebox_*.gen", "tests/modules/sandpile/sandpile_mirror.py"],
     "bench_splitscreen": _MACHINERY + ["src/f_splitscreen/codebox_*.gen", "tests/modules/splitscreen/splitscreen_mirror.py"],
+    "bench_stylus": _MACHINERY + ["src/f_stylus/codebox_ring.gen", "src/f_stylus/codebox_show.gen", "tests/modules/stylus/stylus_mirror.py"],
+    "bench_stylus_module": _MODULE_BENCH + ["package/patchers/f_stylus.maxpat", "package/javascript/f_stylus.js", "tests/modules/stylus/stylus_mirror.py"],
     "bench_faraday_module": _MODULE_BENCH + ["package/patchers/f_faraday.maxpat", "src/f_faraday/codebox_*.gen", "tests/modules/faraday/faraday_mirror.py"],
     "bench_faraday": _MACHINERY + ["src/f_faraday/codebox_*.gen", "tests/modules/faraday/faraday_mirror.py"],
     "bench_soap_module": _MODULE_BENCH + ["package/patchers/f_soap.maxpat", "package/javascript/f_soap.js", "src/f_soap/codebox_*.gen", "tests/modules/soap/soap_mirror.py"],

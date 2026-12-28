@@ -114,6 +114,10 @@ for _n in ("push", "gravity", "angle", "turn", "count", "fill", "sizemix", "rest
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "drives the script (v8 f_jam.js) or the physics (jit.phys.multiple), not a pix (src/f_jam/definition.py); "
         "the script is tested in tests/modules/jam/test_jam.py, the live module in bench_jam_module.py")
+for _n in ("pitch", "glide", "level", "note", "hz"):
+    KNOWN_ISSUES[("f_stylus", "unrouted", _n)] = (
+        "drives the sound player (gen~, src/f_stylus/codebox_play.gen), not a pix (src/f_stylus/build_stylus_patcher.py); "
+        "the player is tested in tests/modules/stylus/test_stylus.py")
 for _n in ("grip", "damping", "pull", "detune", "roll", "feedback", "hit", "timing"):
     KNOWN_ISSUES[("f_slip", "unrouted", _n)] = (
         "drives the script (v8 f_slip.js) or picks what the edge stage measures, not a pix (src/f_slip/definition.py); "

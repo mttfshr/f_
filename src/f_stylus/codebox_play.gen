@@ -1,0 +1,131 @@
+// f_stylus player (gen~): plays the script's waves at the note's pitch. Out: left, right.
+// The buffer~ holds 16 slots of 18432 points, two channels: ten versions of 8192, 4096, 2048, 1024, then 512 points.
+// A new slot fades in once the last fade has finished. When the pitch crosses into another version, the old one
+// keeps its old pitch while it fades out. The gen~ needs an `in 1` object, or no Param ever arrives.
+Buffer wave("f_stylus_wave");
+Param hz(98);
+Param level(0.25);
+Param glide(0);
+Param slot(0);
+Param fade_ms(17);
+Param bypass_gate(0);
+History cur_h(0);
+History old_h(0);
+History xf_h(1);
+History va_h(0);
+History vb_h(0);
+History vx_h(1);
+History lf_h(6.614709844);
+History turn_h(0);
+History was_turn_h(0);
+History was_f_h(98);
+History last_f_h(98);
+History gain_h(0);
+History gate_h(0);
+
+cc = cur_h;
+oo = old_h;
+xf = xf_h;
+va = va_h;
+vb = vb_h;
+vx = vx_h;
+lf = lf_h;
+turn = turn_h;
+was_turn = was_turn_h;
+was_f = was_f_h;
+last_f = last_f_h;
+gain = gain_h;
+gate = gate_h;
+
+if (xf >= 1 && slot != cc) {
+	oo = cc;
+	cc = slot;
+	xf = 0;
+}
+xf = min(1, xf + 1000 / (max(fade_ms, 1) * samplerate));
+
+follow = glide > 0 ? 1 - exp(-1 / (glide * 0.001 * samplerate)) : 1;
+lf = lf + (log2(hz) - lf) * follow;
+f = pow(2, lf);
+ver = clamp(ceil(log2(512 * f / (0.45 * samplerate))), 0, 9);
+if (ver != vb && vx >= 1) {
+	va = vb;
+	vb = ver;
+	vx = 0;
+	was_turn = turn;
+	was_f = last_f;
+}
+vx = min(1, vx + 1000 / (5 * samplerate));
+turn = wrap(turn + f / samplerate, 0, 1);
+was_turn = wrap(was_turn + was_f / samplerate, 0, 1);
+
+smooth = 1 - exp(-1 / (0.01 * samplerate));
+gain = gain + (level - gain) * smooth;
+gate = gate + ((bypass_gate > 0 ? 0 : 1) - gate) * smooth;
+
+// where the two versions start in a slot, and their lengths
+off_new = 0;
+len_new = 8192;
+for (j = 0; j < vb; j += 1) {
+	off_new = off_new + len_new;
+	len_new = max(len_new * 0.5, 512);
+}
+off_was = 0;
+len_was = 8192;
+for (j = 0; j < va; j += 1) {
+	off_was = off_was + len_was;
+	len_was = max(len_was * 0.5, 512);
+}
+
+// up to four readings: the new or old slot, in the new or old version; four points each
+left = 0;
+right = 0;
+for (k = 0; k < 4; k += 1) {
+	is_old_slot = k % 2;
+	is_old_ver = floor(k / 2);
+	weight = (is_old_slot ? 1 - xf : xf) * (is_old_ver ? 1 - vx : vx);
+	if (weight > 0) {
+		len = is_old_ver ? len_was : len_new;
+		base = (is_old_slot ? oo : cc) * 18432 + (is_old_ver ? off_was : off_new);
+		pos = (is_old_ver ? was_turn : turn) * len;
+		i1 = floor(pos);
+		u = pos - i1;
+		p0 = base + (i1 + len - 1) % len;
+		p1 = base + i1 % len;
+		p2 = base + (i1 + 1) % len;
+		p3 = base + (i1 + 2) % len;
+		a = peek(wave, p0, 0);
+		b = peek(wave, p1, 0);
+		c = peek(wave, p2, 0);
+		d = peek(wave, p3, 0);
+		left = left + weight * (b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))));
+		a = peek(wave, p0, 1);
+		b = peek(wave, p1, 1);
+		c = peek(wave, p2, 1);
+		d = peek(wave, p3, 1);
+		right = right + weight * (b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))));
+	}
+}
+
+// gain, then the ceiling: straight to half scale, then bending, never past 0.9
+left = left * gain;
+right = right * gain;
+left = abs(left) <= 0.5 ? left : sign(left) * (0.5 + 0.4 * tanh((abs(left) - 0.5) / 0.4));
+right = abs(right) <= 0.5 ? right : sign(right) * (0.5 + 0.4 * tanh((abs(right) - 0.5) / 0.4));
+
+cur_h = cc;
+old_h = oo;
+xf_h = xf;
+va_h = va;
+vb_h = vb;
+vx_h = vx;
+lf_h = lf;
+turn_h = turn;
+was_turn_h = was_turn;
+was_f_h = was_f;
+last_f_h = f;
+gain_h = gain;
+gate_h = gate;
+
+out1 = left * gate + in1 * 0;
+out2 = right * gate;
