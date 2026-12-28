@@ -4,9 +4,9 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Hatch Strokes and `f_brush`** (2026-12-27): Strokes are now drawn as tapered shapes (GPU bench 10/10, 3.7 ms; Matt, live: "MUCH better", controls intuitive). New `f_brush` source feeds Hatch's second inlet; Matt, live: "it looks great". Not tried: its Browse, Folder, drop, Invert, helpfile. **Next:** those, then demo `demo_brush` (unbuilt). Open: `test_build_conventions` fails on `f_mobius`'s `route bypass` (not from this work); not pushed.
+**`f_brush`** (2026-12-27): new source of brush pictures for Hatch's second inlet; Matt, live: "it looks great". Not tried: its Browse, Folder, drop, Invert, helpfile. **Next:** those, then demo `demo_brush` (unbuilt). Open: `test_build_conventions` fails on `f_mobius`'s `route bypass` (not from this work).
 
-**Hatch Lines style** (2026-12-27): **built into `f_tf_hatch`** (Style menu in the header; T101 to T108, T111 done). Offline and GPU benches green, seen running by Claude on a still; hatch bench's 5 ms sum read 5.25 to 5.41 on upper bounds while its stages matched the old code side by side. **Next:** Matt's looks T109, T110 (`scratch/hatch_lines_looks.maxpat`; relaunch Max first if the module looks stale), then T112 close-out. L1 to L6 in `spec_lines.md` are still Claude's proposals.
+**Hatch Lines style and shape Strokes: closed** (2026-12-27; `tasks_lines.md` T097 to T112, T109 and T110 passed on Matt's word; pushed). Not looked at: old saved patches, camera, wide frame, the helpfile. No demo shows Lines yet. L1 to L6 in `spec_lines.md` are recorded as Claude's proposals.
 
 **Thumbnails** (2026-12-27): most look-alikes now have different base pictures (`mattfisher.io/scripts/f-thumb-scenes.py`, per cell in `f-thumb-overrides.json`), copied into `package/media/thumbs`. Checked offline by Claude on a contact sheet; pushed. Still weak: sirds, substitution, quasi (noise at small size); vf_lk, pendulum_lfo, util_profile (dark).
 
