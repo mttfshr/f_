@@ -1,4 +1,4 @@
-"""f_attractor, three gaps before the build: a Bright dial, level jumps, switching circuits. 2026-12-23, Claude, offline NumPy. Nothing in Max. Builds on ideas/chaos_audio_spike.py (.specify/f_attractor T001 to T003).
+"""f_attractor, three gaps before the build: a Bright dial, level jumps, switching circuits. 2026-12-23, Claude, offline NumPy. Nothing in Max. Builds on ideas/chaos_audio_spike.py (.specify/stable/f_attractor T001 to T003).
 
 BRIGHT, three ways, all run on the finished left and right signals (b = the dial):
   lowpass  two one-poles in a row; cutoff from the note itself (b 0) up to 20 kHz (b 1, which is the sound in the first clip). Level made up by the filter's own loss at the note.

@@ -1,5 +1,5 @@
 // f_attractor.js -- the script of f_attractor (v8): fills the gen~'s buffers, draws the figure's lines, hands the small picture to the push.
-// Spec: .specify/f_attractor/spec.md; plan.md P-3, P-6, P-7, P-9. Mirror: tests/modules/attractor/attractor_mirror.py (Figure).
+// Spec: .specify/stable/f_attractor/spec.md; plan.md P-3, P-6, P-7, P-9. Mirror: tests/modules/attractor/attractor_mirror.py (Figure).
 // Start: v8 f_attractor.js <prefix>   the three buffer~ objects are <prefix>_att_tab (5 channels), <prefix>_att_st (5), <prefix>_att_pic (1).
 //
 // Inlet 0:

@@ -1,4 +1,4 @@
-"""bench_attractor_module.py -- the shipped f_attractor in the live module bench (.specify/f_attractor/tasks.md T018): it loads with no console errors, alone and
+"""bench_attractor_module.py -- the shipped f_attractor in the live module bench (.specify/stable/f_attractor/tasks.md T018): it loads with no console errors, alone and
 twice over (two copies name their own buffers, node and pix), and its picture is black in bypass, and black while audio is off. Only outlet 0 is wired: outlets
 1 and 2 are audio and the bench carries textures.
 

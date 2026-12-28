@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-15
-summary: Chua's double scroll, Lorenz and Duffing as modulation sources, a bridge between analog video synthesis and dynamical systems. Not a field; the ceyron notes called Lorenz a stretch. Sibling of the pendulum LFO. Offline 2026-12-22: stable at audio rate with a wide dial from tone to chaos; the figure and the sound both stay (Matt). Spec drafted: .specify/f_attractor/.
+summary: Chua's double scroll, Lorenz and Duffing as modulation sources, a bridge between analog video synthesis and dynamical systems. Not a field; the ceyron notes called Lorenz a stretch. Sibling of the pendulum LFO. Offline 2026-12-22: stable at audio rate with a wide dial from tone to chaos; the figure and the sound both stay (Matt). Spec drafted: .specify/stable/f_attractor/.
 axes: emergent, signal-control
 ---
 
@@ -28,7 +28,7 @@ Run the circuit in `gen~`. One signal then serves twice: slowed down, it is a mo
 
 ## Offline test: heard and seen at audio rate (2026-12-22)
 
-_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".** He wants all three circuits. Spec: `.specify/f_attractor/spec.md`. Claude cannot hear it._
+_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".** He wants all three circuits. Spec: `.specify/stable/f_attractor/spec.md`. Claude cannot hear it._
 
 - **First question answered: stable.** No restarts in 25 minutes of audio per circuit (Chua, Duffing, Lorenz) under dial and pitch jumps and sweeps. Four small steps per sample.
 - **Wide dial, once reshaped:** 30% steady, 16 to 19% doubled, 43 to 50% chaotic. The steady note is in tune.
@@ -45,7 +45,7 @@ Not checked individually against jit.fx; the survey's jit.fx check found no patt
 
 ## Offline test: Bright, level jumps, switching (2026-12-23)
 
-_Claude, `ideas/chaos_audio_gaps.py`; clip `scratch/experiments/look/attractor_gaps.mp4` (local; Matt has not judged it). Limits written first; numbers in `.specify/f_attractor/tasks.md`._
+_Claude, `ideas/chaos_audio_gaps.py`; clip `scratch/experiments/look/attractor_gaps.mp4` (local; Matt has not judged it). Limits written first; numbers in `.specify/stable/f_attractor/tasks.md`._
 
 - **The circuits are dark:** almost no power above 2 kHz, so a filter mostly changes what nobody hears. Folding the signal adds overtones and folds the figure too.
 - **Level jumps:** a limiter or a short dip both fix them.

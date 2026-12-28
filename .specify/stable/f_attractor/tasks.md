@@ -72,7 +72,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] CHECKPOINT: commit.
 - [x] T019 **[Matt]** [US1, US2, US3] Sweep Chaos, play notes, jump Chaos on a beat, switch circuits on a held note. **Pass (Matt live, 2026-12-28).**
 - [x] T020 **[Matt]** [US4, US5] Push from live video; the figure into other modules; the panel. He sets the default Level and the rest. **Pass (Matt live, 2026-12-28).**
-- [ ] T021 Tuning goes back into `src/f_attractor/` and the mirror; tests rerun. Commit.
+- [x] T021 Tuning goes back into `src/f_attractor/` and the mirror; tests rerun. Commit. 2026-12-28: no tuning asked for at T019 and T020.
 
 ## Phase 5: close-out
 
@@ -82,7 +82,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T023 `package/help/f_attractor.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. **Done 2026-12-27:** `package/help/f_attractor.maxhelp`. Matt opened it in Max, 2026-12-28: "helpfile is great".
 - [x] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Audio is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`. **Done 2026-12-27:** README row, menu (Audio), menu bar, launcher, reference page; both bench files registered in `benchdeps.py` and renamed `bench_attractor*.py`, not run.
 - [x] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file. **Done 2026-12-28:** `build/py.sh build/preflight.py f_attractor`: 9 ok, 0 RED, 1 exempt, 3 owed (content-fit look, two live looks), 2026-12-27. 15 related test files passed (`tests/logs/20261228-000019-offline.log`). The full suite was stopped part way; its one failure seen, `test_build_conventions.py` on `f_mobius`, is in files this branch does not change.
-- [ ] T026 **[Matt]** Go for `.specify/stable/f_attractor/`.
+- [x] T026 **[Matt]** Go for `.specify/stable/f_attractor/`. **Go: Matt, 2026-12-28**, with two gaps left open (gate `P-attractor-gaps`): the figure's GPU cost (T015, NF-002) and two copies with audio on (T018). Preflight the same day: 9 ok, 0 RED, 1 exempt, 3 owed; the two `livelook` lines are covered by Matt's looks (module "It works", helpfile "helpfile is great"), and `carryover` asks for an eye on the source list.
 
 ## Order
 
