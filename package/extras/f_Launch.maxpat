@@ -13,7 +13,7 @@
 			100.0,
 			100.0,
 			1134.0,
-			752.0
+			766.0
 		],
 		"gridsize": [
 			15.0,
@@ -50,7 +50,7 @@
 							0.0,
 							26.0,
 							1134.0,
-							726.0
+							740.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4452,7 +4452,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Waves and rivals",
+									"text": "Clocks that find a rhythm",
 									"patching_rect": [
 										568.0,
 										1530.0,
@@ -4472,8 +4472,8 @@
 										0.7,
 										1.0
 									],
-									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
-									"varname": "demo_waves",
+									"hint": "f_demo_firefly\nf_firefly, f_wave_field",
+									"varname": "demo_firefly",
 									"id": "obj-172"
 								}
 							},
@@ -4483,7 +4483,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Ripples bend stripes, then two pictures compete",
+									"text": "Eight clocks nudge each other and drop ripples",
 									"patching_rect": [
 										738.0,
 										1530.0,
@@ -4497,7 +4497,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
+									"hint": "f_demo_firefly\nf_firefly, f_wave_field",
 									"id": "obj-173"
 								}
 							},
@@ -4513,8 +4513,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
-									"varname": "rundemo_waves",
+									"hint": "f_demo_firefly\nf_firefly, f_wave_field",
+									"varname": "rundemo_firefly",
 									"patching_rect": [
 										700.0,
 										1530.0,
@@ -4545,8 +4545,214 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_waves.maxpat",
+									"text": "loadunique f_demo_firefly.maxpat",
 									"id": "obj-175"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "A line that fills the light",
+									"patching_rect": [
+										568.0,
+										1560.0,
+										170.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										650.0,
+										170.0,
+										20.0
+									],
+									"textcolor": [
+										0.0,
+										0.35,
+										0.7,
+										1.0
+									],
+									"hint": "f_demo_meander\nf_meander, f_blend",
+									"varname": "demo_meander",
+									"id": "obj-176"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "It grows where it is bright and never crosses",
+									"patching_rect": [
+										738.0,
+										1560.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										738.0,
+										650.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_meander\nf_meander, f_blend",
+									"id": "obj-177"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_meander\nf_meander, f_blend",
+									"varname": "rundemo_meander",
+									"patching_rect": [
+										700.0,
+										1560.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										650.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-178"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										1560.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_meander.maxpat",
+									"id": "obj-179"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Waves and rivals",
+									"patching_rect": [
+										568.0,
+										1590.0,
+										170.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										674.0,
+										170.0,
+										20.0
+									],
+									"textcolor": [
+										0.0,
+										0.35,
+										0.7,
+										1.0
+									],
+									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
+									"varname": "demo_waves",
+									"id": "obj-180"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Ripples bend stripes, then two pictures compete",
+									"patching_rect": [
+										738.0,
+										1590.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										738.0,
+										674.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
+									"id": "obj-181"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
+									"varname": "rundemo_waves",
+									"patching_rect": [
+										700.0,
+										1590.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										674.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-182"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										1590.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_waves.maxpat",
+									"id": "obj-183"
 								}
 							},
 							{
@@ -4558,19 +4764,19 @@
 									"text": "Sound",
 									"patching_rect": [
 										568.0,
-										1560.0,
+										1620.0,
 										300.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										658.0,
+										706.0,
 										300.0,
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-176"
+									"id": "obj-184"
 								}
 							},
 							{
@@ -4582,14 +4788,14 @@
 									"text": "Hear it",
 									"patching_rect": [
 										568.0,
-										1590.0,
+										1650.0,
 										170.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										684.0,
+										732.0,
 										170.0,
 										20.0
 									],
@@ -4601,7 +4807,7 @@
 									],
 									"hint": "f_demo_hear\nf_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio",
 									"varname": "demo_hear",
-									"id": "obj-177"
+									"id": "obj-185"
 								}
 							},
 							{
@@ -4613,19 +4819,19 @@
 									"text": "A purr and test tones; starts silent",
 									"patching_rect": [
 										738.0,
-										1590.0,
+										1650.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										684.0,
+										732.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_hear\nf_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio",
-									"id": "obj-178"
+									"id": "obj-186"
 								}
 							},
 							{
@@ -4644,18 +4850,18 @@
 									"varname": "rundemo_hear",
 									"patching_rect": [
 										700.0,
-										1590.0,
+										1650.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										684.0,
+										732.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-179"
+									"id": "obj-187"
 								}
 							},
 							{
@@ -4668,17 +4874,223 @@
 									],
 									"patching_rect": [
 										760.0,
-										1590.0,
+										1650.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_hear.maxpat",
-									"id": "obj-180"
+									"id": "obj-188"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-181",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Play a picture",
+									"patching_rect": [
+										568.0,
+										1680.0,
+										170.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										756.0,
+										170.0,
+										20.0
+									],
+									"textcolor": [
+										0.0,
+										0.35,
+										0.7,
+										1.0
+									],
+									"hint": "f_demo_stylus\nf_stylus, f_lfo",
+									"varname": "demo_stylus",
+									"id": "obj-189"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "A circle through a moving picture is the sound",
+									"patching_rect": [
+										738.0,
+										1680.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										738.0,
+										756.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_stylus\nf_stylus, f_lfo",
+									"id": "obj-190"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_stylus\nf_stylus, f_lfo",
+									"varname": "rundemo_stylus",
+									"patching_rect": [
+										700.0,
+										1680.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										756.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-191"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										1680.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_stylus.maxpat",
+									"id": "obj-192"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Hear and see chaos",
+									"patching_rect": [
+										568.0,
+										1710.0,
+										170.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										780.0,
+										170.0,
+										20.0
+									],
+									"textcolor": [
+										0.0,
+										0.35,
+										0.7,
+										1.0
+									],
+									"hint": "f_demo_attractor\nf_attractor, f_lfo",
+									"varname": "demo_attractor",
+									"id": "obj-193"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "One dial from a steady tone to chaos",
+									"patching_rect": [
+										738.0,
+										1710.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										738.0,
+										780.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_attractor\nf_attractor, f_lfo",
+									"id": "obj-194"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_attractor\nf_attractor, f_lfo",
+									"varname": "rundemo_attractor",
+									"patching_rect": [
+										700.0,
+										1710.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										780.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-195"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										1710.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_attractor.maxpat",
+									"id": "obj-196"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-197",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4707,7 +5119,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-182",
+									"id": "obj-198",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4725,7 +5137,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-183",
+									"id": "obj-199",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -5754,35 +6166,23 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-178",
+										0
+									],
+									"destination": [
+										"obj-179",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-179",
 										0
 									],
 									"destination": [
-										"obj-180",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-180",
-										0
-									],
-									"destination": [
 										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-181",
-										0
-									],
-									"destination": [
-										"obj-182",
 										0
 									]
 								}
@@ -5795,6 +6195,114 @@
 									],
 									"destination": [
 										"obj-183",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-183",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-187",
+										0
+									],
+									"destination": [
+										"obj-188",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-188",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-191",
+										0
+									],
+									"destination": [
+										"obj-192",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-192",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-195",
+										0
+									],
+									"destination": [
+										"obj-196",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-196",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-197",
+										0
+									],
+									"destination": [
+										"obj-198",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-198",
+										0
+									],
+									"destination": [
+										"obj-199",
 										0
 									]
 								}
@@ -5831,7 +6339,7 @@
 							0.0,
 							26.0,
 							1134.0,
-							726.0
+							740.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -9914,7 +10422,7 @@
 							0.0,
 							26.0,
 							1134.0,
-							726.0
+							740.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -14057,7 +14565,7 @@
 							0.0,
 							26.0,
 							1134.0,
-							726.0
+							740.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -17287,7 +17795,7 @@
 							0.0,
 							26.0,
 							1134.0,
-							726.0
+							740.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [

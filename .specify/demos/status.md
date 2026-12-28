@@ -55,10 +55,10 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_waves | untriaged | | no | f_wave_field, f_wavetable, f_rivalry | built 2026-12-26 and judged from a running screenshot by Claude; Wave Field, the oscillator and rivalry all move; Matt's look open. |
 | demo_hear | untriaged | | no | f_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio | built 2026-12-26 and judged from a running screenshot by Claude; opened with audio off; **no sound heard or meter seen moving with its own audio**, and Volume starts at 0; Matt's look open. |
 | demo_brush | unbuilt | | no | f_brush | |
-| demo_attractor | unbuilt | | no | f_attractor | stub: module built 2026-12-27; no demo yet. Matt tried it in tests/modules/attractor/try/ the same day: "It works". |
-| demo_meander | unbuilt | | no | f_meander | |
-| demo_firefly | unbuilt | | no | f_firefly | |
-| demo_stylus | unbuilt | | no | f_stylus | |
+| demo_attractor | untriaged | | no | f_attractor, f_lfo | built 2026-12-28 by script, offline (Claude); **not opened in Max**; Matt's look open. Audio starts silent; the figure is black until the speaker is on. |
+| demo_meander | untriaged | | no | f_meander, f_blend | built 2026-12-28 by script, offline (Claude); **not opened in Max**; Matt's look open. |
+| demo_firefly | untriaged | | no | f_firefly, f_wave_field | built 2026-12-28 by script, offline (Claude); **not opened in Max**; Matt's look open. |
+| demo_stylus | untriaged | | no | f_stylus, f_lfo | built 2026-12-28 by script, offline (Claude); **not opened in Max**; Matt's look open. Audio starts silent. |
 
 Coverage (Claude, 2026-12-26, offline from the patcher text): every module in `package/patchers/` is in a row above,
 except `f_a_decorrelate_inner` and `f_util_vary_row` (internal parts), `f_modules`, `f_menubar` and `f_search` (left out),

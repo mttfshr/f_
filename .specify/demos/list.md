@@ -176,3 +176,15 @@ a zero vector); demo 5 avoids it with a float32 source. Not investigated.
 
 Open for Matt: comparison first or last; what else a newcomer needs introduced (feedback and growth modules, audio).
 After the group: go through the other demos for the same reader (names, one-line descriptions, weak ones, order).
+
+## Four new modules (drafts 2026-12-28, Claude, offline; not opened in Max)
+
+| Name | Heading | Modules (`f_`) | File | Watch for |
+|---|---|---|---|---|
+| Clocks that find a rhythm | Growth, rules & chaos | firefly, wave_field | firefly | flashes around a ring drop ripples; coupling and balance change the grouping |
+| A line that fills the light | Growth, rules & chaos | meander, blend | meander | the line folds as it grows; its inside cuts out a picture |
+| Play a picture | Sound | stylus, lfo | stylus | a sweeping circle changes the tone |
+| Hear and see chaos | Sound | attractor, lfo | attractor | one loop, then two, then a cloud, with the sound |
+
+Looks proposed; Matt's to change before polishing. Builder: `scratch/demos/new_four.py` (local).
+
