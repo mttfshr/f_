@@ -42,6 +42,7 @@ def run(ops):
 
 
 def step(p, debt, freq, h, nudge, eps, bal, fired):
+    N = len(p)                                                  # so a caller with 12 or 16 need not set the module's
     here, q = [False] * N, []
     for i in range(N):
         p[i] += freq[i] * h
