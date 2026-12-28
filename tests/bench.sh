@@ -145,6 +145,7 @@ log_open bench "${*:-none}"          # sets LOG; first line = Max version, git S
 if [ "$QUIET" -eq 1 ]; then export TEST_FULL_LOG="$LOG"; fi    # quiet on screen, complete in the log
 status=0
 i=0
+run_start=$(python3 tests/lib/benchtimes.py now)
 for f in "${FILES[@]}"; do
   mods="${MODS[$i]:-}"; i=$((i + 1))
   [ "$mods" = "-" ] && mods=""
@@ -154,6 +155,7 @@ for f in "${FILES[@]}"; do
   if [ "$QUIET" -eq 1 ]; then echo "=== $f${mods:+ (modules: $mods)}" >> "$LOG"
   else echo "=== $f${mods:+ (modules: $mods)}" | tee -a "$LOG"; fi
   if [ -n "$mods" ]; then export BENCH_MODULES="$mods"; else unset BENCH_MODULES; fi
+  file_start=$(python3 tests/lib/benchtimes.py now)
   if needs_codebox "$f"; then          # a wedged bench returns stale images with no error: probe, reopen if needed
     hout=$("${PY[@]}" tests/lib/benchclient.py health 2>&1); hrc=$?
     [ -n "$hout" ] && { echo "$hout"; echo "$hout" >> "$LOG"; }
@@ -163,7 +165,9 @@ for f in "${FILES[@]}"; do
     fi
   fi
   "${PY[@]}" "$f" 2>&1 | tee -a "$LOG"
-  if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+  rc="${PIPESTATUS[0]}"
+  python3 tests/lib/benchtimes.py file "$f" "$file_start"
+  if [ "$rc" -eq 0 ]; then
     REC_ARGS=(--snapshot "$snap")
     if [ "$SLOW" -eq 1 ]; then REC_ARGS+=(--slow); fi
     if [ -n "$mods" ]; then REC_ARGS+=(--modules "$mods"); fi
@@ -175,6 +179,10 @@ for f in "${FILES[@]}"; do
   rm -f "$snap"
 done
 unset BENCH_MODULES
+# where the time went (tests/lib/benchtimes.py), in the log; on screen unless -q
+times=$(python3 tests/lib/benchtimes.py report "$TEST_RUN_ID"; echo "run wall clock: $(echo "$(python3 tests/lib/benchtimes.py now) - $run_start" | bc) s")
+echo "$times" >> "$LOG"
+if [ "$QUIET" -eq 1 ]; then echo "$times" | tail -1; else echo "$times"; fi
 # An all-green run leaves nothing in flight and nothing to debug: shrink tests/jobs/ (job dirs hold ~4 MB captures each, ~1 GB at the
 # in-run cap). A failed run keeps them. benchclient.JOBS_KEEP_AFTER_RUN says how many stay.
 if [ "$status" -eq 0 ]; then

@@ -18,6 +18,8 @@ import time
 import uuid
 from pathlib import Path
 
+import benchtimes
+
 HOST = "127.0.0.1"
 TO_BENCH_PORT = 7471
 FROM_BENCH_PORT = 7472
@@ -179,6 +181,7 @@ def reopen(wait=15.0, ports=CODEBOX_PORTS, patch="bench.maxpat"):
     """Close the open bench (if any) and open tests/bench/<patch> fresh,
     e.g. after regenerating it. Max must be running."""
     import subprocess
+    t0 = time.monotonic()
     with Channel(ports) as ch:
         ch.send("/close")
         try:
@@ -190,6 +193,7 @@ def reopen(wait=15.0, ports=CODEBOX_PORTS, patch="bench.maxpat"):
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if ping(0.5, ports=ports):
+            benchtimes.record("reopen", s=round(time.monotonic() - t0, 3), patch=patch)
             return True
     raise BenchUnreachable("bench did not answer after reopening")
 
@@ -218,6 +222,9 @@ def prune_jobs_after_run():
     return prune_jobs(JOBS_DIR, JOBS_KEEP_AFTER_RUN)
 
 
+_JOB_STARTED = {}     # job id -> when new_job() made it, so a job's time includes writing its inputs
+
+
 def new_job(mode, **fields):
     """Create a job dir and return (job_dict, job_dir). Ids are unique and
     symbol-safe (they also name the job's .genjit, plan.md ADR-3)."""
@@ -225,6 +232,7 @@ def new_job(mode, **fields):
     job_dir = JOBS_DIR / job_id
     job_dir.mkdir(parents=True, exist_ok=False)
     prune_jobs(JOBS_DIR, JOBS_KEEP)
+    _JOB_STARTED[job_id] = time.monotonic()
     job = {"id": job_id, "mode": mode, "timeout_ms": 10000}
     job.update(fields)
     return job, job_dir
@@ -257,10 +265,26 @@ def run_job(job, job_dir, channel=None, ports=CODEBOX_PORTS):
         with open(job_dir / "result.json") as f:
             return json.load(f)
 
+    started = _JOB_STARTED.pop(job["id"], None) or time.monotonic()
+    sent = time.monotonic()
     if channel is not None:
-        return go(channel)
-    with Channel(ports) as ch:
-        return go(ch)
+        result = go(channel)
+    else:
+        with Channel(ports) as ch:
+            result = go(ch)
+    _record_job(job, job_dir, result, started, sent)
+    return result
+
+
+def _record_job(job, job_dir, result, started, sent):
+    now = time.monotonic()
+    try:
+        mb = sum(p.stat().st_size for p in job_dir.iterdir()) / 1e6
+    except OSError:
+        mb = None
+    benchtimes.record("job", mode=job.get("mode"), dim=job.get("dim"), s=round(now - started, 3),
+                      wait_s=round(now - sent, 3), max_ms=result.get("elapsed_ms"),
+                      frames=result.get("frames_rendered"), mb=mb and round(mb, 3))
 
 
 # ---------------------------------------------------------------- param defaults
