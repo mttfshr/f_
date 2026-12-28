@@ -57,7 +57,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_brush | unbuilt | | no | f_brush | |
 | demo_attractor | done | 2026-12-28 | no | f_attractor, f_lfo | built 2026-12-28 by script (Claude). Matt, live, 2026-12-28: great. |
 | demo_meander | done | 2026-12-28 | no | f_meander, f_blend | built 2026-12-28 by script (Claude). Matt, live, 2026-12-28: great. |
-| demo_firefly | needs-work | 2026-12-28 | no | f_firefly, f_wave_field | built 2026-12-28; Matt, 2026-12-28: use the texture output directly. Reworked the same day, offline; not opened in Max since. |
+| demo_firefly | done | 2026-12-28 | no | f_firefly, f_wave_field | built 2026-12-28; Matt, 2026-12-28: use the texture output directly. Reworked the same day; Matt, live, 2026-12-28: looks good. |
 | demo_stylus | done | 2026-12-28 | no | f_stylus, f_lfo | built 2026-12-28 by script (Claude). Matt, live, 2026-12-28: great. |
 
 Coverage (Claude, 2026-12-26, offline from the patcher text): every module in `package/patchers/` is in a row above,
