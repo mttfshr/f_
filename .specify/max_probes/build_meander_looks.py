@@ -77,8 +77,7 @@ out1 = vec(v, v, v, 1);"""
 RING = SHAPE + """r = sqrt(x * x + y * y);
 v = min(clamp((0.44 - r) * low + 0.5, 0, 1), clamp((r - 0.24) * low + 0.5, 0, 1));
 out1 = vec(v, v, v, 1);"""
-MOVING = SHAPE + """Param phase(0);
-cx = 0.3 * cos(phase * twopi);
+MOVING = "Param phase(0);\n" + SHAPE + """cx = 0.3 * cos(phase * twopi);
 cy = 0.22 * sin(phase * twopi);
 v = clamp((0.25 - sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))) * low + 0.5, 0, 1);
 out1 = vec(v, v, v, 1);"""
