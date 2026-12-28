@@ -204,8 +204,9 @@ function basics() {
     const run = (n, gap) => { for (let i = 0; i < n; i++) { clock.t += gap || 1000 / 60; out.length = 0; box.bang(); } };
     const snap = () => { const l = K.state().line; return l && [l.count(), ...l.X.subarray(0, l.count()), ...l.Y.subarray(0, l.count())].join(); };
     run(30); res.silentWithoutDim = out.length === 0 && !K.state().line;
-    box.dim(1920, 1080); run(30); res.silentWithoutPicture = out.length === 0 && !K.state().line;
+    box.dim(1920, 1080); res.grid = out.filter(m => m[0] === 6).map(m => m.slice(1).join(" ")); out.length = 0; run(30); res.silentWithoutPicture = out.length === 0 && !K.state().line;
     box.jit_matrix(rb.m.name); run(200); res.starts = !!K.state().line;
+    res.lap = (out.find(m => m[0] === 6) || [])[3];
     let line = K.state().line;
     box.dim(1280, 720); box.grow(0.1); box.shrink(0.1); box.stiffness(0.5); box.width(30); box.level(0.4); box.speed(2); run(5);
     res.keeps = K.state().line === line;
@@ -214,10 +215,11 @@ function basics() {
     box.speed(1);
     box.spacing(36); res.sameSpacingKeeps = K.state().line === line;
     box.spacing(60); res.spacingRestarts = K.state().line === null; run(2); res.newSpacing = K.state().line.R;
-    line = K.state().line; box.dim(1080, 1920); res.shapeRestarts = K.state().line === null; run(2); res.tall = K.state().W;
+    line = K.state().line; out.length = 0; box.dim(1080, 1920); res.shapeRestarts = K.state().line === null; res.tallGrid = out.filter(m => m[0] === 6).map(m => m.slice(1).join(" "));
+    box.jit_matrix(readback(w, 405, () => 1).m.name); run(2); res.tall = K.state().W;
     line = K.state().line; box.restart(); run(1); res.restarts = K.state().line !== line && K.state().line !== null;
     // restart goes to the light: one light at the top right
-    box.dim(1920, 1080); box.spacing(36); box.speed(0);
+    box.dim(1920, 1080); box.jit_matrix(rb.m.name); box.spacing(36); box.speed(0);
     const corner = readback(w, W, (x, y) => soft(x, y, 1050, 180, 120)); corner.read(0); box.jit_matrix(corner.m.name); box.restart(); run(1);
     line = K.state().line; let cx = 0, cy = 0; for (let i = 0; i < line.count(); i++) { cx += line.X[i] / line.count(); cy += line.Y[i] / line.count(); }
     res.restartAt = [cx, cy];

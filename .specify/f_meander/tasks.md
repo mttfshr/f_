@@ -20,7 +20,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 
 ## Phase 2: codeboxes (Block 2)
 
-- [ ] T009 [US1, US2, US5] `codebox_pic.gen`, `codebox_line.gen`, `codebox_mask.gen` (`jit-gen-codebox` skill first).
+- [x] T009 [US1, US2, US5] `codebox_pic.gen`, `codebox_line.gen`, `codebox_mask.gen` (`jit-gen-codebox` skill first). **Written** (offline by Claude, 2026-12-27): `src/f_meander/`. Their own text run in NumPy matches the mirrors (13 of 13, `tests/logs/20261227-225211-offline.log`; the picture test run again after a rename). **Not compiled in Max: that is T010.** For T011: the script's outlet 6 goes to `pic` (`param gw`, `gh`, `lap`, and `dim`), `src_pic` comes from `vs_inState`, and `fw`, `fh` are the render size.
 - [ ] T010 `bench_meander.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p (`bench-test-authoring` skill first). Commit.
 
 ## Phase 3: module (Block 3)

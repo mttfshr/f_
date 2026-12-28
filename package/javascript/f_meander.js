@@ -9,19 +9,21 @@
 //        Drawn additively; a pixel is inside where the count in red is odd (mod(r + g, 2)).
 //      4 set <text>: a note when the point limit is reached, empty otherwise
 //      5 timing: ms <step> <drawing> <slowest call> <points>, averages per frame, every 5 s while timing is on
+//      6 for the picture stage: param gw, param gh and dim (its grid, 64 on the long side), when the shape changes; param lap, the place
+//        of the two lights it draws when nothing is patched, each frame
 //
 // Lengths are pixels of a frame 720 high, whatever the render size.  Speed is growth steps per frame.  The drift of a starved ring is tied to
 // time instead, so Speed does not change it (at Speed 0 nothing moves).  Per-frame work is in small functions, one point or link a call, with
 // what they use kept in the closure: Max runs these fast more dependably (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 6;
+outlets = 7;
 
 const lines = require("f_lines");
 const H = 720, MAXP = 3000, RING = 60, WAIT = 10, TUCK = 0.01;      // RING: radius of a new ring; WAIT: frames with a picture before the first ring
 const PUSH = 0.25, FULL = 4;                                        // strength of the push between strands; pressure at which growth stops
 const DRIFT = 0.1, EASE = 0.03;                                     // drift: frame heights a second; share of the way to the new velocity in 1/60 s
-const K_MAX = 3;
+const K_MAX = 3, GRID = 64, LAP = 1800;               // GRID: cells of the picture's grid, long side; LAP: frames a round of the lights at Speed 1
 
 // ---- math: no Max calls below this line until "Max side" ----
 
@@ -213,7 +215,7 @@ const S = new Float32Array(MAXP * 8), mesh = lines.maker(), fan = makeFan(), lig
 const lineSheet = makeSheet(0, 1, 500 * lines.VERTS, null), maskSheet = makeSheet(2, 3, 1500, [1, 0, 0, 1]);
 const o = { rate: 0, shrink: 0, stiff: 0 };
 let W = 0, line = null, raw = null, field = null, fw = 0, fh = 0, waited = 0, last = 0, frame = 1 / 60, wasFull = null;
-let clocked = 0, since = 0, frames = 0, stepMs = 0, drawMs = 0, slowest = 0;
+let lap = 0, clocked = 0, since = 0, frames = 0, stepMs = 0, drawMs = 0, slowest = 0;
 
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
 function grow(v) { limit("grow", v, 0, 0.2); }
@@ -229,6 +231,11 @@ function dim(w, h) {                                 // a new shape starts over,
     if (!(wide > 0) || wide === W) return;
     W = wide;
     mesh.size(W, H);
+    const gw = W >= H ? GRID : Math.round(GRID * W / H), gh = W >= H ? Math.round(GRID * H / W) : GRID;
+    field = null;                                    // the picture read at the old shape
+    outlet(6, "param", "gw", gw);
+    outlet(6, "param", "gh", gh);
+    outlet(6, "dim", gw, gh);
     restart();
 }
 function restart() { line = null; }                  // the next bang with a picture starts a new ring
@@ -238,7 +245,7 @@ function jit_matrix(name) {
     const m = new JitterMatrix(name);
     if (m.planecount !== 4 || m.type !== "float32" || typeof m.dim === "number") return;
     const w = m.dim[0], h = m.dim[1];
-    if (!raw || raw.length !== w * h * 4 || fw !== w || fh !== h) { raw = new Float32Array(w * h * 4); field = new Float32Array(w * h); fw = w; fh = h; }
+    if (!field || raw.length !== w * h * 4 || fw !== w || fh !== h) { raw = new Float32Array(w * h * 4); field = new Float32Array(w * h); fw = w; fh = h; }
     m.copymatrixtoarray(raw);
     readRed(raw, field);
 }
@@ -305,6 +312,8 @@ function bang() {
     last = now;
     if (!W || !field) return;                        // wait for the first dim and the first picture
     if (dt > 0 && dt < 0.25) frame += (dt - frame) * 0.1;                    // smoothed: the clock counts whole milliseconds
+    lap = (lap + p.speed / LAP) % 1;
+    outlet(6, "param", "lap", lap);
     if (!line) { if (waited < WAIT) { waited++; return; } start(); }
     move(Math.min(K_MAX, frame * 60));
     const mid = Date.now();

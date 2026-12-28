@@ -1,0 +1,10 @@
+// codebox_mask.gen -- f_meander: the captured fan -> the inside of the line, white, with a hard edge.
+// Mirror: tests/modules/meander/meander_mirror.mask().
+//
+// The fan's triangles are added together in a float capture; a pixel is inside where their count is odd.
+Param bypass_gate(0);
+
+layers = floor(nearest(in1, norm).x + nearest(in1, norm).y + 0.5);
+v = switch(mod(layers, 2) > 0.5, 1, 0) * switch(bypass_gate >= 0.5, 0, 1);
+
+out1 = vec(v, v, v, 1);

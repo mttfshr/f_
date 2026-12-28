@@ -51,6 +51,8 @@ the script's own log in Max.
 - **Outlets of the script:** line vertices and colors, mask vertices and colors, the full-line note, timing (`timing 1`: step, drawing, slowest, points).
 - **Restart** takes the brightest 5 x 5 patch, the one nearest the middle among equals, so the middle in the dark. The first ring waits for 10 frames with a picture.
 - **Drift** is updated once a frame and shared among that frame's steps.
+- **Codeboxes:** `pic` follows `f_branch`'s: the script sends its grid (64 on the long side) and the lights' place, and it averages the
+  picture by 8 x 8 reads a cell. `line` is `f_crack`'s arithmetic. `mask` as D-3.
 
 ## Files
 

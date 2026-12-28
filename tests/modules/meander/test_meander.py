@@ -17,6 +17,7 @@ Limits, written before the first run (most are the spike's: breathe.js, spike/of
                                           (the range was 0 to 0.5 before the first run; capped by Matt, 2026-12-27)
   line picture                            against the exact nearest piece: worst 0.25, at most 0.1% of line pixels off by more than 0.1
   mask                                    no wrong pixel farther than 1 px from the center line
+  codeboxes (their own text, in NumPy)    within 1e-4 of the mirror (line and mask: of the mirror's picture from the same capture)
 """
 import functools
 import json
@@ -35,6 +36,7 @@ from harness import check, note, run, skip  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import meander_mirror as m  # noqa: E402
+from gen_numpy import run_gen  # noqa: E402
 
 SCRIPT = Path(__file__).with_name("run_script.js")
 WIDE, SQUARE, TALL = 16 / 9, 1.0, 9 / 16
@@ -88,6 +90,9 @@ def test_messages():
     for k in ("silentWithoutDim", "silentWithoutPicture", "starts", "keeps", "holds", "sameSpacingKeeps", "spacingRestarts",
               "shapeRestarts", "restarts", "ignores", "nanSafe"):
         check(k, bad(r[k]), 0)
+    check("grid asked for at 16:9", bad(r["grid"] == ["param gw 64", "param gh 36", "dim 64 36"]), 0)
+    check("grid asked for at 9:16", bad(r["tallGrid"] == ["param gw 36", "param gh 64", "dim 36 64"]), 0)
+    check("lap after 200 frames of lights at speed 1", abs(r["lap"] - 200 / 1800), 0.002)
     check("new spacing", abs(r["newSpacing"] - 60), 0)
     check("tall frame width", abs(r["tall"] - 405), 0)
     check("restart away from the light, px", np.hypot(r["restartAt"][0] - 1050, r["restartAt"][1] - 180), 40)
@@ -239,6 +244,40 @@ def test_mask():
         wrong = (got != want) & ~m.near(P, w, h)
         note(f"{name} at {w} x {h}", f"{len(P)} points, {100 * want.mean():.0f}% inside, {int((got != want).sum())} pixels differ on the line")
         check(f"{name} {w} x {h}: wrong pixels away from the line", wrong.sum(), 0)
+
+
+def codebox(name):
+    return (Path(__file__).resolve().parents[3] / "src" / "f_meander" / f"codebox_{name}.gen").read_text()
+
+
+def test_picture_codebox():
+    rng = np.random.default_rng(1)
+    bang = np.zeros((1, 1, 4), np.float32)
+    for fw, fh in ((1920, 1080), (1001, 563), (720, 1280), (640, 640)):
+        gw, gh = m.grid_size(fw, fh)
+        im = rng.random((fh, fw, 4)).astype(np.float32)
+        for src, lap in ((1, 0.0), (0, 0.0), (0, 0.3)):
+            got = run_gen(codebox("pic"), gw, gh, bang, im, fw=fw, fh=fh, gw=gw, gh=gh, src_pic=src, lap=lap)[0]
+            want = m.pic(im, fw, fh, src, lap)
+            check(f"{fw} x {fh}, src_pic {src}, lap {lap}: error", np.abs(got[..., 0] - want).max(), 1e-4)
+        lit = (m.pic(im, fw, fh, 0) > 0.5).mean()
+        check(f"{fw} x {fh}: share lit by the two lights, outside .02 to .6", bad(0.02 < lit < 0.6), 0)
+
+
+def test_line_and_mask_codeboxes():
+    every = dumps()
+    for name, height in (("orbit 1800", 720), ("fade 1100", 720), ("tall 1800", 1280)):
+        d = every[name]
+        _, _, V, C, F = m.load(d)
+        w, h = size(d, height)
+        cap = m.capture(V, C, w, h)
+        layers = np.zeros((h, w, 4), np.float32)
+        layers[..., 0] = layers[..., 3] = m.count(F, w, h)
+        for gate in (0, 1):
+            line = run_gen(codebox("line"), w, h, cap, fw=w, fh=h, bypass_gate=gate)[0]
+            mask = run_gen(codebox("mask"), w, h, layers, bypass_gate=gate)[0]
+            check(f"{name}, bypass {gate}: line error", np.abs(line[..., 0] - m.line(cap) * (1 - gate)).max(), 1e-4)
+            check(f"{name}, bypass {gate}: mask error", np.abs(mask[..., 0] - m.mask(F, w, h) * (1 - gate)).max(), 1e-4)
 
 
 if __name__ == "__main__":

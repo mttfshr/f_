@@ -1,6 +1,6 @@
 """
 meander_mirror.py -- NumPy mirror of f_meander's picture stages (.specify/f_meander/plan.md): the two meshes the script writes, as the GPU
-draws them, and the codeboxes that will read the captures (not written yet: Phase 2 mirrors these).
+draws them, and the three codeboxes in src/f_meander/.
 
 The line is drawn with f_lines.js, so its mesh and codebox are f_crack's (crack_mirror.py).  The mask is a fan of triangles added together;
 a pixel is inside where its count is odd.
@@ -14,6 +14,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "crack"))
 from crack_mirror import VERTS, capture, exact, line  # noqa: E402,F401
 
 H = 720
+
+
+TAPS, LUMA = 8, np.array([.299, .587, .114])
+
+
+def grid_size(fw, fh):
+    """The picture's grid: 64 on the long side (f_meander.js, dim)"""
+    return (64, int(64 * fh / fw + .5)) if fw >= fh else (int(64 * fw / fh + .5), 64)
+
+
+def pic(im, fw, fh, src_pic=1, lap=0.):
+    """codebox_pic: gh x gw, the picture (h x w x 4) as brightness, or the two lights when nothing is patched"""
+    gw, gh = grid_size(fw, fh)
+    if src_pic:
+        h, w = im.shape[:2]
+
+        def at(cells, n):
+            c = (np.arange(cells) + .5) / cells
+            return np.floor((c[:, None] + ((np.arange(TAPS) + .47) / TAPS - .5) / cells) * n).astype(int).ravel()
+        L = im[..., :3].astype(float) @ LUMA
+        return L[np.ix_(at(gh, h), at(gw, w))].reshape(gh, TAPS, gw, TAPS).mean((1, 3))
+    wide = H * fw / fh
+    narrow, a = wide / 1280, 2 * np.pi * lap
+    size = min(1, np.sqrt(narrow))
+    x, y = (np.arange(gw) + .5) / gw * wide, ((np.arange(gh) + .5) / gh * H)[:, None]
+
+    def light(side, r):
+        q = np.clip((r * size + 50 - np.hypot(x - 640 * narrow - side * 330 * narrow * np.cos(a), y - 360 - side * 150 * np.sin(a))) / 100, 0, 1)
+        return q * q * (3 - 2 * q)
+    return np.maximum(light(1, 190), light(-1, 150))
 
 
 def load(dump):
