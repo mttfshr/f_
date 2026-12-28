@@ -12,7 +12,7 @@ GAPS, 2026-12-23 (T002, T003; run `gaps lockbreak`). Limits written before the f
   R1 Rate 4 at 60 fps; if it misses, the highest Rate that passes.   R2 frame rates 24, 30, 50, an uneven 60 and 120, steps of at most 1/60 s, one firing per clock per frame: grouped, and neighbors within 5 points of 60 fps.
   R3 Spread 0: grouped.   K1 locked at Balance 0 (all eight together in at least 90% of rounds over the last 10 s), then Balance 1: the last round with all eight together starts within 2 s, on every one of 12 seeds.
   CHANGED after the first run (limits untouched): K1 had missed at Spread 0 (2 of 12 seeds) and .2 (1 of 12), since eight clocks firing on one step never push each other; now UNLOCK gives them a small fixed offset.
-Run from the repo root: uv run --no-project --with numpy --with pillow --with numba python3 .specify/f_firefly/spike/nudge_guard.py [guard nudge clip]
+Run from the repo root: uv run --no-project --with numpy --with pillow --with numba python3 .specify/stable/f_firefly/spike/nudge_guard.py [guard nudge clip]
 """
 import sys, os
 sys.path.insert(0, "ideas")

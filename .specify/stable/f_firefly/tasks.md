@@ -9,7 +9,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 **Verify**: command: the spike's limits print ok
 
 - [x] T001 Read and credit a source for clocks that push each other when they fire (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T004. 2026-12-23 (Claude, offline): Mirollo and Strogatz 1990 has our pull rule exactly; credit it.
-- [x] T002 [US1, US2] `.specify/f_firefly/spike/nudge_guard.py`: Rate 4 at 60 fps; 30 fps with split steps (P-3); Spread 0 with pull and push. Limits first: the same grouped measure as story 1. If Rate 4 fails, find the highest Rate that passes. 2026-12-23 (Claude, offline): Rate .25 to 4 passes (neighbors together 54 to 59%, against 10 to 20% with Coupling 0); 24, 30, 50, 120 and uneven 60 fps pass, within 2 points of 60. Spread 0 passes. Spread .02 and .1 miss one limit: groups form but trade members less than once in 10 s (0.4 and 0.7). Rate under .25 not run.
+- [x] T002 [US1, US2] `.specify/stable/f_firefly/spike/nudge_guard.py`: Rate 4 at 60 fps; 30 fps with split steps (P-3); Spread 0 with pull and push. Limits first: the same grouped measure as story 1. If Rate 4 fails, find the highest Rate that passes. 2026-12-23 (Claude, offline): Rate .25 to 4 passes (neighbors together 54 to 59%, against 10 to 20% with Coupling 0); 24, 30, 50, 120 and uneven 60 fps pass, within 2 points of 60. Spread 0 passes. Spread .02 and .1 miss one limit: groups form but trade members less than once in 10 s (0.4 and 0.7). Rate under .25 not run.
 - [x] T003 [US2] Same file: Balance from 0 to 1 breaks the lock within two seconds on 12 seeds, which the spec says is not measured. 2026-12-23 (Claude, offline): passes, 1.4 s at worst at Spread 0, .2 and .5. First run missed on 3 of 36 starts (up to 19.8 s): eight clocks firing on one step never push each other. New rule: then each starts its next cycle ahead by a fixed small share, at most .1 of a period.
 - [x] CHECKPOINT: commit.
 
@@ -44,10 +44,10 @@ Live (Matt, 2026-12-27), on the play patch: "works great -- keep 12 and 16". Whi
 **Verify**: command: `build/py.sh build/preflight.py f_firefly` -> no RED
 
 - [x] T014 `docs/f-reference/f_firefly.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001. Done (Claude, 2026-12-27); `docs/provenance.md` row Green.
-- [ ] T015 `package/help/f_firefly.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. Built (Claude, 2026-12-27) and seen open in Max by Claude, nothing clipped; unticked until Matt opens it.
+- [x] T015 `package/help/f_firefly.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. Built (Claude, 2026-12-27) and seen open in Max by Claude, nothing clipped; Matt, 2026-12-27, asked whether the helpfile is good: "Good, move it".
 - [x] T016 README Patches row (110 characters) and `src/f_modules/menu.py` (beside `f_lfo` is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`. Done (registration at T009; README row reworded with the Clocks menu); family beside `f_lfo` unchanged.
 - [x] T017 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file. Done (Claude, offline, 2026-12-27): `build/py.sh build/preflight.py f_firefly --tests`: 10 ok, 0 RED, 1 exempt (drift), 5 owed (bench, two live looks, sources without a link); log `tests/logs/20261227-225411-offline.log`. Fresh-context text review (preflight 2a) not run.
-- [ ] T018 **[Matt]** Go for `.specify/stable/f_firefly/`.
+- [x] T018 **[Matt]** Go for `.specify/stable/f_firefly/`. Given (Matt, 2026-12-27) and moved.
 
 ## Order
 

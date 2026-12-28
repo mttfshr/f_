@@ -1,6 +1,6 @@
 """Builds package/patchers/f_firefly.maxpat (T009). A hand-built control module on the pattern of src/f_lfo/build_lfo_patcher.py
 (no jit.gl.pix, so it is out_of_scope in tests/build/drift_baseline.json; this script is the source, and a hand edit in Max is to be
-written back here). Spec: .specify/f_firefly/spec.md.
+written back here). Spec: .specify/stable/f_firefly/spec.md.
 
 Signal flow:  r draw -> `tick` -> js f_firefly.js -> outlet 0 jit_matrix -> jit.gl.texture vsynth (8 x 1 float32) -> outlet 0
                                                   -> outlets 1 to 8 bangs -> outlets 1 to 8;  outlet 9 count -> outlet 9;  outlet 10 clock numbers -> outlet 10

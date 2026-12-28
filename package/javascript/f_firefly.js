@@ -1,5 +1,5 @@
 // f_firefly.js -- engine of f_firefly: 8, 12 or 16 clocks in a ring, each nudging the others when it fires.
-// Spec: .specify/f_firefly/spec.md; plan: .specify/f_firefly/plan.md (P-1 to P-6). Mirror: tests/modules/f_firefly/firefly_mirror.py.
+// Spec: .specify/stable/f_firefly/spec.md; plan: .specify/stable/f_firefly/plan.md (P-1 to P-6). Mirror: tests/modules/f_firefly/firefly_mirror.py.
 //
 // Inlet 0 messages:
 //   tick                  one draw tick: advance the clocks by the measured time (a stall counts as at most 250 ms)

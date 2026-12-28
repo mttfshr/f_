@@ -1,4 +1,4 @@
-"""Mirror of package/javascript/f_firefly.js: the rule of .specify/f_firefly/spike/nudge_guard.py (rungdt with rung's nudge),
+"""Mirror of package/javascript/f_firefly.js: the rule of .specify/stable/f_firefly/spike/nudge_guard.py (rungdt with rung's nudge),
 in plain Python, taking the same ops as firefly_check.js. stats() is the spike's grouped measure."""
 import math
 import numpy as np

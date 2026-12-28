@@ -56,7 +56,7 @@
    "status": "out_of_scope"
   },
   "f_firefly": {
-   "reason": "Hand-built control module (js engine f_firefly.js, an 8x1 texture, eight bang outlets and a count; no jit.gl.pix codebox, so the schema cannot express it, as f_lfo). Source: src/f_firefly/build_firefly_patcher.py. Entry approved by Matt 2026-12-23 (.specify/f_firefly/tasks.md T006).",
+   "reason": "Hand-built control module (js engine f_firefly.js, an 8x1 texture, eight bang outlets and a count; no jit.gl.pix codebox, so the schema cannot express it, as f_lfo). Source: src/f_firefly/build_firefly_patcher.py. Entry approved by Matt 2026-12-23 (.specify/stable/f_firefly/tasks.md T006).",
    "status": "out_of_scope"
   },
   "f_lfo": {
