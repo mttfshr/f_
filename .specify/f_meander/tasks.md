@@ -29,10 +29,10 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 - [x] T012 Module contract bench, and `bench_meander_module.py` on the built module: line and mask agree, bypass is black and stops growth, a frame-shape change starts over. Commit. **Pass** (live module bench, run by Claude, 2026-12-27). Contract bench for `f_meander` 2/2 (`tests/logs/20261227-231810-bench.log`): bypass black. `bench_meander_module.py`, all 7 tests passed but **not in one run**: 6 in `tests/logs/20261227-231317-bench.log`, `test_unconnected` run alone afterwards (not logged). That log's failure was a job with no reply just after a bench window reopened; the two later full runs failed because the circle-sound session was using the same Max. Line and mask agree (no pixel apart, 640 x 640 and 1280 x 720); a bright top corner holds .86 to .92 of the line; a shape change starts over; bypass stops the script; two copies are independent. Script time in Max at about 700 points: step .3 ms at Speed 1, 1.5 ms at Speed 4, drawing .7 ms. NF-001's 2,000 points is not measured (T016). The bench needs `f_meander.maxpat` and `.js` findable by Max: from a worktree, temporary copies in `tests/bench/`.
 The patch for T013 to T016 is `scratch/meander/meander_looks.maxpat` in the worktree (gitignored; rebuild with `python3 .specify/max_probes/build_meander_looks.py`). **Wiring run in Max** (Claude, 2026-12-27, from a self-closing copy, read from Max.log): every message, shape and toggle sent once, both copies printed timing; the only errors left are two `getattr` lines, which the module bench also filters out. What the windows show and the camera are not checked.
 
-- [ ] T013 [US1, US2] Matt looks: unconnected for five minutes; a live picture; a 9:16 frame.
-- [ ] T014 [US3] Matt looks: cuts between two pictures. He sets the drift speed.
-- [ ] T015 [US4, US5] Matt looks: the controls; the mask mixing two pictures. Is the hard edge fine?
-- [ ] T016 Matt looks: two instances in one patch. Claude reads step time and frame rate from the log against NF-001.
+- [x] T013 [US1, US2] Matt looks: unconnected for five minutes; a live picture; a 9:16 frame. **Pass** (live by Matt, 2026-12-27: "looks pass").
+- [x] T014 [US3] Matt looks: cuts between two pictures. He sets the drift speed. **Pass** (live by Matt, 2026-12-27: "looks pass"). No change asked for, so the drift stays 0.1 frame heights a second.
+- [x] T015 [US4, US5] Matt looks: the controls; the mask mixing two pictures. Is the hard edge fine? **Pass** (live by Matt, 2026-12-27: "looks pass").
+- [ ] T016 Matt looks: two instances in one patch. Claude reads step time and frame rate from the log against NF-001. **The look passes** (live by Matt, 2026-12-27). Open: the log read. Max.log had no timing lines from the looks, and NF-001 (2,000 points at Speed 1, frame rate at 3,000) is not measured.
 
 ## Phase 4: close-out (Block 4)
 
