@@ -303,7 +303,7 @@ def test_route_bypass_is_loud():
 def test_f_mobius_routes_bypass_as_shipped():
     built, _ = drift.build_module("f_mobius")
     texts = [b["box"].get("text") for b in built["patcher"]["boxes"]]
-    _eq("f_mobius builds its `route bypass ...`", "route bypass cx cy rotate zoom invert" in texts, True)
+    _eq("f_mobius builds its `route bypass ...`", "route bypass cx cy rotate zoom invert inv_path" in texts, True)
 
 
 # ---- modmode
