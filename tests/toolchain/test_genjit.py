@@ -47,7 +47,7 @@ def test_structure_matches_shipped_example():
 
 def test_ports_and_wiring():
     code = "a = sample(in1, norm);\nb = sample(in3, norm);\nout1 = a;\nout2 = b;"
-    p = make_genjit(code)["patcher"]
+    p = make_genjit(code, min_inputs=1)["patcher"]
     texts = sorted(b["box"].get("text", "") for b in p["boxes"] if b["box"]["maxclass"] == "newobj")
     check("in 1..3 and out 1..2 present",
           0 if texts == ["in 1", "in 2", "in 3", "out 1", "out 2"] else 1, 0)

@@ -190,6 +190,45 @@ def test_the_param_default_checks_catch_broken_implementations():
     check("mutants the checks let through", len(missed), 0)
 
 
+def _fake_health(bench_of):
+    """ensure_healthy() without Max. bench_of(n_reopens) is "good" (runs what it is sent) or "stale" (a foreign or
+    wedged bench: keeps showing the fixed color some earlier probe left). Returns (reopens, result or exception)."""
+    import re
+    import numpy as np
+    real = (benchclient.run_pass, benchclient.reopen)
+    reopens = []
+
+    def run_pass(code, inputs, params=None, **k):
+        rgb = (0.25, 0.5, 0.75)
+        if bench_of(len(reopens)) == "good":
+            rgb = (params["probe"], 0.5, float(re.search(r"0\.5, ([0-9.]+)", code).group(1)))
+        return np.full((4, 4, 4), 1.0, np.float32) * np.array([*rgb, 1.0], np.float32), {}
+
+    try:
+        benchclient.run_pass, benchclient.reopen = run_pass, lambda **k: reopens.append(1)
+        try:
+            res = benchclient.ensure_healthy()
+        except RuntimeError as e:
+            res = e
+    finally:
+        benchclient.run_pass, benchclient.reopen = real
+    return len(reopens), res
+
+
+def test_health_probe_rejects_an_image_an_earlier_probe_left():
+    """2026-12-28: a bench from another checkout kept that checkout's probe gen, so a fixed expected color passed."""
+    import random
+    random.seed(0)
+    n, res = _fake_health(lambda r: "good")
+    check("good bench: no reopen", n + (res is not False), 0)
+    n, res = _fake_health(lambda r: "stale" if r == 0 else "good")
+    check("stale bench: reopened once, then healthy", 0 if (n, res) == (1, True) else 1, 0)
+    n, res = _fake_health(lambda r: "stale" if r < 2 else "good")
+    check("the second reopen is probed too", 0 if (n, res) == (2, True) else 1, 0)
+    n, res = _fake_health(lambda r: "stale")
+    check("never healthy: raises after two reopens", 0 if n == 2 and isinstance(res, RuntimeError) else 1, 0)
+
+
 def _fake_measure(requested, reported, fps, fps_k0):
     """benchclient.measure() with the bench replaced by a canned result (no Max): `reported` is the chain the bench
     says it ran (None = the field is absent), fps and fps_k0 the two readings."""

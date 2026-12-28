@@ -21,8 +21,9 @@
 #
 # Every run writes tests/logs/<timestamp>-bench.log (tests/_log.sh; `tests/logs/latest-bench` is the newest):
 # full output plus a header with Max version, git SHA, dirty flag and flags. Before each file that uses
-# the codebox bench, `tests/lib/benchclient.py health` probes it with a known-good codebox and reopens it
-# if the answer is a stale image (a wedged bench returns stale frames with no error).
+# the codebox bench, `tests/lib/benchclient.py health` probes it with a codebox whose answer is new each time and
+# reopens it if the answer is a stale image (a wedged bench, or one opened from another checkout, returns stale
+# frames with no error).
 #
 # Each run ends with a table of where the time went, per file: wall clock, reopens, jobs, time inside Max (in the
 # log; only the wall clock on screen with -q). `python3 tests/lib/benchtimes.py report [RUN_ID]` prints it again.
@@ -159,7 +160,7 @@ for f in "${FILES[@]}"; do
   else echo "=== $f${mods:+ (modules: $mods)}" | tee -a "$LOG"; fi
   if [ -n "$mods" ]; then export BENCH_MODULES="$mods"; else unset BENCH_MODULES; fi
   file_start=$(python3 tests/lib/benchtimes.py now)
-  if needs_codebox "$f"; then          # a wedged bench returns stale images with no error: probe, reopen if needed
+  if needs_codebox "$f"; then          # a wedged or foreign bench returns stale images with no error: probe, reopen if needed
     hout=$("${PY[@]}" tests/lib/benchclient.py health 2>&1); hrc=$?
     [ -n "$hout" ] && { echo "$hout"; echo "$hout" >> "$LOG"; }
     if [ "$hrc" -ne 0 ]; then

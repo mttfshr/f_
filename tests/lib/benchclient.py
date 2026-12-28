@@ -10,6 +10,7 @@ OSC encoding is hand-rolled (string/int/float args only) to avoid a
 dependency. The bench writes result.json BEFORE replying /done.
 """
 import json
+import random
 import re
 import shutil
 import socket
@@ -149,21 +150,29 @@ def ping(timeout=1.0, ports=CODEBOX_PORTS):
 
 
 def ensure_healthy(ports=CODEBOX_PORTS, patch="bench.maxpat", wait=40.0):
-    """A compile failure (seen 2026-10-06: the parser stack overflow on an oversized program) can wedge the
-    bench so later jobs return a STALE image whatever the code is, with no error. Probe with a known-good
-    codebox and reopen the bench if the answer is wrong (twice at most). Returns True if it had to reopen.
-    tests/bench.sh runs this before every file that uses the codebox bench: `benchclient.py health`."""
+    """Probe the codebox bench and reopen it if it is not running what it is sent (twice at most). Returns True if it
+    had to reopen. tests/bench.sh runs this before every file that uses the codebox bench: `benchclient.py health`.
+
+    Two ways a bench returns a STALE image with no error: a compile failure can wedge it (2026-10-06, the parser stack
+    overflow on an oversized program), and a bench.maxpat opened from another checkout cannot find this checkout's
+    job_*.genjit, so it keeps the last gen it loaded (2026-12-28). That last gen was often the other checkout's own
+    health probe, so a fixed expected color passed and every job then failed "invalid message <param>". The probe
+    therefore expects a color no earlier probe left behind: one channel random in the code, one sent as a Param."""
     import numpy as np
     probe = np.zeros((16, 16, 4), np.float32)
     probe[..., 3] = 1.0
     reopened = False
-    for _ in range(2):
+    for attempt in range(3):
+        literal, sent = (random.randint(1, 255) / 256 for _ in range(2))
+        code = f"Param probe(0.0);\nout1 = vec(probe, 0.5, {literal}, 1.0);"
         try:
-            out, _rep = run_pass("out1 = vec(0.25, 0.5, 0.75, 1.0);", [probe], timeout_ms=15000)
+            out, _rep = run_pass(code, [probe], params={"probe": sent}, timeout_ms=15000)
         except BenchTimeout:
             out = None
-        if out is not None and abs(out[..., 0].mean() - 0.25) < 1e-3 and abs(out[..., 2].mean() - 0.75) < 1e-3:
+        if out is not None and abs(out[..., 0].mean() - sent) < 1e-3 and abs(out[..., 2].mean() - literal) < 1e-3:
             return reopened
+        if attempt == 2:
+            break
         print("   (bench returned a stale image or no answer: reopening it)", flush=True)
         reopen(wait=wait, ports=ports, patch=patch)
         reopened = True
