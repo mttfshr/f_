@@ -105,6 +105,8 @@ BYPASS_EXPECT = {
                 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: cracks and flash black, A = 1; two zero vecfields
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
+    "f_meander": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: line and mask black, A = 1
+                  2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no landings; a zero vecfield;
                4: IN1, 5: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},   # the picture; a zero vecfield (out5 is past the bench's four slots: bench_rain.py has it)
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
@@ -319,6 +321,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
               "f_slip": RENDER_DIM_SIZE,
+              "f_meander": RENDER_DIM_SIZE,
               "f_rain": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,
               "f_sandpile": RENDER_DIM_SIZE,

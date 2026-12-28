@@ -25,7 +25,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 
 ## Phase 3: module (Block 3)
 
-- [ ] T011 [US1 to US5] `definition.py`: scene, picture inlet with the default lights, two outlets, panel, bypass that stops the script (`vsynth-bpatcher` skill first). Build; drift, contract and layout tests offline.
+- [x] T011 [US1 to US5] `definition.py`: scene, picture inlet with the default lights, two outlets, panel, bypass that stops the script (`vsynth-bpatcher` skill first). Build; drift, contract and layout tests offline. **Built** (offline by Claude, 2026-12-27): `src/f_meander/definition.py` → `package/patchers/f_meander.maxpat`. **Not opened in Max.** Drift ok; contracts 9/9, drift, layout, pix names and render size pass (`tests/logs/20261227-230346-offline.log`). Dials (`live.dial`, rule 1: set the character): Grow, Shrink, Level. Number boxes (rule 1: tune or set once): Speed (int 0 to 4), Stiff, Width, Spacing. Then Restart. Which three are dials is Claude's call, unreviewed. **Open:** `test_generate_menu`, `test_launch` and `test_refpages` fail until `f_meander` has a menu entry (`src/f_modules/menu.py`) and a README row; with the patcher moved aside they pass.
 - [ ] T012 Module contract bench, and `bench_meander_module.py` on the built module: line and mask agree, bypass is black and stops growth, a frame-shape change starts over. Commit.
 - [ ] T013 [US1, US2] Matt looks: unconnected for five minutes; a live picture; a 9:16 frame.
 - [ ] T014 [US3] Matt looks: cuts between two pictures. He sets the drift speed.
