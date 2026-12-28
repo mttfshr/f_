@@ -24,6 +24,9 @@
 # the codebox bench, `tests/lib/benchclient.py health` probes it with a known-good codebox and reopens it
 # if the answer is a stale image (a wedged bench returns stale frames with no error).
 #
+# Each run ends with a table of where the time went, per file: wall clock, reopens, jobs, time inside Max (in the
+# log; only the wall clock on screen with -q). `python3 tests/lib/benchtimes.py report [RUN_ID]` prints it again.
+#
 # --changed (tests/lib/benchdeps.py): a file whose Python imports, data files and
 # environment (Max and Vsynth versions) equal those of its last green run is
 # skipped, with the reason printed; bench_modules runs only the modules whose

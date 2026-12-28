@@ -107,6 +107,7 @@ For how these map to the repo's verification tiers (math, execution, judgment), 
     tests/bench.sh --slow                     # the regression set plus its @slow tests
     tests/bench.sh --all                      # every bench_*.py, incl. perf and probes, and slow tests
     tests/bench.sh --list                     # show what would run (no Max needed)
+    python3 tests/lib/benchtimes.py report    # where the last run's time went, per file
     tests/bench.sh tests/modules/fluid/bench_fluid.py  # one file
     tests/check.sh quick                      # offline suite only: the before-commit check, no Max
     tests/check.sh full                       # quick, then bench.sh --changed -q (needs the bench open)
