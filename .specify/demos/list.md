@@ -144,6 +144,9 @@ listed and its `status.md` row updated. Commit per phase.
 - Frame rate of the longer chains: not measured.
 - `spec.md` still describes the archived demos; `docs/guides/install.md` mentions `f_demo_` patches.
 
+**Strokes with any brush** (`brush`, Paint & print; built 2026-12-28, Claude): the same Hatch strokes plain and stamped with
+`f_brush`. Builder: `scratch/demos/brush.py` (local).
+
 ## Intro group (built 2026-12-27, Matt's look open)
 
 Matt, 2026-12-27: the demos are shown in two places, `f_Launch` and the site's `/f/demos` page, and their audience is

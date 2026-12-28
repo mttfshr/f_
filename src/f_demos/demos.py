@@ -56,6 +56,7 @@ COLUMNS = [
         ("Paint & print", [
             ("brushwork", "Living brushwork", "Swimming defects drag the strokes around",
              "nematic tf_hatch singularities"),
+            ("brush", "Strokes with any brush", "A picture stamps every stroke", "brush tf_tensormap tf_hatch"),
             ("press", "Three-ink press", "A picture splits into inks and prints", "separate halftone engrave"),
             ("crowd", "Crowded marks", "Discs jam and slip, each carrying a mark", "vf_vortex jam vf_seeds"),
             ("grain_read", "Reading the grain", "Little ellipses show which way edges run",

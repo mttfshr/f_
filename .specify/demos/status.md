@@ -54,7 +54,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_patterns | untriaged | | no | f_cgl, f_ks, f_gs, f_wc | built 2026-12-26 and judged from a running screenshot by Claude; Matt's look open. |
 | demo_waves | untriaged | | no | f_wave_field, f_wavetable, f_rivalry | built 2026-12-26 and judged from a running screenshot by Claude; Wave Field, the oscillator and rivalry all move; Matt's look open. |
 | demo_hear | untriaged | | no | f_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio | built 2026-12-26 and judged from a running screenshot by Claude; opened with audio off; **no sound heard or meter seen moving with its own audio**, and Volume starts at 0; Matt's look open. |
-| demo_brush | unbuilt | | no | f_brush | |
+| demo_brush | untriaged | | no | f_brush, f_tf_tensormap, f_tf_hatch | built 2026-12-28 by script (Claude) and judged from a running screenshot: plain and brushed strokes side by side, ring brush at load. Clicking the brush messages not checked; Matt's look open. |
 | demo_attractor | done | 2026-12-28 | no | f_attractor, f_lfo | built 2026-12-28 by script (Claude). Matt, live, 2026-12-28: great. |
 | demo_meander | done | 2026-12-28 | no | f_meander, f_blend | built 2026-12-28 by script (Claude). Matt, live, 2026-12-28: great. |
 | demo_firefly | done | 2026-12-28 | no | f_firefly, f_wave_field | built 2026-12-28; Matt, 2026-12-28: use the texture output directly. Reworked the same day; Matt, live, 2026-12-28: looks good. |
