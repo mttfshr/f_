@@ -59,6 +59,13 @@ const status = s => outlet(4, 24, "set", s);
 const send = o => { for (const k in o) outlet(0, k, o[k]); };
 const mid = a => a.length ? a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)] : -1;
 function run() { at = -1; state = "wait"; frames = 0; lines = []; shown = 0; bad = 0; }
+// attractor_state.txt: written from the moment the patch opens, so a run that never starts can be read without Max
+function tick() {
+    if (state === "go") return;
+    const f = new File(this_folder() + "attractor_state.txt", "write", "TEXT"); f.eof = 0;
+    f.writeline("state " + state + ", draw frames " + frames + ", audio " + (dsp ? "on" : "off or not yet asked") + ", sample rate " + sr + ", " + new Date().toString());
+    f.close(); outlet(5, "bang");
+}
 function stop(why) { state = "done"; outlet(3, 0); send({ bypass: 1 }); say(why); }
 function row(n) {
     at++; ev = 0; t0 = n; gaps = []; cpu = []; draws = []; eye = [0, 0, 0]; eyes = 0;
@@ -150,6 +157,8 @@ def build():
     p.box("draw", "r draw", 30, 195, 50, 0, 1)
     p.box("order", "t b b", 30, 222, 40, 1, 2, outlettype=["bang", "bang"]); p.c("draw", 0, "order")
     p.box("drv", "v8 attractor_driver.js", 30, 260, 150, 1, 6); p.c("order", 0, "drv"); p.c("go", 0, "drv")
+    p.box("lm", "loadbang", 30, 300, 55, 1, 1, outlettype=["bang"]); p.box("met", "metro 1000 @active 0", 30, 326, 130, 2, 1, outlettype=["bang"]); p.box("on", "1", 95, 300, 30, 2, 1, "message")
+    p.box("tk", "tick", 30, 352, 35, 2, 1, "message"); p.c("lm", 0, "on"); p.c("on", 0, "met"); p.c("met", 0, "tk"); p.c("tk", 0, "drv")
     p.box("js", "v8 f_attractor.js atrec", 220, 300, 170, 1, 5); p.c("drv", 0, "js")
     p.box("dsp", "dspstate~", 700, 200, 65, 1, 4, outlettype=["int", "float", "int", "int"])
     p.box("pd", "prepend dsp", 700, 228, 80, 1, 1); p.box("ps", "prepend sr", 790, 228, 75, 1, 1)
