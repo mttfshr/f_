@@ -82,4 +82,4 @@ def test_cost_1080():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

@@ -28,6 +28,7 @@ ORDER = 165
 
 import importlib.util
 import math
+import sys
 
 import paths as _paths  # noqa: F401  (puts the tests/lib folders on sys.path)
 
@@ -336,4 +337,4 @@ def test_split_bypass_and_alpha():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

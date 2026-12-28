@@ -12,6 +12,7 @@ GROUP = "record"
 ORDER = 166
 
 import importlib.util
+import sys
 
 import paths as _paths
 import numpy as np
@@ -56,4 +57,4 @@ def test_cost_report():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))
