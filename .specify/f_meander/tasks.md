@@ -21,7 +21,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 ## Phase 2: codeboxes (Block 2)
 
 - [x] T009 [US1, US2, US5] `codebox_pic.gen`, `codebox_line.gen`, `codebox_mask.gen` (`jit-gen-codebox` skill first). **Written** (offline by Claude, 2026-12-27): `src/f_meander/`. Their own text run in NumPy matches the mirrors (13 of 13, `tests/logs/20261227-225211-offline.log`; the picture test run again after a rename). **Not compiled in Max: that is T010.** For T011: the script's outlet 6 goes to `pic` (`param gw`, `gh`, `lap`, and `dim`), `src_pic` comes from `vs_inState`, and `fw`, `fh` are the render size.
-- [ ] T010 `bench_meander.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p (`bench-test-authoring` skill first). Commit.
+- [x] T010 `bench_meander.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p (`bench-test-authoring` skill first). Commit. **Pass, 4 of 4** (codebox bench in Max, Claude, 2026-12-27, `tests/logs/20261227-225959-bench.log`): picture within 2e-7 and lights within 2e-6 of the mirror, line within 2e-4 (to 1280 x 720), mask exact, bypass black. Cost at 1080p: `pic` 1.08 ms, `line` and `mask` under .79 ms each (not resolved), 2.6 ms together against 5; the two mesh draws are not in it. Registered in `benchdeps.py`.
 
 ## Phase 3: module (Block 3)
 
