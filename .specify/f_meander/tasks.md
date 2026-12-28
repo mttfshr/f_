@@ -36,6 +36,6 @@ The patch for T013 to T016 is `scratch/meander/meander_looks.maxpat` in the work
 
 ## Phase 4: close-out (Block 4)
 
-- [ ] T017 `docs/f-reference/f_meander.md`, module-inventory row, provenance and Sources.
-- [ ] T018 Helpfile (`f-helpfile` skill), README row and demo stub row, menu family (`G-menu`), launcher and reference pages regenerated.
+- [x] T017 `docs/f-reference/f_meander.md`, module-inventory row, provenance and Sources. **Written** (Claude, 2026-12-27): `docs/f-reference/f_meander.md`, two inventory rows, the provenance level row (Green).
+- [ ] T018 Helpfile (`f-helpfile` skill), README row and demo stub row, menu family (`G-menu`), launcher and reference pages regenerated. **Part done** (Claude, 2026-12-27): `package/help/f_meander.maxhelp`, opened in Max from a copy and looked at in a screenshot with a movie patched in: nothing clipped. The demo stub row is in. **Open:** README row, menu family, launcher and reference pages (kept from this session: other sessions are editing those files). Matt has not seen the helpfile.
 - [ ] T019 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go.

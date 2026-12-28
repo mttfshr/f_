@@ -191,6 +191,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_soap` | Yellow | Equation 2 and its fitted numbers from Wyman, Sloan and Shirley 2013 (paper CC BY-ND 3.0; formula only, no text or code), credited. Draining and hole laws from papers, flow after Stam through `f_vf_fluid`; no code taken. Added 2026-12-25. |
 | `f_branch` | Green | Space colonization (Runions, Lane, Prusinkiewicz 2007) from memory, checked against the paper afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_crack` | Green | A net of breakable springs from memory, compared with two papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |
+| `f_meander` | Green | Differential growth of a curve from memory, not checked against a source; our own script, codeboxes and constants. Added 2026-12-27. |
 | `f_jam` | Green | Contact is Max's own `jit.phys`; jump flooding from model memory; our own script and codeboxes. |
 | `f_rain` | Green | Drops that hold, slip and join, summed bumps and bending by slope from memory; three rain shaders and one paper read before the script, nothing taken; our own script, codeboxes and constants. Added 2026-12-24. |
 | `f_sandpile` | Green | The Abelian sandpile from memory; our own codeboxes. |
