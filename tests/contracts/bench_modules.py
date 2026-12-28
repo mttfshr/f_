@@ -103,6 +103,7 @@ BYPASS_EXPECT = {
     "f_slip": {2: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},      # outlet 1 is the shift, 0.5 = none; outlet 0 passes the picture
     "f_crack": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),
                 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: cracks and flash black, A = 1; two zero vecfields
+    "f_attractor": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: bypassed the figure is black, A = 1 (outlets 1 and 2 are audio)
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
     "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no landings; a zero vecfield;

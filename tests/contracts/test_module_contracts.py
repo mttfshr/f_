@@ -122,6 +122,11 @@ for _n in ("shrink", "bond", "dry", "run", "spacing", "width", "level", "heal", 
     KNOWN_ISSUES[("f_crack", "unrouted", _n)] = (
         "drives the script (v8 f_crack.js), not a pix (src/f_crack/definition.py); "
         "the script is tested in tests/modules/crack/test_crack.py")
+for _n in ("circuit", "chaos", "hz", "note", "bright", "fade", "size", "push", "level", "gray", "bypass"):
+    KNOWN_ISSUES[("f_attractor", "unrouted", _n)] = (
+        "drives the script (v8 f_attractor.js) and through it the gen~, not a pix; the script is tested in tests/modules/attractor/test_attractor_script.py")
+for _n in ("#0_attractor_fade.kr", "#0_attractor_fade.kg", "#0_attractor_fade.kb", "#0_attractor_look.gray", "#0_attractor_look.bypass_gate"):
+    KNOWN_ISSUES[("f_attractor", "undriven", _n)] = "set by the script (`param ...` from its outlets 3 and 4), not by a control wired to the pix"
 for _n in ("speed", "linger", "level", "density", "width", "fade", "cut", "restart", "root", "replant", "timing"):
     KNOWN_ISSUES[("f_branch", "unrouted", _n)] = (
         "drives the script (v8 f_branch.js), not a pix (src/f_branch/definition.py); "
