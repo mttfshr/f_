@@ -53,7 +53,7 @@ the picture moves, the tone moves with it, so what you see and what you hear hav
 - **FR-004** The right channel reads a slightly shifted circle, set by Width. At 0 both channels are the same.
 - **FR-005** Only the circle is read back from the GPU, not the frame.
 - **FR-006** Each loop has its average removed, is cut off below the limit where high notes would alias, and crossfades to the next. The fade lasts as long as the gap between readbacks, whatever that is.
-- **FR-007** Level is fixed gain with a soft ceiling, so a sudden bright picture cannot be painfully loud. It does not even out the picture's own swings.
+- **FR-007** Level is fixed gain with a soft ceiling, so a sudden bright picture cannot be painfully loud. It does not even out the picture's own swings. Above half scale the ceiling bends and notes alias (-28 dB measured offline at gain 1); accepted by Matt, 2026-12-27.
 - **FR-008** Controls (first proposal): Pitch, Radius, Center X, Center Y, Width, Glide, Level. `note` (MIDI) and `hz` messages set the pitch.
 - **FR-009** Level starts low. Bypass fades to silence and passes the picture through.
 - **FR-010** Two instances in one patch do not affect each other.

@@ -297,7 +297,7 @@ check(np.abs(y[SR // 4:]).max() < 1e-6 and step(np.concatenate([x[-SR // 10:], y
 
 # no aliasing from 40 to 2000 Hz: one wave held, everything off the harmonics 60 dB down.
 # THE LIMIT IS CHECKED BELOW HALF SCALE ONLY, where the ceiling is straight. Where it bends it makes harmonics of its
-# own that fold back, and 60 dB is missed: the line after the checks reports by how much (T009, open).
+# own that fold back, and 60 dB is missed: the line after the checks reports by how much. Accepted by Matt, 2026-12-27.
 NOTES = (40, 41, 43, 55, 82.4, 98, 165, 175, 247, 440, 698, 987, 1318.5, 1568, 2000)
 hard_edge = gray((np.arange(W)[None, :].repeat(H, 0) > W * 0.55).astype(float))
 for pname, picture in (("broad", SMOOTH(0)), ("fine", FINE(0)), ("noise", NOISE), ("hard edge", hard_edge)):
@@ -319,7 +319,7 @@ for hz in NOTES:
     p.buffer[:, :M.TOTAL] = d["data"][0]
     x = p.run(SR)[:, 0]
     res.append((off_harmonic(x - x.mean(), hz), hz))
-print(f"note aliasing with the ceiling bending (fine picture, level 1), NOT within 60 dB: worst {max(res)[0]:.0f} dB at {max(res)[1]:g} Hz")
+print(f"note aliasing with the ceiling bending (fine picture, level 1), over 60 dB, accepted: worst {max(res)[0]:.0f} dB at {max(res)[1]:g} Hz")
 
 print(f"{len(failed)} failed" if failed else "all passed")
 sys.exit(1 if failed else 0)
