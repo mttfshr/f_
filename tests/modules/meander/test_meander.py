@@ -13,7 +13,8 @@ Limits, written before the first run (most are the spike's: breathe.js, spike/of
   no jump                                 no point leaves the line of the step before by more than a step's limit (spacing / 12)
   drift                                   its velocity changes by at most 10% of full speed in a step
   full dark                               count constant, ring radius varies < 1%, center moves < 1 px; light elsewhere: regrown in 3,600
-  stiffness 0 to 0.5, growth off          at most 2% of point-steps reverse direction (buzzing); 1.0 is run to show the measure sees it
+  stiffness 0 to 0.3, growth off          at most 2% of point-steps reverse direction (buzzing); 0.5 and 1.0 are run to show the measure sees it
+                                          (the range was 0 to 0.5 before the first run; capped by Matt, 2026-12-27)
   line picture                            against the exact nearest piece: worst 0.25, at most 0.1% of line pixels off by more than 0.1
   mask                                    no wrong pixel farther than 1 px from the center line
 """
@@ -154,13 +155,13 @@ def test_turns_and_waits_in_the_dark():
 
 # ---- controls: story 4, T006 ----------------------------------------------------------------------------------------
 
-ENDS = dict(grow=(0, 0.2), shrink=(0.001, 0.3), spacing=(24, 90), stiffness=(0, 0.5), speed=(1, 4), width=(1, 60), level=(0, 1))
+ENDS = dict(grow=(0, 0.2), shrink=(0.001, 0.3), spacing=(24, 90), stiffness=(0, 0.3), speed=(1, 4), width=(1, 60), level=(0, 1))
 
 
 def test_every_control_at_both_ends():
     sets = [{k: v} for k, ends in ENDS.items() for v in ends]
-    sets += [dict(grow=0.2, shrink=0.001, spacing=24, speed=4, stiffness=s) for s in (0, 0.5)]
-    sets += [dict(grow=0.2, shrink=0.3, spacing=24, speed=4), dict(grow=0.2, shrink=0.001, spacing=90, speed=4, stiffness=0.5)]
+    sets += [dict(grow=0.2, shrink=0.001, spacing=24, speed=4, stiffness=s) for s in (0, 0.3)]
+    sets += [dict(grow=0.2, shrink=0.3, spacing=24, speed=4), dict(grow=0.2, shrink=0.001, spacing=90, speed=4, stiffness=0.3)]
     cases = [(s, pic, shape) for s in sets for pic, shape in (("orbit", "wide"), ("white", "wide"), ("orbit", "tall"))]
     out = node([play(p, 4000, SHAPES[sh], set=s, every=1) for s, p, sh in cases])
     worst = dict(crossings=0, outside=0, bad=0, over=0)
@@ -178,15 +179,16 @@ def test_every_control_at_both_ends():
 
 
 def test_no_buzzing():
-    """MISSES at stiffness 0.5 (2026-12-27): a packed line buzzes from about 0.32 up.  Every case is run and printed before anything is checked."""
+    """A packed line buzzes from about 0.32 up, so the control stops at 0.3.  Every case is run and printed before anything is checked."""
     spacings = (24, 30, 36, 60, 90)
-    cases = [(s, sp) for s in (0, 0.3, 0.5, 1.0) for sp in spacings]
+    cases = [(s, sp) for s in (0, 0.15, 0.3, 0.5, 1.0) for sp in spacings]
     out = dict(zip(cases, node([dict(do="buzz", stiffness=s, spacing=sp) for s, sp in cases])))
     for (s, sp), r in out.items():
         note(f"stiffness {s}, spacing {sp}", f"reversing {100 * r['share']:.2f}% of {r['pairs']} point-steps, {r['moved']:.3f} px a step, {r['n']} points")
     check("cases with too little to measure", sum(r["pairs"] <= 1000 for r in out.values()), 0)
-    for s in (0, 0.3, 0.5):
+    for s in (0, 0.15, 0.3):
         check(f"stiffness {s}: worst share reversing over {len(spacings)} spacings", max(out[s, sp]["share"] for sp in spacings), 0.02)
+    check("the measure misses the buzz at 0.5", bad(min(out[0.5, sp]["share"] for sp in spacings) > 0.5), 0)
 
 
 def test_full_line_says_so():

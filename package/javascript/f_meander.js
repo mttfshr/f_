@@ -218,7 +218,7 @@ let clocked = 0, since = 0, frames = 0, stepMs = 0, drawMs = 0, slowest = 0;
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
 function grow(v) { limit("grow", v, 0, 0.2); }
 function shrink(v) { limit("shrink", v, 0.001, 0.3); }
-function stiffness(v) { limit("stiffness", v, 0, 0.5); }
+function stiffness(v) { limit("stiffness", v, 0, 0.3); }      // above .3 a packed line buzzes (tasks T006)
 function speed(v) { limit("speed", Math.round(v), 0, 4); }
 function width(v) { limit("width", v, 1, 60); }
 function level(v) { limit("level", v, 0, 1); }

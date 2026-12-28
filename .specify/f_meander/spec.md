@@ -97,7 +97,8 @@ A closed line that never crosses has an inside. A second outlet shows it, so the
 ## Edge cases
 
 - High Speed runs several growth steps per frame, so its cost multiplies: cap it by measurement.
-- Stiffness 1.0 buzzed offline; 0.5 was used live. The control stops at 0.5 unless a test shows more is safe.
+- Stiffness 1.0 buzzed offline; 0.5 was used live. A later test showed a packed line buzzes from about 0.32 up, so the control stops
+  at 0.3 (Matt, 2026-12-27; tasks T006).
 - Light that keeps jumping faster than the ring drifts: the ring stays small and wanders after it. This follows from D2 (Claude's reading).
 - A white picture fills the frame and settles into a near-still maze: accepted, or Level can bring it back.
 - A noisy picture: the readback is coarse, so grain should average out (not tested).
