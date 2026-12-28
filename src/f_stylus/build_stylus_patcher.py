@@ -1,4 +1,4 @@
-"""Builds package/patchers/f_stylus.maxpat (.specify/f_stylus/tasks.md T014). Built by a script of its own (plan P-1): the
+"""Builds package/patchers/f_stylus.maxpat (.specify/stable/f_stylus/tasks.md T014). Built by a script of its own (plan P-1): the
 module carries both texture and audio cords, which no archetype of build_patcher.py does, so it is on
 tests/build/drift_baseline.json as out_of_scope. This script is the source; a hand edit in Max is to be written back here.
 The box helpers are build_patcher.py's, so the panel matches the other modules.

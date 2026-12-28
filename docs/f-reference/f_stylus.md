@@ -1,7 +1,7 @@
 # f_stylus
 
 **Type:** Picture to sound (three outlets): one picture in
-**Status:** Built 2026-12-27. Benches pass (`.specify/f_stylus/tasks.md` T012, T015), the player's recording passes (T013), and
+**Status:** Built 2026-12-27. Benches pass (`.specify/stable/f_stylus/tasks.md` T012, T015), the player's recording passes (T013), and
 Matt's live look passed the same day (T016, T017). Panel name: Stylus.
 
 _Written 2026-12-27 from `src/f_stylus/`, `package/javascript/f_stylus.js` and the test and bench runs._
@@ -89,4 +89,4 @@ compared afterward with:
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the circle as a wave, the table lengths, the slots and fades, the ceiling, every constant, the script and the
   codeboxes.
-- **How known:** recorded at the time (2026-12-22 to 27), in `.specify/f_stylus/spec.md`.
+- **How known:** recorded at the time (2026-12-22 to 27), in `.specify/stable/f_stylus/spec.md`.

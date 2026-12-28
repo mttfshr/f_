@@ -2,7 +2,7 @@
 theme: audio
 status: research
 checked: 2026-12-22
-summary: Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/f_stylus/.
+summary: Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/stable/f_stylus/.
 axes: derived, signal-generate, field
 ---
 

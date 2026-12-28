@@ -33,7 +33,7 @@ substantially move a file.
 - **[f_a_breath_phase.md](f_a_breath_phase.md)** ⚪ — Read the wearer's breathing from a contact mic or piezo and drive a generator's phase with it.
 - **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
 - **[f_a_build_process.md](f_a_build_process.md)** ⚫ — Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
-- **[solver_sound.md](solver_sound.md)** 🔵 — Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/f_stylus/.
+- **[solver_sound.md](solver_sound.md)** 🔵 — Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/stable/f_stylus/.
 
 ## Vector field family (`f_vf_*`, `f_vecfield`)
 
