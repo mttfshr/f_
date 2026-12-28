@@ -3,6 +3,8 @@
 _Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/solver_sound.md` (test and numbers)._
 
+**"Orbit" will not ship** (Matt, 2026-12-27). `f_orbit` is the working name in file paths only; no user-facing text uses it until Matt picks the name. D1 is superseded on the name.
+
 A circle is drawn through a picture. The brightness along it is one cycle of a sound wave, repeated at the pitch you choose. As
 the picture moves, the tone moves with it, so what you see and what you hear have one cause.
 
@@ -73,7 +75,7 @@ Other paths (lines, spirals, drawn by hand), chords and polyphony, envelopes, MI
 
 Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`: "Agree with all".
 
-- **D1** The name is `f_orbit`, panel name Orbit.
+- **D1** The name is `f_orbit`, panel name Orbit. _Superseded 2026-12-27: Orbit will not ship; a new name is waiting on Matt._
 - **D2** It works on any picture; tuned on `f_ks` and `f_cgl`.
 - **D3** Outlets: the picture with the circle, then left and right audio.
 - **D4** One note at a time. For a chord, use several copies.
@@ -88,4 +90,5 @@ Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`:
 - `ideas/solver_sound.md` and `ideas/solver_sound_spike.py`. Ours.
 - `docs/f-reference/module-inventory.md`, `docs/vsynth-reference/module-inventory.md` (search), `.specify/constitution.md` (search), read 2026-12-22. Took: conventions, overlap.
 - Vsynth `vector_tex2audio.maxpat` (Kevin Kripper), installed package, read 2026-12-22. License: CC BY-NC 4.0, per `docs/f-reference/f_lfo.md`. Took: nothing; compared only.
-- Looping a wave and limiting its harmonics: from model memory, not checked.
+- A wavetable oscillator, parts 1 and 2 and the code page (Nigel Redmon, EarLevel Engineering), https://www.earlevel.com/main/2012/05/04/a-wavetable-oscillator-part-1/ , https://www.earlevel.com/main/2012/05/08/a-wavetable-oscillator-part-2/ , https://www.earlevel.com/main/2012/05/25/a-wavetable-oscillator-the-code/ , read 2026-12-27 (by a subagent, as a summary). License: none stated on those pages. Took: nothing. Compared afterwards: one band-limited table an octave, made by zeroing bins of an FFT, is the method our probe already used from memory. Ours differs: table length follows the harmonics kept, four-point reading, crossfades.
+- Four-point (Catmull-Rom) reading, radix-2 FFT: from model memory, not checked.

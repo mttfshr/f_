@@ -22,13 +22,13 @@ per sample: gen~: phase from pitch; read old and new slot, left and right; cross
 
 **P-2. Two circles, one read.** Row 0 is the left circle, row 1 the right. Luma only. The codebox uses the frame's aspect, so the circle is round, and holds the edge value outside (FR-003).
 
-**P-3. Slots.** The waves sit in a `buffer~` with several slots. The script writes a slot that is not being heard, then names it. `gen~` starts a new fade only when the last has finished. A slot is never written while it is read. *Probe:* writing a `buffer~` from a script while audio runs.
+**P-3. Slots.** (2026-12-27: 16 slots; one is rewritten only two fades after it stopped being the newest.) The waves sit in a `buffer~` with several slots. The script writes a slot that is not being heard, then names it. `gen~` starts a new fade only when the last has finished. A slot is never written while it is read. *Probe:* writing a `buffer~` from a script while audio runs.
 
 **P-4. Fade length** follows the measured gap between readbacks (FR-006), smoothed, between 8 and 100 ms. A late frame finds the fade finished and the last wave holding, so nothing stops or clicks.
 
-**P-5. High notes.** Harmonics above the limit are cut in the script by a transform of 1024 points, twice per frame. Because a note can jump between frames, `gen~` picks among a few versions of each wave, each cut an octave lower, and never the one that would alias. That is about ten versions; the cost is measured in T004.
+**P-5. High notes.** Harmonics above the limit are cut in the script by a transform of 1024 points, twice per frame. Because a note can jump between frames, `gen~` picks among a few versions of each wave, each cut an octave lower, and never the one that would alias. That is about ten versions; the cost is measured in T004. (2026-12-27, offline: ten versions of 8192, 4096, 2048, 1024 and then 512 points; 2048 for all missed the aliasing limit on fine pictures. When a note jumps across versions the old one keeps its old pitch while it fades.)
 
-**P-6. `gen~` reads between points.** `peek` rounds down to whole points (`gen-tilde-codebox` skill), so waves are 2048 long and blended by hand.
+**P-6. `gen~` reads between points.** `peek` rounds down to whole points (`gen-tilde-codebox` skill), so points are blended by hand: four of them (2026-12-27; two were not enough).
 
 **P-7. Soft ceiling** on each channel after Level: straight up to half scale, then bending, never past 0.9.
 
