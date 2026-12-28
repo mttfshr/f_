@@ -22,6 +22,8 @@ Run:  tests/bench.sh -q tests/modules/dynamics/bench_dynamics.py
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
 ORDER = 163            # integers only
 
+import sys
+
 import paths as _paths  # noqa: F401  (puts the tests/lib folders on sys.path)
 
 import numpy as np
@@ -373,4 +375,4 @@ def test_elements_do_not_leak_into_neighbours():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

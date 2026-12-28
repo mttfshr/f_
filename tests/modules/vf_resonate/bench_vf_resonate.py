@@ -35,6 +35,8 @@ Run:  tests/bench.sh -q tests/modules/vf_resonate/bench_vf_resonate.py
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
 ORDER = 162            # integers only
 
+import sys
+
 import paths as _paths  # noqa: F401  (puts the tests/lib folders on sys.path)
 
 import numpy as np
@@ -571,4 +573,4 @@ def test_mod_bounded_over_extremes():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

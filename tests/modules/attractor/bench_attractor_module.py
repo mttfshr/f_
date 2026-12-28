@@ -62,4 +62,4 @@ def test_two_copies_load():
 
 
 if __name__ == "__main__":
-    run(globals())
+    sys.exit(run(globals()))

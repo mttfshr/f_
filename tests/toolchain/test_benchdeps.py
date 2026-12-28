@@ -8,6 +8,7 @@ a renamed file that silently drops coverage.
 Offline (no Max). Run:  tests/run.sh tests/toolchain/test_benchdeps.py
 """
 import paths as _paths
+import ast
 import contextlib
 import hashlib
 import io
@@ -311,6 +312,19 @@ def test_every_real_bench_file_is_registered_and_its_globs_match():
     orders = [o for g, o in metas.values() if g == "regression"]
     # Ties are allowed (relaxed 2026-12-15, Matt): select() sorts by (ORDER, path), so a tie runs in path order.
     _t("every regression file has an integer ORDER", all(isinstance(o, int) for o in orders))
+
+
+def _exits_with_a_status(path):
+    """True if the file's __main__ block calls sys.exit(<something>)."""
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.If) and "__main__" in ast.unparse(node.test):
+            return any(isinstance(n, ast.Call) and ast.unparse(n.func) == "sys.exit" and n.args for n in ast.walk(node))
+    return False
+
+
+def test_every_real_bench_file_exits_with_its_result():
+    bad = [p.relative_to(REPO).as_posix() for p in bd.bench_paths(REPO) if not _exits_with_a_status(p)]
+    _t(f"every bench file ends in sys.exit(run(globals())), else bench.sh records a FAIL as passed: {bad}", not bad)
 
 
 def test_the_machinery_is_an_input_of_every_bench_file():
