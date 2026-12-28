@@ -376,6 +376,9 @@ def vecfield_input(n):
     x[..., 2] = np.float32(128) / np.float32(255)
     return x
 
+# vs_render's frame clock here (60 elsewhere): the job is a frame-counted timeline, so this only shortens the waits.
+BENCH_FPS = 120
+
 _seen = set()
 # Informational only: whether the optional `bypass <0|1>` control *message*
 # reaches the pix. The toggle path (jsui -> attrui -> pix) is the supported
@@ -386,7 +389,8 @@ _bypass_msg = {"works": [], "no": []}
 
 def module_issues(name):
     n = INPUT_SIZE.get(name, 64)
-    r, plan, info = mb.run_module(name, n=n, first_input=vecfield_input(n) if name in VECFIELD_INPUT else None)
+    r, plan, info = mb.run_module(name, n=n, first_input=vecfield_input(n) if name in VECFIELD_INPUT else None,
+                                fps=BENCH_FPS)
     issues = []
     if r["status"] == "stalled":
         issues.append(("stalled", "", str(r["errors"][-1:])))

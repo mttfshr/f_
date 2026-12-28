@@ -177,6 +177,15 @@ def require_bench(ports=CODEBOX_PORTS, patch="bench.maxpat"):
             f"(expects /pong on UDP {ports[1]})")
 
 
+def _wait_closed(ports, limit=5.0):
+    """Return once the closing bench has stopped answering /ping (it closes 50 ms after /closing). Until 2026-12-28
+    this was a fixed 1 s sleep, about 95 s of every full contract run."""
+    deadline = time.monotonic() + limit
+    time.sleep(0.06)
+    while time.monotonic() < deadline and ping(0.2, ports=ports):
+        time.sleep(0.02)
+
+
 def reopen(wait=15.0, ports=CODEBOX_PORTS, patch="bench.maxpat"):
     """Close the open bench (if any) and open tests/bench/<patch> fresh,
     e.g. after regenerating it. Max must be running."""
@@ -185,10 +194,13 @@ def reopen(wait=15.0, ports=CODEBOX_PORTS, patch="bench.maxpat"):
     with Channel(ports) as ch:
         ch.send("/close")
         try:
-            ch.wait_for(lambda a, _: a in ("/closing", "/busy"), 1.0)
+            address, _ = ch.wait_for(lambda a, _: a in ("/closing", "/busy"), 1.0)
         except socket.timeout:
-            pass                                    # not open: fine
-    time.sleep(1.0)
+            address = None                          # not open: fine
+    if address == "/closing":
+        _wait_closed(ports)
+    elif address == "/busy":
+        time.sleep(1.0)                             # it stays open; give the running job a moment
     subprocess.run(["open", "-a", "Max", str(BENCH_DIR / patch)], check=True)
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
@@ -305,6 +317,13 @@ def param_defaults(code):
     return out
 
 
+def inlets_read(code):
+    """The inlet numbers (1-based) a codebox names, comments ignored. An unsupplied inlet it names is blacked at full
+    size, as if supplied; one it never names cannot affect the output or the cost, so a 4 x 4 black is enough
+    (six 1080p textures are 199 MB per job)."""
+    return {int(n) for n in re.findall(r"\bin([1-9])\b", _COMMENT_RE.sub("", code))}
+
+
 def with_param_defaults(code, params):
     """The params a job sends: the codebox's own defaults, overridden by what the caller supplied. The bench keeps
     Params between jobs (found three times: caustic, aniso/sharpen, fluid), so a param a test does not supply
@@ -333,11 +352,12 @@ def _prepare(code, inputs, dim, mode, **fields):
         name = f"in{i + 1}.jxf"
         jxf.write_rgba(job_dir / name, arr)
         job["inputs"].append(name)
+    used = inlets_read(code)
     for i in range(len(inputs[:6]), 6):      # the bench keeps input textures between jobs
         name = f"in{i + 1}.jxf"              # (loadInputs only re-uploads what a job lists);
-        jxf.write_rgba(job_dir / name, np.zeros((h, w, 4), np.float32))
-        job["inputs"].append(name)           # black the unused ones so a job with fewer
-                                             # inputs cannot read its predecessor's texture
+        bh, bw = (h, w) if i + 1 in used else (4, 4)     # black the unused ones so a job with fewer
+        jxf.write_rgba(job_dir / name, np.zeros((bh, bw, 4), np.float32))     # inputs cannot read its
+        job["inputs"].append(name)           # predecessor's texture; an inlet the code never names stays tiny
     (job_dir / "code.gen").write_text(code)
     genjit_path = BENCH_DIR / (job["gen"] + ".genjit")
     write_genjit(genjit_path, code, min_inputs=6, min_outputs=4)   # constant inlets/outlets

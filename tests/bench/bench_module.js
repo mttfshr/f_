@@ -113,6 +113,7 @@ function startJob(dir) {
     // bindings", 2026-09-22).
     this.patcher.message("script", "sendbox", "bench_mslot", "replace", "bench_module_empty.maxpat");
     messnamed("bench_vsctl", "enable", 1);
+    if (job.fps) messnamed("bench_vsctl", "fps", job.fps);     // vs_render's qmetro; 60 by default
     buildTimeline();
     startWatchdog();
 }
@@ -400,6 +401,7 @@ function finish(status, extraError) {
     if (extraError) errors.push("bench_module: " + extraError);
     if (watchdog) { watchdog.cancel(); watchdog = null; }
     for (var k = 1; k <= N_OUT; k++) { var g = obj("bench_mgate" + k); if (g) g.message(0); }
+    if (job.fps) messnamed("bench_vsctl", "fps", 60);
     (job.restore || []).forEach(function (msg) { messnamed.apply(null, ["bench_vsctl"].concat(msg)); });
     var result = { id: job.id, status: status, errors: errors, frames_rendered: frames,
                    elapsed_ms: Date.now() - t0 };

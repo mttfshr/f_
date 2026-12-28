@@ -158,7 +158,29 @@ function startJob(dir) {
 function outName(k) { return k === 1 ? "bench_out" : "bench_out" + k; }
 function gateName(k) { return k === 1 ? "bench_gate" : "bench_gate" + k; }
 
+// Frame-counted jobs need no particular rate, so they run the world as fast as it will go (the same rate
+// control as performance jobs); finish() puts it back.
+var savedClock = null;
+
+function fastClock(fps) {
+    var w = obj("bench_world");
+    savedClock = { displaylink: w.getattr("displaylink"), sync: w.getattr("sync"), fps: w.getattr("fps") };
+    w.message("displaylink", 0);
+    w.message("sync", 0);
+    w.message("fps", fps);
+}
+
+function restoreClock() {
+    if (!savedClock) return;
+    var w = obj("bench_world");
+    w.message.apply(w, ["displaylink"].concat(savedClock.displaylink));
+    w.message.apply(w, ["sync"].concat(savedClock.sync));
+    w.message.apply(w, ["fps"].concat(savedClock.fps));
+    savedClock = null;
+}
+
 function startCorrectness() {
+    fastClock(1000);
     for (var k = 1; k <= 4; k++) obj(outName(k)).message("dim", 1, 1);   // detect silent outlets (outlets stay 4; inputs went to 6, 2026-12-18)
     setupSlots(1);
     loadInputs();
@@ -240,6 +262,7 @@ function correctnessFrame() {
 var temporal = null;
 
 function startTemporal() {
+    fastClock(1000);
     for (var k = 1; k <= 4; k++) obj(outName(k)).message("dim", 1, 1);
     obj("bench_fbsel").message(0);
     obj("bench_fbgate").message(0);
@@ -304,21 +327,8 @@ var activeSlots = 0;
 
 function startPerformance() {
     var K = Math.max(0, Math.min(job.chain === undefined ? 1 : job.chain, N_SLOTS));
-    var w = obj("bench_world");
-    perf = {
-        K: K,
-        saved: {
-            displaylink: w.getattr("displaylink"),
-            sync: w.getattr("sync"),
-            fps: w.getattr("fps")
-        },
-        phase: "warmup_k",
-        phaseStart: Date.now(),
-        phaseFrames: 0
-    };
-    w.message("displaylink", 0);
-    w.message("sync", 0);
-    w.message("fps", job.target_fps || 1000);
+    perf = { K: K, phase: "warmup_k", phaseStart: Date.now(), phaseFrames: 0 };
+    fastClock(job.target_fps || 1000);
     setupSlots(K);
     loadInputs();
     startWatchdog();
@@ -355,17 +365,6 @@ function performanceFrame() {
     }
 }
 
-function restorePerf() {
-    if (!perf) return;
-    var w = obj("bench_world");
-    var sv = perf.saved;
-    w.message.apply(w, ["displaylink"].concat(sv.displaylink));
-    w.message.apply(w, ["sync"].concat(sv.sync));
-    w.message.apply(w, ["fps"].concat(sv.fps));
-    perf = null;
-}
-
-
 function startWatchdog() {
     var id = job.id;
     watchdog = new Task(function () {
@@ -382,7 +381,8 @@ function startWatchdog() {
 function finish(status, extraError) {
     if (extraError) errors.push("bench: " + extraError);
     if (watchdog) { watchdog.cancel(); watchdog = null; }
-    restorePerf();
+    perf = null;
+    restoreClock();
     for (var gk = 1; gk <= 4; gk++) { var gate = obj(gateName(gk)); if (gate) gate.message(0); }
     var result = {
         id: job.id,

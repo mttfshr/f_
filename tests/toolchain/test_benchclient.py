@@ -158,6 +158,12 @@ def _param_default_problems(defaults_fn, merge_fn):
     return bad
 
 
+def test_inlets_read_finds_every_named_inlet_and_ignores_comments():
+    """An unsupplied inlet is blacked at full size only if the codebox names it."""
+    code = "// in5 is described here\n/* in6 too */\na = sample(in2, norm); index = 1;\nout1 = in1 + a + in4.x;"
+    check("named inlets", 0 if benchclient.inlets_read(code) == {1, 2, 4} else 1, 0)
+
+
 def test_param_defaults_come_from_the_codebox_and_the_caller_wins():
     """A4: bench jobs send the codebox's own Param defaults for anything the test did not supply."""
     problems = _param_default_problems(benchclient.param_defaults, benchclient.with_param_defaults)

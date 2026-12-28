@@ -89,7 +89,7 @@ def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False,
     module = "f_rain.maxpat" if shipped else f"mjob_{q['id']}_height.maxpat"
     if not shipped:
         with_height(module)
-        cr.refresh_file_db(1.0)          # or Max does not find it
+        cr.refresh_file_db(1.0, new_files=True)          # or Max does not find it
     path.write_text(json.dumps(wrapper(copies, taps, module)))
     r = bc.run_job(q, d, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):

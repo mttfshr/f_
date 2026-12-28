@@ -28,13 +28,23 @@ F32 = np.float32
 WARMUP, SETTLE = 30, 24
 
 
-def refresh_file_db(wait=4.0):
+_refreshed = False
+
+
+def refresh_file_db(wait=4.0, new_files=False):
     """Max's file database does not see files created after launch until `max.refresh()` has run (it works a few
-    seconds later for folders already on the search path; a NEW folder needs a relaunch: task T007)."""
+    seconds later for folders already on the search path; a NEW folder needs a relaunch: task T007).
+
+    Done once per process: what the runners need indexed exists before the run starts (job wrappers are written after
+    this call and load without it). A test that then writes another file Max must find passes new_files=True."""
+    global _refreshed
+    if _refreshed and not new_files:
+        return
     import time
     import modulebench as mb
     mb.bench_eval("try { max.refresh(); } catch (e) {} 'ok';")
     time.sleep(wait)
+    _refreshed = True
 
 
 def ensure_bench():

@@ -130,9 +130,12 @@ def make_wrapper(module_file, n_in, n_out):
 
 
 def run_module(name, n=64, warmup=10, settle=6, timeout_ms=15000, fresh=True, first_input=None,
-               other_inputs=None):
+               other_inputs=None, fps=None):
     """Returns (result, plan, info). result carries readbacks and the list of
     captured outlets; captured arrays are in result['arrays'][tag][k].
+
+    fps sets vs_render's frame clock for the job (60 without it). The timeline counts frames, so a higher rate only
+    shortens the wait; leave it unset for anything driven by wall-clock time.
 
     fresh=True reopens the module bench first. Loading many modules into one
     bench session scrambled other modules' dial ranges (_parameter_range)
@@ -152,6 +155,8 @@ def run_module(name, n=64, warmup=10, settle=6, timeout_ms=15000, fresh=True, fi
 
     job, job_dir = bc.new_job("module", warmup=warmup, settle=settle, timeout_ms=timeout_ms)
     job["wrapper"] = f"mjob_{job['id']}.maxpat"
+    if fps:
+        job["fps"] = fps
     inputs = [first_input if first_input is not None else test_input(n)] \
         + (list(other_inputs) if other_inputs is not None else [neutral(n) for _ in range(max(n_in - 1, 0))])
     job["inputs"] = []
