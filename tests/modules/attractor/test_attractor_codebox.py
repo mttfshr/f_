@@ -119,5 +119,11 @@ ops = [["param", "level", .5], ["run", 4800], ["param", "bypass_gate", 1], ["run
 o = codebox(ops)
 check(np.abs(o[4800 + 481:, :2]).max() == 0 and np.abs(o[4800 + 481:, 2:4]).max() > .01, "bypass: the outlets are silent within 10 ms, the circuit runs on")
 
+# gen~ does not hold a whole number past 32 bits: 8000000000 restarted Duffing on every sample in Max (2026-12-27), which this check in node cannot see
+for name in sorted(n for n in os.listdir(os.path.join(HERE, "../../../src/f_attractor")) if n.endswith(".gen")):
+    text = re.sub(r"//[^\n]*", "", open(os.path.join(HERE, "../../../src/f_attractor", name)).read())
+    big = [v for v in re.findall(r"(?<![\w.])\d+(?![\w.])", text) if int(v) >= 2 ** 31]
+    check(not big, f"{name}: {big or 'no whole number past 32 bits'}")
+
 print(f"{len(failed)} failed" if failed else "all ok")
 sys.exit(1 if failed else 0)

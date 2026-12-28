@@ -290,7 +290,8 @@ if (peek(att_tab, 0, 0) > 1) {
 	// four steps of the chosen circuit; a voltage that is not a number, or far out of reach, restarts it
 	rx = switch(k > 1.5, 480, switch(k > 0.5, 14.4, 20.8));
 	ry = switch(k > 1.5, 1200, switch(k > 0.5, 17.6, 5.6));
-	rz = switch(k > 1.5, 4000, switch(k > 0.5, 8000000000, 32));
+	// Duffing's z is a phase under twopi. Keep every whole number here under 2 to the 31: 8000000000 restarted Duffing on every sample in Max (2026-12-27)
+	rz = switch(k > 1.5, 4000, switch(k > 0.5, 1000, 32));
 	bad = 0;
 	ml = 0;
 	mr = 0;
