@@ -55,6 +55,10 @@
    "reason": "js-driven CPU luminance profiler (moduleSize/profile_rows/profile_cols js plus live.* controls); not expressible in the schema. Its stale definition.py (1 June, failed to build) was deleted on purpose on 2026-10-05; it is in git history.",
    "status": "out_of_scope"
   },
+  "f_firefly": {
+   "reason": "Hand-built control module (js engine f_firefly.js, an 8x1 texture, eight bang outlets and a count; no jit.gl.pix codebox, so the schema cannot express it, as f_lfo). Source: src/f_firefly/build_firefly_patcher.py. Entry approved by Matt 2026-12-23 (.specify/stable/f_firefly/tasks.md T006).",
+   "status": "out_of_scope"
+  },
   "f_lfo": {
    "reason": "Hand-built control utility (js engine f_lfo.js, float and 1x1 texture outlets from a jit.matrix; no jit.gl.pix codebox, so the schema cannot express it: builder check, .specify/stable/f_lfo/tasks.md T003). Source: src/f_lfo/build_lfo_patcher.py. Entry approved in advance by Matt 2026-11-23 (plan ADR-7).",
    "status": "out_of_scope"

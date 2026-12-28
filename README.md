@@ -192,6 +192,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | Patch | Description |
 |---|---|
 | `f_brush` | Source of brush pictures for Hatch: built-in shapes, your own file or folder, Invert |
+| `f_firefly` | 8 to 16 clocks that nudge each other into shifting groups: bangs, clock numbers, a count and a texture |
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_menubar` | Module menu as a bar with search: open a heading, pick a module; hover for ports and description |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
@@ -209,6 +210,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | `f_a_decorrelate` | ⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard |
 | `f_a_purr` | ⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard |
 | `f_a_ripple` | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max |
+| `f_stylus` | A circle through a moving picture, played as a note: hear the picture and see what is played |
 | `f_chladni_audio` | ⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; `f_chladni` now takes note/amp instead |
 
 ## Notes

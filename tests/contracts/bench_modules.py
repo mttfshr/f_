@@ -311,11 +311,12 @@ NEUTRAL_BYPASS_BY_DESIGN = {"f_tf_tensormap", "f_tf_axisflow", "f_vf_ch",
 # shape check.
 RENDER_DIM_SIZE = 640
 # Modules whose first N outlets are textures and the rest messages (floats, bangs): the bench can only capture textures.
-TEXTURE_OUTLETS = {"f_singularities": 2}
+TEXTURE_OUTLETS = {"f_singularities": 2, "f_stylus": 1}   # f_stylus: outlets 1 and 2 are audio
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_sirds": RENDER_DIM_SIZE,   # 2026-12-25: every stage follows render_dim, so its bypass frame is render sized
               "f_faraday": RENDER_DIM_SIZE,
+              "f_stylus": RENDER_DIM_SIZE,   # the show pass follows render_dim
               "f_soap": RENDER_DIM_SIZE,
               "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim
               "f_substitution": RENDER_DIM_SIZE,

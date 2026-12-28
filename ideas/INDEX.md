@@ -33,7 +33,7 @@ substantially move a file.
 - **[f_a_breath_phase.md](f_a_breath_phase.md)** ⚪ — Read the wearer's breathing from a contact mic or piezo and drive a generator's phase with it.
 - **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
 - **[f_a_build_process.md](f_a_build_process.md)** ⚫ — Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
-- **[solver_sound.md](solver_sound.md)** 🔵 — Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/f_orbit/.
+- **[solver_sound.md](solver_sound.md)** 🔵 — Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/stable/f_stylus/.
 
 ## Vector field family (`f_vf_*`, `f_vecfield`)
 
@@ -395,7 +395,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   plumbing or duplicates core objects. Lean: scratch and precompute only, no dependency
   for shipped modules (Matt to decide). Nothing run in Max.
 - **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow vs_lfo. f_lfo is built and covers part of the list; the rest has not been checked off.
-- **[firefly_clocks.md](firefly_clocks.md)** 🔵 — A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful, hears shifting groups. Spec drafted: .specify/f_firefly/. Nothing in Max.
+- **[firefly_clocks.md](firefly_clocks.md)** 🔵 — A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful, hears shifting groups. Spec drafted: .specify/stable/f_firefly/. Nothing in Max.
 - **[gesture_loops.md](gesture_loops.md)** ⚪ — Record a dial move by hand, then loop, stretch or scatter it across other dials. Time that is performed, not generated. Concept.
 - **[homeostat.md](homeostat.md)** ⚫ — Closed 2026-12-21 (Matt), not built. Steering a solver dial toward a set level of activity, whole frame or per area, showed no look that needs it on f_cgl, f_gs, f_fn or f_wc. Kept: recipes for f_gs and f_wc with modules that exist.
 - **[slow_scan.md](slow_scan.md)** ⚪ — A picture read out as an audio signal, run through a gen~ resonator or filter, and written back, so each pixel depends on the ones before it. Concept.

@@ -2,7 +2,7 @@
 theme: utilities
 status: research
 checked: 2026-12-22
-summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful, hears shifting groups. Spec drafted: .specify/f_firefly/. Nothing in Max.
+summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful, hears shifting groups. Spec drafted: .specify/stable/f_firefly/. Nothing in Max.
 axes: emergent, signal-control
 ---
 
@@ -10,7 +10,7 @@ axes: emergent, signal-control
 
 _History: 2026-12-21, Claude with Matt in chat, one of the 22 candidates in `beyond_pix.md` (Matt: "Capture all 22"). Written offline; nothing was built, run or seen in Max. Overlap grades are inferred from module descriptions._
 
-Spec: `.specify/f_firefly/spec.md` (2026-12-22, decided by Matt; also holds the outside-beat and silence-guard tests).
+Spec: `.specify/stable/f_firefly/spec.md` (2026-12-22, decided by Matt; also holds the outside-beat and silence-guard tests).
 
 ## Gist
 
@@ -101,5 +101,5 @@ None directly. `G-menu` applies to any built module.
 - Matt and Claude, chat 2026-12-21; the list and its reasoning are in `beyond_pix.md`.
 - Max 9.2.0 refpages (Cycling '74), installed `docs/refpages/` and bundled packages: `v8`, read 2026-12-21 (digest and description only). License: not checked. Took: idea.
 - `docs/f-reference/module-inventory.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, read 2026-12-21 for overlap. Took: nothing.
-- pulse-coupled oscillators: from model memory; checked 2026-12-23 against Mirollo and Strogatz 1990 (`.specify/f_firefly/spec.md`, Sources).
+- pulse-coupled oscillators: from model memory; checked 2026-12-23 against Mirollo and Strogatz 1990 (`.specify/stable/f_firefly/spec.md`, Sources).
 - `docs/f-reference/f_wc.md` and `src/f_wc/codebox_nl.gen`, read in part 2026-12-22. Took: the comparison and idea 1's wiring (idea only; `f_wc` is a GPLv3 port, so no code or constants).
