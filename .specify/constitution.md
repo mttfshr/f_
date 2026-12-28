@@ -40,7 +40,7 @@ Four kinds of work may leave the codebox, because a per-pixel codebox cannot do 
 1. **A many-to-one write (scatter)** may draw a `jit.gl.mesh` with a `.jxs` shader into a `jit.gl.node`, as Vsynth's own `vs_xyz_disp` does. First use: `f_caustic`'s sheets mode, 2026-10-07; `f_particles` draws the same way.
 2. **A read a `jit.gl.pix` codebox could not be made to do**, such as a per-pixel read from a 3D texture, may be a `.jxs` shader on `jit.gl.slab`, with a script managing the texture. Added 2026-12-06 (Matt). First use: `f_timemap`.
 3. **Contact between bodies** may use the `jit.phys.*` objects, with a script for the setup and the field lookup and `jit.gl.multiple` to draw the bodies into a `jit.gl.node`. Added 2026-12-21 (Matt). First use: `f_jam`.
-4. **A line or network kept as a list**, where each step depends on the last one, may be computed in a script and drawn as a `jit.gl.mesh` into a `jit.gl.node`. Added 2026-12-22 (Matt), for `f_meander` (`.specify/f_meander/`, not built yet). Widened the same day (Matt, `f_rain` D7) to drops kept as a list that land, join and run. First use: `f_rain`.
+4. **A line or network kept as a list**, where each step depends on the last one, may be computed in a script and drawn as a `jit.gl.mesh` into a `jit.gl.node`. Added 2026-12-22 (Matt), for `f_meander` (`.specify/stable/f_meander/`, not built yet). Widened the same day (Matt, `f_rain` D7) to drops kept as a list that land, join and run. First use: `f_rain`.
 
 ## Name prefixes
 

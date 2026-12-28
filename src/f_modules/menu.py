@@ -60,6 +60,7 @@ CATEGORIES = [
         ("Gray-Scott", "gs", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Lattice Boltzmann", "vf_lbm", V),
+        ("Meander", "meander", N),
         ("Nematic", "nematic", T),
         ("Pendulum Field", "pendulum_field", N),
         ("Rayleigh-Taylor", "rt", V),
@@ -159,6 +160,7 @@ CATEGORIES = [
     ]),
     ("Utility", [
         ("Brush", "brush", N),
+        ("Firefly", "firefly", N),
         ("LFO", "lfo", N),
         ("Matrix 2", "util_matrix_2", N),
         ("Pendulum LFO", "pendulum_lfo", N),
@@ -171,6 +173,7 @@ CATEGORIES = [
         ("Decorrelate", "a_decorrelate", N),
         ("Purr", "a_purr", N),
         ("Ripple", "a_ripple", N),
+        ("Stylus", "stylus", N),
     ]),
 ]
 

@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-27: intro demos, the site's demos page, f_mobius two paths
+
+- Demos 26 to 38 and demo 23's additions committed (`9584be02`); seven **Start here** intro demos (`98cbca38`, `e35c1726`).
+- `f_mobius`: Möbius path default, Joukowski second (`8a727744`). Benches not run.
+- mattfisher.io `/f/demos` published (`1372e5c`), 43 demos (curl, Claude).
+- Matt, live: Inv range switch works; Crossed wires is clear.
+- Demo scripts and the Möbius look patch are local only, in `scratch/demos/`.
+
 ## 2026-12-25: f_soap closed, shader names fixed, site current
 
 - **`f_soap` closed** on Matt's go (`.specify/stable/f_soap/tasks.md` T026): "the demo patch is really great! and all looks are good". Left for later: streaks behind a moving mask. Not run: five minutes at full size; the fresh-context text review.

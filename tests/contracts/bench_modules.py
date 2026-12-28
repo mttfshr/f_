@@ -106,6 +106,8 @@ BYPASS_EXPECT = {
     "f_attractor": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: bypassed the figure is black, A = 1 (outlets 1 and 2 are audio)
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
+    "f_meander": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: line and mask black, A = 1
+                  2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no landings; a zero vecfield;
                4: IN1, 5: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},   # the picture; a zero vecfield (out5 is past the bench's four slots: bench_rain.py has it)
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
@@ -310,16 +312,18 @@ NEUTRAL_BYPASS_BY_DESIGN = {"f_tf_tensormap", "f_tf_axisflow", "f_vf_ch",
 # shape check.
 RENDER_DIM_SIZE = 640
 # Modules whose first N outlets are textures and the rest messages (floats, bangs): the bench can only capture textures.
-TEXTURE_OUTLETS = {"f_singularities": 2}
+TEXTURE_OUTLETS = {"f_singularities": 2, "f_stylus": 1}   # f_stylus: outlets 1 and 2 are audio
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_sirds": RENDER_DIM_SIZE,   # 2026-12-25: every stage follows render_dim, so its bypass frame is render sized
               "f_faraday": RENDER_DIM_SIZE,
+              "f_stylus": RENDER_DIM_SIZE,   # the show pass follows render_dim
               "f_soap": RENDER_DIM_SIZE,
               "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
               "f_slip": RENDER_DIM_SIZE,
+              "f_meander": RENDER_DIM_SIZE,
               "f_rain": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,
               "f_sandpile": RENDER_DIM_SIZE,

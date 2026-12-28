@@ -173,6 +173,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_attractor` | Yellow | Chua's circuit follows Rizzuti 2025 (CC BY 4.0), credited; Duffing and Lorenz are textbook equations; our own codeboxes, script and tables. Added 2026-12-27. |
 | `f_blend` | Yellow | Ports W3C formulas, with the W3C notice included. |
 | `f_bitfield` | Green | The bytebeat idea, credited; our own codebox and formulas, no code or constants taken. |
+| `f_firefly` | Green | Curve and pull rule from Mirollo and Strogatz 1990, credited; near pull with far push, guard and code ours. |
 | `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |
 | `f_cgl` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |
@@ -192,6 +193,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_soap` | Yellow | Equation 2 and its fitted numbers from Wyman, Sloan and Shirley 2013 (paper CC BY-ND 3.0; formula only, no text or code), credited. Draining and hole laws from papers, flow after Stam through `f_vf_fluid`; no code taken. Added 2026-12-25. |
 | `f_branch` | Green | Space colonization (Runions, Lane, Prusinkiewicz 2007) from memory, checked against the paper afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_crack` | Green | A net of breakable springs from memory, compared with two papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |
+| `f_meander` | Green | Differential growth of a curve from memory, not checked against a source; our own script, codeboxes and constants. Added 2026-12-27. |
 | `f_jam` | Green | Contact is Max's own `jit.phys`; jump flooding from model memory; our own script and codeboxes. |
 | `f_rain` | Green | Drops that hold, slip and join, summed bumps and bending by slope from memory; three rain shaders and one paper read before the script, nothing taken; our own script, codeboxes and constants. Added 2026-12-24. |
 | `f_sandpile` | Green | The Abelian sandpile from memory; our own codeboxes. |
@@ -200,6 +202,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_rivalry` | Green | Rivalry mechanism from memory; constants chosen in our own mirror; our own codeboxes. |
 | `f_fn` | Green | FitzHugh-Nagumo equations and spiral seeds from memory; constants chosen in our own mirror and spike; our own codeboxes. VisualPDE preset looked at, not used. |
 | `f_rulerow` | Green | Elementary automata and a modular hash from memory; our own codeboxes. |
+| `f_stylus` | Green | Band-limited wave tables, four-point reading and an FFT from memory, compared afterward with one article; our own script, codeboxes and constants. Added 2026-12-27. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_vf_fluid` | Yellow | Follows Stam's FFT solver, cited. |

@@ -1,0 +1,41 @@
+// codebox_pic.gen -- f_meander: the picture the line follows, as brightness on a small grid the script reads back.
+// Mirror: tests/modules/meander/meander_mirror.pic().
+//
+// The grid is gw x gh, 64 texels on the long side of the frame.  src_pic 1: the picture, averaged over each texel by 8 x 8 reads.
+// src_pic 0 (nothing patched): two soft lights going round, one lap for lap 0 to 1.  First input: only a bang each frame.  Second: the
+// picture.  fw, fh = the render size; only its shape counts.
+Param fw(640);
+Param fh(360);
+Param gw(64);
+Param gh(36);
+Param src_pic(0);
+Param lap(0);
+
+acc = 0;
+for (j = 0; j < 8; j += 1) {
+	for (i = 0; i < 8; i += 1) {
+		tu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / gw) * fw) + 0.5) / fw;
+		tv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / gh) * fh) + 0.5) / fh;
+		acc += nearest(in2, vec(tu, tv)).x * 0.299 + nearest(in2, vec(tu, tv)).y * 0.587 + nearest(in2, vec(tu, tv)).z * 0.114;
+	}
+}
+
+// the lights, in the script's frame: 720 high and wide as the shape; narrower frames get narrower paths and smaller lights
+wide = 720 * fw / fh;
+narrow = wide / 1280;
+shrunk = min(1, sqrt(narrow));
+px = norm.x * wide;
+py = norm.y * 720;
+cx = 330 * narrow * cos(2 * pi * lap);
+cy = 150 * sin(2 * pi * lap);
+ax = px - 640 * narrow - cx;
+ay = py - 360 - cy;
+bx = px - 640 * narrow + cx;
+by = py - 360 + cy;
+qa = clamp((190 * shrunk + 50 - sqrt(ax * ax + ay * ay)) / 100, 0, 1);
+qb = clamp((150 * shrunk + 50 - sqrt(bx * bx + by * by)) / 100, 0, 1);
+lights = max(qa * qa * (3 - 2 * qa), qb * qb * (3 - 2 * qb));
+
+v = switch(src_pic >= 0.5, acc / 64, lights) + nearest(in1, norm).x * 0;
+
+out1 = vec(v, v, v, 1);

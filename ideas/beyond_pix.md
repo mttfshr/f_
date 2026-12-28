@@ -42,7 +42,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | 14 | Slow scan | `slow_scan` | new |
 | 15 | Solver as sound | `solver_sound` | new |
 | 16 | Chaotic circuits at audio rate | `chaotic_circuits` and `strange_attractor_density` | added; tested offline 2026-12-22; spec drafted (`.specify/f_attractor/`) |
-| 17 | Firefly clocks | `firefly_clocks` | new; tested offline 2026-12-22, spec drafted (`.specify/f_firefly/`) |
+| 17 | Firefly clocks | `firefly_clocks` | new; tested offline 2026-12-22, spec drafted (`.specify/stable/f_firefly/`) |
 | 18 | Defect tracker | `defect_events` | added |
 | 19 | Gesture loops | `gesture_loops` | new |
 | 20 | Homeostat | `homeostat` | new; closed, not built |
@@ -88,7 +88,7 @@ The last one raises each segment along its center line (a tent) with a cone at e
 ## Suggested order (Claude's, not a decision)
 
 1. `jammed_grains.md`: done, `f_jam` (stable 2026-12-22).
-2. The line renderer: works in a scratch patch (tents and cones). Next `growing_line.md`: works in a scratch patch and Matt likes it (2026-12-22). Spec drafted: `.specify/f_meander/spec.md`.
+2. The line renderer: works in a scratch patch (tents and cones). Next `growing_line.md`: works in a scratch patch and Matt likes it (2026-12-22). Spec drafted: `.specify/stable/f_meander/spec.md`.
 3. `seed_distribution_beyond_grid.md` (relaxed points): partly covered, since `f_vf_seeds` reads `f_jam`'s center map. Spacing that follows a picture is what is missing.
 4. `sync_loss_state.md`: a small `gen~` job.
 5. `homeostat.md`: tested offline and closed 2026-12-21, not built (Matt).

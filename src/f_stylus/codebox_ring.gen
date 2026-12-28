@@ -1,0 +1,30 @@
+// f_stylus ring: two circles read from the picture into a strip 1024 x 2 (float32, fixed dim) for the script.
+// Top row the left channel, bottom row the right, its circle shifted by stereo_width. R brightness, B which row.
+// fw and fh are the frame's size, sent from outside (`dim` reads 1 inside a live jit.gl.pix). Off the edge the edge value
+// is held. The four pixels around each point are blended here: sample() reads only the nearest one at these points
+// (bench, 2026-12-27).
+Param fw(1280);
+Param fh(720);
+Param center_x(0.5);
+Param center_y(0.5);
+Param radius(0.2);
+Param stereo_width(0.5);
+
+aspect = fw / fh;
+row = floor(norm.y * 2);
+th = twopi * norm.x;
+px = center_x + (row * 0.08 * stereo_width + radius * cos(th)) / aspect;
+py = center_y + row * 0.06 * stereo_width + radius * sin(th);
+
+sx = px * fw - 0.5;
+sy = py * fh - 0.5;
+x0 = floor(sx);
+y0 = floor(sy);
+ua = (clamp(x0, 0, fw - 1) + 0.5) / fw;
+ub = (clamp(x0 + 1, 0, fw - 1) + 0.5) / fw;
+va = (clamp(y0, 0, fh - 1) + 0.5) / fh;
+vb = (clamp(y0 + 1, 0, fh - 1) + 0.5) / fh;
+top = mix(nearest(in1, vec(ua, va), boundmode="clamp"), nearest(in1, vec(ub, va), boundmode="clamp"), sx - x0);
+bot = mix(nearest(in1, vec(ua, vb), boundmode="clamp"), nearest(in1, vec(ub, vb), boundmode="clamp"), sx - x0);
+lum = dot(mix(top, bot, sy - y0), vec(0.2126, 0.7152, 0.0722, 0));
+out1 = vec(lum, 0, row, 1);

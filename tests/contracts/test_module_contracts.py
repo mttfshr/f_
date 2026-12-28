@@ -114,6 +114,10 @@ for _n in ("push", "gravity", "angle", "turn", "count", "fill", "sizemix", "rest
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "drives the script (v8 f_jam.js) or the physics (jit.phys.multiple), not a pix (src/f_jam/definition.py); "
         "the script is tested in tests/modules/jam/test_jam.py, the live module in bench_jam_module.py")
+for _n in ("pitch", "glide", "level", "note", "hz"):
+    KNOWN_ISSUES[("f_stylus", "unrouted", _n)] = (
+        "drives the sound player (gen~, src/f_stylus/codebox_play.gen), not a pix (src/f_stylus/build_stylus_patcher.py); "
+        "the player is tested in tests/modules/stylus/test_stylus.py")
 for _n in ("grip", "damping", "pull", "detune", "roll", "feedback", "hit", "timing"):
     KNOWN_ISSUES[("f_slip", "unrouted", _n)] = (
         "drives the script (v8 f_slip.js) or picks what the edge stage measures, not a pix (src/f_slip/definition.py); "
@@ -134,6 +138,13 @@ for _n in ("speed", "linger", "level", "density", "width", "fade", "cut", "resta
 KNOWN_ISSUES[("f_branch", "undriven", "#0_branch_pic.gw")] = (
     "set by the script (`param gw` from its outlet 6, with the stage's size) on every new frame shape, not by a control; "
     "bench_branch_module.py checks it at 1280 x 720")
+for _n in ("grow", "shrink", "level", "speed", "stiffness", "width", "spacing", "restart", "timing"):
+    KNOWN_ISSUES[("f_meander", "unrouted", _n)] = (
+        "drives the script (v8 f_meander.js), not a pix (src/f_meander/definition.py); "
+        "the script is tested in tests/modules/meander/test_meander.py")
+for _n in ("gw", "gh", "lap"):
+    KNOWN_ISSUES[("f_meander", "undriven", f"#0_meander_pic.{_n}")] = (
+        "set by the script (`param` from its outlet 6): the grid on every new frame shape, lap on every new frame")
 for _n in ("rain", "size", "grip", "wind", "land", "slip", "dry", "clear", "gust", "finger", "lift", "fingersize", "drop", "timing"):
     KNOWN_ISSUES[("f_rain", "unrouted", _n)] = (
         "drives the script (v8 f_rain.js), not a pix (src/f_rain/definition.py); "

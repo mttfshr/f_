@@ -40,12 +40,12 @@ def engine(ops, keep="bangs"):
 def frames(log):
     out = {}
     for e in log:
-        if 1 <= e[1] <= 8: out.setdefault(e[0], []).append(e[1] - 1)
+        if e[1] == 10: out.setdefault(e[0], []).append(e[2] - 1)
     return sorted((k, sorted(v)) for k, v in out.items())
 
 
-def start(seed):
-    return ["msg", "phases"] + [float(x) for x in np.random.default_rng(seed).random(8)]
+def start(seed, n=8):
+    return ["msg", "phases"] + [float(x) for x in np.random.default_rng(seed).random(n)]
 
 
 def msgs(**kw):
@@ -55,13 +55,16 @@ def msgs(**kw):
 # same firings as the mirror, from the same start, at six settings
 SETTINGS = [("defaults", [], FR), ("pull only", msgs(balance=0), FR), ("fast", msgs(rate=4, spread=1, coupling=.38), FR),
             ("slow, strong push", msgs(rate=.25, spread=.2, balance=1.25), FR), ("30 fps", [], 2 * FR),
-            ("equal speeds, locking", msgs(spread=0, balance=0, coupling=.38), FR)]
+            ("equal speeds, locking", msgs(spread=0, balance=0, coupling=.38), FR),
+            ("12 clocks", msgs(clocks=12), FR), ("16 clocks, strong push", msgs(clocks=16, balance=1.25, coupling=.38), FR)]
 for i, (name, pre, ms) in enumerate(SETTINGS):
-    ops = pre + [start(i), ["tick", ms, 1800]]
+    n_clocks = next((m[2] for m in pre if m[1] == "clocks"), 8)
+    ops = pre + [start(i, n_clocks), ["tick", ms, 1800]]
     if name == "defaults": ops += [["msg", "nudge"], ["tick", ms, 30], ["msg", "nudge", .5], ["tick", ms, 300]]
     a, b = frames(engine(ops)), mirror.run(ops)
     check(a == b and len(a) > 3, f"same firings as the mirror, {name}: {len(a)} against {len(b)} ticks with a firing")
 
+mirror.N = 8                                                 # the statistics below are for eight clocks
 # story 1 at the defaults, and ten minutes with no lock and no long silence
 for seed in (0, 1, 2):
     ev = frames(engine([start(seed), ["tick", FR, 36000]]))
@@ -85,7 +88,8 @@ for n in range(600):
     here = [e for e in log if e[0] == n]
     outs = [e[1] for e in here]
     bangs = [o for o in outs if 1 <= o <= 8]
-    ok_order &= outs == ([9] if bangs else []) + sorted(bangs) + [0, 10]
+    ok_order &= outs == ([9] if bangs else []) + sorted(bangs) + [10] * len(bangs) + [0, 11]
+    ok_order &= [e[2] for e in here if e[1] == 10] == sorted(bangs)
     if bangs: ok_count &= here[0][2] == len(bangs)
     cells, ring = here[-2][-1], here[-1][3:]
     ok_tex &= all(c == [1, ring[i], ring[8 + i], 0] for i, c in enumerate(cells))
@@ -98,13 +102,28 @@ check(ok_tex, "texture cells are A 1, R fill, G flash, B 0, and a clock that fir
 log = engine([start(0), ["tick", FR, 100], ["msg", "bypass", 1], ["msg", "nudge", .5], ["msg", "scatter"],
               ["tick", FR, 300], ["msg", "bypass", 0], ["tick", FR, 1]], keep="all")
 during = [e for e in log if 100 <= e[0] < 400]
-check(all(e[1] == 10 and e[2] == "active" for e in during), "bypass: ticks send nothing")
-before = [e for e in log if e[0] == 99 and e[1] == 10][-1][3:11]
-after = [e for e in log if e[0] == 400 and e[1] == 10][-1][3:11]
+check(all(e[1] == 11 and e[2] == "active" for e in during), "bypass: ticks send nothing")
+before = [e for e in log if e[0] == 99 and e[1] == 11][-1][3:11]
+after = [e for e in log if e[0] == 400 and e[1] == 11][-1][3:11]
 check(before == after, "bypass: the clocks are where they were (scatter and nudge ignored)")
 stall = engine([msgs(rate=4)[0], start(0), ["tick", FR, 100], ["tick", 2000, 1]], keep="all")
 bangs = [e[1] for e in stall if e[0] == 100 and 1 <= e[1] <= 8]
 check(len(bangs) == len(set(bangs)) <= 8, f"a 2 s stall: at most one bang per clock ({len(bangs)} at Rate 4)")
+
+# 12 and 16 clocks: bang outlets carry clocks 1 to 8, the number outlet all of them; a change mid-run keeps the running ones
+for n in (12, 16):
+    log = engine([start(0), ["tick", FR, 100], ["msg", "bypass", 1], ["msg", "refresh"], ["msg", "clocks", n], ["msg", "bypass", 0],
+                  ["msg", "refresh"], ["tick", FR, 3000]], keep="all")
+    rings = [e[3:] for e in log if e[2] == "ring"]
+    cells = [e[-1] for e in log if e[1] == 0]
+    bangs = [e[1] for e in log if e[0] > 100 and 1 <= e[1] <= 8]
+    nums = [e[2] for e in log if e[0] > 100 and e[1] == 10]
+    counts = sum(e[2] for e in log if e[0] > 100 and e[1] == 9)
+    check(len(rings[-1]) == 2 * n and len(cells[-1]) == n and len(cells[0]) == 8, f"{n} clocks: ring and texture are {n} wide")
+    check(sorted(set(nums)) == list(range(1, n + 1)) and counts == len(nums) and bangs == [v for v in nums if v <= 8],
+          f"{n} clocks: every clock sends its number; bangs are clocks 1 to 8; count matches")
+    grown = next(r for r in rings if len(r) == 2 * n)
+    check(grown[:8] == rings[99][:8], f"{n} clocks: the eight already running keep their places")
 
 # scatter: random places, even over many throws
 throws = engine([op for _ in range(400) for op in (["msg", "scatter"], ["msg", "refresh"])], keep="all")

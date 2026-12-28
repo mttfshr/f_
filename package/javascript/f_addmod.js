@@ -18,6 +18,7 @@ var SIZES = {
     "gs":             [155, 142],
     "ks":             [190,  88],
     "vf_lbm":         [197, 122],
+    "meander":        [156, 208],
     "nematic":        [190, 170],
     "pendulum_field": [226, 156],
     "rt":             [190, 190],
@@ -95,6 +96,7 @@ var SIZES = {
     "vf_split":       [ 80,  80],
     "vf_stamp":       [190, 244],
     "brush":          [150, 104],
+    "firefly":        [254, 114],
     "lfo":            [330, 156],
     "util_matrix_2":  [230, 120],
     "pendulum_lfo":   [330, 146],
@@ -104,7 +106,8 @@ var SIZES = {
     "attractor":      [156, 168],
     "a_decorrelate":  [330, 152],
     "a_purr":         [330, 288],
-    "a_ripple":       [330, 164]
+    "a_ripple":       [330, 164],
+    "stylus":         [196, 168]
 };
 // END SIZES
 
@@ -124,6 +127,7 @@ var NAMES = [
     ["Gray-Scott \u2207", "gs", "gray-scott", "Solvers"],
     ["Kuramoto-Sivashinsky", "ks", "kuramoto-sivashinsky", "Solvers"],
     ["Lattice Boltzmann \u2207", "vf_lbm", "lattice boltzmann", "Solvers"],
+    ["Meander", "meander", "meander", "Solvers"],
     ["Nematic \u24c9", "nematic", "nematic", "Solvers"],
     ["Pendulum Field", "pendulum_field", "pendulum field", "Solvers"],
     ["Rayleigh-Taylor \u2207", "rt", "rayleigh-taylor", "Solvers"],
@@ -201,6 +205,7 @@ var NAMES = [
     ["Split \u2207", "vf_split", "split", "Adapters"],
     ["Stamp \u2207", "vf_stamp", "stamp", "Adapters"],
     ["Brush", "brush", "brush", "Utility"],
+    ["Firefly", "firefly", "firefly", "Utility"],
     ["LFO", "lfo", "lfo", "Utility"],
     ["Matrix 2", "util_matrix_2", "matrix 2", "Utility"],
     ["Pendulum LFO", "pendulum_lfo", "pendulum lfo", "Utility"],
@@ -210,7 +215,8 @@ var NAMES = [
     ["Attractor", "attractor", "attractor", "Audio"],
     ["Decorrelate", "a_decorrelate", "decorrelate", "Audio"],
     ["Purr", "a_purr", "purr", "Audio"],
-    ["Ripple", "a_ripple", "ripple", "Audio"]
+    ["Ripple", "a_ripple", "ripple", "Audio"],
+    ["Stylus", "stylus", "stylus", "Audio"]
 ];
 // END NAMES
 

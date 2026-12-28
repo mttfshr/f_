@@ -95,7 +95,7 @@ The top pull is 0.45, not the tested 0.3, because 0.3 gives 0.6 s on the panel a
 
 Measured with one scene (gravel, then flat). Other scenes will differ.
 
-**P-9. Nothing patched.** `pic` draws the two orbiting lights of `.specify/f_meander/spike/codebox_pic.gen` unless `vs_inState` says a picture is connected.
+**P-9. Nothing patched.** `pic` draws the two orbiting lights of `.specify/stable/f_meander/spike/codebox_pic.gen` unless `vs_inState` says a picture is connected.
 One orbit takes 30 s of real time, driven by the same clock. Checks: contrast never fell under 0.35 and half the frame stayed bright.
 The connected flag lags about 180 ms (`vsynth-bpatcher` skill), so a patch or unpatch shows a brief black picture. That has no edges, so it does no harm (inferred).
 

@@ -66,6 +66,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "where": "Generate \u203a Growth"
      },
      {
+      "mod": "meander",
+      "name": "Meander",
+      "ports": "",
+      "desc": "A line that grows in a picture's light and never crosses itself; its inside is a mask",
+      "words": "differential growth curve",
+      "where": "Generate \u203a Growth"
+     },
+     {
       "mod": "rt",
       "name": "Rayleigh-Taylor",
       "ports": "\u2207 out",
@@ -798,6 +806,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "where": "Utility \u203a Control"
      },
      {
+      "mod": "firefly",
+      "name": "Firefly",
+      "ports": "",
+      "desc": "8 to 16 clocks that nudge each other into shifting groups: bangs, clock numbers, a count and a texture",
+      "words": "clocks triggers rhythm",
+      "where": "Utility \u203a Control"
+     },
+     {
       "mod": "lfo",
       "name": "LFO",
       "ports": "",
@@ -893,6 +909,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "ports": "",
       "desc": "\u26a0 De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max",
       "words": "",
+      "where": "Utility \u203a Audio"
+     },
+     {
+      "mod": "stylus",
+      "name": "Stylus",
+      "ports": "",
+      "desc": "A circle through a moving picture, played as a note: hear the picture and see what is played",
+      "words": "sound audio synth picture to sound sonify wavetable",
       "where": "Utility \u203a Audio"
      }
     ]

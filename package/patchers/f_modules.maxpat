@@ -243,6 +243,7 @@
                                 "Gray-Scott \u2207",
                                 "Kuramoto-Sivashinsky",
                                 "Lattice Boltzmann \u2207",
+                                "Meander",
                                 "Nematic \u24c9",
                                 "Pendulum Field",
                                 "Rayleigh-Taylor \u2207",
@@ -256,7 +257,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 15,
+                            "parameter_mmax": 16,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -296,6 +297,7 @@
                                 "gs",
                                 "ks",
                                 "vf_lbm",
+                                "meander",
                                 "nematic",
                                 "pendulum_field",
                                 "rt",
@@ -309,7 +311,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 15,
+                            "parameter_mmax": 16,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1967,6 +1969,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Brush",
+                                "Firefly",
                                 "LFO",
                                 "Matrix 2",
                                 "Pendulum LFO",
@@ -1979,7 +1982,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_11_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -2011,6 +2014,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "brush",
+                                "firefly",
                                 "lfo",
                                 "util_matrix_2",
                                 "pendulum_lfo",
@@ -2023,7 +2027,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_11_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -2125,14 +2129,15 @@
                                 "Attractor",
                                 "Decorrelate",
                                 "Purr",
-                                "Ripple"
+                                "Ripple",
+                                "Stylus"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_12_disp",
-                            "parameter_mmax": 3,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -2166,14 +2171,15 @@
                                 "attractor",
                                 "a_decorrelate",
                                 "a_purr",
-                                "a_ripple"
+                                "a_ripple",
+                                "stylus"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_12_file",
-                            "parameter_mmax": 3,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
