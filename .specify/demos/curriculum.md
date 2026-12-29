@@ -130,3 +130,38 @@ Why, per lesson:
   `brushwork` is a solver that grows its own lines (nearer chapter 4). `crossed` is reference: four mix-ups at once.
 
 Coverage if this is agreed: every module in the eight patches is still in a lesson or an Examples patch.
+
+## Chapter 4 (drafted by Claude, agreed by Matt 2026-12-28; nothing built)
+
+Read from the six patch files and the What it does and Controls parts of the module notes; not looked at in Max for
+this draft. The chapter's words: a rule is applied again and again to its own result; you steer it while it runs.
+
+| Step | The idea | Lesson | Verdict |
+|---|---|---|---|
+| 1 | A rule, repeated, builds a pattern. Here the whole rule is one number, and changing it leaves a band in the history | **Gap**, from the left of `one_byte` (`one_rule`: Rulerow) | new |
+| 2 | Every cell of a grid follows its neighbors, from noise. One dial moves it between order and noise | **Gap**, from the right of `avalanche` (`neighbors`: CA, Ising) | new |
+| 3 | A rule over continuous amounts grows shapes. Regime picks the kind; Drop seeds more while it runs | **Gap**, from `patterns` (`chemicals`: Gray-Scott) | new |
+| 4 | A picture can steer it from place to place: a tree grows into the light and pulls back when it leaves | A tree seeks light (`tree`) | rework |
+| 5 | What it makes can drive other modules: cracks give a field that pushes a picture | Cracking paint (`cracks`) | rework |
+
+To Examples: `patterns`, `one_byte`, `avalanche` (each unchanged, so CGL, KS, Wilson-Cowan, Substitution, Bitfield and
+Sandpile keep a demo) and `meander`.
+
+Core Vsynth modules, per lesson (proposed; none tried):
+
+| Step | Core Vsynth modules | Doing what |
+|---|---|---|
+| 1 | none | the Rule number is changed by hand or by message boxes, so each change is seen |
+| 2 | `vs_lfo` | sweeps Temp |
+| 3 | none | Regime and Drop are played by hand |
+| 4 | `vs_lfo` | moves the light, which stays hand-written (Branch wants small bright shapes on dark) |
+| 5 | `vs_wfg_3` | the bars being pushed (already there) |
+
+Why, per lesson:
+
+- **Steps 1 to 3.** Each of the three current patches shows three or four modules side by side, so none teaches one idea.
+  The order goes from a rule you can say in a sentence, to a grid, to shapes.
+- **Step 4.** Steering by dial is in steps 1 to 3; steering by picture is new here. The glow and the warp can go.
+- **Step 5.** Past the goal's wording, and it uses chapter 1's Warp, though the chapter needs only Vsynth. The easiest
+  step to drop.
+- **Meander.** A second picture-steered grower, the same idea as step 4.
