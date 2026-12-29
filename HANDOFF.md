@@ -1,12 +1,12 @@
-## START HERE (2026-12-28: notebook cells, demos and the site's Mirrors list for the new modules)
+## START HERE (2026-12-28: demo_brush, demos all seen, f_mobius bench)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**No module in progress.** Open from 2026-12-28: `demo_brush` is built (on the site's `/f/demos` since 2026-12-28, mattfisher.io `e09d93a`); the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
+**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) intro demo group's open questions (`demos/list.md`); (4) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
-**`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). `demo_brush` built 2026-12-28.
+**`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
 
 **Hatch Lines style and shape Strokes: closed** (2026-12-27; `tasks_lines.md` T097 to T112, T109 and T110 passed on Matt's word; pushed). Not looked at: old saved patches, camera, wide frame, the helpfile. No demo shows Lines yet. L1 to L6 in `spec_lines.md` are recorded as Claude's proposals.
 
@@ -14,7 +14,7 @@
 
 **Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. Both look good in Max (Matt, live, 2026-12-27). Both repos pushed.
 
-**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test, a look in Max, GPU and contract benches passed (T023). `stir` never run with a camera; demo 38 never heard. Matt, 2026-12-28: has seen the demos, "they're great". Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
+**Demos** (2026-12-27): 48 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test, a look in Max, GPU and contract benches passed (T023). `stir` never run with a camera; demo 38 never heard. Matt, 2026-12-28: has seen the demos, "they're great". Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 
@@ -39,10 +39,9 @@
 - **`f_lc_panel`, `f_epaper`, `f_frost`: on hold** (Matt, 2026-12-23; gate `P-picture-materials`): draft specs, plans and tasks in `.specify/`; nothing built, and every decision is Claude's proposal. Each opens with a look: `f_lc_panel` T001 to T003, `f_epaper` T001 to T005, `f_frost` T001 and T002. Real footage has been run through all three (clips in `scratch/experiments/look/`, local; results in each `tasks.md`): frost and e-paper hold up, liquid crystal tangles on detailed footage and wants a Smooth control. Two follow-up mirrors: frost can grow on a turned grid, but costs 1.7 to 1.9 times the cells and still looks engraved; e-paper needs wider picture reads (6 px) for coarse video noise. Matt, 2026-12-22: mirror work only this session, nothing built; frost's appeal is expressive, performable growth, not accurate frost (`f_frost/spec.md`, Aim and Playing it). On the offline clip at Slowness 0.2 s, Melt 0.12 he said "Feels connected"; T002's other questions are open. **Next:** Matt's look at the clips and his answers. Frost stills: `scratch/experiments/picture_materials/frost_plan/` (local).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun. Patcher taken out of `package/` 2026-12-24; it rebuilds from `src/`.
-- **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
 - **mattfisher.io "Pre-Build Cache Setup" workflow:** disabled on GitHub (per the demo session, 2026-12-28; not verified here), so pushes no longer fail on it. Deleting its file would only tidy that repo.
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
-- **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box. `stable/f_gradmix/tasks.md` still has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile.
+- **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box.
 
 **Matt's (decision, look or listen)**
 
@@ -69,9 +68,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-28: new modules on the web notebook
+## 2026-12-28: demo_brush, demo looks, f_mobius bench
 
-- Cells for `f_firefly`, `f_stylus`, `f_meander`, `f_attractor`, `f_brush`; Matt marked all five seen (`web_notebook` T063).
-- The site's Mirrors list is grouped by the menu bar (`src/f_menubar/bar.py`): a full-width band per menu, each section a grid.
-- Preflight has a `demo` line (`a3232d07`). Four demos built in a separate session, looks passed (Matt, `.specify/demos/status.md`).
-- Attractor, stylus cells are silent; meander's and attractor's math is ported, compared once offline and not kept as a test.
+- `demo_brush` built and listed; site demos page synced (`802f3817`, mattfisher.io `e09d93a`).
+- Matt has seen the demos ("they're great"); 44 rows to `done` (`f7c7394c`). Not settled by that: `stir` with a camera, sound in `hear`.
+- `f_mobius` T023: codebox bench written, 5/5, contract 2/2 (`9042a698`). `sample()` reads nearest where the warp shrinks; compare with the closer mirror. Possible aliasing there, not looked at.
+- `f_util_profile` color suspicion removed: `profile_rows.js` / `cols` were fixed 2026-12-24 (`web_notebook` T058); `profile_compute.js` still reads planes 0 to 2 but nothing in `package/`, `src/` or `tests/` loads it.

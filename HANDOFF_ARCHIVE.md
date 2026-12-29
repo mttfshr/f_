@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-28: new modules on the web notebook
+
+- Cells for `f_firefly`, `f_stylus`, `f_meander`, `f_attractor`, `f_brush`; Matt marked all five seen (`web_notebook` T063).
+- The site's Mirrors list is grouped by the menu bar (`src/f_menubar/bar.py`): a full-width band per menu, each section a grid.
+- Preflight has a `demo` line (`a3232d07`). Four demos built in a separate session, looks passed (Matt, `.specify/demos/status.md`).
+- Attractor, stylus cells are silent; meander's and attractor's math is ported, compared once offline and not kept as a test.
+
 ## 2026-12-27: f_stylus built, closed and merged
 
 - Built from the `f_orbit` spec, renamed on Matt's pick; merged to `main` (`7fdf497a`).
