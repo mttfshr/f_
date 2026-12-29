@@ -19,7 +19,7 @@ patcher = {
     "render_dim":         {"size_stages": ["primary"]},
 
     "presentation_width":  232,
-    "presentation_height": 170,
+    "presentation_height": 222,
 
     "outlets": [
         {"comment": "texture out"},
@@ -262,21 +262,24 @@ _ov = {"bypass_jsui": {"presentation_rect": [208.0, 5.0, 18.0, 12.0]},
        "variant.label": {"hidden": 1},
        "variant.ctl":   {"presentation_rect": [58.0, 3.0, 44.0, 15.0]},
        "mmode.ctl":     {"presentation_rect": [106.0, 2.0, 54.0, 17.0]}}
+_W = 232.0
+_C = [_W * (i + 0.5) / 3.0 for i in range(3)]      # every row shares three even columns (Matt, 2026-12-28)
+_ROW2 = _BOXED[:3]
+_ROW3 = _BOXED[3:]
 for _i, (_n, _) in enumerate(_RIDDEN):
-    _x = 6.0 + _i * _PITCH
-    _ov[_n + ".label"] = {"presentation_rect": [_x - 11.5, 22.0, 50.0, 18.0]}
-    _ov[_n + ".ctl"] = {"presentation_rect": [_x, 40.0, 27.0, 43.0]}
-for _i, (_n, _) in enumerate(_BOXED):
-    _x = 4.0 + _i * _PITCH
-    _ov[_n + ".label"] = {"presentation_rect": [_x - 8.0, 98.0, 50.0, 18.0]}
-    _ov[_n + ".ctl"] = {"presentation_rect": [_x, 129.0, 34.0, 15.0]}
+    _ov[_n + ".label"] = {"presentation_rect": [_C[_i] - 25.0, 22.0, 50.0, 18.0]}
+    _ov[_n + ".ctl"] = {"presentation_rect": [_C[_i] - 13.5, 40.0, 27.0, 43.0]}
+for _row, _ly in ((_ROW2, 98.0), (_ROW3, 168.0)):
+    for _i, (_n, _) in enumerate(_row):
+        _ov[_n + ".label"] = {"presentation_rect": [_C[_i] - 25.0, _ly, 50.0, 18.0]}
+        _ov[_n + ".ctl"] = {"presentation_rect": [_C[_i] - 17.0, _ly + 31.0, 34.0, 15.0]}
 for _i, _n in enumerate(["weight_m", "marklen_m", "irreg_m"]):
-    _ov[_n + ".ctl"] = {"presentation_rect": [4.0 + _i * _PITCH, 147.0, 34.0, 15.0], "activebgcolor": _TEX_BG}
+    _ov[_n + ".ctl"] = {"presentation_rect": [_C[_i] - 17.0, 147.0, 34.0, 15.0], "activebgcolor": _TEX_BG}
     _ov[_n + ".label"] = {"hidden": 1}
 patcher["overrides"] = _ov
 patcher["glyph_strips"] = [
-    {"y": 83.0,  "glyphs": [(n, g, 6.0 + i * _PITCH - 0.5) for i, (n, g) in enumerate(_RIDDEN)]},
-    {"y": 116.0, "glyphs": [(n, g, 4.0 + i * _PITCH + 3.0) for i, (n, g) in enumerate(_BOXED)]},
+    {"y": _y, "glyphs": [(n, g, _C[i] - 14.0) for i, (n, g) in enumerate(_row)]}
+    for _y, _row in ((83.0, _RIDDEN), (116.0, _ROW2), (186.0, _ROW3))
 ]
 
 # Menus in their own row under the title, label left (.specify/ui_layout/, 2026-12-28)

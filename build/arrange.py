@@ -25,12 +25,13 @@ MENU_H = 20.0           # one line of menus: label to the left of each
 PAIR = ("gain", "mix_pct")
 
 
-def place_menus(cells, width, top, left):
+def place_menus(cells, width, top, left, align=False):
     """[(control, label or None), ...] in a line, each label left of its control, wrapping.  Returns the height."""
     x, y = left, top
+    widest = max([len(l["text"]) * 6.0 + 6.0 for _, l in cells if l] or [0.0])
     for c, lab in cells:
         _, _, w, h = c["presentation_rect"]
-        lw = len(lab["text"]) * 6.0 + 6.0 if lab else 0.0
+        lw = (widest if align else len(lab["text"]) * 6.0 + 6.0) if lab else 0.0      # align: stacked menus share a left edge
         opts = c.get("saved_attribute_attributes", {}).get("valueof", {}).get("parameter_enum", [])
         want = max([70.0] + [len(str(o)) * 6.5 + 24.0 for o in opts])
         w = max(w, min(want, width - left - lw - 4.0))
@@ -142,7 +143,7 @@ def arrange(boxes, keys, spec, defn):
         lab = label_of(n) or made_label(n, params[n].get("label", n.title()))      # a title-bar menu had none
         cells.append((ctl(n), lab))
     if cells:
-        y += place_menus(cells, width, y, LEFT)
+        y += place_menus(cells, width, y, LEFT, spec.get("align_menus", False))
 
     def stack(names, y):                          # other presented things (a pad, a text field), at their own size
         for n in names:
@@ -166,7 +167,14 @@ def arrange(boxes, keys, spec, defn):
     tops, heights, strips, placed = [], [], [], set(menus)
     moved = set()                                 # range selectors, moved with their control
     for r, row in enumerate(rows):
-        names = [n for n in row if n]
+        pad = spec.get("pad")                    # an XY pad holds column 0; its X / Y boxes sit beside it
+        names = [n for n in row if n and n != pad]
+        drop, tall = 0.0, 0.0
+        if pad and pad in row:
+            b = named[pad]
+            _, _, pw_, ph = b["presentation_rect"]
+            b["presentation_rect"] = [LEFT + 2.0, y, pw_, ph]
+            drop, tall = max(0.0, (ph - 46.0) / 2.0), ph + 6.0
         dial = any(is_dial(n) for n in names)
         glyphed = any(n in glyphs for n in names)
         missing = [n for n in names if n not in glyphs]
@@ -177,7 +185,7 @@ def arrange(boxes, keys, spec, defn):
         spread = (dial and ((ncols, len(names)) in ((4, 3), (3, 2), (3, 1)) or spec.get("spread"))
                   and all(row[:len(names)]) and not beside)                     # n dials share the width of n + 1 columns
         for col, n in enumerate(row):
-            if not n:
+            if not n or n == pad:
                 continue
             placed.add(n)
             c, lab = ctl(n), label_of(n)
@@ -187,14 +195,14 @@ def arrange(boxes, keys, spec, defn):
                 cx += width - (ncols * pitch + 5.0)
             if spread:
                 cx = LEFT + max((ncols - 1) * pitch + 34.0, width - 2 * LEFT) * (col + 0.5) / len(names) - 13.5
-            top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
+            top = y + drop + (18.0 if dial else (28.0 if glyphed else 18.0))
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0
             elif c["maxclass"] == "live.numbox":
                 w, h = 34.0, 15.0
             c["presentation_rect"] = [cx, top, w, h]
             if lab:
-                lab["presentation_rect"] = [cx - 11.5, y, 50.0, 18.0]
+                lab["presentation_rect"] = [cx - 11.5, y + drop, 50.0, 18.0]
                 lab["textjustification"] = 1         # every label over a control is centered on it
                 lab.pop("hidden", None)          # a title-bar menu's label was hidden there
             menu = by_id.get(keys.get(f"{n}.range_menu"))
@@ -212,7 +220,7 @@ def arrange(boxes, keys, spec, defn):
                     vo = c["saved_attribute_attributes"]["valueof"]
                     p = {"min": vo.get("parameter_mmin", 0.0), "max": vo.get("parameter_mmax", 1.0)}
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]
-        gy = y + (61.0 if dial else 15.0)
+        gy = y + drop + (61.0 if dial else 15.0)
         if cells:
             strips.append({"box": {"id": "obj-glyphs-%d" % len(strips), "maxclass": "jsui", "filename": "f_dial_glyphs.js",
                                    "jsarguments": cells, "numinlets": 1, "numoutlets": 0, "border": 0,
@@ -220,6 +228,7 @@ def arrange(boxes, keys, spec, defn):
                                    "patching_rect": [400.0, 700.0 + len(strips) * 20.0, width, 12.0],
                                    "presentation": 1, "presentation_rect": [0.0, gy, width, 12.0]}})
         h = (75.0 if glyphed else 62.0) if dial else (46.0 if glyphed else 37.0)
+        h = max(h, tall)
         tops.append(y)
         heights.append(h)
         y += h

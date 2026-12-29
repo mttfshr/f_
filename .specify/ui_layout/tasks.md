@@ -147,3 +147,7 @@ and above the dials; start with the builder, per-module moves wait.
       lens unchanged (a deliberate grid; lens keeps its range selectors and pages)
       (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
 - [ ] T055 Matt looks in Max: `scratch/ui_layout/look_moves12.maxpat`
+- [x] T056 From Matt's look (live, 2026-12-28): weave has three even columns with Soft / Angle / Phase on a third row;
+      splitscreen is a three-column grid with the XY pad at left under the menus, X / Y beside it, menu left edges
+      aligned and a glyph on every control of a row (arrange gained `pad` and `align_menus`)
+      (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
