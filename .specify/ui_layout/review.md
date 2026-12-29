@@ -164,6 +164,32 @@ Leave as they are: `separate`, `halftone`, `engrave` (deliberate grids).
   `masonry` needs reconciling before any layout change. `chladni_audio`, `util_matrix_2`, `util_profile` have no
   definition; I would leave them out of this pass.
 
+## R. Rows: all glyphs or none (Matt, 2026-12-28)
+
+If one dial or number box in a row has a glyph, every one in that row gets one. Menus, toggles and buttons are not
+counted (Claude's reading). Rows that break it today, from the built patchers:
+
+| Module | Controls in a mixed row that have no glyph |
+|---|---|
+| `caustic` | row 2: mix_pct, gain |
+| `droste` | row 1: zoom, rotation |
+| `halftone` | row 1: seed |
+| `mobius` | row 1: rotate, zoom |
+| `nematic` | row 2: defects, orbit |
+| `splitscreen` | row 5: rings |
+| `tf_aniso_blur` | row 2: strength |
+| `tf_tensormap` | row 1: strength |
+| `vf_glow` | row 2: gain, mix_pct, direction |
+| `vf_prism` | row 2: gain, mix_pct |
+| `vf_seeds` | row 2: field_priority, field_gain; row 3: size_mod, stretch_mod |
+| `vf_streak` | row 2: gain, mix_pct, falloff |
+| `vf_vortex` | row 2: cx, cy, cx_amt, cy_amt |
+| `vf_vorticity` | row 1: step_n |
+| `wavetable` | row 2: fm, pm, pwm |
+
+Modules with no glyphs at all pass as they are. Check again after any move: putting Gain / Mix or a promoted control
+into a row can mix it (G1 and G2 give Gain and Mix their glyphs).
+
 ## Suggested order
 
 1. Builder: toggle and button skin (D), several title-bar toggles (C3), a menu row (M), inline graph (E).
