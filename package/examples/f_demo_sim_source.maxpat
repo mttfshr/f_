@@ -54,33 +54,6 @@
 			},
 			{
 				"box": {
-					"id": "render",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1010.0,
-						8.0,
-						97.0,
-						147.0
-					],
-					"name": "vs_render.maxpat",
-					"varname": "render",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "lb",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -129,24 +102,6 @@
 					],
 					"text": "Opening settings",
 					"fontface": 1
-				}
-			},
-			{
-				"box": {
-					"id": "m4",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						184.0,
-						320.0,
-						22.0
-					],
-					"text": "enable 1",
-					"outlettype": [
-						""
-					]
 				}
 			},
 			{
@@ -462,7 +417,7 @@
 						320.0,
 						22.0
 					],
-					"text": "speed 0.1, damping 0.15, ring 0., edge 0.5, force 1., gain 10.",
+					"text": "speed 0.1, damping 0.15, ring 0., edge 0.5, force 1., gain 6.",
 					"outlettype": [
 						""
 					]
@@ -672,7 +627,7 @@
 						320.0,
 						22.0
 					],
-					"text": "gain 0.11",
+					"text": "gain 0.18",
 					"outlettype": [
 						""
 					]
@@ -704,7 +659,7 @@
 						595.0,
 						290.0,
 						155.0,
-						263.0
+						246.0
 					],
 					"name": "f_blend.maxpat",
 					"varname": "shade",
@@ -733,7 +688,7 @@
 						320.0,
 						22.0
 					],
-					"text": "mode 10, mix 60",
+					"text": "mode 15",
 					"outlettype": [
 						""
 					]
@@ -1092,6 +1047,121 @@
 					],
 					"text": "Warp Gain: how far they bend."
 				}
+			},
+			{
+				"box": {
+					"id": "rc_t",
+					"maxclass": "newobj",
+					"text": "t 0 b",
+					"patching_rect": [
+						1010.0,
+						8.0,
+						40.0,
+						22.0
+					],
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "rc_msg",
+					"maxclass": "message",
+					"text": "check",
+					"patching_rect": [
+						1060.0,
+						38.0,
+						45.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "rc_r",
+					"maxclass": "newobj",
+					"text": "r draw",
+					"patching_rect": [
+						1120.0,
+						8.0,
+						45.0,
+						22.0
+					],
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "rc_gate",
+					"maxclass": "newobj",
+					"text": "gate 1 1",
+					"patching_rect": [
+						1120.0,
+						38.0,
+						55.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "rc_js",
+					"maxclass": "newobj",
+					"text": "js f_render_check.js",
+					"patching_rect": [
+						1010.0,
+						68.0,
+						120.0,
+						22.0
+					],
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "rc_pc",
+					"maxclass": "newobj",
+					"text": "pcontrol",
+					"patching_rect": [
+						1010.0,
+						98.0,
+						55.0,
+						22.0
+					],
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"hidden": 1
+				}
 			}
 		],
 		"lines": [
@@ -1103,32 +1173,6 @@
 					],
 					"destination": [
 						"del",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m4",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m4",
-						0
-					],
-					"destination": [
-						"render",
 						0
 					],
 					"hidden": 1
@@ -1503,6 +1547,97 @@
 						769.5,
 						220.0
 					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"rc_t",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_t",
+						1
+					],
+					"destination": [
+						"rc_msg",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_msg",
+						0
+					],
+					"destination": [
+						"rc_js",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_t",
+						0
+					],
+					"destination": [
+						"rc_gate",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_r",
+						0
+					],
+					"destination": [
+						"rc_gate",
+						1
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_gate",
+						0
+					],
+					"destination": [
+						"rc_js",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rc_js",
+						0
+					],
+					"destination": [
+						"rc_pc",
+						0
+					],
+					"hidden": 1
 				}
 			}
 		]

@@ -146,7 +146,10 @@ or run behind text or a panel, and `f_` modules cut off by their box (show every
 - `f_rulerow` starts black until a spark sent after load.
 - `f_vf_erode` creeps (a few percent of the frame a second, seen live): show painting and soaking, not running water.
 - `f_chladni` draws only when a picture arrives on inlet 0: give it a clock source.
-- Shared frame (render, output, presets) taken from `package/javascript/f_newpatch.js`.
+- No `vs_render` in a lesson (Matt, 2026-12-29): a second one gets its own window. On load the lesson sends `check`
+  to `js f_render_check.js` (into `pcontrol`), with `r draw` gated into the same script; it uses a Render that is
+  running or open, and otherwise opens the Vsynth launcher. Copy those hidden boxes from any lesson.
+- Shared frame (output, presets) taken from `package/javascript/f_newpatch.js`.
 - Written once by script or by hand; after Matt saves it from Max, the saved patch is the truth (no regeneration).
 
 ## Sources (Matt, 2026-12-26)

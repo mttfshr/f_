@@ -35,27 +35,6 @@
             },
             {
                 "box": {
-                    "bgmode": 1,
-                    "border": 1,
-                    "clickthrough": 0,
-                    "enablehscroll": 0,
-                    "enablevscroll": 0,
-                    "id": "render",
-                    "lockeddragscroll": 0,
-                    "lockedsize": 0,
-                    "maxclass": "bpatcher",
-                    "name": "vs_render.maxpat",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "" ],
-                    "patching_rect": [ 1000.0, 8.0, 97.0, 147.0 ],
-                    "varname": "render",
-                    "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
                     "id": "lb",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -85,17 +64,6 @@
                     "numoutlets": 0,
                     "patching_rect": [ 1428.0, 132.0, 200.0, 20.0 ],
                     "text": "Opening settings"
-                }
-            },
-            {
-                "box": {
-                    "id": "m4",
-                    "maxclass": "message",
-                    "numinlets": 2,
-                    "numoutlets": 1,
-                    "outlettype": [ "" ],
-                    "patching_rect": [ 1428.0, 156.0, 320.0, 22.0 ],
-                    "text": "enable 1"
                 }
             },
             {
@@ -694,6 +662,78 @@
                     "patching_rect": [ 770.0, 471.0, 160.0, 20.0 ],
                     "text": "Advect output"
                 }
+            },
+            {
+                "box": {
+                    "id": "rc_t",
+                    "maxclass": "newobj",
+                    "text": "t 0 b",
+                    "patching_rect": [ 1000.0, 8.0, 40.0, 22.0 ],
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [ "", "" ],
+                    "hidden": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "rc_msg",
+                    "maxclass": "message",
+                    "text": "check",
+                    "patching_rect": [ 1050.0, 38.0, 45.0, 22.0 ],
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "hidden": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "rc_r",
+                    "maxclass": "newobj",
+                    "text": "r draw",
+                    "patching_rect": [ 1110.0, 8.0, 45.0, 22.0 ],
+                    "numinlets": 0,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "hidden": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "rc_gate",
+                    "maxclass": "newobj",
+                    "text": "gate 1 1",
+                    "patching_rect": [ 1110.0, 38.0, 55.0, 22.0 ],
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "hidden": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "rc_js",
+                    "maxclass": "newobj",
+                    "text": "js f_render_check.js",
+                    "patching_rect": [ 1000.0, 68.0, 120.0, 22.0 ],
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "hidden": 1
+                }
+            },
+            {
+                "box": {
+                    "id": "rc_pc",
+                    "maxclass": "newobj",
+                    "text": "pcontrol",
+                    "patching_rect": [ 1000.0, 98.0, 55.0, 22.0 ],
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "hidden": 1
+                }
             }
         ],
         "lines": [
@@ -785,14 +825,6 @@
             },
             {
                 "patchline": {
-                    "destination": [ "m4", 0 ],
-                    "hidden": 1,
-                    "order": 7,
-                    "source": [ "del", 0 ]
-                }
-            },
-            {
-                "patchline": {
                     "destination": [ "m6", 0 ],
                     "hidden": 1,
                     "order": 6,
@@ -847,13 +879,6 @@
                     "destination": [ "advect26", 0 ],
                     "hidden": 1,
                     "source": [ "m27", 0 ]
-                }
-            },
-            {
-                "patchline": {
-                    "destination": [ "render", 0 ],
-                    "hidden": 1,
-                    "source": [ "m4", 0 ]
                 }
             },
             {
@@ -960,6 +985,55 @@
                     "destination": [ "axisflow20", 0 ],
                     "midpoints": [ 596.5, 204.0, 612.0, 204.0, 612.0, 78.0, 629.5, 78.0 ],
                     "source": [ "tensormap18", 1 ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "del", 0 ],
+                    "destination": [ "rc_t", 0 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_t", 1 ],
+                    "destination": [ "rc_msg", 0 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_msg", 0 ],
+                    "destination": [ "rc_js", 0 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_t", 0 ],
+                    "destination": [ "rc_gate", 0 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_r", 0 ],
+                    "destination": [ "rc_gate", 1 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_gate", 0 ],
+                    "destination": [ "rc_js", 0 ],
+                    "hidden": 1
+                }
+            },
+            {
+                "patchline": {
+                    "source": [ "rc_js", 0 ],
+                    "destination": [ "rc_pc", 0 ],
+                    "hidden": 1
                 }
             }
         ],
