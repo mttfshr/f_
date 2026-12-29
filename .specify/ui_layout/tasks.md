@@ -83,5 +83,6 @@ and above the dials; start with the builder, per-module moves wait.
   `strength` differs across modules too. vf_chroma Falloff (range 0 to 0.01) reads 0.00.
 - Live by Matt, 2026-12-28: look_moves5 "everything but #1 seems fine" (#1 = wavetable). The other look_moves4 panels
   got no notes. Stereo graph redraw speed not reported.
-- [ ] T032 wavetable in 6 columns, Blend a number box (Matt's note); built, not yet seen in Max (offline by Claude,
+- [x] T032 wavetable in 6 columns, Blend a number box (Matt's note); built, not yet seen in Max (offline by Claude,
       2026-12-28: drift 92/106, conventions 40/40)
+- Live by Matt, 2026-12-28: wavetable "looks right".
