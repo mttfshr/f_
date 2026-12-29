@@ -46,8 +46,9 @@ and above the dials; start with the builder, per-module moves wait.
       `arrange` gained `title` (existing on/off buttons into the title bar: crack Heal, Steer), collapsible graphs,
       info lines and hand-built controls. Gain is now a number box in vf_warp, vf_fieldmap, tf_axisflow, tf_strain,
       vf_lbm; resonate Angle is a dial and Kernel / Walk are in the menu row
-- [ ] T021 Matt looks in Max: `scratch/ui_layout/look_moves2.maxpat`
+- [x] T021 Matt looks in Max: `scratch/ui_layout/look_moves2.maxpat`
 - grain is not moved: hand-built controls with no labels need their own look.
 - [x] T022 vf_resonate, tf_axisflow, vf_lbm: graph inline above the dials (`graph_top`), no longer collapsible; vf_lbm
       three dials over four columns. Dials also center on panels widened for their title (caustic, phasemag move a few
       pixels). Lattice graph's caption clear of its arrows (offline by Claude, 2026-12-28)
+- Live by Matt, 2026-12-28: batch 2 panels "look right" after T022. Helpfiles and demos not reported as looked at.
