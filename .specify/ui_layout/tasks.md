@@ -32,5 +32,5 @@ and above the dials; start with the builder, per-module moves wait.
 - vf_repulse has no Mix because its output is a vecfield made from brightness: there is no dry signal to blend.
 - [x] T017 caustic Gain range selector up beside its name; vortex three dials in one row, smaller square graph beside
       them (offline by Claude, 2026-12-28)
-- Live by Matt, 2026-12-28: the batch 1 panels "look great" apart from the two items in T017, which he has not yet seen.
-  He did not say whether he opened the helpfiles or demos.
+- Live by Matt, 2026-12-28: the batch 1 panels "look great" apart from the two items in T017, not yet seen live.
+  Whether the helpfiles or demos were opened was not said.
