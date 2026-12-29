@@ -348,5 +348,6 @@ patcher = {
 patcher["overrides"] = {
     "dot_in_0": {"presentation_rect": [4.0, 7.0, 5.0, 5.0]},
     "dot_out_0": {"presentation_rect": [4.0, 14.0, 5.0, 5.0]},
+    "panel": {"presentation_rect": [0.0, 0.0, 306.0, 243.0]},
 }
 # END overrides
