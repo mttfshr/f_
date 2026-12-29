@@ -1,4 +1,4 @@
-## START HERE (2026-12-28: demo_brush, demos all seen, f_mobius bench)
+## START HERE (2026-12-28: lessons, chapters 1 and 2 finished; chapter 3 next)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,13 +6,19 @@
 
 **Panel layout pass** (`.specify/ui_layout/`): builder changes done offline 2026-12-28; the look at the builder changes (`look_builder.maxpat`, T005) was not reported. Batch 1 (11 modules, `arrange` key in `build/arrange.py`) is built and signed off by Matt in Max; batch 2 (11 modules) is signed off too; batch 3 (11 modules) is signed off too; batch 4 (11 modules) is built, with Matt's notes applied (T030), all signed off (T032), batch 5 (10 modules) is signed off too (T036); batch 6 (10 modules) is signed off too (T039); batch 7 (8 modules) is signed off (stipple's glyphs too, T042); the three audio modules look fine to Matt (T044; Bypass not reported as heard), the script-built panels are done (T046-T049; attractor, grain and sirds are signed off, T052), dials are light grey everywhere (T048), the grids are signed off (T056-T059; the hue and luma processors and tone_curve needed no change, T053), masonry and texrouter are parked (gates `P-ui-masonry-texrouter`).
 
-**In progress: rethinking the lesson curriculum and its contents** (Matt, 2026-12-28). Every lesson went back to `untriaged` in `.specify/demos/status.md`; they pass again one by one. Goals for the five chapters are agreed (`.specify/demos/curriculum.md`). Chapter 1: all five lessons are built or reworked and were seen running by Claude; Matt passed all five (2026-12-28). Chapter 2 is agreed (Matt, 2026-12-28): five lessons, four patches moved to Examples; step 1, "A push that builds up" (`carry`), is built and he approved it; step 2, "A push that lasts" (`lasts`), is approved too; step 3 (`stir`) is too; step 4 (`stamp`) is too, with its cut half under Examples (`whirls`); step 5 (`wake`) is reworked and passed. Matt asked for more compact patches (rule: `list.md`, Size); chapters 1 and 2 are re-laid at 720 high, the other 43 listed patches are over that. He said the compact lessons read clearly (2026-12-28) and had both chapters committed (not pushed). Matt passed `wake` and `which_way` too, so all ten lessons are `done`. The "hold Stamp" toggle in `stamp` is fixed (2026-12-28). Next: chapters 3 to 5, starting with chapter 3's table for Matt to decide on. Also to do: an Examples patch for `f_vf_split` and `f_vf_prism`; the launcher window opens too short to show Examples at the bottom right. One session does all the lesson work from here (Matt, 2026-12-28); mattfisher.io `8e526c0` is pushed together with f_, on his word (per the chapter 1 session, not checked). Do not tidy cords in lessons whose content is still open.
+**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 and 2 are finished: ten lessons, all passed by Matt (2026-12-28, `.specify/demos/status.md`). **Next step: chapter 3, "Lines without heads".** Its goal is agreed: find which way the edges in a picture run, and draw marks along them (`.specify/demos/curriculum.md`, Goals).
 
-**Demo learning path** (`.specify/demos/list.md`, top section): the first tab of `f_Launch`, renamed from Demos to Lessons, is reordered into five chapters and three side trips for readers who know Vsynth (2026-12-28; `test_launch.py` 12/12). The bridge demo that opens chapter 1 (`f_demo_two_cords`) is built and was seen running by Claude. Neither has been looked at in Max by Matt. Next steps are in `list.md`.
+1. Read `curriculum.md` (chapter 2 is the model to follow) and `.specify/demos/list.md` (voice, core Vsynth modules, Size, cords). Reference docs: `f_tensor_type.md` and the notes for the `f_tf_*` modules.
+2. Open each of the chapter's eight current patches (`src/f_demos/demos.py`: `tensor_what`, `strokes`, `compare`, `crossed`, `grain_read`, `brush`, `stretch`, `brushwork`). Draft a table in `curriculum.md`: one step per idea, which patch teaches it, keep / rework / move to Examples, and which core Vsynth modules fit. **Stop for Matt's decision before building.**
+3. Then one lesson at a time: build, `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
+
+How they are built: one local, gitignored script per lesson in `scratch/demos/` (`python3 scratch/demos/<name>.py` from the repo root; helpers in `demolib.py`: `mod`, `bp`, `set`, `hid`, `route`, `lines_`). A patch saved from Max after its script last ran is the truth: compare dates first. Size: at most 1160 x 720. After changing `demos.py`: `build/py.sh build/generate_launch.py`, then `tests/run.sh -q tests/build/test_launch.py`. In Max: open with `sh scratch/demos/open.sh <name> <seconds>`; a rebuilt patch must be closed and reopened; background clicks do not work Max's own controls, so test a control by sending its message from a scratch copy; open one lesson at a time.
+
+Also to do on lessons, none started: chapters 4 and 5 the same way; an Examples patch for `f_vf_split` and `f_vf_prism`; the launcher window opens too short to show Examples at the bottom right; 43 other patches are over the size rule; mattfisher.io's lesson list (`demos.json`) predates the new chapters 1 and 2 and needs a re-export. **Matt's call:** whether to lower `f_vf_lk`'s Mask Hi default (at 1 it blocks nearly all movement; the `stir` lesson sets 0.02).
 
 **Requested, not started:** an edge mode menu (wrap, mirror and so on) for `f_vf_warp` (Matt, 2026-12-28; `.specify/stable/f_vf_warp/tasks.md` T056).
 
-**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) the demo learning path's next steps (`demos/list.md`); (4) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
+**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
 
@@ -22,7 +28,7 @@
 
 **Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. Both look good in Max (Matt, live, 2026-12-27). Both repos pushed.
 
-**Demos** (2026-12-27): 48 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test, a look in Max, GPU and contract benches passed (T023). `stir` never run with a camera; demo 38 never heard. Matt, 2026-12-28: has seen the demos, "they're great". Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
+**`f_mobius`** (2026-12-27) gained a Möbius path (default) beside the old Joukowski blend: offline test, a look in Max, GPU and contract benches passed (T023). The demos it was built with are covered by the lesson block above; the sound demo (`hear`) has never been heard.
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 
@@ -76,9 +82,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-28: demo_brush, demo looks, f_mobius bench
+## 2026-12-28: lessons, chapters 1 and 2
 
-- `demo_brush` built and listed; site demos page synced (`802f3817`, mattfisher.io `e09d93a`).
-- Matt has seen the demos ("they're great"); 44 rows to `done` (`f7c7394c`). Not settled by that: `stir` with a camera, sound in `hear`.
-- `f_mobius` T023: codebox bench written, 5/5, contract 2/2 (`9042a698`). `sample()` reads nearest where the warp shrinks; compare with the closer mirror. Possible aliasing there, not looked at.
-- `f_util_profile` color suspicion removed: `profile_rows.js` / `cols` were fixed 2026-12-24 (`web_notebook` T058); `profile_compute.js` still reads planes 0 to 2 but nothing in `package/`, `src/` or `tests/` loads it.
+- Curriculum of five chapters agreed; chapters 1 and 2 built or reworked, one idea per lesson, all passed by Matt (`19bee838`, `c4cac61e`, `6ebee4b7`).
+- New Examples patch "Streaks and echoes" (`whirls`), from the half cut from `stamp`; Matt has not looked at it on its own.
+- Lessons fit a 1440 x 900 screen on Matt's ask. The target numbers are Claude's.
+- `stir`: the compact layout was checked with a drawn disc, not the camera. `stamp`: the toggle fix was checked with scripted messages, not by hand.
+- `vs_offset` in the Vsynth inventory was wrong (it is a constant value, not a shift); fixed.

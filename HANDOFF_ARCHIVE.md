@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-28: demo_brush, demo looks, f_mobius bench
+
+- `demo_brush` built and listed; site demos page synced (`802f3817`, mattfisher.io `e09d93a`).
+- Matt has seen the demos ("they're great"); 44 rows to `done` (`f7c7394c`). Not settled by that: `stir` with a camera, sound in `hear`.
+- `f_mobius` T023: codebox bench written, 5/5, contract 2/2 (`9042a698`). `sample()` reads nearest where the warp shrinks; compare with the closer mirror. Possible aliasing there, not looked at.
+- `f_util_profile` color suspicion removed: `profile_rows.js` / `cols` were fixed 2026-12-24 (`web_notebook` T058); `profile_compute.js` still reads planes 0 to 2 but nothing in `package/`, `src/` or `tests/` loads it.
+
 ## 2026-12-28: new modules on the web notebook
 
 - Cells for `f_firefly`, `f_stylus`, `f_meander`, `f_attractor`, `f_brush`; Matt marked all five seen (`web_notebook` T063).

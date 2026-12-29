@@ -1,8 +1,8 @@
 # Lesson curriculum
 
-What each chapter of the launcher's Lessons tab teaches. Goals agreed by Matt, 2026-12-28 (Claude's draft); chapter 1 below
-is a draft for Matt. Order of work: what a lesson teaches, then its wording, then its cords. The tab itself
-(`src/f_demos/demos.py`) follows chapter 1 below; chapters 2 to 5 still show the earlier arrangement.
+What each chapter of the launcher's Lessons tab teaches. Goals agreed by Matt, 2026-12-28 (Claude's draft); chapters
+1 and 2 below are built and passed by Matt. Order of work: what a lesson teaches, then its wording, then its cords. The tab itself
+(`src/f_demos/demos.py`) follows chapters 1 and 2 below; chapters 3 to 5 still show the earlier arrangement.
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
@@ -19,7 +19,7 @@ Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 Side trips: **Bend space** (a warp is a rule for where each pixel looks) and **Sound** (a picture or a simulated circuit as a
 sound source). **Examples**: no goal; patches to open and explore. A lesson that teaches no step moves there; none is lost.
 
-## Chapter 1, draft (Claude, offline, 2026-12-28)
+## Chapter 1 (drafted by Claude; all five passed by Matt, 2026-12-28)
 
 Read from the patch files and `docs/f-reference/`; not looked at in Max for this draft.
 
