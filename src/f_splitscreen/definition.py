@@ -152,9 +152,9 @@ patcher["overrides"] = {
     "arms.label": {"presentation_rect": [125.0, 122.0, 50.0, 18.0]},
     "speed.ctl": {"presentation_rect": [133.0, 176.0, 34.0, 15.0]},
     "speed.label": {"presentation_rect": [125.0, 158.0, 50.0, 18.0]},
-    "split_x.ctl": {"presentation_rect": [98.0, 96.0, 34.0, 15.0]},
+    "split_x.ctl": {"presentation_rect": [98.0, 108.0, 34.0, 15.0]},
     "split_x.label": {"presentation_rect": [90.0, 78.0, 50.0, 18.0]},
-    "split_y.ctl": {"presentation_rect": [138.0, 96.0, 34.0, 15.0]},
+    "split_y.ctl": {"presentation_rect": [138.0, 108.0, 34.0, 15.0]},
     "split_y.label": {"presentation_rect": [130.0, 78.0, 50.0, 18.0]},
     "ring_r.ctl": {"presentation_rect": [10.0, 247.0, 34.0, 15.0]},
     "ring_r.label": {"presentation_rect": [2.0, 214.0, 50.0, 18.0]},
@@ -257,7 +257,8 @@ def _visibility(mode):
     for name, c in _NUM_COLUMNS[mode].items():
         y = low[name] - up
         cmds += [_place(name, c - 17, 247 + y, 34, 15), _label(name, c, 214 + y)]
-    for strip, name in (("glyphs_1", "ring_r"), ("glyphs_2", "feather_px"), ("glyphs_3", "gap_px")):
+    for strip, name in (("glyphs_1", "ring_r"), ("glyphs_2", "feather_px"), ("glyphs_3", "gap_px"),
+                        ("glyphs_5", "rings"), ("glyphs_6", "arms"), ("glyphs_7", "speed")):
         c = _NUM_COLUMNS[mode].get(name)
         if c is not None:
             cmds += [_place(strip, c - 17, 232 - up + low[name], 34, 12)]
@@ -314,4 +315,8 @@ patcher["glyph_strips"] = [
     {"y": 232.0, "x": 10.0, "w": 34.0, "glyphs": [("ring_r", "ring_radius", 13.0)]},
     {"y": 232.0, "x": 100.0, "w": 34.0, "glyphs": [("feather_px", "soft_edge", 103.0)]},
     {"y": 232.0, "x": 145.0, "w": 34.0, "glyphs": [("gap_px", "gap_split", 148.0)]},
+    {"y": 94.0, "glyphs": [("split_x", "pos_x", 101.0), ("split_y", "pos_y", 141.0)]},
+    {"y": 232.0, "x": 55.0, "w": 34.0, "glyphs": [("rings", "rings", 58.0)]},
+    {"y": 125.0, "x": 133.0, "w": 34.0, "glyphs": [("arms", "arms", 136.0)]},
+    {"y": 161.0, "x": 133.0, "w": 34.0, "glyphs": [("speed", "signed_rate", 136.0)]},
 ]

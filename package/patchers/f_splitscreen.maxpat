@@ -1135,7 +1135,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						98.0,
-						96.0,
+						108.0,
 						34.0,
 						15.0
 					],
@@ -1226,7 +1226,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						138.0,
-						96.0,
+						108.0,
 						34.0,
 						15.0
 					],
@@ -2696,7 +2696,7 @@
 				"box": {
 					"id": "obj-vis-2",
 					"maxclass": "message",
-					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script hide speed, script hide lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox ring_r presentation_rect 10 163 34 15, script sendbox lbl_ring_r presentation_rect 2 130 50 18, script sendbox rings presentation_rect 55 163 34 15, script sendbox lbl_rings presentation_rect 47 130 50 18, script sendbox feather_px presentation_rect 100 163 34 15, script sendbox lbl_feather_px presentation_rect 92 130 50 18, script sendbox gap_px presentation_rect 145 163 34 15, script sendbox lbl_gap_px presentation_rect 137 130 50 18, script sendbox glyphs_1 presentation_rect 10 148 34 12, script sendbox glyphs_2 presentation_rect 100 148 34 12, script sendbox glyphs_3 presentation_rect 145 148 34 12",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script hide speed, script hide lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox ring_r presentation_rect 10 163 34 15, script sendbox lbl_ring_r presentation_rect 2 130 50 18, script sendbox rings presentation_rect 55 163 34 15, script sendbox lbl_rings presentation_rect 47 130 50 18, script sendbox feather_px presentation_rect 100 163 34 15, script sendbox lbl_feather_px presentation_rect 92 130 50 18, script sendbox gap_px presentation_rect 145 163 34 15, script sendbox lbl_gap_px presentation_rect 137 130 50 18, script sendbox glyphs_1 presentation_rect 10 148 34 12, script sendbox glyphs_2 presentation_rect 100 148 34 12, script sendbox glyphs_3 presentation_rect 145 148 34 12, script sendbox glyphs_5 presentation_rect 55 148 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2714,7 +2714,7 @@
 				"box": {
 					"id": "obj-vis-3",
 					"maxclass": "message",
-					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script show arms, script show lbl_arms, script show speed, script show lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox arms presentation_rect 10 163 34 15, script sendbox lbl_arms presentation_rect 2 130 50 18, script sendbox speed presentation_rect 55 163 34 15, script sendbox lbl_speed presentation_rect 47 130 50 18, script sendbox rings presentation_rect 100 163 34 15, script sendbox lbl_rings presentation_rect 92 130 50 18, script sendbox ring_r presentation_rect 145 163 34 15, script sendbox lbl_ring_r presentation_rect 137 130 50 18, script sendbox feather_px presentation_rect 10 221 34 15, script sendbox lbl_feather_px presentation_rect 2 188 50 18, script sendbox gap_px presentation_rect 55 221 34 15, script sendbox lbl_gap_px presentation_rect 47 188 50 18, script sendbox glyphs_1 presentation_rect 145 148 34 12, script sendbox glyphs_2 presentation_rect 10 206 34 12, script sendbox glyphs_3 presentation_rect 55 206 34 12",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script show arms, script show lbl_arms, script show speed, script show lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox arms presentation_rect 10 163 34 15, script sendbox lbl_arms presentation_rect 2 130 50 18, script sendbox speed presentation_rect 55 163 34 15, script sendbox lbl_speed presentation_rect 47 130 50 18, script sendbox rings presentation_rect 100 163 34 15, script sendbox lbl_rings presentation_rect 92 130 50 18, script sendbox ring_r presentation_rect 145 163 34 15, script sendbox lbl_ring_r presentation_rect 137 130 50 18, script sendbox feather_px presentation_rect 10 221 34 15, script sendbox lbl_feather_px presentation_rect 2 188 50 18, script sendbox gap_px presentation_rect 55 221 34 15, script sendbox lbl_gap_px presentation_rect 47 188 50 18, script sendbox glyphs_1 presentation_rect 145 148 34 12, script sendbox glyphs_2 presentation_rect 10 206 34 12, script sendbox glyphs_3 presentation_rect 55 206 34 12, script sendbox glyphs_5 presentation_rect 100 148 34 12, script sendbox glyphs_6 presentation_rect 10 148 34 12, script sendbox glyphs_7 presentation_rect 55 148 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2732,7 +2732,7 @@
 				"box": {
 					"id": "obj-vis-4",
 					"maxclass": "message",
-					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script show angle1, script show lbl_angle1, script hide angle2, script hide lbl_angle2, script hide ring_r, script hide lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script show speed, script show lbl_speed, script hide glyphs_1, script send lbl_rings set Bands, script sendbox rings presentation_rect 10 247 34 15, script sendbox lbl_rings presentation_rect 2 214 50 18, script sendbox speed presentation_rect 55 247 34 15, script sendbox lbl_speed presentation_rect 47 214 50 18, script sendbox feather_px presentation_rect 100 247 34 15, script sendbox lbl_feather_px presentation_rect 92 214 50 18, script sendbox gap_px presentation_rect 145 247 34 15, script sendbox lbl_gap_px presentation_rect 137 214 50 18, script sendbox glyphs_2 presentation_rect 100 232 34 12, script sendbox glyphs_3 presentation_rect 145 232 34 12",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script show angle1, script show lbl_angle1, script hide angle2, script hide lbl_angle2, script hide ring_r, script hide lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script show speed, script show lbl_speed, script hide glyphs_1, script send lbl_rings set Bands, script sendbox rings presentation_rect 10 247 34 15, script sendbox lbl_rings presentation_rect 2 214 50 18, script sendbox speed presentation_rect 55 247 34 15, script sendbox lbl_speed presentation_rect 47 214 50 18, script sendbox feather_px presentation_rect 100 247 34 15, script sendbox lbl_feather_px presentation_rect 92 214 50 18, script sendbox gap_px presentation_rect 145 247 34 15, script sendbox lbl_gap_px presentation_rect 137 214 50 18, script sendbox glyphs_2 presentation_rect 100 232 34 12, script sendbox glyphs_3 presentation_rect 145 232 34 12, script sendbox glyphs_5 presentation_rect 10 232 34 12, script sendbox glyphs_7 presentation_rect 55 232 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3038,6 +3038,140 @@
 					"presentation_rect": [
 						145.0,
 						232.0,
+						34.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-4",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"split_x",
+						"pos_x",
+						0.0,
+						1.0,
+						101.0,
+						0.0,
+						"split_y",
+						"pos_y",
+						0.0,
+						1.0,
+						141.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_4",
+					"patching_rect": [
+						30.0,
+						1330.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						94.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-5",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"rings",
+						"rings",
+						1,
+						24,
+						3.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_5",
+					"patching_rect": [
+						30.0,
+						1350.0,
+						34.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						55.0,
+						232.0,
+						34.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-6",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"arms",
+						"arms",
+						-8,
+						8,
+						3.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_6",
+					"patching_rect": [
+						30.0,
+						1370.0,
+						34.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						133.0,
+						125.0,
+						34.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-7",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"speed",
+						"signed_rate",
+						-2.0,
+						2.0,
+						3.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_7",
+					"patching_rect": [
+						30.0,
+						1390.0,
+						34.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						133.0,
+						161.0,
 						34.0,
 						12.0
 					]

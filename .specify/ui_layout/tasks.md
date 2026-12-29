@@ -154,3 +154,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T057 From Matt's look (live, 2026-12-28): weave narrowed to 190 wide, as tf_hatch. splitscreen reverted to its
       layout before the layout pass (T054's and T056's changes to it are undone, with the `pad`, `align_menus` and
       old-row code only it used) (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [x] T058 Matt (live, 2026-12-28): weave and the grids "great". splitscreen has a glyph on every control: X / Y
+      (those boxes 12 px lower), Rings, Arms, Speed, each moving with its control per Mode
+      (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [ ] T059 Matt looks at splitscreen's glyphs in each Mode
