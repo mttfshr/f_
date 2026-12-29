@@ -10,8 +10,8 @@ for position.
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
     }
 
-Three dials in a four-column panel are spread
-evenly over its width.  A row with a dial is a dial row; numbers never share the first dial row.  A row where one control has a glyph
+Three dials over four columns, or two over
+three, are spread evenly.  A row with a dial is a dial row; numbers never share the first dial row.  A row where one control has a glyph
 must give all of them one.  Anything presented below the title bar and not named here is an error.
 """
 
@@ -124,7 +124,8 @@ def arrange(boxes, keys, spec, defn):
             raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
         cells = []
         beside = "graph" in spec and spec["graph"][1] <= r < spec["graph"][1] + spec["graph"][3]
-        spread = dial and ncols == 4 and len(names) == 3 and all(row[:3]) and not beside   # share the four columns
+        spread = (dial and (ncols, len(names)) in ((4, 3), (3, 2), (3, 1)) and all(row[:len(names)])
+                  and not beside)                     # n dials share the width of n + 1 columns
         for col, n in enumerate(row):
             if not n:
                 continue
@@ -135,7 +136,7 @@ def arrange(boxes, keys, spec, defn):
             if n in pair:                             # the pair sits against the right edge
                 cx += width - (ncols * PITCH + 5.0)
             if spread:
-                cx = LEFT + (3 * PITCH + 34.0) * (col + 0.5) / 3.0 - 13.5
+                cx = LEFT + ((ncols - 1) * PITCH + 34.0) * (col + 0.5) / len(names) - 13.5
             top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0
@@ -148,13 +149,12 @@ def arrange(boxes, keys, spec, defn):
             menu = by_id.get(keys.get(f"{n}.range_menu"))
             if menu:                                  # a range selector stays with its control
                 moved.add(menu["id"])
-                mx, my, mw, mh = menu["presentation_rect"]
-                mw = 16.0                             # Vsynth convention: closed, only the arrow shows
-                crowded = col + 1 < len(row) and row[col + 1]
-                if dial:
-                    menu["presentation_rect"] = [cx + 32.0, y + 1.0, mw, mh]
-                else:                                 # beside the name, not down beside the neighbor's box
-                    menu["presentation_rect"] = [cx - 14.0 if crowded else cx + 36.0, y + 1.0, mw, mh]
+                text = lab["text"] if lab else ""       # "Name ▼" on the name's line, as Vsynth sets it
+                half = len(text) * 2.5
+                mid = cx + 13.5 - 5.0                   # name and arrow together, centered over the control
+                if lab:
+                    lab["presentation_rect"] = [mid - 25.0, y, 50.0, 18.0]
+                menu["presentation_rect"] = [mid + half, y, 15.0, 15.0]     # clear of the glyph row
             if glyphed:
                 p = params[n]
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]

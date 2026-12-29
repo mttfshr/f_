@@ -208,7 +208,7 @@
 					"patching_rect": [
 						338.0,
 						170.0,
-						153.0,
+						118.0,
 						165.0
 					],
 					"varname": "f_vf_repulse",

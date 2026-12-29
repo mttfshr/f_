@@ -36,3 +36,6 @@ and above the dials; start with the builder, per-module moves wait.
   Whether the helpfiles or demos were opened was not said.
 - [x] T018 Range selectors back to arrow-only; caustic's sits against the Gain name (offline by Claude, 2026-12-28).
       Matt saw #7 vortex in Max: "looks great now" (2026-12-28)
+- [x] T019 Range selectors as Vsynth draws them (vs_huemod_2: bare 15 px arrow after the name), in `skin.py`; lens,
+      vf_seeds, vf_vorticity, lfo and caustic rebuilt. Two dials over three columns: caustic, repulse; phasemag's one
+      dial centered in three (offline by Claude, 2026-12-28)

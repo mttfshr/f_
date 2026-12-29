@@ -197,7 +197,7 @@
                     "patching_rect": [
                         338.0,
                         250.0,
-                        153.0,
+                        124.5,
                         165.0
                     ],
                     "varname": "f_caustic",

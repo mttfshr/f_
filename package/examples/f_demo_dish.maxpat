@@ -479,7 +479,7 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						153.0,
+						124.5,
 						165.0
 					],
 					"name": "f_caustic.maxpat",

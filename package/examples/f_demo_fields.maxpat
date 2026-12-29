@@ -611,7 +611,7 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						153.0,
+						118.0,
 						165.0
 					],
 					"name": "f_vf_repulse.maxpat",

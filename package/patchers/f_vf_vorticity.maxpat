@@ -601,9 +601,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						26.5,
+						27.0,
 						21.5,
-						16.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -616,7 +616,37 @@
 							"parameter_shortname": "range_confinement",
 							"parameter_type": 2
 						}
-					}
+					},
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

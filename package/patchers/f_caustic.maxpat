@@ -378,7 +378,7 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						153.0,
+						124.5,
 						165.0
 					],
 					"proportion": 0.5
@@ -680,7 +680,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						88.5,
 						143.0,
 						34.0,
 						15.0
@@ -739,7 +739,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						77.0,
 						115.0,
 						50.0,
 						18.0
@@ -771,7 +771,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						51.5,
 						143.0,
 						34.0,
 						15.0
@@ -830,7 +830,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						35.0,
 						115.0,
 						50.0,
 						18.0
@@ -862,9 +862,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.0,
-						116.0,
-						16.0,
+						70.0,
+						115.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -878,7 +878,37 @@
 							"parameter_shortname": "range_gain",
 							"parameter_type": 2
 						}
-					}
+					},
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -983,7 +1013,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						19.5,
 						58.0,
 						27.0,
 						43.0
@@ -1030,7 +1060,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						3.0,
 						40.0,
 						50.0,
 						18.0
@@ -1062,9 +1092,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.0,
-						41.0,
-						16.0,
+						40.5,
+						40.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1077,7 +1107,37 @@
 							"parameter_shortname": "range_scale",
 							"parameter_type": 2
 						}
-					}
+					},
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -1163,7 +1223,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						73.5,
 						58.0,
 						27.0,
 						43.0
@@ -1229,7 +1289,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						62.0,
 						40.0,
 						50.0,
 						18.0
@@ -1337,7 +1397,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						131.0,
+						102.5,
 						5.0,
 						18.0,
 						12.0
@@ -1802,13 +1862,13 @@
 						"offset_copy",
 						0.0,
 						1.0,
-						5.5,
+						19.0,
 						0.0,
 						"expo",
 						"curve_expo",
 						0.3,
 						1.5,
-						79.5,
+						73.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1818,14 +1878,14 @@
 					"patching_rect": [
 						410.0,
 						1424.0,
-						153.0,
+						124.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						101.0,
-						153.0,
+						124.5,
 						12.0
 					]
 				}
@@ -1840,13 +1900,13 @@
 						"gain_bar",
 						0.0,
 						2.0,
-						83.0,
+						54.5,
 						0.0,
 						"mix_pct",
 						"a_to_b",
 						0.0,
 						100.0,
-						120.0,
+						91.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1856,14 +1916,14 @@
 					"patching_rect": [
 						410.0,
 						1444.0,
-						153.0,
+						124.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						130.0,
-						153.0,
+						124.5,
 						12.0
 					]
 				}

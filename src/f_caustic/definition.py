@@ -104,6 +104,7 @@ patcher["glyph_strips"] = [
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["edge"],
-    "rows": [["scale", None, "expo"]],
+    "cols": 3,
+    "rows": [["scale", "expo"]],
     "glyphs": {"gain": "gain_bar", "mix_pct": "a_to_b"},
 }

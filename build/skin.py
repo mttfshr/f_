@@ -55,6 +55,9 @@ def _live_text(b):
             activebgoncolor=AMBER if lit else FACE, activetextoncolor=ON_TEXT if lit else TEXT)
 
 
+CLEAR = [0.0, 0.0, 0.0, 0.0]
+
+
 def apply_skin(boxes):
     """boxes: the patcher's `boxes` list of {"box": {...}}."""
     shown = [w["box"] for w in boxes if w["box"].get("presentation") and "presentation_rect" in w["box"]]
@@ -76,6 +79,10 @@ def apply_skin(boxes):
         elif kind == "button":
             _resize(b, BUTTON_D, BUTTON_D)
             _colors(b, bgcolor=FACE, outlinecolor=EDGE, blinkcolor=AMBER)
+        elif kind == "live.menu" and b["presentation_rect"][2] <= 18.0:
+            # a range selector, as Vsynth draws one: only the arrow, no box and no text
+            _colors(b, activebgcolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR, textcolor=CLEAR, tricolor=TEXT)
+            _resize(b, 15.0, 15.0)
         elif kind == "live.text":
             _live_text(b)
         elif kind == "textbutton":

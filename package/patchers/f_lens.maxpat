@@ -978,9 +978,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						26.5,
+						27.0,
 						21.5,
-						16.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -997,7 +997,37 @@
 							"parameter_modmode": 0
 						}
 					},
-					"varname": "live.menu"
+					"varname": "live.menu",
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -1200,9 +1230,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						63.5,
+						64.0,
 						21.5,
-						16.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1218,7 +1248,37 @@
 							"parameter_modmode": 0
 						}
 					},
-					"varname": "live.menu[1]"
+					"varname": "live.menu[1]",
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -1402,9 +1462,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						191.0,
+						191.5,
 						95.0,
-						16.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1420,7 +1480,37 @@
 							"parameter_modmode": 0
 						}
 					},
-					"varname": "live.menu[2]"
+					"varname": "live.menu[2]",
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -2223,9 +2313,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						174.5,
+						175.0,
 						21.5,
-						16.0,
+						15.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2241,7 +2331,37 @@
 							"parameter_modmode": 0
 						}
 					},
-					"varname": "live.menu[3]"
+					"varname": "live.menu[3]",
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

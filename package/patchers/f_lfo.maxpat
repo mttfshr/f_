@@ -896,10 +896,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38,
+						38.5,
 						21.5,
-						16,
-						15
+						15.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -921,7 +921,37 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "freq_range"
+					"varname": "freq_range",
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"tricolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
