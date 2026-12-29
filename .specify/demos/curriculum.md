@@ -2,8 +2,9 @@
 
 What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
 into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
-Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). **Chapters 5 on are a proposal: nothing built.** The launcher
-(`src/f_demos/demos.py`) shows the new grouping through chapter 4.
+Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). Chapter 5 was built 2026-12-29 (all five lessons passed by Matt). **Chapters 6 on are a proposal:
+nothing built.** The launcher
+(`src/f_demos/demos.py`) shows the new grouping through chapter 5 (`sand` still sits there until chapter 8 is built).
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
@@ -47,15 +48,15 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 | Growth guided by light | A moving light steers Branch; its flow output advects color along the branches | `tree`, rebuilt and passed by Matt 2026-12-29 |
 | Cracks as a force field | Crack's push and flow outputs move a picture; its flash output adds light where cracks open | `crack_force`, built and passed by Matt 2026-12-29; `cracks` moved to Examples |
 
-## Chapter 5: Modulation (proposed)
+## Chapter 5: Modulation (built 2026-12-29)
 
 | Lesson | Contents | Source |
 |---|---|---|
-| Shared modulation sources | One Vsynth LFO, scaled differently into several parameters | new |
-| Chaotic modulation | Pendulum LFO through the matrix into zoom, warp and hue | rework of `modulate` |
-| Coupled-oscillator triggers | Firefly's eight bangs strike a wave field and reset growth systems | rework of `firefly` |
-| Simulations as sources | A wave field's luminance and vecfield modulate other pictures | rework of `waves` |
-| Autonomous patches | A chain from chapters 1 to 4 driven by the sources above | new |
+| Shared modulation sources | One Vsynth LFO, each with its own range, moves all three stages of a feedback chain | `shared_mod`, passed by Matt 2026-12-29 (first build, one LFO into three parameters, read as an LFO demo) |
+| Chaotic modulation | The pendulum's four values through `unpack` into a lattice, a warp and a hue shift. The routing matrix in the draft is left out: its messages do not reach these modules without about 40 helper objects | `chaos_mod`, passed by Matt 2026-12-29 |
+| Coupled-oscillator triggers | Clocks' bangs strike a wave field and restart Gray-Scott and Branch | `osc_trig`, passed by Matt 2026-12-29 |
+| Simulations as sources | A wave field's vecfield warps a picture and its height shades it | `sim_source`, passed by Matt 2026-12-29 |
+| Autonomous patches | Gray-Scott, a vortex, Advect and Hatch, run by Clocks and the pendulum | `autonomous`, passed by Matt 2026-12-29 |
 
 ## Examples (patches to open, not lessons; proposed titles)
 
@@ -63,7 +64,8 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
   Tensor field basics · Custom brush strokes · Strain visualization · Nematic-driven strokes · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
 - From chapter 4 (in the launcher since 2026-12-29, with `cracks`, which keeps `f_vf_glow` in a demo): Four pattern generators (`patterns`) · Three rule-number generators (`one_byte`) · Sandpile and
   cellular automata (`avalanche`) · Constrained line growth (`meander`)
-- From chapter 5: Faraday waves (`dish`) · Pendulum field (`pendulums`)
+- From chapter 5 (in the launcher since 2026-12-29): Faraday waves (`dish`) · Pendulum field (`pendulums`), and the three
+  patches the lessons replaced (`waves`, `firefly`, `modulate`)
 
 ## Sources
 
