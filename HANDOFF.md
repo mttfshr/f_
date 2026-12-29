@@ -1,4 +1,4 @@
-## START HERE (2026-12-28: lessons, chapters 1 and 2 finished; chapter 3 next)
+## START HERE (2026-12-28: lessons, chapter 3 steps 1 and 2 passed; step 3 next)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,11 +6,11 @@
 
 **Panel layout pass** (`.specify/ui_layout/`): builder changes done offline 2026-12-28; the look at the builder changes (`look_builder.maxpat`, T005) was not reported. Batch 1 (11 modules, `arrange` key in `build/arrange.py`) is built and signed off by Matt in Max; batch 2 (11 modules) is signed off too; batch 3 (11 modules) is signed off too; batch 4 (11 modules) is built, with Matt's notes applied (T030), all signed off (T032), batch 5 (10 modules) is signed off too (T036); batch 6 (10 modules) is signed off too (T039); batch 7 (8 modules) is signed off (stipple's glyphs too, T042); the three audio modules look fine to Matt (T044; Bypass not reported as heard), the script-built panels are done (T046-T049; attractor, grain and sirds are signed off, T052), dials are light grey everywhere (T048), the grids are signed off (T056-T059; the hue and luma processors and tone_curve needed no change, T053), masonry and texrouter are parked (gates `P-ui-masonry-texrouter`).
 
-**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 and 2 are finished: ten lessons, all passed by Matt (2026-12-28, `.specify/demos/status.md`). **Next step: chapter 3, "Lines without heads".** Its goal is agreed: find which way the edges in a picture run, and draw marks along them (`.specify/demos/curriculum.md`, Goals).
+**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 and 2 are finished (ten lessons). Chapter 3, "Lines without heads": the five-step table is agreed (`.specify/demos/curriculum.md`); **steps 1 (`compare`) and 2 (`grain_read`) passed by Matt, 2026-12-28.** **Next: step 3, rework `strokes`** (the picture's edges only: moving picture from `vs_wfg_3` and `vs_lfo`, Tensormap, Hatch).
 
-1. Read `curriculum.md` (chapter 2 is the model to follow) and `.specify/demos/list.md` (voice, core Vsynth modules, Size, cords). Reference docs: `f_tensor_type.md` and the notes for the `f_tf_*` modules.
-2. Open each of the chapter's eight current patches (`src/f_demos/demos.py`: `tensor_what`, `strokes`, `compare`, `crossed`, `grain_read`, `brush`, `stretch`, `brushwork`). Draft a table in `curriculum.md`: one step per idea, which patch teaches it, keep / rework / move to Examples, and which core Vsynth modules fit. **Stop for Matt's decision before building.**
-3. Then one lesson at a time: build, `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
+1. One lesson at a time: build (`scratch/demos/compare.py` and `grain_read.py` are the latest models), `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
+2. Then step 4 (`draw_lines`, new: Author and Blend) and step 5 (`along`, new: Axisflow and Advect). Once those exist, `tensor_what`, `brush`, `stretch`, `brushwork` and `crossed` move to Examples in `demos.py`; they are still listed in chapter 3 until then.
+3. Examples patch `settle` (Smooth, Sharpen, Aniso Blur) is made but over the size rule with untidy cords.
 
 How they are built: one local, gitignored script per lesson in `scratch/demos/` (`python3 scratch/demos/<name>.py` from the repo root; helpers in `demolib.py`: `mod`, `bp`, `set`, `hid`, `route`, `lines_`). A patch saved from Max after its script last ran is the truth: compare dates first. Size: at most 1160 x 720. After changing `demos.py`: `build/py.sh build/generate_launch.py`, then `tests/run.sh -q tests/build/test_launch.py`. In Max: open with `sh scratch/demos/open.sh <name> <seconds>`; a rebuilt patch must be closed and reopened; background clicks do not work Max's own controls, so test a control by sending its message from a scratch copy; open one lesson at a time.
 
