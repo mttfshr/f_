@@ -200,6 +200,6 @@ patcher["overrides"] = {}
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["seed", "view"],
-    "rows": [["c1", "eps", "scale", "rate"], [None, "twist"]],
+    "rows": [["c1", "eps", "scale", "rate"], ["twist"]],
     "buttons": ["reset"],
 }

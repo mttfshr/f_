@@ -1565,7 +1565,7 @@
 						0.0,
 						0.0,
 						190.0,
-						163.0
+						209.0
 					],
 					"proportion": 0.5
 				}
@@ -2538,7 +2538,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						6.0,
 						140.0,
 						34.0,
 						15.0
@@ -2597,7 +2597,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						-5.5,
 						122.0,
 						50.0,
 						18.0
@@ -2780,7 +2780,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						133.0,
+						177.0,
 						24.0,
 						24.0
 					],
@@ -2823,7 +2823,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						122.0,
+						159.0,
 						50.0,
 						18.0
 					],

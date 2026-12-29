@@ -37,10 +37,10 @@ patcher = {
         {"name": "hue",             "type": "float", "min": 0.0, "max": 1.0,  "default": 0.0,   "label": "Hue",         "hint": "Base hue — start of the rainbow sweep"},
         {"name": "dispersion",      "type": "float", "min": 0.0, "max": 1.0,  "default": 0.5,   "label": "Dispersion",  "hint": "Hue sweep width — 0=monochrome, 1=full spectrum across streak"},
         {"name": "saturation",      "type": "float", "min": 0.0, "max": 1.0,  "default": 1.0,   "label": "Saturation",  "hint": "Streak color saturation"},
-        {"name": "falloff",         "type": "float", "min": 0.0, "max": 0.01, "default": 0.002, "label": "Falloff",     "hint": "Decay rate along streak — higher = shorter, sharper streak"},
-        {"name": "threshold",       "type": "float", "min": 0.0, "max": 1.0,  "default": 0.8,   "label": "Threshold",   "hint": "Luma gate floor — only pixels above this emit streak"},
-        {"name": "threshold_width", "type": "float", "min": 0.0, "max": 0.5,  "default": 0.1,   "label": "Gate Width",  "hint": "Softness of the luma gate — 0=hard step, 0.5=gradual"},
-        {"name": "strength",        "type": "float", "min": 0.0, "max": 2.0,  "default": 0.8,   "label": "Strength",    "hint": "Streak intensity — additive over source on out1"},
+        {"name": "falloff",         "type": "float", "widget": "numbox", "min": 0.0, "max": 0.01, "default": 0.002, "label": "Falloff",     "hint": "Decay rate along streak — higher = shorter, sharper streak"},
+        {"name": "threshold",       "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0,  "default": 0.8,   "label": "Threshold",   "hint": "Luma gate floor — only pixels above this emit streak"},
+        {"name": "threshold_width", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.5,  "default": 0.1,   "label": "Gate Width",  "hint": "Softness of the luma gate — 0=hard step, 0.5=gradual"},
+        {"name": "strength",        "type": "float", "widget": "numbox", "min": 0.0, "max": 2.0,  "default": 0.8,   "label": "Strength",    "hint": "Streak intensity — additive over source on out1"},
         {"name": "direction",       "type": "text_button", "options": ["Fwd", "Bwd", "Bi"], "default": 0, "label": "Direction", "hint": "Forward: streak away from source; Backward: toward source; Bi: both"},
         {"name": "src_vecfield",    "type": "internal"},
         {"name": "src_hue_mod",     "type": "internal"},
@@ -55,5 +55,7 @@ patcher = {
 patcher["arrange"] = {
     "pitch": 48,
     "menus": ["direction"],
-    "rows": [["radius", "hue", "dispersion", "saturation", "falloff"], ["threshold", "threshold_width", "strength"]],
+    "rows": [["radius", "hue", "dispersion", "saturation"], ["falloff", "threshold", "threshold_width", "strength"]],
+    "glyphs": {"radius": "dash_reach", "hue": "hue_start", "dispersion": "hue_sweep", "saturation": "color_amount",
+               "falloff": "falloff", "threshold": "threshold", "threshold_width": "soft_edge", "strength": "gain_bar"},
 }

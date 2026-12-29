@@ -79,6 +79,7 @@ patcher["overrides"] = {
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "pitch": 48,
+    "spread": True,
     "cols": 3,
     "rows": [["n_mirrors", "rotation", "scale"]],
 }

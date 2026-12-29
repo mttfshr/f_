@@ -257,8 +257,8 @@
 					"patching_rect": [
 						338.0,
 						130.0,
-						154.0,
-						253.0
+						190.0,
+						262.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_fn"

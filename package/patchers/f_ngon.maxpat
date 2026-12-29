@@ -503,7 +503,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						15.333333333333332,
 						38.0,
 						27.0,
 						43.0
@@ -569,7 +569,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						3.833333333333332,
 						20.0,
 						50.0,
 						18.0
@@ -607,7 +607,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						54.0,
+						61.0,
 						38.0,
 						27.0,
 						43.0
@@ -673,7 +673,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.5,
+						49.5,
 						20.0,
 						50.0,
 						18.0
@@ -711,7 +711,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						102.0,
+						106.66666666666667,
 						38.0,
 						27.0,
 						43.0
@@ -777,7 +777,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						90.5,
+						95.16666666666667,
 						20.0,
 						50.0,
 						18.0

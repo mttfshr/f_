@@ -420,7 +420,7 @@
 						380.0,
 						360.0,
 						153.0,
-						211.0
+						257.0
 					],
 					"name": "f_particles.maxpat",
 					"varname": "particles17",
@@ -480,7 +480,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						572.0,
+						621.0,
 						340.0,
 						330.0
 					],
@@ -509,7 +509,7 @@
 						740.0,
 						360.0,
 						153.0,
-						211.0
+						257.0
 					],
 					"name": "f_particles.maxpat",
 					"varname": "particles21",
@@ -569,7 +569,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						740.0,
-						572.0,
+						621.0,
 						340.0,
 						330.0
 					],

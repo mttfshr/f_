@@ -79,6 +79,6 @@ patcher["arrange"] = {
     "cols": 3,
     "graph_top": True,
     "menus": ["interp", "freeze"],
-    "rows": [[None, "depth", "offset"]],
+    "rows": [["depth", "offset"]],
     "buttons": ["reset"],
 }

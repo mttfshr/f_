@@ -5,7 +5,8 @@ for position.
         "menus":   ["mode"],                          # row under the title
         "rows":    [["a", "b"], ["c", None, "d"]],    # param names on a 37 px grid; None leaves a cell empty
         "pair":    ["gain", "mix_pct"],               # default: whichever of these the module has; bottom right
-        "buttons": ["reset"],                         # bottom left (the button's varname without "_button")
+        "buttons": ["reset"],                         # own row, bottom left (the button's varname without "_button")
+        "spread":  True,                              # dial rows share the panel width evenly
         "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
         "graph_top": True,                            # or: the panel_graph above the dials, full width
@@ -74,13 +75,12 @@ def arrange(boxes, keys, spec, defn):
     is_dial = lambda n: ctl(n)["maxclass"] == "live.dial"
 
     ncols = max([spec.get("cols", 4)] + [len(r) for r in rows])
-    free = not pair and bool(rows) and len(rows[-1]) > len(buttons) and not any(rows[-1][:len(buttons)])
-    if (pair or buttons) and not free:        # they share the last row when it is a number row with room
+    if pair:                                  # it shares the last row when that is a number row with room
         last = rows[-1] if rows else []
         room = bool(last) and not any(n and is_dial(n) for n in last)
         used = [i for i, n in enumerate(last) if n]
-        if room and used and (min(used) < len(buttons) or max(used) >= ncols - len(pair)):
-            if len(last) + len(pair) <= 5 and min(used) >= len(buttons):
+        if room and used and max(used) >= ncols - len(pair):
+            if len(last) + len(pair) <= 5:
                 ncols = max(ncols, len(last) + len(pair))
             else:
                 room = False
@@ -149,8 +149,8 @@ def arrange(boxes, keys, spec, defn):
             raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
         cells = []
         beside = "graph" in spec and spec["graph"][1] <= r < spec["graph"][1] + spec["graph"][3]
-        spread = (dial and (ncols, len(names)) in ((4, 3), (3, 2), (3, 1)) and all(row[:len(names)])
-                  and not beside)                     # n dials share the width of n + 1 columns
+        spread = (dial and ((ncols, len(names)) in ((4, 3), (3, 2), (3, 1)) or spec.get("spread"))
+                  and all(row[:len(names)]) and not beside)                     # n dials share the width of n + 1 columns
         for col, n in enumerate(row):
             if not n:
                 continue
@@ -196,7 +196,7 @@ def arrange(boxes, keys, spec, defn):
         heights.append(h)
         y += h
 
-    # ---- buttons, bottom left
+    # ---- buttons, in a row of their own at the bottom left (never beside a control)
     for col, n in enumerate(buttons):
         b = named.get(f"{n}_button")
         if b is None:
@@ -205,15 +205,17 @@ def arrange(boxes, keys, spec, defn):
         near = [named[f"lbl_{n}"]] if f"lbl_{n}" in named else [c for c in by_id.values() if c.get("maxclass") == "comment" and c.get("presentation")
                 and abs(c["presentation_rect"][0] + c["presentation_rect"][2] / 2 - bx - bw / 2) < 20
                 and 0 <= by_ - c["presentation_rect"][1] < 30]
-        new = [LEFT + col * pitch + 5.0, tops[-1] + heights[-1] - 26.0, bw, bh]
+        new = [LEFT + col * pitch + 5.0, y + 18.0, bw, bh]
         for o in by_id.values():                      # the face and outline drawn under a ubutton
             if o is not b and o.get("presentation_rect") == b["presentation_rect"]:
                 o["presentation_rect"] = list(new)
         b["presentation_rect"] = new
         if near:
-            near[-1]["presentation_rect"] = [new[0] + bw / 2 - 25.0, tops[-1], 50.0, 18.0]
+            near[-1]["presentation_rect"] = [new[0] + bw / 2 - 25.0, y, 50.0, 18.0]
             near[-1]["textjustification"] = 1
         placed.add(f"{n}_button")
+    if buttons:
+        y += 46.0
 
     info = [b for b in by_id.values() if b.get("presentation") and str(b.get("varname", "")).endswith("_info")]
     for b in info:                                    # a module's status line goes under everything

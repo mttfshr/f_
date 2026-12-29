@@ -74,3 +74,10 @@ and above the dials; start with the builder, per-module moves wait.
   dials), weave (grid of amounts). masonry's labels wait for its definition to reproduce.
 - [x] T029 stereo's graph: one cell per point with 2 x 2 samples, was 73 x 73 cells (offline by Claude, 2026-12-28; redraw speed
   while dragging a dial not measured)
+- [x] T030 Matt's batch 4 notes. New rule: a button never shares a row with a control (`arrange` gives buttons their own
+      row), which also re-laid wave_field, particles, vf_ch, cgl, crack, rivalry, fn, pendulum_field, branch, vf_stamp and
+      nematic. wavetable 4 + 4 number boxes (speed moved down); tf_blend 3 over 4; ngon spread; timemap 2 over 3;
+      vf_chroma 4 dials + 4 number boxes with glyphs (offline by Claude, 2026-12-28: drift 92/106, conventions 40/40)
+- [ ] T031 Matt looks in Max: `scratch/ui_layout/look_moves5.maxpat` (covers the rest of T028 too)
+- To discuss: `dispersion` is the hue sweep in vf_chroma and wave spreading in wave_field (different glyphs);
+  `strength` differs across modules too. vf_chroma Falloff (range 0 to 0.01) reads 0.00.

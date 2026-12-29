@@ -159,7 +159,7 @@ patcher["panel_graph"] = {"kind": "stamp", "height": 96}
 patcher["arrange"] = {
     "graph_top": True,
     "menus": ["invert", "impulse"],
-    "rows": [["threshold", "amount", "force", "attack", "release"], [None, "softness", "rim"]],
+    "rows": [["threshold", "amount", "force", "attack", "release"], ["softness", "rim"]],
     "glyphs": {"threshold": "threshold", "softness": "soft_edge", "amount": "deposit", "force": "kick_out",
                "rim": "rim_width", "attack": "rise_time", "release": "decay_time"},
     "buttons": ["stamp"],

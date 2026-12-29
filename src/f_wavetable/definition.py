@@ -265,7 +265,7 @@ patcher["glyph_strips"] = [
 patcher["arrange"] = {
     "menus": ["wt_mode", "tbl_pol", "phase_mode"],
     "rows": [["freq", "rotation", "frame_pos", "tbl_blend"], ["fm", "pm", "pwm"],
-             ["harmonics", "phase", "speed", "table_w", "table_h"], [None, "rate", "rate_gain", "leak"]],
+             ["harmonics", "phase", "table_w", "table_h"], ["speed", "rate", "rate_gain", "leak"]],
     "buttons": ["reset"],
     "glyphs": {"fm": "freq_mod", "pm": "wave_shift", "pwm": "pulse_width", "phase": "wave_shift", "speed": "speed_arrow",
                "table_w": "cell_count", "table_h": "cell_count", "rate": "speed_arrow", "rate_gain": "gain_bar",

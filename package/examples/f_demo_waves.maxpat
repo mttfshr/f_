@@ -591,8 +591,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						190.0,
-						326.0
+						153.0,
+						372.0
 					],
 					"name": "f_wavetable.maxpat",
 					"varname": "wavetable23",
@@ -652,7 +652,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						690.0,
+						736.0,
 						340.0,
 						253.0
 					],
@@ -681,7 +681,7 @@
 						740.0,
 						360.0,
 						153.0,
-						251.0
+						297.0
 					],
 					"name": "f_rivalry.maxpat",
 					"varname": "rivalry27",
@@ -741,7 +741,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						740.0,
-						620.0,
+						661.0,
 						340.0,
 						285.0
 					],

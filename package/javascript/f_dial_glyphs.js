@@ -77,6 +77,10 @@ ondrag.local = 1;
 
 // ---- drawing primitives, all in the glyph's own 28 x 12 space ----
 function ink(a) { g.set_source_rgba(0.95, 0.65, 0.30, a === undefined ? 1 : a); }
+function wheel(h, s) {                                               // a hue 0..1 at saturation s
+    function c(o) { var t = (h + o) % 1; return 0.9 * (1 - s * (1 - clamp(Math.abs(t * 6 - 3) - 1, 0, 1))); }
+    g.set_source_rgba(c(1), c(2 / 3), c(1 / 3), 1);
+}
 function grey(q) { g.set_source_rgba(q, q, q, 1); }
 function seg(x0, y0, x1, y1, w) { g.set_line_width((w || 1) * k); g.move_to(ox + x0 * k, oy + y0 * k); g.line_to(ox + x1 * k, oy + y1 * k); g.stroke(); }
 function rect(x, y, w, h) { g.rectangle(ox + x * k, oy + y * k, w * k, h * k); g.fill(); }
@@ -234,6 +238,10 @@ var GLYPHS = {
     // f_wavetable
     freq_mod: function (v, n) { curve(function (x) { return 6 - 4.5 * Math.sin(x * 0.7 + n * 3 * Math.sin(x * 0.3)); }); },
     pulse_width: function (v, n) { var w = 2 + n * 22; seg(1, 10, 1, 2, 1.3); seg(1, 2, 1 + w, 2, 1.3); seg(1 + w, 2, 1 + w, 10, 1.3); seg(1 + w, 10, 27, 10, 1.3); },
+    // f_vf_chroma
+    hue_start: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W, 1); rect(x, 4, 1, 6); } grey(1); seg(n * (W - 1), 1, n * (W - 1), H, 1.4); },
+    hue_sweep: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W * n, 1); rect(x, 3, 1, 6); } },
+    color_amount: function (v, n) { var i; for (i = 0; i < 3; i++) { wheel(i / 3, n); rect(2 + i * 8.5, 2, 7, 8); } },
     two_sizes: function (v) { dot(9, 6, 1.8); dot(19, 6, Math.min(5.4, 1.8 * v)); },
     fall: function (v, n) { var y = 2 + n * 9; dot(14, 2, 1.6); if (n > 0.02) { seg(14, 2, 14, y, 1.4); seg(14, y, 11, y - 3, 1.4); seg(14, y, 17, y - 3, 1.4); } },
     aim: function (v) { var a = v * Math.PI / 180, x = Math.sin(a), y = Math.cos(a), tx = 14 + 5 * x, ty = 6 + 5 * y; seg(14 - 5 * x, 6 - 5 * y, tx, ty, 1.4); seg(tx, ty, tx - 3 * (x + y) * 0.8, ty - 3 * (y - x) * 0.8, 1.4); seg(tx, ty, tx - 3 * (x - y) * 0.8, ty - 3 * (y + x) * 0.8, 1.4); },

@@ -431,8 +431,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						154.0,
-						253.0
+						190.0,
+						262.0
 					],
 					"name": "f_fn.maxpat",
 					"varname": "fn15",
@@ -519,9 +519,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						377.0,
+						386.0,
 						118.0,
-						168.0
+						214.0
 					],
 					"name": "f_timemap.maxpat",
 					"varname": "timemap19",
@@ -564,7 +564,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						380.0,
-						353.0,
+						362.0,
 						340.0,
 						20.0
 					],
@@ -580,7 +580,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						572.0,
+						604.0,
 						340.0,
 						330.0
 					],
@@ -655,7 +655,7 @@
 						740.0,
 						360.0,
 						118.0,
-						168.0
+						214.0
 					],
 					"name": "f_timemap.maxpat",
 					"varname": "timemap25",

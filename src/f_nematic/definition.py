@@ -237,7 +237,7 @@ patcher["glyph_strips"] = [
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["source"],
-    "rows": [["zeta", "align", "gamma"], ["scale", "rate", "look"], [None, "defects", "orbit"]],
+    "rows": [["zeta", "align", "gamma"], ["scale", "rate", "look"], ["defects", "orbit"]],
     "buttons": ["reset"],
     "glyphs": {"defects": "two_marks", "orbit": "curl"},
 }

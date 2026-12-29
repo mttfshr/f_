@@ -298,7 +298,7 @@
 						0.0,
 						0.0,
 						118.0,
-						168.0
+						214.0
 					],
 					"proportion": 0.5
 				}
@@ -628,7 +628,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						19.5,
 						120.0,
 						27.0,
 						43.0
@@ -675,7 +675,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						8.0,
 						102.0,
 						50.0,
 						18.0
@@ -713,7 +713,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						73.5,
 						120.0,
 						27.0,
 						43.0
@@ -760,7 +760,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						62.0,
 						102.0,
 						50.0,
 						18.0
@@ -1261,7 +1261,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						138.0,
+						182.0,
 						24.0,
 						24.0
 					],
@@ -1306,7 +1306,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						102.0,
+						164.0,
 						50.0,
 						18.0
 					],
