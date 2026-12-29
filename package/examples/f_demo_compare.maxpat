@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1100.0,
-			990.0
+			1110.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Texture, vecfield, tensor",
+					"text": "Arrows disagree, lines agree",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "One soft bright bar, read three ways. Watch the two sides of the bar: the arrows point at each other, the lines agree."
+					"text": "Two ways to record which way an edge runs: an arrow at each pixel, or a line with no head."
 				}
 			},
 			{
@@ -59,8 +59,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						960.0,
-						96.0,
+						1000.0,
+						8.0,
 						97.0,
 						147.0
 					],
@@ -157,129 +157,73 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						58.0,
-						700.0,
+						68.0,
+						80.0,
 						20.0
 					],
-					"text": "A texture says how bright. A vecfield says which way. A tensor says along which line."
+					"text": "Bar angle",
+					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "pix6",
-					"maxclass": "newobj",
+					"id": "lfo",
+					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						2700.0,
-						1300.0,
-						220.0,
-						22.0
+						20.0,
+						90.0,
+						75.0,
+						73.5
 					],
-					"text": "jit.gl.pix vsynth @name demo_intro_bar @adapt 0 @dim 640 640 @type float32",
+					"name": "vs_lfo.maxpat",
+					"varname": "lfo",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
 					"outlettype": [
 						"jit_gl_texture",
-						""
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m6",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						212.0,
+						320.0,
+						22.0
 					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							600.0,
-							450.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "g0",
-									"maxclass": "newobj",
-									"text": "in 1",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										540.0,
-										20.0,
-										40.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g1",
-									"maxclass": "codebox",
-									"code": "Param drift_t(0);\np = norm - vec(0.5, 0.5);\na = 0.45 + 0.35 * sin(drift_t * 0.2);\nd = p.x * cos(a) + p.y * sin(a);\nv = exp(-(d * d) / 0.022);\nout1 = vec(v, v, v, 1);",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										20.0,
-										500.0,
-										300.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g2",
-									"maxclass": "newobj",
-									"text": "out 1",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										20.0,
-										340.0,
-										40.0,
-										22.0
-									]
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"source": [
-										"g1",
-										0
-									],
-									"destination": [
-										"g2",
-										0
-									]
-								}
-							}
-						]
-					}
+					"text": "waveform 0, freq_range 0, freq 0.03",
+					"outlettype": [
+						""
+					]
 				}
 			},
 			{
 				"box": {
 					"id": "o7",
 					"maxclass": "newobj",
-					"numinlets": 1,
+					"numinlets": 6,
 					"numoutlets": 1,
 					"patching_rect": [
-						2700.0,
-						1272.0,
-						50.0,
+						6.0,
+						172.0,
+						110.0,
 						22.0
 					],
-					"text": "r draw",
+					"text": "scale 0. 1. -25. 25.",
 					"outlettype": [
 						""
 					]
@@ -292,12 +236,12 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
-						200.0,
-						70.0,
+						6.0,
+						198.0,
+						90.0,
 						22.0
 					],
-					"text": "loadmess 1",
+					"text": "prepend angle",
 					"outlettype": [
 						""
 					]
@@ -305,17 +249,45 @@
 			},
 			{
 				"box": {
-					"id": "o9",
-					"maxclass": "newobj",
+					"id": "bar",
+					"maxclass": "bpatcher",
+					"numinlets": 3,
+					"numoutlets": 2,
+					"patching_rect": [
+						120.0,
+						90.0,
+						190.0,
+						132.0
+					],
+					"name": "vs_wfg_3.maxpat",
+					"varname": "bar",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m9",
+					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
-						230.0,
-						70.0,
+						2100.0,
+						240.0,
+						320.0,
 						22.0
 					],
-					"text": "metro 33",
+					"text": "freq 60, angle 0, speed 0., shape 0.75, bias 50.",
 					"outlettype": [
 						""
 					]
@@ -323,56 +295,44 @@
 			},
 			{
 				"box": {
-					"id": "o10",
-					"maxclass": "newobj",
-					"numinlets": 5,
-					"numoutlets": 4,
-					"patching_rect": [
-						2900.0,
-						260.0,
-						70.0,
-						22.0
-					],
-					"text": "counter",
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o11",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						290.0,
-						60.0,
-						22.0
-					],
-					"text": "* 0.03",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o12",
-					"maxclass": "newobj",
+					"id": "fieldmap10",
+					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						585.0,
+						262.0,
+						122.5,
+						145.0
+					],
+					"name": "f_vf_fieldmap.maxpat",
+					"varname": "fieldmap10",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m11",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						268.0,
 						320.0,
-						70.0,
 						22.0
 					],
-					"text": "prepend param drift_t",
+					"text": "gain 6., scale 0.02",
 					"outlettype": [
 						""
 					]
@@ -380,7 +340,145 @@
 			},
 			{
 				"box": {
-					"id": "pix13",
+					"id": "seeds12",
+					"maxclass": "bpatcher",
+					"numinlets": 5,
+					"numoutlets": 3,
+					"patching_rect": [
+						340.0,
+						262.0,
+						235.0,
+						191.0
+					],
+					"name": "f_vf_seeds.maxpat",
+					"varname": "seeds12",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m13",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						296.0,
+						320.0,
+						22.0
+					],
+					"text": "density 0.3, jitter 0., size 0.07, strength 1., mag_weight 0.",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "tensormap14",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						950.0,
+						262.0,
+						116.0,
+						99.0
+					],
+					"name": "f_tf_tensormap.maxpat",
+					"varname": "tensormap14",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m15",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						324.0,
+						320.0,
+						22.0
+					],
+					"text": "strength 300., radius 3.",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "glyph16",
+					"maxclass": "bpatcher",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						745.0,
+						262.0,
+						189.0,
+						145.0
+					],
+					"name": "f_tf_glyph.maxpat",
+					"varname": "glyph16",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m17",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						352.0,
+						320.0,
+						22.0
+					],
+					"text": "grid 12., glyph_scale 0.8, thickness 0.2",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "pix18",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -483,7 +581,7 @@
 			},
 			{
 				"box": {
-					"id": "o14",
+					"id": "o19",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -501,185 +599,47 @@
 			},
 			{
 				"box": {
-					"id": "fieldmap15",
-					"maxclass": "bpatcher",
+					"id": "c20",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						360.0,
-						122.5,
-						145.0
+						140.0,
+						300.0,
+						190.0,
+						20.0
 					],
-					"name": "f_vf_fieldmap.maxpat",
-					"varname": "fieldmap15",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "A soft bright bar. It gets brighter"
 				}
 			},
 			{
 				"box": {
-					"id": "m16",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						212.0,
-						320.0,
-						22.0
-					],
-					"text": "gain 6., scale 0.02",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "seeds17",
-					"maxclass": "bpatcher",
-					"numinlets": 5,
-					"numoutlets": 3,
-					"patching_rect": [
-						2700.0,
-						700.0,
-						235.0,
-						191.0
-					],
-					"name": "f_vf_seeds.maxpat",
-					"varname": "seeds17",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m18",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						240.0,
-						320.0,
-						22.0
-					],
-					"text": "density 0.3, jitter 0., size 0.07, strength 1., mag_weight 0.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "tensormap19",
-					"maxclass": "bpatcher",
+					"id": "c21",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						360.0,
-						116.0,
-						99.0
+						140.0,
+						318.0,
+						190.0,
+						20.0
 					],
-					"name": "f_tf_tensormap.maxpat",
-					"varname": "tensormap19",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
+					"text": "toward the middle from both sides."
 				}
 			},
 			{
 				"box": {
-					"id": "m20",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"id": "c22",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
-						268.0,
-						320.0,
-						22.0
+						340.0,
+						68.0,
+						345.0,
+						20.0
 					],
-					"text": "strength 300., radius 3.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "glyph21",
-					"maxclass": "bpatcher",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2700.0,
-						1000.0,
-						189.0,
-						145.0
-					],
-					"name": "f_tf_glyph.maxpat",
-					"varname": "glyph21",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m22",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						296.0,
-						320.0,
-						22.0
-					],
-					"text": "grid 12., glyph_scale 0.8, thickness 0.2",
-					"outlettype": [
-						""
-					]
+					"text": "Fieldmap makes a vecfield. Its arrows point toward brighter,"
 				}
 			},
 			{
@@ -689,40 +649,27 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
 						340.0,
+						86.0,
+						345.0,
 						20.0
 					],
-					"text": "1. Texture: one number a pixel",
-					"fontface": 1
+					"text": "so the two sides of the bar get opposite arrows."
 				}
 			},
 			{
 				"box": {
-					"id": "preview24",
-					"maxclass": "bpatcher",
+					"id": "c24",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						600.0,
-						340.0,
-						300.0
+						745.0,
+						68.0,
+						245.0,
+						20.0
 					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview24",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "Tensormap makes a tensor field."
 				}
 			},
 			{
@@ -732,29 +679,43 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						745.0,
+						86.0,
+						245.0,
 						20.0
 					],
-					"text": "2. Vecfield: two, an arrow",
-					"fontface": 1
+					"text": "Both sides of the bar get the same line."
 				}
 			},
 			{
 				"box": {
-					"id": "preview26",
+					"id": "c26",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						745.0,
+						104.0,
+						245.0,
+						20.0
+					],
+					"text": "Flat places get no mark."
+				}
+			},
+			{
+				"box": {
+					"id": "preview27",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						600.0,
-						340.0,
-						300.0
+						20.0,
+						468.0,
+						300.0,
+						244.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview26",
+					"varname": "preview27",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -770,34 +731,93 @@
 			},
 			{
 				"box": {
-					"id": "c27",
+					"id": "c28",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						40.0,
+						447.0,
+						250.0,
 						20.0
 					],
-					"text": "3. Tensor: a line, no head",
+					"text": "Texture: how bright",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview28",
+					"id": "c29",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						360.0,
+						447.0,
+						250.0,
+						20.0
+					],
+					"text": "Vecfield: which way",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "preview30",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						600.0,
 						340.0,
-						300.0
+						468.0,
+						340.0,
+						244.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview28",
+					"varname": "preview30",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c31",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						765.0,
+						447.0,
+						250.0,
+						20.0
+					],
+					"text": "Tensor: along which line",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "preview32",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						745.0,
+						468.0,
+						340.0,
+						244.0
+					],
+					"name": "vs_preview.maxpat",
+					"varname": "preview32",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -855,11 +875,74 @@
 			{
 				"patchline": {
 					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m6",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m6",
+						0
+					],
+					"destination": [
+						"lfo",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"lfo",
+						1
+					],
+					"destination": [
+						"o7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"o7",
 						0
 					],
 					"destination": [
-						"pix6",
+						"o8",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m9",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m9",
+						0
+					],
+					"destination": [
+						"bar",
 						0
 					],
 					"hidden": 1
@@ -872,7 +955,29 @@
 						0
 					],
 					"destination": [
-						"o9",
+						"bar",
+						0
+					],
+					"midpoints": [
+						15.5,
+						224.0,
+						115.0,
+						224.0,
+						115.0,
+						80.0,
+						129.5,
+						80.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m11",
 						0
 					],
 					"hidden": 1
@@ -881,76 +986,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o9",
+						"m11",
 						0
 					],
 					"destination": [
-						"o10",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o10",
-						0
-					],
-					"destination": [
-						"o11",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o11",
-						0
-					],
-					"destination": [
-						"o12",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o12",
-						0
-					],
-					"destination": [
-						"pix6",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o14",
-						0
-					],
-					"destination": [
-						"pix13",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"fieldmap15",
+						"fieldmap10",
 						0
 					],
 					"hidden": 1
@@ -963,7 +1003,7 @@
 						0
 					],
 					"destination": [
-						"m16",
+						"m13",
 						0
 					],
 					"hidden": 1
@@ -972,11 +1012,11 @@
 			{
 				"patchline": {
 					"source": [
-						"m16",
+						"m13",
 						0
 					],
 					"destination": [
-						"fieldmap15",
+						"seeds12",
 						0
 					],
 					"hidden": 1
@@ -985,11 +1025,11 @@
 			{
 				"patchline": {
 					"source": [
-						"pix13",
+						"del",
 						0
 					],
 					"destination": [
-						"seeds17",
+						"m15",
 						0
 					],
 					"hidden": 1
@@ -998,157 +1038,188 @@
 			{
 				"patchline": {
 					"source": [
-						"fieldmap15",
+						"m15",
 						0
 					],
 					"destination": [
-						"seeds17",
+						"tensormap14",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m17",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m17",
+						0
+					],
+					"destination": [
+						"glyph16",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"bar",
+						0
+					],
+					"destination": [
+						"fieldmap10",
+						0
+					],
+					"midpoints": [
+						129.5,
+						246.0,
+						594.5,
+						246.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"bar",
+						0
+					],
+					"destination": [
+						"tensormap14",
+						0
+					],
+					"midpoints": [
+						129.5,
+						232.0,
+						959.5,
+						232.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"o19",
+						0
+					],
+					"destination": [
+						"pix18",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pix18",
+						0
+					],
+					"destination": [
+						"seeds12",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"fieldmap10",
+						0
+					],
+					"destination": [
+						"seeds12",
 						1
 					],
-					"hidden": 1
+					"midpoints": [
+						594.5,
+						422.0,
+						580.0,
+						422.0,
+						580.0,
+						250.0,
+						403.5,
+						250.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"del",
+						"tensormap14",
 						0
 					],
 					"destination": [
-						"m18",
+						"glyph16",
 						0
 					],
-					"hidden": 1
+					"midpoints": [
+						959.5,
+						422.0,
+						942.0,
+						422.0,
+						942.0,
+						250.0,
+						754.5,
+						250.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"m18",
+						"bar",
 						0
 					],
 					"destination": [
-						"seeds17",
+						"preview27",
 						0
 					],
-					"hidden": 1
+					"midpoints": [
+						129.5,
+						438.0,
+						29.5,
+						438.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"pix6",
+						"seeds12",
 						0
 					],
 					"destination": [
-						"tensormap19",
+						"preview30",
 						0
-					],
-					"hidden": 1
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"del",
+						"glyph16",
 						0
 					],
 					"destination": [
-						"m20",
+						"preview32",
 						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m20",
-						0
-					],
-					"destination": [
-						"tensormap19",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"tensormap19",
-						0
-					],
-					"destination": [
-						"glyph21",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m22",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m22",
-						0
-					],
-					"destination": [
-						"glyph21",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"preview24",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"seeds17",
-						0
-					],
-					"destination": [
-						"preview26",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"glyph21",
-						0
-					],
-					"destination": [
-						"preview28",
-						0
-					],
-					"hidden": 1
+					]
 				}
 			}
 		]

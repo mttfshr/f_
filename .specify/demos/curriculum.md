@@ -90,3 +90,43 @@ Why, per lesson:
 
 Left without a lesson if `stamp` is cut: `f_vf_streak`, `f_vf_resonate`, `f_vf_vorticity` (this demo is their only one). Every module should be in at
 least one demo, so the cut half is its own Examples patch, Streaks and echoes (`whirls`, built 2026-12-28).
+
+## Chapter 3 (drafted by Claude, agreed by Matt 2026-12-28; step 1 passed)
+
+Read from the eight patch files, `demos.py`, `f_tensor_type.md` and the top of each `f_tf_` note (and `f_brush`); not
+looked at in Max for this draft. The chapter's words for a tensor field: a line with no head at each pixel, and how sure it is.
+
+| Step | The idea | Lesson | Verdict |
+|---|---|---|---|
+| 1 | Along an edge there is a line but no way round it. The two sides of a bar give opposite arrows and the same line | Arrows disagree, lines agree (`compare`) | built 2026-12-28; Matt: passed |
+| 2 | A picture's own edges give the lines (Tensormap), and Glyph draws them: angle is the direction, length is how sure. Radius sets how wide an area decides | Reading the grain (`grain_read`) | rework: cut to one chain |
+| 3 | Marks can run along the lines: Hatch draws brush strokes. Angle 0 and 180 are the same line | What a tensor field can do (`strokes`) | rework: the picture's edges only |
+| 4 | Lines can also be set by hand, and laid over a picture's | **Gap**, from the cut parts of `tensor_what` and `strokes` (`draw_lines`) | new |
+| 5 | To move a picture along the lines, give them a way to go: Axisflow makes a vecfield, Advect carries it | **Gap**, from the right half of `stretch` (`along`) | new |
+
+To Examples: What is a tensor field? (`tensor_what`), Strokes with any brush (`brush`), Where flow stretches (`stretch`),
+Living brushwork (`brushwork`), Crossed wires (`crossed`). Smooth, Sharpen and Aniso Blur, cut from `grain_read`, go to a
+new Examples patch, Settling the grain (`settle`), so each keeps a demo.
+
+Core Vsynth modules, per lesson (inferred from the inventory; none tried):
+
+| Step | Core Vsynth modules | Doing what |
+|---|---|---|
+| 1 | `vs_wfg_3` | the bar, if a soft bar can be had from it; else the hand-written one stays |
+| 2 | `vs_wfg_3`, `vs_wfg_rad` | straight and round edges to read, in place of the hand-written picture |
+| 3 | `vs_wfg_3`, `vs_lfo` | the moving picture |
+| 4 | `vs_lfo` | turns Angle |
+| 5 | `vs_wfg_3` | the picture being carried |
+
+Why, per lesson:
+
+- **Step 1.** `compare` is the one patch that says why a tensor is not a vecfield, and it comes third now. It follows
+  chapter 1 directly: same arrows, new thing. Its Seeds and Glyph panels sit far outside the window.
+- **Step 2.** Four chains and five tensor modules now; only reading and drawing are needed. The window is 1460 wide.
+- **Step 3.** Six modules and two ideas now. The first hatch chain alone is the step. The 180 claim is `tensor_what`'s.
+- **Step 4.** Author and Blend. It could be dropped: the goal (find the edges, draw along them) is met by step 3.
+- **Step 5.** Links back to chapters 1 and 2. It is past the goal's wording too, and could stay an Examples patch.
+- **The five that move.** `brush` changes the mark, not the idea. `stretch` reads stretch in a flow, not edges.
+  `brushwork` is a solver that grows its own lines (nearer chapter 4). `crossed` is reference: four mix-ups at once.
+
+Coverage if this is agreed: every module in the eight patches is still in a lesson or an Examples patch.
