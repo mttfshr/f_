@@ -2,7 +2,7 @@
 
 What each chapter of the launcher's Lessons tab teaches. Goals agreed by Matt, 2026-12-28 (Claude's draft); chapters
 1 and 2 below are built and passed by Matt. Order of work: what a lesson teaches, then its wording, then its cords. The tab itself
-(`src/f_demos/demos.py`) follows chapters 1 and 2 below; chapters 3 to 5 still show the earlier arrangement.
+(`src/f_demos/demos.py`) follows chapters 1 to 3 below; chapters 4 and 5 still show the earlier arrangement.
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
@@ -91,7 +91,7 @@ Why, per lesson:
 Left without a lesson if `stamp` is cut: `f_vf_streak`, `f_vf_resonate`, `f_vf_vorticity` (this demo is their only one). Every module should be in at
 least one demo, so the cut half is its own Examples patch, Streaks and echoes (`whirls`, built 2026-12-28).
 
-## Chapter 3 (drafted by Claude, agreed by Matt 2026-12-28; steps 1 to 4 passed)
+## Chapter 3 (drafted by Claude, agreed by Matt 2026-12-28; all five steps passed)
 
 Read from the eight patch files, `demos.py`, `f_tensor_type.md` and the top of each `f_tf_` note (and `f_brush`); not
 looked at in Max for this draft. The chapter's words for a tensor field: a line with no head at each pixel, and how sure it is.
@@ -102,7 +102,7 @@ looked at in Max for this draft. The chapter's words for a tensor field: a line 
 | 2 | A picture's own edges give the lines (Tensormap), and Glyph draws them: angle is the direction, length is how sure. Radius sets how wide an area decides | Reading the grain (`grain_read`) | built 2026-12-28; Matt: passed |
 | 3 | Marks can run along the lines: Hatch draws brush strokes. Angle 0 and 180 are the same line | What a tensor field can do (`strokes`) | built 2026-12-28; Matt: passed |
 | 4 | Lines can also be set by hand, and laid over a picture's | **Gap**, from the cut parts of `tensor_what` and `strokes` (`draw_lines`) | built 2026-12-28; Matt: passed |
-| 5 | To move a picture along the lines, give them a way to go: Axisflow makes a vecfield, Advect carries it | **Gap**, from the right half of `stretch` (`along`) | new |
+| 5 | To move a picture along the lines, give them a way to go: Axisflow makes a vecfield, Advect carries it | **Gap**, from the right half of `stretch` (`along`) | built 2026-12-28; Matt: passed |
 
 To Examples: What is a tensor field? (`tensor_what`), Strokes with any brush (`brush`), Where flow stretches (`stretch`),
 Living brushwork (`brushwork`), Crossed wires (`crossed`). Smooth, Sharpen and Aniso Blur, cut from `grain_read`, go to a
