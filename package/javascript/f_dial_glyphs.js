@@ -219,6 +219,18 @@ var GLYPHS = {
     trail: function (v, n) { var i, c = 1 + Math.round(n * 5); for (i = 0; i < c; i++) { ink(1 - i / c * 0.85); dot(24 - i * 4, 6, 2.4); } },
     ease: function (v, n) { var x = 2, i; for (i = 0; i < 6; i++) { dot(x, 6, 1.3); x += 5 * (1 - n * i / 6.5); } },
     curve_expo: function (v) { curve(function (x) { return 11 - 10 * Math.pow(x / W, v); }, 1.3); },
+    // f_chladni
+    pitch_waves: function (v, n) { curve(function (x) { return 6 - 4.5 * Math.sin(x * (0.25 + n * 1.0)); }); },
+    wave_height: function (v, n) { curve(function (x) { return 6 - (0.4 + 5 * n) * Math.sin(x * 0.67); }, 1.3); },
+    wave_shift: function (v) { grey(0.35); curve(function (x) { return 6 - 4.5 * Math.sin(x * 0.45); }); ink(); curve(function (x) { return 6 - 4.5 * Math.sin(x * 0.45 + v); }, 1.3); },
+    wall_echo: function (v, n) { grey(0.5); seg(26, 0, 26, H, 1.5); ink(); seg(2, 2, 25, 6, 1.2); ink(0.15 + 0.85 * n); seg(25, 6, 2, 10, 1.2); seg(2, 10, 6, 7, 1.2); },
+    snap_steps: function (v, n) { curve(function (x) { var t = x / W * 3, f = Math.floor(t), q = t - f, s = q < 0.5 ? 0 : 1; return 11 - (f + q + (s - q) * n) * 10 / 3; }, 1.3); },
+    disc_or_strip: function (v, n) { if (n < 0.5) { ring(14, 6, 5.5, 1.2); ring(14, 6, 2.5, 0.8); } else { var i; for (i = 0; i < 4; i++) rect(2 + i * 7, 2, 3, 8); } },
+    // f_vf_stamp
+    kick_out: function (v, n) { var l = 1 + n * 9; ink(); dot(14, 6, 2); [-1, 1].forEach(function (d) { var a = 14 + d * 3, b = a + d * l; seg(a, 6, b, 6, 1.4); if (n > 0.02) { seg(b, 6, b - d * 3, 3, 1.2); seg(b, 6, b - d * 3, 9, 1.2); } }); },
+    rim_width: function (v, n) { ring(14, 6, 4, 0.8 + n * 3.5); },
+    rise_time: function (v, n) { var t = 0.8 + n * 14; curve(function (x) { return x < 4 ? 11 : 11 - 10 * (1 - Math.exp(-(x - 3) / t)); }, 1.3); },
+    decay_time: function (v, n) { var t = 0.8 + n * 14; curve(function (x) { return x < 4 ? 11 : 11 - 10 * Math.exp(-(x - 4) / t); }, 1.3); },
     two_sizes: function (v) { dot(9, 6, 1.8); dot(19, 6, Math.min(5.4, 1.8 * v)); },
     fall: function (v, n) { var y = 2 + n * 9; dot(14, 2, 1.6); if (n > 0.02) { seg(14, 2, 14, y, 1.4); seg(14, y, 11, y - 3, 1.4); seg(14, y, 17, y - 3, 1.4); } },
     aim: function (v) { var a = v * Math.PI / 180, x = Math.sin(a), y = Math.cos(a), tx = 14 + 5 * x, ty = 6 + 5 * y; seg(14 - 5 * x, 6 - 5 * y, tx, ty, 1.4); seg(tx, ty, tx - 3 * (x + y) * 0.8, ty - 3 * (y - x) * 0.8, 1.4); seg(tx, ty, tx - 3 * (x - y) * 0.8, ty - 3 * (y + x) * 0.8, 1.4); },

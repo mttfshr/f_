@@ -36,7 +36,7 @@ patcher = {
         {"name": "threshold", "type": "float", "min": 0.0, "max": 1.0, "default": 0.05,
          "label": "Thresh",
          "hint": "Luma above which the stamp covers. Low by default so saturated reds and blues stamp too"},
-        {"name": "softness", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1,
+        {"name": "softness", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.1,
          "label": "Soft",
          "hint": "Width of the mask's edge, in luma. It softens a soft stamp; a hard-edged stamp stays hard, whatever this says"},
         {"name": "amount", "type": "float", "min": 0.0, "max": 4.0, "default": 1.0,
@@ -45,7 +45,7 @@ patcher = {
         {"name": "force", "type": "float", "min": 0.0, "max": 2.0, "default": 1.0,
          "label": "Force",
          "hint": "Impulse strength, for the field on inlet 1 and for the stamp's own push alike"},
-        {"name": "rim", "type": "float", "min": 0.005, "max": 0.05, "default": 0.015,
+        {"name": "rim", "type": "float", "widget": "numbox", "min": 0.005, "max": 0.05, "default": 0.015,
          "label": "Rim",
          "hint": "Width of the push around the stamp's edge, in frame widths. Does nothing with a field on inlet 1"},
         {"name": "attack", "type": "float", "min": 0.0, "max": 60.0, "default": 0.0,
@@ -159,6 +159,8 @@ patcher["panel_graph"] = {"kind": "stamp", "height": 96}
 patcher["arrange"] = {
     "graph_top": True,
     "menus": ["invert", "impulse"],
-    "rows": [["threshold", "softness", "amount", "force", "rim"], [None, "attack", "release"]],
+    "rows": [["threshold", "amount", "force", "attack", "release"], [None, "softness", "rim"]],
+    "glyphs": {"threshold": "threshold", "softness": "soft_edge", "amount": "deposit", "force": "kick_out",
+               "rim": "rim_width", "attack": "rise_time", "release": "decay_time"},
     "buttons": ["stamp"],
 }

@@ -1387,8 +1387,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						240.0
+						153.0,
+						211.0
 					],
 					"proportion": 0.5
 				}
@@ -2159,13 +2159,7 @@
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Absorbing borders: 0 = waves wrap around to the opposite side, higher = they die at the edge without reflecting",
 					"numinlets": 1,
@@ -2177,22 +2171,19 @@
 					"param_connect": "#0_wf_real::edge",
 					"parameter_enable": 1,
 					"patching_rect": [
-						334.5,
+						326.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						58.0,
-						27.0,
-						43.0
+						6.0,
+						143.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -2208,10 +2199,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "edge"
 				}
 			},
@@ -2250,8 +2237,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
-						40.0,
+						-5.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -2263,13 +2250,7 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "How hard the texture on inlet 0 pushes the field: mid-grey does nothing, brighter pushes up, darker pushes down. Past 1 it boosts a dim texture. An LFO on inlet 1 makes the push pulse",
 					"numinlets": 1,
@@ -2281,22 +2262,19 @@
 					"param_connect": "#0_wf_real::force",
 					"parameter_enable": 1,
 					"patching_rect": [
-						406.5,
+						398.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						133.0,
-						27.0,
-						43.0
+						43.0,
+						143.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -2312,10 +2290,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "force"
 				}
 			},
@@ -2354,7 +2328,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						31.5,
 						115.0,
 						50.0,
 						18.0
@@ -2367,13 +2341,7 @@
 			{
 				"box": {
 					"id": "obj-38",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "How hard Strike hits: on the outlines of the texture on inlet 0, or at the frame centre with nothing connected. 0 = no strike. An LFO on inlet 1 shapes the pulse",
 					"numinlets": 1,
@@ -2385,22 +2353,19 @@
 					"param_connect": "#0_wf_real::strength",
 					"parameter_enable": 1,
 					"patching_rect": [
-						478.5,
+						470.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						133.0,
-						27.0,
-						43.0
+						80.0,
+						143.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -2416,10 +2381,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "strength"
 				}
 			},
@@ -2458,7 +2419,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						68.5,
 						115.0,
 						50.0,
 						18.0
@@ -2490,8 +2451,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						218.0,
+						117.0,
+						189.0,
 						34.0,
 						15.0
 					],
@@ -2549,8 +2510,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
-						190.0,
+						105.5,
+						161.0,
 						50.0,
 						18.0
 					],
@@ -2677,7 +2638,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -2861,7 +2822,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						210.0,
+						181.0,
 						24.0,
 						24.0
 					],
@@ -2895,7 +2856,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						210.0,
+						181.0,
 						24.0,
 						24.0
 					],
@@ -2934,7 +2895,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						210.0,
+						181.0,
 						24.0,
 						24.0
 					],
@@ -2958,7 +2919,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						190.0,
+						161.0,
 						50.0,
 						18.0
 					],
@@ -3171,7 +3132,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						48.0,
-						210.0,
+						181.0,
 						24.0,
 						24.0
 					],
@@ -3214,7 +3175,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						35.0,
-						190.0,
+						161.0,
 						50.0,
 						18.0
 					],
@@ -3533,12 +3494,6 @@
 						0.0,
 						50.0,
 						116.5,
-						0.0,
-						"edge",
-						"wall",
-						0.0,
-						1.0,
-						153.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -3548,14 +3503,14 @@
 					"patching_rect": [
 						400.0,
 						1512.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						101.0,
-						190.0,
+						153.0,
 						12.0
 					]
 				}
@@ -3566,17 +3521,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
+						"edge",
+						"wall",
+						0.0,
+						1.0,
+						9.0,
+						0.0,
 						"force",
 						"deposit",
 						0.0,
 						1.5,
-						5.5,
+						46.0,
 						0.0,
 						"strength",
 						"thickness",
 						0.0,
 						1.0,
-						42.5,
+						83.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3586,14 +3547,14 @@
 					"patching_rect": [
 						400.0,
 						1532.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						176.0,
-						190.0,
+						130.0,
+						153.0,
 						12.0
 					]
 				}
@@ -3608,7 +3569,7 @@
 						"gain_bar",
 						0.0,
 						10.0,
-						157.0,
+						120.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3618,14 +3579,14 @@
 					"patching_rect": [
 						400.0,
 						1552.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						205.0,
-						190.0,
+						176.0,
+						153.0,
 						12.0
 					]
 				}

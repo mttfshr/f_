@@ -378,7 +378,7 @@
 						0.0,
 						0.0,
 						190.0,
-						288.0
+						285.0
 					],
 					"proportion": 0.5
 				}
@@ -869,13 +869,7 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Width of the mask's edge, in luma. It softens a soft stamp; a hard-edged stamp stays hard, whatever this says",
 					"numinlets": 1,
@@ -887,22 +881,19 @@
 					"param_connect": "#0_vfstamp_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
-						118.5,
+						110.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						178.0,
-						27.0,
-						43.0
+						263.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.1
@@ -918,10 +909,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "softness"
 				}
 			},
@@ -961,7 +948,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						31.5,
-						160.0,
+						235.0,
 						50.0,
 						18.0
 					],
@@ -998,7 +985,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						43.0,
 						178.0,
 						27.0,
 						43.0
@@ -1064,7 +1051,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						31.5,
 						160.0,
 						50.0,
 						18.0
@@ -1102,7 +1089,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						80.0,
 						178.0,
 						27.0,
 						43.0
@@ -1168,7 +1155,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						68.5,
 						160.0,
 						50.0,
 						18.0
@@ -1181,13 +1168,7 @@
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Width of the push around the stamp's edge, in frame widths. Does nothing with a field on inlet 1",
 					"numinlets": 1,
@@ -1199,22 +1180,19 @@
 					"param_connect": "#0_vfstamp_pix::rim",
 					"parameter_enable": 1,
 					"patching_rect": [
-						334.5,
+						326.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						178.0,
-						27.0,
-						43.0
+						80.0,
+						263.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.015
@@ -1230,10 +1208,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "rim"
 				}
 			},
@@ -1272,8 +1246,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
-						160.0,
+						68.5,
+						235.0,
 						50.0,
 						18.0
 					],
@@ -1310,8 +1284,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						240.0,
+						117.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -1357,8 +1331,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
-						222.0,
+						105.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -1395,8 +1369,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						240.0,
+						154.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -1442,8 +1416,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
-						222.0,
+						142.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -1853,7 +1827,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						258.0,
+						255.0,
 						24.0,
 						24.0
 					],
@@ -1887,7 +1861,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						258.0,
+						255.0,
 						24.0,
 						24.0
 					],
@@ -1926,7 +1900,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						258.0,
+						255.0,
 						24.0,
 						24.0
 					],
@@ -1950,7 +1924,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						222.0,
+						235.0,
 						50.0,
 						18.0
 					],
@@ -2408,6 +2382,100 @@
 					"text": "Impulse",
 					"textjustification": 0,
 					"varname": "lbl_impulse"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"threshold",
+						"threshold",
+						0.0,
+						1.0,
+						5.5,
+						0.0,
+						"amount",
+						"deposit",
+						0.0,
+						4.0,
+						42.5,
+						0.0,
+						"force",
+						"kick_out",
+						0.0,
+						2.0,
+						79.5,
+						0.0,
+						"attack",
+						"rise_time",
+						0.0,
+						60.0,
+						116.5,
+						0.0,
+						"release",
+						"decay_time",
+						0.0,
+						120.0,
+						153.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1134.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						221.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"softness",
+						"soft_edge",
+						0.0,
+						1.0,
+						46.0,
+						0.0,
+						"rim",
+						"rim_width",
+						0.005,
+						0.05,
+						83.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						400.0,
+						1154.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						250.0,
+						190.0,
+						12.0
+					]
 				}
 			}
 		],

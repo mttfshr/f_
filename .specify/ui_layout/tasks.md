@@ -57,3 +57,7 @@ and above the dials; start with the builder, per-module moves wait.
       above the dials in vf_stamp and vf_flow; Gain a number box in cgl and wave_field; chladni labels capitalized;
       `arrange` gained `pitch` (vf_seeds, 46) and lets a button sit in an empty left cell of the last row
 - [ ] T024 Matt looks in Max: `scratch/ui_layout/look_moves3.maxpat`
+- [x] T025 Matt's batch 3 notes: wave_field edge / force / strength and vf_stamp soft / rim are number boxes; glyphs for
+      chladni and vf_stamp (10 new ones in f_dial_glyphs.js) (offline by Claude, 2026-12-28)
+- vf_stamp has no Gain / Mix: nothing blends its input into an output, and Amount (ink) and Force (impulse) already
+  scale the two outputs.

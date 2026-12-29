@@ -175,7 +175,7 @@
 						20.0,
 						96.0,
 						153.0,
-						160.0
+						191.0
 					],
 					"name": "f_chladni.maxpat",
 					"varname": "chladni",

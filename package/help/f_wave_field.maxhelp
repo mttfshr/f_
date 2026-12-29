@@ -329,8 +329,8 @@
                     "patching_rect": [
                         338.0,
                         200.0,
-                        190.0,
-                        240.0
+                        153.0,
+                        211.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_wave_field"

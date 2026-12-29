@@ -70,13 +70,13 @@ patcher = {
         {"name": "ring", "type": "float", "min": 0.0, "max": 50.0, "default": 0.0,
          "label": "Ring", "pix_target": "spec",
          "hint": "A tone every point rings at on its own, whatever the wavelength. With Speed 0 the sheet becomes independent resonators"},
-        {"name": "edge", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5,
+        {"name": "edge", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.5,
          "label": "Edge", "pix_attr": "edge_amt", "pix_target": "real",
          "hint": "Absorbing borders: 0 = waves wrap around to the opposite side, higher = they die at the edge without reflecting"},
-        {"name": "force", "type": "float", "min": 0.0, "max": 1.5, "default": 1.0,
+        {"name": "force", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.5, "default": 1.0,
          "label": "Force", "pix_target": "real",
          "hint": "How hard the texture on inlet 0 pushes the field: mid-grey does nothing, brighter pushes up, darker pushes down. Past 1 it boosts a dim texture. An LFO on inlet 1 makes the push pulse"},
-        {"name": "strength", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0,
+        {"name": "strength", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 1.0,
          "label": "Strength", "pix_target": "real",
          "hint": "How hard Strike hits: on the outlines of the texture on inlet 0, or at the frame centre with nothing connected. 0 = no strike. An LFO on inlet 1 shapes the pulse"},
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 1.0,
@@ -253,6 +253,6 @@ patcher["glyph_strips"] = [
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["lmode"],
-    "rows": [["speed", "damping", "dispersion", "ring", "edge"], ["force", "strength"]],
+    "rows": [["speed", "damping", "dispersion", "ring"], ["edge", "force", "strength"]],
     "buttons": ["strike", "reset"],
 }

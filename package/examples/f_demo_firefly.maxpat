@@ -444,8 +444,8 @@
 					"patching_rect": [
 						400.0,
 						300.0,
-						190.0,
-						240.0
+						153.0,
+						211.0
 					],
 					"name": "f_wave_field.maxpat",
 					"varname": "field12",

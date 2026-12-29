@@ -275,4 +275,7 @@ patcher["overrides"] = {
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "rows": [["note", "linesharpness", "ph0"], ["amp", "dishradius", "reflectamt"], ["spread", "mode", "view_mode"]],
+    "glyphs": {"note": "pitch_waves", "linesharpness": "hard_lines", "ph0": "wave_shift", "amp": "wave_height",
+               "dishradius": "mark_radius", "reflectamt": "wall_echo", "spread": "feather", "mode": "snap_steps",
+               "view_mode": "disc_or_strip", "gain": "gain_bar"},
 }
