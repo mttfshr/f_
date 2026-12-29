@@ -5,7 +5,8 @@ generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Pa
 f_Launch is the package homepatcher (package-info.json "homepatcher"): the Package Manager
 "Launch" button and the Extras menu open it. One tab per menu of the bar (src/f_menubar/bar.py), with its
 sections as headings, one row per module. Before them, a "Demos" tab (src/f_demos/demos.py): the
-name and description of each built demo patch in package/examples/, under headings, in two columns.
+name and description of each built demo patch in package/examples/, in two columns, under headings that each
+carry a line saying what they are about.
 Each module is a card: its picture and its name in the bar. A module with package/help/<name>.maxhelp
 opens that helpfile on a click (ubutton -> "loadunique <name>.maxhelp" -> pcontrol); one without has a
 gray name, because a click on a missing helpfile fails silently in Max. The hover text gives the patch
@@ -49,11 +50,12 @@ MAX_DESC = 110
 DEMOS = REPO_ROOT / "src" / "f_demos" / "demos.py"
 EXAMPLES_DIR = REPO_ROOT / "package" / "examples"
 DEMO_TAB = "Demos"
-MAX_DEMO_NAME, MAX_DEMO_DESC = 28, 60
-DEMO_COL_W, DEMO_NAME_W, DEMO_ROW_H, DEMO_HEAD_H = 556, 170, 24, 34
+MAX_DEMO_NAME, MAX_DEMO_DESC, MAX_DEMO_INTRO = 28, 60, 90
+DEMO_COL_W, DEMO_NAME_W, DEMO_ROW_H, DEMO_HEAD_H = 556, 170, 24, 54   # DEMO_HEAD_H: heading and intro line
 LINK = [0.0, 0.35, 0.7, 1.0]
 APP = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}
 GRAY = [0.55, 0.55, 0.55, 1.0]
+INTRO = [0.35, 0.35, 0.35, 1.0]
 
 # Layout (pixels). One row of cards per section: the section name, then a picture with the module's name under it.
 # The description is the hover text ("hint"). A section longer than COLS wraps onto a second row.
@@ -183,23 +185,25 @@ def load_demos():
 
 def built_demos(columns, modules):
     """Check the demo data; return the columns holding only the demos whose patch exists."""
-    rows = [d for col in columns for _, demos in col for d in demos]
+    rows = [d for col in columns for _, _, demos in col for d in demos]
     files = [f for f, *_ in rows]
     on_disk = {p.stem.removeprefix("f_demo_") for p in EXAMPLES_DIR.glob("f_demo_*.maxpat")}
     problems = [f"demo {f} is listed twice" for f in sorted({x for x in files if files.count(x) > 1})]
     problems += [f"package/examples/f_demo_{f}.maxpat is not in demos.py" for f in sorted(on_disk - set(files))]
+    problems += [f"heading {head!r}: intro line empty or over {MAX_DEMO_INTRO} characters"
+                 for col in columns for head, intro, _ in col if not 0 < len(intro) <= MAX_DEMO_INTRO]
     for f, name, desc, mods in rows:
         if len(name) > MAX_DEMO_NAME or len(desc) > MAX_DEMO_DESC:
             problems.append(f"demo {f}: name over {MAX_DEMO_NAME} or description over {MAX_DEMO_DESC} characters")
         problems += [f"demo {f}: no module f_{m}" for m in mods.split() if "f_" + m not in modules]
     if problems:
         raise LaunchError("\n  ".join(["checks failed:"] + problems))
-    cols = [[(head, [d for d in demos if d[0] in on_disk]) for head, demos in col] for col in columns]
-    return [[(head, demos) for head, demos in col if demos] for col in cols]
+    cols = [[(head, intro, [d for d in demos if d[0] in on_disk]) for head, intro, demos in col] for col in columns]
+    return [[section for section in col if section[2]] for col in cols]
 
 
 def demo_height(columns):
-    return TOP + HEAD_H + max((sum(DEMO_HEAD_H + DEMO_ROW_H * len(d) for _, d in col) for col in columns), default=0)
+    return TOP + HEAD_H + max((sum(DEMO_HEAD_H + DEMO_ROW_H * len(d) for _, _, d in col) for col in columns), default=0)
 
 
 def build_demo_tab(columns):
@@ -220,10 +224,11 @@ def build_demo_tab(columns):
     py = 120.0
     for c, col in enumerate(columns):
         x, y = float(LABEL_X + DEMO_COL_W * c), float(TOP + HEAD_H)
-        for head, demos in col:
+        for head, intro, demos in col:
             comment(head, [x, y + 8, 300.0, 22.0], py, fontface=1, fontsize=13.0)
+            comment(intro, [x, y + 29, float(DEMO_COL_W - 10), 20.0], py + 30, textcolor=INTRO)
             y += DEMO_HEAD_H
-            py += 30
+            py += 60
             for file, name, desc, mods in demos:
                 tip = f"f_demo_{file}\n" + ", ".join("f_" + m for m in mods.split())
                 comment(name, [x, y, float(DEMO_NAME_W), 20.0], py, textcolor=LINK, hint=tip,
@@ -349,7 +354,7 @@ def generate():
     text = json.dumps(build_patcher(tabs, demos), indent="\t", ensure_ascii=False) + "\n"
     rows = [(n, d) for _, g in groups for n, d in g]
     clickable = sum((HELP_DIR / f"{n}.maxhelp").exists() for n, _ in rows)
-    built = sum(len(d) for col in demos for _, d in col)
+    built = sum(len(d) for col in demos for _, _, d in col)
     summary = (f"{len(tabs) + 1} tabs, {built} demos, {len(rows)} modules: {clickable} clickable, "
                f"{len(rows) - clickable} grayed (no helpfile), {sum('⚠' in d for _, d in rows)} marked ⚠")
     return text, summary

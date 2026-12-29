@@ -343,7 +343,7 @@ def demo_list(entries):
     refs = {e["slug"] for e in entries if e["kind"] == "reference"}
     groups = []
     for column in mod.COLUMNS:
-        for heading, rows in column:
+        for heading, intro, rows in column:
             demos = []
             for file, name, desc, modules in rows:
                 rel = f"package/examples/f_demo_{file}.maxpat"
@@ -352,7 +352,7 @@ def demo_list(entries):
                                   "modules": [{"name": f"f_{m}", "reference": f"f_{m}" if f"f_{m}" in refs else None}
                                               for m in modules.split()]})
             if demos:
-                groups.append({"heading": heading, "demos": demos})
+                groups.append({"heading": heading, "intro": intro, "demos": demos})
     return groups
 
 

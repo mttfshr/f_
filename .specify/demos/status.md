@@ -13,6 +13,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 |---|---|---|---|---|---|
 | demo_uv_what | done | 2026-12-28 | no | f_droste | intro group; built 2026-12-27 and judged from a running screenshot by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_crossed | done | 2026-12-28 | no | f_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap | intro group; built 2026-12-27 and cords laid out top to bottom after Matt found it unclear; Matt, live, 2026-12-27: clear. Matt, 2026-12-28: seen the demos, great. |
+| demo_two_cords | polishing |  | no | f_vf_warp, f_vf_vortex, f_lfo | opens chapter 1; built 2026-12-28 by script (Claude) and seen running in Max by Claude: Displacement and Warp match at equal amounts except at the edges. Matt has not looked yet. |
 | demo_vec_what | done | 2026-12-28 | no | f_vf_vortex, f_lfo, f_vf_seeds, f_vf_warp | intro group; built 2026-12-27 and judged from a running screenshot by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_tensor_what | done | 2026-12-28 | no | f_tf_author, f_lfo, f_tf_glyph, f_tf_hatch | intro group; built 2026-12-27 and judged from a running screenshot by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_compare | done | 2026-12-28 | no | f_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph | intro group; built 2026-12-27 and judged from a running screenshot by Claude. Matt, 2026-12-28: seen the demos, great. |

@@ -1,5 +1,31 @@
 # Demo plan (2026-12-26)
 
+## The learning path (2026-12-28, Matt's go; replaces the headings and order below)
+
+Reader: someone who knows Vsynth and has done some of the lessons in the Vsynth Launcher (Matt, 2026-12-28). So the
+path leaves out what those lessons teach and starts from what they do not: fields, fluids, edge lines, growth.
+The data is `src/f_demos/demos.py`. Five numbered chapters, read in order: vecfields, flow, tensors, growth, waves.
+Three side trips, in any order: Bend space, Picture tools, Sound. Each heading has a line saying what it is about; lines
+naming the related Vsynth lesson were tried and dropped (Matt, 2026-12-28). What the lessons cover was read offline by
+Claude, 2026-12-28, in the installed package's `patchers/launcher_help/`. Order within chapters is Claude's proposal. The tab has not been looked at in Max.
+
+**Bridge demo built 2026-12-28** (`two_cords`, first in chapter 1; Claude, seen running in Max; Matt's look open): two
+`vs_wfg_3` into `vs_displacement`; the same two packed into red and green by `vs_rgb_mixer` and sent down one cord to
+`f_vf_warp`; then an `f_vf_vortex` swirl. Seen: at equal amounts (XM, YM and Gain 0.06) the first two match except at
+the edges (Displacement wraps, Warp stretches). Displacement must be on **Bipolar** for mid gray to mean no push; it
+loads on Polar, where black is no push. Builder: `scratch/demos/two_cords.py` (local).
+
+**Wording (Matt, 2026-12-28):** no line in a demo or the launcher suggests that `f_` compares with, improves on or
+replaces core Vsynth. Say what each tool is for; they are different tools for different purposes.
+
+Next, not built:
+
+- **Vsynth context:** apart from render and preview the demos use only `vs_wfg_3` (17) and the camera (1), `two_cords` aside. Rework about
+  one per chapter to sit in a patch a Vsynth user would make.
+- **"Next" button and "builds on" line** in each demo, once the order is settled (touches every patch).
+- **Site:** `demos.json` now carries `intro` per heading; `/f/demos` gets the order at its next export and does not
+  show the line until the page is changed.
+
 Drafted by Claude from the module inventory and status table, offline. Nothing built; no pairing tried.
 Matt, 2026-12-26: the demos are the new first tab of `f_Launch`, each with a brief name and description; plan
 to build all 25. Headings, names and order below are Claude's proposal. Earlier demos: `.specify/demos/archive/`.

@@ -167,6 +167,12 @@ def test_demos_tab():
     check("demo patches and demo rows differ", len(set(opens) ^ on_disk), 0)
     check("demo rows not wired to loadunique f_demo_<file>.maxpat",
           sum(boxes[out[i]]["text"] != f"loadunique f_demo_{f}.maxpat" for f, i in opens.items()), 0)
+    sections = [s for col in gl.load_demos() for s in col]
+    texts = [b["text"] for b in boxes.values() if b["maxclass"] == "comment"]
+    check("headings not followed by their intro line",
+          sum(texts[texts.index(head) + 1] != intro for head, intro, _ in sections), 0)
+    check("demos on the tab out of the order in demos.py (1 = mismatch)",
+          0 if list(opens) == [d[0] for _, _, demos in sections for d in demos if d[0] in on_disk] else 1, 0)
 
 
 def test_validation_rejects_bad_readmes():
