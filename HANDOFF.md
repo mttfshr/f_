@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**No module in progress.** Open from 2026-12-28: `demo_brush` is built, Matt's look open (on the site's `/f/demos` since 2026-12-28, mattfisher.io `e09d93a`); the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
+**No module in progress.** Open from 2026-12-28: `demo_brush` is built (on the site's `/f/demos` since 2026-12-28, mattfisher.io `e09d93a`); the new web cells have not been judged by Matt on the live site (he marked them seen from a look sheet).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile). `demo_brush` built 2026-12-28.
 
@@ -14,7 +14,7 @@
 
 **Stills and menu bar footer** (2026-12-27): scenes now live in `build/notebook/runtime/scenes.py` (notebook source menus, thumbnails, and `package/media/stills/` via `uv run build/export_stills.py`). `f_menubar`'s footer shows the thumbnail; `demo_lens` reads a still. Both look good in Max (Matt, live, 2026-12-27). Both repos pushed.
 
-**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. **Next:** Matt's look at demos 26 to 38, demo 23's additions and the rest of the intro group (Crossed wires passed, Matt, live, 2026-12-27). Owed: `f_mobius` benches (`.specify/stable/f_mobius/tasks.md` T023). Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
+**Demos** (2026-12-27): 43 on the Demos tab of `f_Launch` and on mattfisher.io `/f/demos`; a **Start here** group of seven intro demos leads both (`.specify/demos/list.md` "Intro group"). Every module in at least one. `f_mobius` gained a Möbius path (default) beside the old Joukowski blend: offline test and a look in Max, **GPU bench not run**. `stir` never run with a camera; demo 38 never heard. Matt, 2026-12-28: has seen the demos, "they're great". Owed: `f_mobius` benches (`.specify/stable/f_mobius/tasks.md` T023). Open questions on the intro group: comparison first or last, other newcomer concepts, then the other demos reread for a newcomer (`list.md`).
 
 **`f_menubar`** (2026-12-26): first version built and passed Matt's nine live checks, plus the search field's clear × (Matt, live, 2026-12-26). `f_modules` is unchanged and still the menu in the examples. `f_Launch` is grouped like the bar, as picture galleries with hover text: passed Matt's live look (2026-12-26); the New patch button was moved to the top left, and the New patch template now has `f_menubar` instead of `f_modules` (Matt, live: looks right, 2026-12-26). Open, Matt's call: when to retire it (that also settles the README / launcher grouping); no helpfile yet. Spec: `.specify/f_menubar/spec.md`.
 
