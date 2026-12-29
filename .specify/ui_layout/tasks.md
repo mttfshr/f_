@@ -72,3 +72,5 @@ and above the dials; start with the builder, per-module moves wait.
 - [ ] T028 Matt looks in Max: `scratch/ui_layout/look_moves4.maxpat`
 - Left as they are, to discuss: halftone, splitscreen, channel_grader (deliberate grids), tf_hatch (two pages of
   dials), weave (grid of amounts). masonry's labels wait for its definition to reproduce.
+- [x] T029 stereo's graph: one cell per point with 2 x 2 samples, was 73 x 73 cells (offline by Claude, 2026-12-28; redraw speed
+  while dragging a dial not measured)

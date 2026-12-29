@@ -473,7 +473,7 @@ DRAW.axisflow = function () {             // gray rings stand in for image edges
 DRAW.stereo = function () {               // a latitude / longitude grid through the module formula
     var W = 110, X = (WIDTH - W) / 2, lo = (p.lon - 0.5) * TAU, la = (p.lat - 0.5) * PI, sp = p.spin * TAU;
     var ca = Math.cos(la), sa = Math.sin(la), cb = Math.cos(lo), sb = Math.sin(lo), cs = Math.cos(sp), ss = Math.sin(sp);
-    cells(X, Y0, W, W, 73, 73, function (u, v) {
+    function at(u, v) {
         var zx = (u - 0.5) * 2, zy = (v - 0.5) * 2, r2 = zx * zx + zy * zy, den = 1 + r2, sx, sy, sz, rx, ry, rz, ux, uy;
         if (p.circ > 0.5 && r2 > 1) return [0, 0, 0];
         sx = mix(zx, 2 * zx / den, p.proj); sy = mix(zy, 2 * zy / den, p.proj);
@@ -484,6 +484,10 @@ DRAW.stereo = function () {               // a latitude / longitude grid through
         ux = Math.atan2(ry, rx) / TAU + 0.5; uy = Math.asin(clamp(rz, -1, 1)) / PI + 0.5;
         if (fract(ux * 12) < 0.07 || fract(uy * 6) < 0.07) return [0.8, 0.8, 0.8];
         return uy < 0.5 ? [0.08, 0.2 + 0.2 * ux, 0.35] : [0.35, 0.16 + 0.15 * ux, 0.08];
+    }
+    cells(X, Y0, W, W, W, W, function (u, v) {      // one cell a point, 2 x 2 samples each, so lines and rim are smooth
+        var d = 0.25 / W, a = at(u - d, v - d), b = at(u + d, v - d), c = at(u - d, v + d), e = at(u + d, v + d);
+        return [(a[0] + b[0] + c[0] + e[0]) / 4, (a[1] + b[1] + c[1] + e[1]) / 4, (a[2] + b[2] + c[2] + e[2]) / 4];
     });
 };
 
