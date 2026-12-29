@@ -36,7 +36,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_whirls | untriaged |  | no | f_vf_vortex_multi, f_vf_streak, f_vf_resonate, f_vf_vorticity, f_vf_advect | Examples; built 2026-12-28 (Claude) from the half cut from demo_stamp. Seen running in Max by Claude; settings and dials right. The field's one run crosses three picture cords (the checker counts 6), 0 behind, 0 clipped. Matt's look open. |
 | demo_soap | untriaged | 2026-12-28 | no | f_soap, f_lfo, f_vf_warp, f_vf_advect | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_rain | untriaged | 2026-12-28 | no | f_rain, f_lfo, f_vf_warp | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
-| demo_cracks | untriaged | 2026-12-28 | no | f_crack, f_vf_warp, f_vf_glow | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
+| demo_cracks | untriaged | 2026-12-28 | no | f_crack, f_vf_warp, f_vf_glow | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. In Examples since 2026-12-29 (step 5 has its own patch). |
 | demo_dish | untriaged | 2026-12-28 | no | f_faraday, f_caustic, f_vf_warp | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_sand | untriaged | 2026-12-28 | no | f_chladni, f_particles | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_ink | untriaged | 2026-12-28 | no | f_vf_erode, f_vf_vortex | built 2026-12-26, reworked the same day (painted strokes on a shaped and a flat sheet) and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
@@ -59,7 +59,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 | demo_transplant | untriaged | 2026-12-28 | no | f_convolve, f_phasemag, f_lfo | built 2026-12-26 and judged from a running screenshot by Claude; both halves show their effect. Matt, 2026-12-28: seen the demos, great. |
 | demo_hidden | untriaged | 2026-12-28 | no | f_sirds | built 2026-12-26 and judged from a running screenshot by Claude; a stereogram renders; whether the hidden shapes read by eye is not checked. Matt, 2026-12-28: seen the demos, great. |
 | demo_sync | untriaged | 2026-12-28 | no | f_slip, f_util_profile | built 2026-12-26 and judged from a running screenshot by Claude; rows slip and roll; a knock was not caught in a still. Matt, 2026-12-28: seen the demos, great. |
-| demo_tree | untriaged | 2026-12-28 | no | f_branch, f_vf_glow, f_vf_warp | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
+| demo_tree | done | 2026-12-29 | no | f_branch, f_vf_advect | chapter 4, step 4 (Growth guided by light), rebuilt 2026-12-29 (Claude, `scratch/demos/ch4.py`); replaces A tree seeks light. Seen running in Max by Claude; cords 1 crossing (branches and color both feed Multiply), 0 behind, 0 clipped. **Passed, live by Matt, 2026-12-29.** |
 | demo_one_byte | untriaged | 2026-12-28 | no | f_rulerow, f_substitution, f_bitfield | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_avalanche | untriaged | 2026-12-28 | no | f_vf_vortex, f_sandpile, f_ca | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
 | demo_pendulums | untriaged | 2026-12-28 | no | f_pendulum_field, f_timemap | built 2026-12-26 and seen running in Max by Claude. Matt, 2026-12-28: seen the demos, great. |
@@ -78,3 +78,7 @@ now in `archive/`, and the old `unbuilt` stubs are in [archive/status_archived.m
 Coverage (Claude, 2026-12-26, offline from the patcher text): every module in `package/patchers/` is in a row above,
 except `f_a_decorrelate_inner` and `f_util_vary_row` (internal parts), `f_modules`, `f_menubar` and `f_search` (left out),
 and `f_cmap` and `f_vf_chroma` (paused). `f_lfo` is used inside several demos.
+| demo_ca_mod | done | 2026-12-29 | no | f_rulerow | chapter 4, step 1; new 2026-12-29 (Claude, `scratch/demos/ca_mod.py`). Seen running in Max by Claude; cords 3 crossing (the history and the first picture each feed two modules), 0 behind, 0 clipped. **Passed, live by Matt, 2026-12-29** (displacement and mask both look good). |
+| demo_ca_field | done | 2026-12-29 | no | f_ca | chapter 4, step 2; new 2026-12-29 (Claude, `scratch/demos/ca_field.py`). Seen running in Max by Claude: the LFO swings the cells from clean patches to noise that still follows the field; cords 0 crossing, 0 behind, 0 clipped. **Passed, live by Matt, 2026-12-29.** |
+| demo_gs_map | done | 2026-12-29 | no | f_gs, f_vf_warp | chapter 4, step 3; new 2026-12-29 (Claude, `scratch/demos/ch4.py`). Seen running in Max by Claude; cords 1 crossing, 0 behind, 0 clipped. **Passed, live by Matt, 2026-12-29.** |
+| demo_crack_force | done | 2026-12-29 | no | f_crack, f_vf_warp, f_vf_advect | chapter 4, step 5; new 2026-12-29 (Claude, `scratch/demos/ch4.py`). Seen running in Max by Claude; cords 1 crossing, 0 behind, 0 clipped. **Passed, live by Matt, 2026-12-29.** |

@@ -2,8 +2,8 @@
 
 What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
 into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
-Chapter 0 was built and passed the same day. **Everything from chapter 4 on is a proposal: nothing built, none of the new patch ideas tried in Max.** The launcher
-(`src/f_demos/demos.py`) still shows the earlier grouping from chapter 4 on.
+Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). **Chapters 5 on are a proposal: nothing built.** The launcher
+(`src/f_demos/demos.py`) shows the new grouping through chapter 4.
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
@@ -37,15 +37,15 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 | Signal types and notation | The panel dots: top row is inlet types, bottom row outlet types; gray texture, cyan vecfield, orange tensor (audio modules have none). The `vf_`, `tf_` and `a_` name prefixes and the menus' type symbols. Inlets and outlets are counted from 0. One live example of each type | new |
 | Mismatched inlet types | What each type does in the wrong inlet: no error, the channels are just read differently | `crossed`, moved from Examples |
 
-## Chapter 4: Rule-based systems (proposed)
+## Chapter 4: Rule-based systems (built 2026-12-29)
 
 | Lesson | Contents | Source |
 |---|---|---|
-| Automata as modulation | An oscillator seeds Rule Row; its history displaces and masks a second picture | new, replaces `one_rule` |
-| Grid automata and fields | CA in Ising mode, a picture as its field, an LFO on temperature; the cells switch between two pictures | new |
-| Reaction-diffusion maps | A picture sets Gray-Scott's feed and kill per point; its slope output warps another picture | new |
-| Growth guided by light | A moving light steers Branch; its flow output advects color along the branches | rework of `tree` |
-| Cracks as a force field | Crack's push and flow outputs move a picture; its flash output adds light where cracks open | rework of `cracks` |
+| Automata as modulation | An oscillator seeds Rule Row; its history displaces and masks a second picture | `ca_mod`, built and passed by Matt 2026-12-29; replaces `one_rule` |
+| Grid automata and fields | CA in Ising mode, a picture as its field, an LFO on temperature; the cells switch between two pictures | `ca_field`, built and passed by Matt 2026-12-29 |
+| Reaction-diffusion maps | A picture sets Gray-Scott's feed and kill per point; its slope output warps another picture | `gs_map`, built and passed by Matt 2026-12-29 |
+| Growth guided by light | A moving light steers Branch; its flow output advects color along the branches | `tree`, rebuilt and passed by Matt 2026-12-29 |
+| Cracks as a force field | Crack's push and flow outputs move a picture; its flash output adds light where cracks open | `crack_force`, built and passed by Matt 2026-12-29; `cracks` moved to Examples |
 
 ## Chapter 5: Modulation (proposed)
 
@@ -61,9 +61,13 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 
 - Already there: Rain refraction · Pattern and texture modules · Jammed particle marks · Streamline dot styles ·
   Tensor field basics · Custom brush strokes · Strain visualization · Nematic-driven strokes · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
-- From chapter 4: Four pattern generators (`patterns`) · Three rule-number generators (`one_byte`) · Sandpile and
+- From chapter 4 (in the launcher since 2026-12-29, with `cracks`, which keeps `f_vf_glow` in a demo): Four pattern generators (`patterns`) · Three rule-number generators (`one_byte`) · Sandpile and
   cellular automata (`avalanche`) · Constrained line growth (`meander`)
 - From chapter 5: Faraday waves (`dish`) · Pendulum field (`pendulums`)
+
+## Sources
+
+- Masking between two pictures by multiplying one by the mask, then keying the result over the other (`ca_mod`): from model memory, not checked.
 
 ---
 
