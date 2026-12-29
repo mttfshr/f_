@@ -198,6 +198,7 @@ patcher["panel_graph"] = {"kind": "gs", "height": 48}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
+    "graph_top": True,
     "pair": ["gain", "mix"],
     "rows": [["regime", "scale", "rate"]],
     "buttons": ["drop", "reset"],

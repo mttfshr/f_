@@ -1416,7 +1416,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						36.125,
+						21.58333333333333,
 						98.0,
 						27.0,
 						43.0
@@ -1482,7 +1482,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						24.625,
+						10.083333333333329,
 						80.0,
 						50.0,
 						18.0
@@ -1495,7 +1495,13 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Internal pulse period in frames (used when the pulse inlet is unplugged). 147 = the source; under ~100 the field dies",
 					"numinlets": 1,
@@ -1507,19 +1513,22 @@
 					"param_connect": "#0_wc_nl::pulse_period",
 					"parameter_enable": 1,
 					"patching_rect": [
-						110.0,
+						118.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						183.0,
-						34.0,
-						15.0
+						79.75,
+						98.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								147.0588
@@ -1535,6 +1544,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "pulse_period"
 				}
 			},
@@ -1573,8 +1586,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						155.0,
+						68.25,
+						80.0,
 						50.0,
 						18.0
 					],
@@ -1605,7 +1618,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						6.0,
 						183.0,
 						34.0,
 						15.0
@@ -1664,7 +1677,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						-5.5,
 						155.0,
 						50.0,
 						18.0
@@ -1696,7 +1709,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						43.0,
 						183.0,
 						34.0,
 						15.0
@@ -1755,7 +1768,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						31.5,
 						155.0,
 						50.0,
 						18.0
@@ -1787,7 +1800,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						150.5,
 						183.0,
 						34.0,
 						15.0
@@ -1846,7 +1859,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						139.0,
 						155.0,
 						50.0,
 						18.0
@@ -1884,7 +1897,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						123.375,
+						137.91666666666666,
 						98.0,
 						27.0,
 						43.0
@@ -1969,7 +1982,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.875,
+						126.41666666666666,
 						80.0,
 						50.0,
 						18.0
@@ -2856,13 +2869,19 @@
 						"pulse_height",
 						0.0,
 						1.5,
-						35.625,
+						21.08333333333333,
+						0.0,
+						"pulse_period",
+						"pulse_spacing",
+						30.0,
+						600.0,
+						79.25,
 						0.0,
 						"grain_scale",
 						"grain_size",
 						0.5,
 						2.0,
-						122.875,
+						137.41666666666666,
 						0.0
 					],
 					"numinlets": 1,
@@ -2890,29 +2909,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"pulse_period",
-						"pulse_spacing",
-						30.0,
-						600.0,
-						9.0,
-						0.0,
 						"sim_rate",
 						"speed_arrow",
 						0.05,
 						1.0,
-						46.0,
+						9.0,
 						0.0,
 						"pulse_mix",
 						"a_to_b",
 						0.0,
 						1.0,
-						83.0,
+						46.0,
 						0.0,
 						"pulse_gain",
 						"gain_bar",
 						0.0,
 						2.0,
-						120.0,
+						153.5,
 						0.0
 					],
 					"numinlets": 1,

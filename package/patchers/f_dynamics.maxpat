@@ -584,7 +584,7 @@
 						0.0,
 						0.0,
 						190.0,
-						201.0
+						293.0
 					],
 					"proportion": 0.5
 				}
@@ -1013,7 +1013,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						15.25,
-						58.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1079,7 +1079,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						3.75,
-						40.0,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1117,7 +1117,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						60.75,
-						58.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1183,7 +1183,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						49.25,
-						40.0,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1221,7 +1221,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						106.25,
-						58.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1287,7 +1287,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						94.75,
-						40.0,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1325,7 +1325,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						151.75,
-						58.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1391,7 +1391,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.25,
-						40.0,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1423,7 +1423,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						120.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -1482,7 +1482,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-5.5,
-						102.0,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -1514,7 +1514,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						120.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -1573,7 +1573,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						31.5,
-						102.0,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -1605,7 +1605,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80.0,
-						120.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -1664,7 +1664,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						68.5,
-						102.0,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -1696,7 +1696,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						117.0,
-						120.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -1755,7 +1755,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						105.5,
-						102.0,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -1787,7 +1787,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						154.0,
-						120.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -1846,7 +1846,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						142.5,
-						102.0,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -1971,7 +1971,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						157.0,
+						261.0,
 						24.0,
 						24.0
 					],
@@ -2014,7 +2014,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						139.0,
+						243.0,
 						50.0,
 						18.0
 					],
@@ -2344,9 +2344,10 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"dynamics",
-						201.0,
-						301.0,
-						190.0
+						0.0,
+						100.0,
+						178.0,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2360,10 +2361,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						189.0,
-						190.0,
-						112.0
+						6.0,
+						40.0,
+						178.0,
+						100.0
 					]
 				}
 			}

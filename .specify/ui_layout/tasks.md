@@ -89,10 +89,14 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T033 Batch 5 moved: ca, crossover (graph above dials, Norm a title-bar toggle), gs, ks, rulerow, singularities,
       dynamics, blend, wc, vf_erode. `arrange` keeps a long title inside its panel (fixes cgl's too) (offline by Claude,
       2026-12-28: drift 92/106, test_build_conventions 40/40). gs, dynamics and blend graphs stay collapsible
-- [ ] T034 Matt looks in Max: `scratch/ui_layout/look_moves6.maxpat`
+- [x] T034 Matt looks in Max: `scratch/ui_layout/look_moves6.maxpat`
 - Still to move after batch 5: (a) definition-built: tf_author, bitfield, engrave, faraday, jam, lens, meander,
   poincare, quasi, rain, rt, sandpile, separate, sirds, slip, soap, stipple, substitution, tf_sharpen, tf_smooth,
   vf_potential, vf_vortex_multi; (b) grids: halftone, splitscreen, channel_grader, tf_hatch, weave; (c) hand-built:
   grain, lfo, brush, firefly, pendulum_lfo, attractor, stylus, hue/luma_processor, tone_curve; (d) audio: a_decorrelate,
   a_purr, a_ripple; (e) masonry, texrouter (drift).
 - f_cmap is paused: left alone. f_vf_chroma is also under `.specify/paused/` and was moved in batch 4 (my miss).
+- Live by Matt, 2026-12-28: look_moves6 "rest are great" (ca, ks, rulerow, singularities, vf_erode, cgl).
+- [x] T035 Matt's batch 5 notes: crossover 3 over 4; gs, dynamics, blend graphs above the dials; wc Period a dial, 3 over
+      4, P.Gain at right (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40)
+- [ ] T036 Matt looks in Max at those five (look_moves6.maxpat #2, #3, #7, #8, #9)

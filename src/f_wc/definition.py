@@ -67,7 +67,7 @@ patcher = {
         {"name": "pulse_depth", "type": "float", "min": 0.0, "max": 1.5, "default": 0.6,
          "label": "Depth", "pix_attr": "s_depth", "pix_target": "nl",
          "hint": "Pulse depth (excitability). 0.6 = the source; 0 fades the field out slowly; ~1.5 kills it fast"},
-        {"name": "pulse_period", "type": "float", "widget": "numbox", "min": 30.0, "max": 600.0, "default": 147.0588,
+        {"name": "pulse_period", "type": "float", "min": 30.0, "max": 600.0, "default": 147.0588,
          "label": "Period", "pix_attr": "s_period", "pix_target": "nl",
          "hint": "Internal pulse period in frames (used when the pulse inlet is unplugged). 147 = the source; under ~100 the field dies"},
         # Phase D T065 (Matt, 2026-10-25): Rate = slow motion by step skipping (the solver advances on a
@@ -296,8 +296,8 @@ patcher["glyph_strips"] = [
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
-    "spread": True,
     "menus": ["out_mode", "pulse_space", "out_view"],
-    "rows": [["pulse_depth", "grain_scale"], ["pulse_period", "sim_rate", "pulse_mix", "pulse_gain"]],
+    "pair": ["pulse_gain"],
+    "rows": [["pulse_depth", "pulse_period", "grain_scale"], ["sim_rate", "pulse_mix"]],
     "buttons": ["reset"],
 }

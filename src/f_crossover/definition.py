@@ -129,7 +129,7 @@ patcher["panel_graph"] = {"kind": "crossover", "height": 100}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
-    "cols": 3,
+    "cols": 4,
     "graph_top": True,
     "menus": ["mode"],
     "rows": [["gain_low", "gain_mid", "gain_high"], ["crossover_low", "crossover_high"]],

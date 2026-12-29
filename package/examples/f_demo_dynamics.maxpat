@@ -416,7 +416,7 @@
 						20.0,
 						360.0,
 						190.0,
-						201.0
+						293.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics14",
@@ -477,7 +477,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
+						657.0,
 						340.0,
 						330.0
 					],
@@ -506,7 +506,7 @@
 						380.0,
 						360.0,
 						190.0,
-						201.0
+						293.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics18",
@@ -567,7 +567,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						572.0,
+						657.0,
 						340.0,
 						330.0
 					],
@@ -596,7 +596,7 @@
 						740.0,
 						360.0,
 						190.0,
-						201.0
+						293.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics22",
@@ -657,7 +657,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						740.0,
-						572.0,
+						657.0,
 						340.0,
 						330.0
 					],

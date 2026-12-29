@@ -193,6 +193,7 @@ patcher["panel_graph"] = {"kind": "dynamics", "height": 100}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
+    "graph_top": True,
     "spread": True,
     "menus": ["mode"],
     "rows": [["attack", "release", "threshold", "ratio"], ["hold", "hysteresis", "floor_gain", "knee", "makeup"]],
