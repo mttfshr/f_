@@ -135,11 +135,11 @@ and above the dials; start with the builder, per-module moves wait.
       Claude, 2026-12-28: no presented live.dial is left without a color; drift 92/106, both test files pass)
 - [x] T049 attractor moved: Circuit and Color menus on labeled rows above the dials, panel 182 tall. stylus already
       follows the rules and is unchanged (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
-- [ ] T050 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat`
+- [x] T050 Matt looked in Max: `scratch/ui_layout/look_moves11.maxpat`, as T052
 - [x] T051 grain moved (arrange: Edge in the menu row, Gain a number box beside Mix, Seed and Field under S.var and
       Jitter with a new `reseed` glyph); sirds shrunk to 100x86 and its label fixed, "Depth" (review E15, B3, M2)
       (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
-- [ ] T050/T052 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat` (attractor, grain, sirds)
+- [x] T052 Matt looked in Max: `scratch/ui_layout/look_moves11.maxpat` (attractor, grain, sirds) looks right (live, 2026-12-28)
 - [x] T053 hue_processor, luma_processor, tone_curve: no change. Range handles on top, then the dials, labels
       centered; drawn offline by Claude, 2026-12-28
 - [x] T054 Grids: halftone, splitscreen, tf_hatch and weave have their menus in a row under the title (the builder's
