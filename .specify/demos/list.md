@@ -115,6 +115,12 @@ pad shows only the dials, so keep the dial itself off 0).
 Not kept, in `fields`: `vs_wfg_rad` and `vs_wfg_shapes` fill the frame, so Fieldmap and Repulse look alike; bars show only
 sideways pushes, the grid both. Not tried: `sources_color` for the white in `which_way` (its cords would run back up).
 
+## Size (Matt, 2026-12-28)
+
+Keep a lesson compact; not every screen is as large as Matt's. Target (Claude's numbers): patcher window at most 1160 wide and
+720 high, everything the lesson needs inside it. Max adds about 70 and 90 around that, so it fits a 1440 x 900 screen.
+Put modules side by side and carry a cord up and over between them; use `vs_lfo` (75 x 74) unless the lesson needs `f_lfo`.
+
 ## Tidy the cords (Matt, 2026-12-28)
 
 A step in every demo, after the wording settles and before Matt sees it. `build/check_cords.py` lists cords that cross

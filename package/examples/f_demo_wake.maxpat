@@ -10,10 +10,10 @@
 		},
 		"classnamespace": "box",
 		"rect": [
-			60.0,
-			40.0,
-			1100.0,
-			930.0
+			20.0,
+			45.0,
+			1110.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: a steady wind blows left to right past the shape. Swirls start to peel off behind it after half a minute."
+					"text": "A flow can go around a shape."
 				}
 			},
 			{
@@ -59,8 +59,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						960.0,
-						96.0,
+						1000.0,
+						8.0,
 						97.0,
 						147.0
 					],
@@ -86,7 +86,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2100.0,
 						96.0,
 						60.0,
 						22.0
@@ -104,7 +104,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2100.0,
 						124.0,
 						65.0,
 						22.0
@@ -122,7 +122,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2100.0,
 						160.0,
 						200.0,
 						20.0
@@ -138,7 +138,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2100.0,
 						184.0,
 						320.0,
 						22.0
@@ -151,29 +151,86 @@
 			},
 			{
 				"box": {
-					"id": "c5",
+					"id": "pos",
+					"maxclass": "slider",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						20.0,
+						72.0,
+						200.0,
+						20.0
+					],
+					"orientation": 1,
+					"floatoutput": 1,
+					"size": 1.0,
+					"parameter_enable": 0,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m5",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						212.0,
+						320.0,
+						22.0
+					],
+					"text": "0.5",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c6",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
+						228.0,
 						72.0,
-						260.0,
+						120.0,
 						20.0
 					],
-					"text": "The shape: a drawn disc (white is solid)",
+					"text": "Shape's height",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "pix6",
+					"id": "o7",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						20.0,
+						100.0,
+						115.0,
+						22.0
+					],
+					"text": "prepend param sy",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "pix8",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						250.0,
+						130.0,
 						220.0,
 						22.0
 					],
@@ -221,7 +278,7 @@
 								"box": {
 									"id": "g1",
 									"maxclass": "codebox",
-									"code": "x = norm.x - 0.25;\ny = norm.y - 0.5;\nd = sqrt(x * x + y * y);\nv = clamp((0.07 - d) * 640, 0, 1);\nout1 = vec(v, v, v, 1);",
+									"code": "Param sy(0.5);\np = norm - vec(0.25, sy);\nv = 1 - smoothstep(0.07, 0.073, length(p));\nout1 = vec(v, v, v, 1.);",
 									"numinlets": 0,
 									"numoutlets": 1,
 									"outlettype": [
@@ -270,13 +327,13 @@
 			},
 			{
 				"box": {
-					"id": "o7",
+					"id": "o9",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						222.0,
+						3600.0,
+						124.0,
 						50.0,
 						22.0
 					],
@@ -288,61 +345,18 @@
 			},
 			{
 				"box": {
-					"id": "preview8",
+					"id": "lbm10",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
-					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview8",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c9",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						450.0,
-						72.0,
-						340.0,
-						20.0
-					],
-					"text": "The wind (play this)",
-					"fontface": 1
-				}
-			},
-			{
-				"box": {
-					"id": "lbm",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						450.0,
-						96.0,
+						380.0,
+						90.0,
 						172.0,
 						252.0
 					],
 					"name": "f_vf_lbm.maxpat",
-					"varname": "lbm",
+					"varname": "lbm10",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -358,13 +372,13 @@
 			},
 			{
 				"box": {
-					"id": "m10",
+					"id": "m11",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
-						212.0,
+						2100.0,
+						240.0,
 						320.0,
 						22.0
 					],
@@ -376,18 +390,18 @@
 			},
 			{
 				"box": {
-					"id": "311",
+					"id": "source",
 					"maxclass": "bpatcher",
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1100.0,
-						300.0,
+						735.0,
+						8.0,
 						220.0,
 						132.0
 					],
 					"name": "vs_wfg_3.maxpat",
-					"varname": "311",
+					"varname": "source",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -409,12 +423,12 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
-						240.0,
+						2100.0,
+						268.0,
 						320.0,
 						22.0
 					],
-					"text": "freq 300, angle 90, speed 0.05, shape 1., bias 12.",
+					"text": "freq 480, angle 90, speed 0., shape 1., bias 30.",
 					"outlettype": [
 						""
 					]
@@ -427,12 +441,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
-						340.0,
+						853.0,
+						160.0,
+						130.0,
 						20.0
 					],
-					"text": "The flow (color is direction)",
+					"text": "The picture to carry",
 					"fontface": 1
 				}
 			},
@@ -443,10 +457,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						572.0,
-						340.0,
-						330.0
+						735.0,
+						148.0,
+						110.0,
+						80.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview14",
@@ -470,8 +484,8 @@
 					"numinlets": 2,
 					"numoutlets": 3,
 					"patching_rect": [
-						380.0,
-						376.0,
+						735.0,
+						256.0,
 						153.0,
 						165.0
 					],
@@ -499,12 +513,12 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
-						268.0,
+						2100.0,
+						296.0,
 						320.0,
 						22.0
 					],
-					"text": "dt 0.05, decay 0.985, injection 0.02",
+					"text": "dt 0.02, decay 0.985, injection 0.02",
 					"outlettype": [
 						""
 					]
@@ -517,86 +531,57 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						352.0,
-						340.0,
+						48.0,
+						208.0,
+						310.0,
 						20.0
 					],
-					"text": "Dye carried past it",
-					"fontface": 1
+					"text": "Lattice Boltzmann is a steady wind from left to"
 				}
 			},
 			{
 				"box": {
-					"id": "preview18",
-					"maxclass": "bpatcher",
+					"id": "c18",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						572.0,
-						340.0,
-						330.0
+						48.0,
+						226.0,
+						310.0,
+						20.0
 					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview18",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "right. White in its input is solid, so the wind has"
 				}
 			},
 			{
 				"box": {
-					"id": "warp19",
-					"maxclass": "bpatcher",
-					"numinlets": 2,
-					"numoutlets": 2,
+					"id": "c19",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						360.0,
-						116.0,
-						70.0
+						48.0,
+						244.0,
+						310.0,
+						20.0
 					],
-					"name": "f_vf_warp.maxpat",
-					"varname": "warp19",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
+					"text": "to go around."
 				}
 			},
 			{
 				"box": {
-					"id": "m20",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"id": "c20",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
-						296.0,
-						320.0,
-						22.0
+						48.0,
+						280.0,
+						310.0,
+						20.0
 					],
-					"text": "gain 0.12",
-					"outlettype": [
-						""
-					]
+					"text": "Behind the shape the flow breaks into swirls, first"
 				}
 			},
 			{
@@ -606,29 +591,190 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						48.0,
+						298.0,
+						310.0,
 						20.0
 					],
-					"text": "Bars bent by the wake",
+					"text": "on one side and then on the other. They take"
+				}
+			},
+			{
+				"box": {
+					"id": "c22",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						316.0,
+						310.0,
+						20.0
+					],
+					"text": "about half a minute to start."
+				}
+			},
+			{
+				"box": {
+					"id": "c23",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						352.0,
+						310.0,
+						20.0
+					],
+					"text": "Wind sets the speed. Omega sets how thin the fluid"
+				}
+			},
+			{
+				"box": {
+					"id": "c24",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						370.0,
+						310.0,
+						20.0
+					],
+					"text": "is: lower it and the wake smooths out."
+				}
+			},
+			{
+				"box": {
+					"id": "c25",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						406.0,
+						310.0,
+						20.0
+					],
+					"text": "Any picture with white in it can be the shape."
+				}
+			},
+			{
+				"box": {
+					"id": "c26",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						40.0,
+						437.0,
+						250.0,
+						20.0
+					],
+					"text": "The shape",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview22",
+					"id": "preview27",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
-						340.0,
-						330.0
+						20.0,
+						458.0,
+						335.0,
+						254.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview22",
+					"varname": "preview27",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c28",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						400.0,
+						437.0,
+						250.0,
+						20.0
+					],
+					"text": "The wind",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "preview29",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						380.0,
+						458.0,
+						335.0,
+						254.0
+					],
+					"name": "vs_preview.maxpat",
+					"varname": "preview29",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c30",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						437.0,
+						250.0,
+						20.0
+					],
+					"text": "Stripes, carried by the wind",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "preview31",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						735.0,
+						458.0,
+						335.0,
+						254.0
+					],
+					"name": "vs_preview.maxpat",
+					"varname": "preview31",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -686,24 +832,62 @@
 			{
 				"patchline": {
 					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m5",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m5",
+						0
+					],
+					"destination": [
+						"pos",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pos",
+						0
+					],
+					"destination": [
+						"o7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"o9",
+						0
+					],
+					"destination": [
+						"pix8",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"o7",
 						0
 					],
 					"destination": [
-						"pix6",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"preview8",
+						"pix8",
 						0
 					]
 				}
@@ -711,12 +895,22 @@
 			{
 				"patchline": {
 					"source": [
-						"pix6",
+						"pix8",
 						0
 					],
 					"destination": [
-						"lbm",
+						"lbm10",
 						0
+					],
+					"midpoints": [
+						29.5,
+						194.0,
+						362.0,
+						194.0,
+						362.0,
+						78.0,
+						389.5,
+						78.0
 					]
 				}
 			},
@@ -727,7 +921,7 @@
 						0
 					],
 					"destination": [
-						"m10",
+						"m11",
 						0
 					],
 					"hidden": 1
@@ -736,11 +930,11 @@
 			{
 				"patchline": {
 					"source": [
-						"m10",
+						"m11",
 						0
 					],
 					"destination": [
-						"lbm",
+						"lbm10",
 						0
 					],
 					"hidden": 1
@@ -766,7 +960,7 @@
 						0
 					],
 					"destination": [
-						"311",
+						"source",
 						0
 					],
 					"hidden": 1
@@ -775,7 +969,7 @@
 			{
 				"patchline": {
 					"source": [
-						"lbm",
+						"source",
 						0
 					],
 					"destination": [
@@ -787,7 +981,7 @@
 			{
 				"patchline": {
 					"source": [
-						"311",
+						"preview14",
 						0
 					],
 					"destination": [
@@ -799,12 +993,22 @@
 			{
 				"patchline": {
 					"source": [
-						"lbm",
+						"lbm10",
 						0
 					],
 					"destination": [
 						"advect15",
 						1
+					],
+					"midpoints": [
+						389.5,
+						354.0,
+						640.0,
+						354.0,
+						640.0,
+						241.0,
+						878.5,
+						241.0
 					]
 				}
 			},
@@ -837,73 +1041,35 @@
 			{
 				"patchline": {
 					"source": [
+						"pix8",
+						0
+					],
+					"destination": [
+						"preview27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"lbm10",
+						0
+					],
+					"destination": [
+						"preview29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"advect15",
 						0
 					],
 					"destination": [
-						"preview18",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"311",
-						0
-					],
-					"destination": [
-						"warp19",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lbm",
-						0
-					],
-					"destination": [
-						"warp19",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m20",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m20",
-						0
-					],
-					"destination": [
-						"warp19",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"warp19",
-						0
-					],
-					"destination": [
-						"preview22",
+						"preview31",
 						0
 					]
 				}

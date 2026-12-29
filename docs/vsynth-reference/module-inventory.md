@@ -60,7 +60,7 @@
 | Module | Tier | Notes |
 |--------|------|-------|
 | `vs_displacement` | 1 | **5 inlets:** primary texture + fmx, fmy, angle_m, zoom_m (each via `vs_inState`). Displacement field in polar space (`poltocar`). Texture modulation remapped [0,1]→[-1,1]. Params: zoom, angle, x/y offset, bound mode (Clear/Clamp/Wrap/Mirror), polar/bipolar mode. `vs_bline` on x, y, zoom. |
-| `vs_offset` | 1 | XY pixel offset |
+| `vs_offset` | 1 | A constant value as a texture (one `offset` slider, 0 to 1; a second outlet sends the number). It has no texture inlet and does not shift a picture; this row said "XY pixel offset" until 2026-12-28 (patcher read, offline, Claude) |
 | `vs_offset+rot` | 1 | Offset + rotation |
 | `vs_cartopol` | 1 | Cartesian → polar UV transform |
 | `vs_poltocar` | 1 | Polar → cartesian UV transform |

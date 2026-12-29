@@ -41,32 +41,32 @@ Closing exercise, proposed: swap your own picture into step 4 and push something
 `f_vf_split` and `f_vf_prism` have no lesson now that step 4 dropped them; Examples is the likely home.
 Done in the launcher, 2026-12-28 (Matt): an Examples group at the end holds those three, and chapter 1 runs in the order above.
 
-## Chapter 2 (drafted by Claude, agreed by Matt 2026-12-28; step 1 built the same day)
+## Chapter 2 (drafted by Claude, agreed by Matt 2026-12-28; all five steps built the same day)
 
 Read from the seven patch files, `docs/f-reference/` and the Advect and Warp codeboxes; not looked at in Max for this draft.
 
 | Step | The idea | Lesson | Verdict |
 |---|---|---|---|
-| 1 | A small push, repeated on its own result, carries a picture. Advect moves it with the arrows; Warp shifts it against them. Injection feeds the picture in, Decay fades it | **Gap.** A push that builds up (`carry`) | built 2026-12-28; Matt's look open |
-| 2 | The push can last too: Fluid keeps a field moving after what stirred it stops | **Gap.** Proposed: A push that lasts (`lasts`) | new |
-| 3 | Movement in a picture can be the push | Stir with your hands (`stir`) | keep, small rework |
-| 4 | One shape can put in color and push together: ink to Advect, impulse to Fluid | Stamp and swirl (`stamp`) | rework, cut to this |
-| 5 | A flow can go around a shape | Around an obstacle (`wake`) | rework, last |
+| 1 | A small push, repeated on its own result, carries a picture. Advect moves it with the arrows; Warp shifts it against them. Injection feeds the picture in, Decay fades it | **Gap.** A push that builds up (`carry`) | built 2026-12-28; Matt: yes, clear |
+| 2 | The push can last too: Fluid keeps a field moving after what stirred it stops | **Gap.** A push that lasts (`lasts`) | built 2026-12-28; Matt: yes, clear |
+| 3 | Movement in a picture can be the push | Stir with your hands (`stir`) | reworked 2026-12-28; Matt: yes, clear |
+| 4 | One shape can put in color and push together: ink to Advect, impulse to Fluid | Stamp and swirl (`stamp`) | reworked 2026-12-28; Matt: yes, clear |
+| 5 | A flow can go around a shape | Around an obstacle (`wake`) | reworked 2026-12-28; Matt's word open |
 
 To Examples: Soap film (`soap`), Fluids that won't mix (`two_fluids`), Fingers and plumes (`plumes`), Wet ink (`ink`). Each runs
 its own solver and is worth opening; none teaches a step the chapter needs.
 
-The launcher follows this from 2026-12-28: step 1 is in and the four are under Examples. `lasts` is not built.
+The launcher follows this from 2026-12-28: steps 1 and 2 are in and the four are under Examples.
 
 Core Vsynth modules, per lesson (the rule is in [list.md](list.md), "Core Vsynth modules"; render and preview are in all of them):
 
 | Step | Core Vsynth modules | Doing what |
 |---|---|---|
 | 1 `carry` | `vs_rgb_mixer` | makes the field, as in `which_way`. The picture is that lesson's disc: a puff of it shows which way it travels, which bars do not |
-| 2 `lasts` | to settle | the same picture as step 1, so only the push is new |
+| 2 `lasts` | `vs_lfo`, `vs_wfg_3` | the LFO's texture switches the swirl on and off at Vortex's curl inlet; the bars being carried |
 | 3 `stir` | `vs_camera_s`, `vs_wfg_3` | the movement; the bars it stirs (both already there) |
-| 4 `stamp` | `vs_colorizer` | the ink's color; the dots stay hand-written |
-| 5 `wake` | `vs_wfg_3` | the bars, brought into view; the disc stays hand-written |
+| 4 `stamp` | `vs_lfo` | moves the dot; the dot is hand-written and carries its own color |
+| 5 `wake` | `vs_wfg_3` | the stripes, brought into view; the disc stays hand-written, moved by a slider |
 
 The four that move keep the oscillators they have. `ink`'s pens and sheet are hand-written; not looked at for replacement.
 **Tested in Max (Claude, 2026-12-28):** `vs_wfg_shapes` gave no single small disc at low Freq; its patcher repeats the
@@ -89,4 +89,4 @@ Why, per lesson:
   later, not needed for the move.
 
 Left without a lesson if `stamp` is cut: `f_vf_streak`, `f_vf_resonate`, `f_vf_vorticity` (this demo is their only one). Every module should be in at
-least one demo, so they need an Examples patch: the cut half of `stamp`, saved as its own.
+least one demo, so the cut half is its own Examples patch, Streaks and echoes (`whirls`, built 2026-12-28).
