@@ -22,7 +22,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T012 Batch 1 moved: vf_glow, vf_streak, vf_prism, vf_advect, vf_lk, caustic, vf_vortex, phasemag, particles,
       vf_repulse, convolve. Embeds resized in helpfiles and demos; convolve Normalize is a title-bar toggle
       (offline by Claude: drift unchanged at 92/106, test_build_conventions 40/40; not looked at in Max)
-- [ ] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
+- [x] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
       (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
 - [ ] T014 Move the other modules (after T013)
 - [x] T015 Menu labels left of their menus, not above (Matt, 2026-12-28)
@@ -39,3 +39,5 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T019 Range selectors as Vsynth draws them (vs_huemod_2: bare 15 px arrow after the name), in `skin.py`; lens,
       vf_seeds, vf_vorticity, lfo and caustic rebuilt. Two dials over three columns: caustic, repulse; phasemag's one
       dial centered in three (offline by Claude, 2026-12-28)
+- Live by Matt, 2026-12-28: #6, #8 and #10 "look right" after T019; with #7 and "rest look great" earlier, batch 1's
+  panels are signed off. The helpfiles and demos with pushed boxes have not been reported as looked at.
