@@ -192,8 +192,8 @@ into a row can mix it (G1 and G2 give Gain and Mix their glyphs).
 
 **Menu labels** (Matt, 2026-12-28): a menu's label sits to its left, not above it.
 
-**Widths** (Matt, 2026-12-28): three dials over four columns of number boxes are spread evenly. Menus and range
-selectors are widened when there is room.
+**Widths** (Matt, 2026-12-28): three dials over four columns of number boxes are spread evenly. Menus are widened when
+there is room. Range selectors are not: they show only their arrow when closed (Vsynth convention).
 
 ## Suggested order
 

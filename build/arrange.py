@@ -149,12 +149,12 @@ def arrange(boxes, keys, spec, defn):
             if menu:                                  # a range selector stays with its control
                 moved.add(menu["id"])
                 mx, my, mw, mh = menu["presentation_rect"]
-                mw = 28.0                             # wide enough to read
+                mw = 16.0                             # Vsynth convention: closed, only the arrow shows
                 crowded = col + 1 < len(row) and row[col + 1]
                 if dial:
                     menu["presentation_rect"] = [cx + 32.0, y + 1.0, mw, mh]
                 else:                                 # beside the name, not down beside the neighbor's box
-                    menu["presentation_rect"] = [cx - mw + 2.0 if crowded else cx + 36.0, y + 1.0, mw, mh]
+                    menu["presentation_rect"] = [cx - 14.0 if crowded else cx + 36.0, y + 1.0, mw, mh]
             if glyphed:
                 p = params[n]
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]

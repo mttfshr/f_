@@ -34,3 +34,5 @@ and above the dials; start with the builder, per-module moves wait.
       them (offline by Claude, 2026-12-28)
 - Live by Matt, 2026-12-28: the batch 1 panels "look great" apart from the two items in T017, not yet seen live.
   Whether the helpfiles or demos were opened was not said.
+- [x] T018 Range selectors back to arrow-only; caustic's sits against the Gain name (offline by Claude, 2026-12-28).
+      Matt saw #7 vortex in Max: "looks great now" (2026-12-28)
