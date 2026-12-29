@@ -24,7 +24,7 @@ var NAMES = {
     crossover: ["gain_low", "gain_mid", "gain_high", "mode", "crossover_low", "crossover_high"],
     grader: ["r_lift", "r_gamma", "r_gain", "g_lift", "g_gamma", "g_gain", "b_lift", "b_gamma", "b_gain", "m_lift", "m_gamma", "m_gain"],
     tone_curve: ["shadows", "midtones", "highlights", "edge_falloff", "low_mid", "mid_high"],
-    blend: ["lvl_a", "lvl_b", "mix_pct", "mode"],
+    blend: ["lvl_a", "lvl_b", "master", "dissolve_share", "mode"],
     stamp: ["threshold", "softness", "amount", "force", "rim", "attack", "release", "invert", "impulse"],
     timemap: ["depth", "offset"],
     vortex: ["cx", "cy", "convergence", "curl", "falloff"],
@@ -325,18 +325,26 @@ function hard(a, b) { return b <= 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b); }
 function sep(a, b, m) {
     var d;
     switch (m) {
-    case 1: return a === 1 ? 1 : b === 0 ? 0 : 1 - Math.min(1, (1 - a) / Math.max(b, 1e-6));
-    case 2: return a + b - 1;
-    case 4: return a === 0 ? 0 : b === 1 ? 1 : Math.min(1, a / Math.max(1 - b, 1e-6));
-    case 6: return a <= 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
-    case 7: d = a <= 0.25 ? ((16 * a - 12) * a + 4) * a : Math.sqrt(Math.max(a, 0));
+    case 0: return a + b;
+    case 2: return Math.min(a, b);
+    case 3: return a * b;
+    case 4: return a === 1 ? 1 : b === 0 ? 0 : 1 - Math.min(1, (1 - a) / Math.max(b, 1e-6));
+    case 5: return a + b - 1;
+    case 7: return Math.max(a, b);
+    case 8: return 1 - (1 - a) * (1 - b);
+    case 9: return a === 0 ? 0 : b === 1 ? 1 : Math.min(1, a / Math.max(1 - b, 1e-6));
+    case 11: return a <= 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
+    case 12: d = a <= 0.25 ? ((16 * a - 12) * a + 4) * a : Math.sqrt(Math.max(a, 0));
         return b <= 0.5 ? a - (1 - 2 * b) * a * (1 - a) : a + (2 * b - 1) * (d - a);
-    case 8: return hard(a, b);
-    case 9: return b <= 0.5 ? 1 - (1 - a) / Math.max(2 * b, 1e-6) : a / Math.max(2 * (1 - b), 1e-6);
-    case 10: return a + 2 * b - 1;
-    case 11: return b <= 0.5 ? Math.min(a, 2 * b) : Math.max(a, 2 * b - 1);
-    case 12: return a + b >= 1 ? 1 : 0;
-    case 13: return b <= 1e-6 ? 1 : a / b;
+    case 13: return hard(a, b);
+    case 14: return b <= 0.5 ? 1 - (1 - a) / Math.max(2 * b, 1e-6) : a / Math.max(2 * (1 - b), 1e-6);
+    case 15: return a + 2 * b - 1;
+    case 16: return b <= 0.5 ? Math.min(a, 2 * b) : Math.max(a, 2 * b - 1);
+    case 17: return a + b >= 1 ? 1 : 0;
+    case 18: return Math.abs(a - b);
+    case 19: return a + b - 2 * a * b;
+    case 20: return a - b;
+    case 21: return b <= 1e-6 ? 1 : a / b;
     }
     return b;
 }
@@ -354,29 +362,29 @@ function setsat(c, s) {
     return [x > n ? (c[0] - n) * s / (x - n) : 0, x > n ? (c[1] - n) * s / (x - n) : 0, x > n ? (c[2] - n) * s / (x - n) : 0];
 }
 function blend_px(a, b, m, u, v) {
-    if (m === 0) return fract(Math.sin(u * 127.1 + v * 311.7) * 43758.5453) < 1 ? b : a;
-    if (m === 3) return lum(b) < lum(a) ? b : a;
-    if (m === 5) return lum(b) > lum(a) ? b : a;
-    if (m === 14) return setlum(setsat(b, sat(a)), lum(a));
-    if (m === 15) return setlum(setsat(a, sat(b)), lum(a));
-    if (m === 16) return setlum(b, lum(a));
-    if (m === 17) return setlum(a, lum(b));
+    if (m === 1) return fract(Math.sin(u * 127.1 + v * 311.7) * 43758.5453) < 1 ? b : a;
+    if (m === 6) return lum(b) < lum(a) ? b : a;
+    if (m === 10) return lum(b) > lum(a) ? b : a;
+    if (m === 22) return setlum(setsat(b, sat(a)), lum(a));
+    if (m === 23) return setlum(setsat(a, sat(b)), lum(a));
+    if (m === 24) return setlum(b, lum(a));
+    if (m === 25) return setlum(a, lum(b));
     return [sep(a[0], b[0], m), sep(a[1], b[1], m), sep(a[2], b[2], m)];
 }
 DRAW.blend = function () {                // out against base, a line per layer level; two color ramps blended
-    var X = 4, Y = Y0, H = 82, LW = Math.floor((WIDTH - 12) / 2), RX = X + LW + 4, RW = WIDTH - 4 - RX, m = Math.round(p.mode), op = p.mix_pct / 100, k;
-    function one(x, y) { var a = x * p.lvl_a, b = y * p.lvl_b; return clamp(mix(a, blend_px([a, a, a], [b, b, b], m, x, y)[0], op), 0, 1); }
+    var X = 4, Y = Y0, H = 82, LW = Math.floor((WIDTH - 12) / 2), RX = X + LW + 4, RW = WIDTH - 4 - RX, m = Math.round(p.mode), op = p.master, share = p.dissolve_share / 100, k;
+    function one(x, y) { var a = x * p.lvl_a, b = y * p.lvl_b; return clamp(blend_px([a, a, a], [b, b, b], m, x, y)[0] * op, 0, 1); }
     function hue(h, l) { return [clamp(l + 0.45 * Math.cos(TAU * h), 0, 1), clamp(l + 0.45 * Math.cos(TAU * (h - 1 / 3)), 0, 1), clamp(l + 0.45 * Math.cos(TAU * (h - 2 / 3)), 0, 1)]; }
     function curve(y) { rgb(0.25 + y * 0.7, 0.5 + y * 0.43, 0.55 + y * 0.4); plot(X, Y, LW, H, 0, 1, function (x) { return one(x, y); }, 1.1, 60); }
     frame(X, Y, LW, H);
-    if (m > 0 && m < 14 && m !== 3 && m !== 5) for (k = 0; k <= 4; k++) curve(k / 4);
-    else label(m === 0 ? "random pick" : "color mode", X + 14, Y + H / 2 + 3, 0.55);
+    if (m !== 1 && m < 22 && m !== 6 && m !== 10) for (k = 0; k <= 4; k++) curve(k / 4);
+    else label(m === 1 ? "random pick" : "color mode", X + 14, Y + H / 2 + 3, 0.55);
     cells(RX, Y, RW, H, 30, 28, function (u, v) {
         var a = hue(u * 0.8, 0.5), b = hue(0.55 - v * 0.5, 0.15 + v * 0.7), c, i;
         for (i = 0; i < 3; i++) { a[i] *= p.lvl_a; b[i] *= p.lvl_b; }
-        if (m === 0) return fract(Math.sin(Math.floor(u * 30) * 127.1 + Math.floor(v * 28) * 311.7) * 43758.5453) < op ? b : a;
-        c = blend_px(a, b, m, u, v);
-        return [mix(a[0], c[0], op), mix(a[1], c[1], op), mix(a[2], c[2], op)];
+        if (m === 1) c = fract(Math.sin(Math.floor(u * 30) * 127.1 + Math.floor(v * 28) * 311.7) * 43758.5453) < share ? b : a;
+        else c = blend_px(a, b, m, u, v);
+        return [c[0] * op, c[1] * op, c[2] * op];
     });
     label("base →", X + 1, Y + H + 10, 0.5);
     label("layer ↓ on base →", RX, Y + H + 10, 0.5);

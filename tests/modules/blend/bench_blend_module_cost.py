@@ -25,12 +25,12 @@ MODULE = "f_blend.maxpat"
 REPEATS = 3
 rng = np.random.default_rng(1)
 
-PINNED = [["mode", 6], ["in1", 1.0], ["in2", 1.0], ["mix", 100.0], ["range_mode", 0], ["dissolve_seed", 0], ["bypass_gate", 0]]
-CASES = [("Overlay", [["mode", 6]]),
+PINNED = [["mode", 11], ["in1", 1.0], ["in2", 1.0], ["master", 1.0], ["range_mode", 0], ["dissolve_seed", 0], ["bypass_gate", 0]]
+CASES = [("Overlay", [["mode", 11]]),
          ("Luminosity", [["mode", 17]]),
          ("Vivid Light", [["mode", 9]]),
-         ("Dissolve", [["mode", 0], ["mix", 50.0]]),
-         ("Overlay, bypass_gate 1", [["mode", 6], ["bypass_gate", 1]])]
+         ("Dissolve", [["mode", 1], ["dissolve_share", 50.0]]),
+         ("Overlay, bypass_gate 1", [["mode", 11], ["bypass_gate", 1]])]
 SIZES = [("512 sq", 512, 512), ("1080p", 1920, 1080), ("4K", 3840, 2160)]
 
 

@@ -6,6 +6,7 @@ for position.
         "rows":    [["a", "b"], ["c", None, "d"]],    # param names on a 37 px grid; None leaves a cell empty
         "pair":    ["gain", "mix_pct"],               # default: whichever of these the module has; bottom right
         "buttons": ["reset"],                         # own row, bottom left (the button's varname without "_button")
+        "inline":  ["share", "seed"],                 # number boxes on one line under the rows, label left of each
         "spread":  True,                              # dial rows share the panel width evenly
         "after_menus": [...], "below": [...],         # other presented boxes by varname, at their own size
         "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
@@ -224,6 +225,19 @@ def arrange(boxes, keys, spec, defn):
         tops.append(y)
         heights.append(h)
         y += h
+
+    # ---- number boxes on one line, each with its label to the left (as a menu has)
+    x = LEFT
+    for n in spec.get("inline", []):
+        c, lab = ctl(n), label_of(n)
+        lw = len(lab["text"]) * 6.0 + 6.0
+        lab["presentation_rect"] = [x, y - 1.0, lw, 18.0]
+        lab["textjustification"] = 0
+        c["presentation_rect"] = [x + lw, y + 1.0, 34.0, 15.0]
+        x += lw + 34.0 + 8.0
+        placed.add(n)
+    if spec.get("inline"):
+        y += MENU_H
 
     # ---- buttons, in a row of their own at the bottom left (never beside a control)
     for col, n in enumerate(buttons):

@@ -69,7 +69,7 @@
 						270,
 						56
 					],
-					"text": "Image-editor-style blend modes the Vsynth mixer lacks, in float32.",
+					"text": "Image-editor blend modes in float32.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -100,7 +100,7 @@
 						270,
 						130
 					],
-					"text": "External Control Messages\n\nin1 [-1.0 – 1.0]\nin2 [-1.0 – 1.0]\nmix [0.0 – 100.0]\nmode [0 – 17]\nrange_mode [0 / 1]\ndissolve_seed [0.0 – 100.0]",
+					"text": "External Control Messages\n\nin1 [-1.0 – 1.0]\nin2 [-1.0 – 1.0]\nmaster [0.0 – 1.0]\nmode [0 – 25]\nrange_mode [0 / 1]\ndissolve_share [0.0 – 100.0]\ndissolve_seed [0.0 – 100.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -129,7 +129,7 @@
 						270,
 						440
 					],
-					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: the picture into inlet 0 and, for sharpening, a high-pass of that same picture (the picture minus a blurred copy, made upstream) into inlet 1 with mode Linear Light. For Divide, the flat-field picture goes into inlet 1; for Luminosity or Color, the picture whose tone or hue you want. The mixer has add, subtract, multiply, screen, min, max, difference. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nSeen in Max for layout only (no image run). Not yet checked against another image editor: Pin Light, Hard Mix, Darker / Lighter Color (from memory, no source), Vivid Light (Wikipedia prose only) and Dissolve (no published formula). Soft Light is the W3C form.",
+					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times In 1 and Master.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, and Master, 0 to 1, on the result, as on the Vsynth blend mode mixer. In Dissolve, Share sets how many pixels come from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: the picture into inlet 0 and, for sharpening, a high-pass of that same picture (the picture minus a blurred copy, made upstream) into inlet 1 with mode Linear Light. For Divide, the flat-field picture goes into inlet 1; for Luminosity or Color, the picture whose tone or hue you want. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nSeen in Max for layout only (no image run). Not yet checked against another image editor: Pin Light, Hard Mix, Darker / Lighter Color (from memory, no source), Vivid Light (Wikipedia prose only) and Dissolve (no published formula). Soft Light is the W3C form.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -327,7 +327,7 @@
 						338.0,
 						328.0,
 						155.0,
-						263.0
+						246.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_blend"

@@ -8,7 +8,8 @@ Decisions (Matt, 2026-12-10): A2 range menu Clamp (default) / Unbounded; A3 Hard
 A4 Darker / Lighter Color compare Lum (0.3, 0.59, 0.11), tie -> a. Spec G5 to G10.
 Revised 2026-12-10 (Matt, "refine"): A1 reversed: every mode vs_blendmode_mixer already has is OUT (add, sub, absdiff, mult,
 avg, exclude, screen, alpha, max, min, negate, mod), so Normal, Darken, Lighten, Multiply, Screen, Linear Dodge, Difference,
-Exclusion and Subtract left the menu: 18 modes. The mixer's two level dials In 1 / In 2 (-1 to 1) scale the inputs first.
+Exclusion and Subtract left the menu: 18 modes.
+Back 2026-12-29 (Matt: it is strange not to have them in this mixer): eight are in again and Normal is replaced by Additive (the old Linear Dodge), 26 modes. The mixer's two level dials In 1 / In 2 (-1 to 1) scale the inputs first.
 """
 import numpy as np
 
@@ -16,15 +17,17 @@ F32 = np.float32
 EPS = F32(1e-6)
 
 MODES = [
-    "Dissolve", "Color Burn", "Linear Burn", "Darker Color",
-    "Color Dodge", "Lighter Color",
+    "Additive", "Dissolve",
+    "Darken", "Multiply", "Color Burn", "Linear Burn", "Darker Color",
+    "Lighten", "Screen", "Color Dodge", "Lighter Color",
     "Overlay", "Soft Light", "Hard Light", "Vivid Light", "Linear Light", "Pin Light", "Hard Mix",
-    "Divide",
+    "Difference", "Exclusion", "Subtract", "Divide",
     "Hue", "Saturation", "Color", "Luminosity",
 ]
 DEFAULT_MODE = "Overlay"
 WHOLE_PIXEL = {"Dissolve", "Darker Color", "Lighter Color", "Hue", "Saturation", "Color", "Luminosity"}
-W3C_MODES = ["Color Burn", "Color Dodge", "Overlay", "Soft Light", "Hard Light", "Hue", "Saturation", "Color", "Luminosity"]
+W3C_MODES = ["Darken", "Multiply", "Color Burn", "Lighten", "Screen", "Color Dodge", "Overlay", "Soft Light", "Hard Light",
+             "Difference", "Exclusion", "Hue", "Saturation", "Color", "Luminosity"]
 
 
 def lum(c):
@@ -64,11 +67,21 @@ def set_sat(c, s):
 def _sep(mode, a, b):
     one, half = F32(1), F32(0.5)
     with np.errstate(divide="ignore", invalid="ignore"):
+        if mode == "Additive":
+            return a + b
+        if mode == "Darken":
+            return np.minimum(a, b)
+        if mode == "Multiply":
+            return a * b
         if mode == "Color Burn":
             r = one - np.minimum(one, (one - a) / np.where(b == 0, one, b))
             return np.where(a == 1, one, np.where(b == 0, F32(0), r))
         if mode == "Linear Burn":
             return a + b - one
+        if mode == "Lighten":
+            return np.maximum(a, b)
+        if mode == "Screen":
+            return one - (one - a) * (one - b)
         if mode == "Color Dodge":
             r = np.minimum(one, a / np.where(b == 1, one, one - b))
             return np.where(a == 0, F32(0), np.where(b == 1, one, r))
@@ -91,6 +104,12 @@ def _sep(mode, a, b):
             return np.where(b <= half, np.minimum(a, F32(2) * b), np.maximum(a, F32(2) * b - one))
         if mode == "Hard Mix":
             return np.where(a + b >= one, one, F32(0))
+        if mode == "Difference":
+            return np.abs(a - b)
+        if mode == "Exclusion":
+            return a + b - F32(2) * a * b
+        if mode == "Subtract":
+            return a - b
     raise ValueError(mode)
 
 
@@ -128,22 +147,23 @@ def mode_b(mode, a, b, rng="Clamp"):
     return _sep(mode, a, b).astype(F32)
 
 
-def blend(mode, A, B, mix_pct=100.0, rng="Clamp", seed=0.0, lvl_a=1.0, lvl_b=1.0):
+def blend(mode, A, B, master=1.0, rng="Clamp", seed=0.0, lvl_a=1.0, lvl_b=1.0, share=50.0):
     """A, B float32 (H, W, 4); B None = empty inlet (G10: out = A). Returns (H, W, 4), alpha 1."""
     out = np.empty(A.shape, F32)
     out[..., 3] = F32(1)
     if B is None:
-        r = A[..., :3] * F32(lvl_a)
+        r = A[..., :3] * F32(lvl_a) * F32(master)
         out[..., :3] = np.clip(r, 0, 1) if rng == "Clamp" else r
         return out
     # the mixer's In 1 / In 2 level dials (-1 to 1) scale each input before the mode (vs_bm_*.genjit: in * lvlin)
     a, b = A[..., :3] * F32(lvl_a), B[..., :3] * F32(lvl_b)
-    m = F32(mix_pct) / F32(100)
+    m = F32(share) / F32(100)
     if mode == "Dissolve":
         pick = hash2(A.shape[0], A.shape[1], seed) < m
         r = np.where(pick[..., None], b, a)
     else:
-        r = a + (mode_b(mode, a, b, rng) - a) * m
+        r = mode_b(mode, a, b, rng)
+    r = r * F32(master)
     if rng == "Clamp":
         r = np.clip(r, 0, 1)
     out[..., :3] = r.astype(F32)

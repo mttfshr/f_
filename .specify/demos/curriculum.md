@@ -29,6 +29,7 @@ Chapters 6 to 8 use the existing patches (the former side trips). Chladni figure
 scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to nothing: `f_chladni` takes `note` /
 `amp` messages, and an audio front end is not built (gate `P-chladni-audio`). Autostereograms (`hidden`), Per-pixel dynamics
 (`dynamics`) and Audio test modules (`hear`) are mostly single-module demos; Claude proposes moving them to Examples.
+`dynamics` moved there 2026-12-29, when chapter 7 started.
 
 ## Chapter 0: Orientation (on Matt's ask; built and passed by Matt 2026-12-29)
 

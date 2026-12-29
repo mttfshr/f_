@@ -16,8 +16,8 @@ inputs have the render size (64 x 64, dim 64 x 64); no per-step swap is needed (
 
   TOL_MODE   GPU vs mirror per mode, in 0..1 after Clamp (3e-4: hardware sample weights, sqrt, the 1e-6 eps floors)
   TOL_REL    Unbounded: relative to max(1, |value|) (1e-4; Divide and Vivid Light reach ~1e6)
-  TOL_EXACT  copies and exact identities (bypass, mix 0, empty inlet): 1e-6
-  DISSOLVE   share from the blend layer within 0.06 of mix_pct (a sin hash of a big argument differs GPU vs NumPy, so the
+  TOL_EXACT  copies and exact identities (bypass, Master 0, empty inlet): 1e-6
+  DISSOLVE   share from the blend layer within 0.06 of dissolve_share (a sin hash of a big argument differs GPU vs NumPy, so the
              pattern is not compared pixel by pixel)
 
 Run:  tests/bench.sh -q tests/modules/blend/bench_blend.py          (Matt's go first; Max foreground, bench.maxpat open)
@@ -40,7 +40,7 @@ TOL_MODE = 3e-4
 TOL_REL = 1e-4
 TOL_EXACT = 1e-6
 
-PINNED = {"mode": 6.0, "lvl_a": 1.0, "lvl_b": 1.0, "mix_pct": 100.0, "range_mode": 0.0, "dissolve_seed": 0.0, "src_blend": 1.0, "bypass_gate": 0.0}
+PINNED = {"mode": 11.0, "lvl_a": 1.0, "lvl_b": 1.0, "master": 1.0, "dissolve_share": 50.0, "range_mode": 0.0, "dissolve_seed": 0.0, "src_blend": 1.0, "bypass_gate": 0.0}
 
 
 def rgba(rgb):
@@ -84,7 +84,7 @@ def test_modes_vs_mirror():
                 if mode == "Dissolve":
                     continue
                 g = gpu(a, b, mode=k, range_mode=rng_i)
-                ref = m.blend(mode, a, b, 100.0, rng)
+                ref = m.blend(mode, a, b, 1.0, rng)
                 check(f"{mode} {rng} ({pname})", err(g, ref, rng), TOL_MODE if rng == "Clamp" else TOL_REL)
 
 
@@ -95,23 +95,23 @@ def test_levels():
         for la, lb in ((0.5, 1.0), (1.0, -1.0), (-0.4, 0.7), (0.0, 0.0)):
             for rng_i, rng in enumerate(("Clamp", "Unbounded")):
                 g = gpu(a, b, mode=k, range_mode=rng_i, lvl_a=la, lvl_b=lb)
-                ref = m.blend(mode, a, b, 100.0, rng, lvl_a=la, lvl_b=lb)
+                ref = m.blend(mode, a, b, 1.0, rng, lvl_a=la, lvl_b=lb)
                 check(f"{mode} {rng} levels ({la}, {lb})", err(g, ref, rng), TOL_MODE if rng == "Clamp" else TOL_REL)
 
 
 def test_opacity_empty_bypass():
     a, b = noise_pair(11)
     for k, mode in enumerate(m.MODES):
-        z = gpu(a, b, mode=k, mix_pct=0.0)
-        check(f"{mode}: mix_pct 0 = base", err(z, a, "Clamp"), TOL_EXACT * 10)
+        z = gpu(a, b, mode=k, master=0.0)
+        check(f"{mode}: master 0 = black", float(np.abs(z[..., :3]).max()), TOL_EXACT * 10)
         e = gpu(a, b, mode=k, src_blend=0.0)
         check(f"{mode}: empty inlet 1 = base", err(e, a, "Clamp"), TOL_EXACT * 10)
-    e = gpu(a, b, mode=6, src_blend=0.0, lvl_a=-1.0)
+    e = gpu(a, b, mode=m.MODES.index("Overlay"), src_blend=0.0, lvl_a=-1.0)
     check("empty inlet 1, In 1 = -1, Clamp = 0", float(np.abs(e[..., :3]).max()), TOL_EXACT * 10)
-    g = gpu(a, b, mode=6, bypass_gate=1.0, lvl_a=0.3)
+    g = gpu(a, b, mode=m.MODES.index("Overlay"), bypass_gate=1.0, lvl_a=0.3)
     check("bypass = unscaled base, alpha too", float(np.abs(g - a).max()), TOL_EXACT * 10)
-    h = gpu(a, b, mode=6, mix_pct=40.0)
-    check("Overlay at 40", err(h, m.blend("Overlay", a, b, 40.0), "Clamp"), TOL_MODE)
+    h = gpu(a, b, mode=m.MODES.index("Overlay"), master=0.4)
+    check("Overlay at Master 0.4", err(h, m.blend("Overlay", a, b, 0.4), "Clamp"), TOL_MODE)
 
 
 def test_headroom():
@@ -129,17 +129,17 @@ def test_headroom():
 def test_dissolve():
     a = rgba(np.zeros((N, N, 3), F32))
     b = rgba(np.ones((N, N, 3), F32))
-    k = m.MODES.index("Dissolve")  # 0
-    check("Dissolve 0 is all base", float(gpu(a, b, mode=k, mix_pct=0.0)[..., :3].max()), TOL_EXACT)
-    check("Dissolve 100 is all blend layer", abs(float(gpu(a, b, mode=k, mix_pct=100.0)[..., :3].min()) - 1.0), TOL_EXACT)
+    k = m.MODES.index("Dissolve")
+    check("Dissolve 0 is all base", float(gpu(a, b, mode=k, dissolve_share=0.0)[..., :3].max()), TOL_EXACT)
+    check("Dissolve 100 is all blend layer", abs(float(gpu(a, b, mode=k, dissolve_share=100.0)[..., :3].min()) - 1.0), TOL_EXACT)
     for pct in (25.0, 50.0, 75.0):
-        o = gpu(a, b, mode=k, mix_pct=pct)
+        o = gpu(a, b, mode=k, dissolve_share=pct)
         frac = float(o[..., 0].mean())
         note(f"Dissolve {pct}%: share from b", f"{frac:.3f}")
         check(f"Dissolve {pct}% share", abs(frac - pct / 100), 0.06)
         check(f"Dissolve {pct}% whole pixels", float(np.abs(o[..., 0] - o[..., 1]).max()), TOL_EXACT)
-    s0 = gpu(a, b, mode=k, mix_pct=50.0, dissolve_seed=0.0)[..., 0]
-    s1 = gpu(a, b, mode=k, mix_pct=50.0, dissolve_seed=1.0)[..., 0]
+    s0 = gpu(a, b, mode=k, dissolve_share=50.0, dissolve_seed=0.0)[..., 0]
+    s1 = gpu(a, b, mode=k, dissolve_share=50.0, dissolve_seed=1.0)[..., 0]
     if not float(np.abs(s0 - s1).max()) > 0:
         raise AssertionError("seed does not change the Dissolve pattern")
 

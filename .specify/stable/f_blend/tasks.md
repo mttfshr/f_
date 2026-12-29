@@ -65,6 +65,8 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 - [ ] T050 Matt compares the unverified modes (Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color, Divide on black) against another image editor on one pair; record what he saw. Any change is a table row plus a mirror line.
 - [ ] T051 Matt opens the patcher: panel, bypass, empty inlet, Unbounded headroom.
+- [ ] T052 (Matt, 2026-12-29: "the ins and master should work the same way as Vsynth's blend mode mixer") `mix_pct` (layer opacity) replaced by `master` (0 to 1, on the result, as `vs_bm_*.genjit`); Dissolve's share moved to its own `dissolve_share` numbox. Built, `test_blend.py` 12/12, lesson messages updated (Claude, offline). Owed: `bench_blend.py` (revised, unrun) and Matt's look. In 1 / In 2 still open at 1 (the mixer opens them at 0), and the dials are not ramped as the mixer's are.
+- [ ] T053 (Matt, 2026-12-29) Nine basic modes restored (27). Codebox, mirror, menu, panel graph, lesson `mode` messages and docs updated; `test_blend.py` 12/12 (Claude, offline). Owed: `bench_blend.py` (with T052's), Matt's look. Range: its effect only shows when a result leaves 0 to 1 and a later float32 module uses it; Matt, 2026-12-29: can't tell whether it does anything. Keep, rename or drop is open. Later the same day (Matt, in Normal mode: In 1 did nothing): Normal became Additive, 26 modes. Matt, live 2026-12-29: Share and Seed hidden outside Dissolve and on one labeled line under the dials, "great -- better"; lesson `demo_bands` passed.
 
 ## Phase 3: Docs and preflight
 

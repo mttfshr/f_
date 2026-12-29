@@ -161,7 +161,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 
 | Patch | Description |
 |---|---|
-| `f_blend` | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max |
+| `f_blend` | ⚠ Unverified. 26 blend modes in float32 (multiply to vivid light and HSL); not benched since change |
 | `f_splitscreen` | Splits the frame into up to four regions, one texture each; rect, angled, ring, spiral or stripes; mask out |
 | `f_channel_grader` | Per-channel color grading |
 | `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |

@@ -1,4 +1,4 @@
-## START HERE (2026-12-29: lessons, chapter 6 finished and passed; chapter 7 next)
+## START HERE (2026-12-29: lessons, chapter 7 finished and passed; chapter 8 next)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -8,10 +8,10 @@
 
 **Panel layout pass** (`.specify/ui_layout/`): builder changes done offline 2026-12-28; the look at the builder changes (`look_builder.maxpat`, T005) was not reported. Batch 1 (11 modules, `arrange` key in `build/arrange.py`) is built and signed off by Matt in Max; batch 2 (11 modules) is signed off too; batch 3 (11 modules) is signed off too; batch 4 (11 modules) is built, with Matt's notes applied (T030), all signed off (T032), batch 5 (10 modules) is signed off too (T036); batch 6 (10 modules) is signed off too (T039); batch 7 (8 modules) is signed off (stipple's glyphs too, T042); the three audio modules look fine to Matt (T044; Bypass not reported as heard), the script-built panels are done (T046-T049; attractor, grain and sirds are signed off, T052), dials are light grey everywhere (T048), the grids are signed off (T056-T059; the hue and luma processors and tone_curve needed no change, T053), masonry and texrouter are parked (gates `P-ui-masonry-texrouter`).
 
-**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 to 3 are finished: fifteen lessons, all passed by Matt (2026-12-28, `.specify/demos/status.md`). **The chart of all eight chapters is in `.specify/demos/curriculum.md` (2026-12-29, proposed from chapter 4 on; no more "side trips", they are chapters 6 to 8). Chapter 0 (`vsynth`, `types`, `crossed`) was built and passed by Matt 2026-12-29. Chapter 4, step 1 ("Automata as modulation", `ca_mod`) was built and passed by Matt 2026-12-29. **Chapter 4 is finished: all five steps passed by Matt 2026-12-29** and the launcher is regrouped. **Chapter 5 (Modulation) is finished: all five lessons passed by Matt 2026-12-29** (`shared_mod`, `chaos_mod`, `osc_trig`, `sim_source`, `autonomous`; scripts in `scratch/demos/`). The five replaced or regrouped patches (`dish`, `pendulums`, `waves`, `firefly`, `modulate`) are under Examples; `sand` still sits under chapter 5 until chapter 8. Next: chapter 6 (Coordinate transforms), proposed in the chart, not started.** `one_rule` was built that day and rejected as a helpfile for one module (set aside in `scratch/demos/f_demo_one_rule.maxpat`, local, not in the launcher); the chart replaces it. Lesson text is plain and technical (Matt, 2026-12-29); chapters 1 to 3 were reworded that day (`scratch/demos/retone.py`, run once; the patches, not the build scripts, now hold the wording), not yet read by Matt. Chapters 6 to 8 are not reworded.
+**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 to 3 are finished: fifteen lessons, all passed by Matt (2026-12-28, `.specify/demos/status.md`). **The chart of all eight chapters is in `.specify/demos/curriculum.md` (2026-12-29, proposed from chapter 4 on; no more "side trips", they are chapters 6 to 8). Chapter 0 (`vsynth`, `types`, `crossed`) was built and passed by Matt 2026-12-29. Chapter 4, step 1 ("Automata as modulation", `ca_mod`) was built and passed by Matt 2026-12-29. **Chapter 4 is finished: all five steps passed by Matt 2026-12-29** and the launcher is regrouped. **Chapter 5 (Modulation) is finished: all five lessons passed by Matt 2026-12-29** (`shared_mod`, `chaos_mod`, `osc_trig`, `sim_source`, `autonomous`; scripts in `scratch/demos/`). The five replaced or regrouped patches (`dish`, `pendulums`, `waves`, `firefly`, `modulate`) are under Examples; `sand` still sits under chapter 5 until chapter 8. Chapters 6 (Coordinate transforms) and 7 (Image processing, seven lessons) are finished and passed by Matt 2026-12-29. Next: chapter 8 (Physical simulation), not started.** `one_rule` was built that day and rejected as a helpfile for one module (set aside in `scratch/demos/f_demo_one_rule.maxpat`, local, not in the launcher); the chart replaces it. Lesson text is plain and technical (Matt, 2026-12-29); chapters 1 to 3 were reworded that day (`scratch/demos/retone.py`, run once; the patches, not the build scripts, now hold the wording), not yet read by Matt. Chapters 6 to 8 are not reworded.
 
 1. One lesson at a time: build (`scratch/demos/shared_mod.py` to `autonomous.py` are the latest models), `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
-2. Chapter 6 (`uv_what`, `zoom`, `lens`) was built and passed by Matt 2026-12-29 (`.specify/demos/status.md`), and `hidden` moved to Examples. Next: chapters 7 and 8, from the chart; they still sit under the old side-trip headings in the launcher. Not seen since the change: the Stereo globe graph sharpening again once its controls stop (`f_panel_graph.js`).
+2. Chapter 6 (`uv_what`, `zoom`, `lens`) was built and passed by Matt 2026-12-29 (`.specify/demos/status.md`), and `hidden` moved to Examples. Chapter 7 was built and passed the same day (`scratch/demos/ch7_*.py`), and `dynamics` moved to Examples. Next: chapter 8, from the chart; it still sits under its old side-trip heading in the launcher. Not seen since the change: the Stereo globe graph sharpening again once its controls stop (`f_panel_graph.js`).
 3. Examples patch `settle` (Smooth, Sharpen, Aniso Blur) is over the size rule with untidy cords.
 
 How they are built: one local, gitignored script per lesson in `scratch/demos/` (`python3 scratch/demos/<name>.py` from the repo root; helpers in `demolib.py`: `mod`, `bp`, `set`, `hid`, `route`, `lines_`). A patch saved from Max after its script last ran is the truth: compare dates first. Size: at most 1160 x 720. After changing `demos.py`: `build/py.sh build/generate_launch.py`, then `tests/run.sh -q tests/build/test_launch.py`. In Max: open with `sh scratch/demos/open.sh <name> <seconds>`; a rebuilt patch must be closed and reopened; background clicks do not work Max's own controls, so test a control by sending its message from a scratch copy; open one lesson at a time.
@@ -84,16 +84,9 @@ Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_v
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-29: lessons, chapter 6
+## 2026-12-29: lessons, chapter 7; `f_blend` mixer levels
 
-Three lessons rebuilt and passed (scripts `scratch/demos/ch6_*.py`, each edits the saved patch once). Found on the way: the Stereo
-panel's globe redraw under an LFO took the lens lesson to 13 fps (now drawn coarsely while moving), and `f_stereo.md` had the
-flip and polar unroll in the wrong order (corrected).
-
-## 2026-12-28: lessons, chapters 1 and 2
-
-- Curriculum of five chapters agreed; chapters 1 and 2 built or reworked, one idea per lesson, all passed by Matt (`19bee838`, `c4cac61e`, `6ebee4b7`).
-- New Examples patch "Streaks and echoes" (`whirls`), from the half cut from `stamp`; Matt has not looked at it on its own.
-- Lessons fit a 1440 x 900 screen on Matt's ask. The target numbers are Claude's.
-- `stir`: the compact layout was checked with a drawn disc, not the camera. `stamp`: the toggle fix was checked with scripted messages, not by hand.
-- `vs_offset` in the Vsynth inventory was wrong (it is a constant value, not a shift); fixed.
+Seven lessons rebuilt and passed by Matt. `f_blend` changed on the way (T052, T053): In 1, In 2 and Master as Vsynth's
+mixer, basic modes back, Normal is now Additive (26 modes), Share and Seed hidden outside Dissolve. `test_blend.py` 12/12;
+`bench_blend.py` not run; helpfile look owed. Follow-ups, not looked into: `f_halftone` Plates mode is black with inlet 0
+empty (its doc says ignored); no demo uses `f_util_profile`; `"save" is not a valid attribute argument` in `Max.log`.

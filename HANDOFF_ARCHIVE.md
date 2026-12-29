@@ -3,6 +3,21 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+
+## 2026-12-29: lessons, chapter 6
+
+Three lessons rebuilt and passed (scripts `scratch/demos/ch6_*.py`, each edits the saved patch once). Found on the way: the Stereo
+panel's globe redraw under an LFO took the lens lesson to 13 fps (now drawn coarsely while moving), and `f_stereo.md` had the
+flip and polar unroll in the wrong order (corrected).
+
+## 2026-12-28: lessons, chapters 1 and 2
+
+- Curriculum of five chapters agreed; chapters 1 and 2 built or reworked, one idea per lesson, all passed by Matt (`19bee838`, `c4cac61e`, `6ebee4b7`).
+- New Examples patch "Streaks and echoes" (`whirls`), from the half cut from `stamp`; Matt has not looked at it on its own.
+- Lessons fit a 1440 x 900 screen on Matt's ask. The target numbers are Claude's.
+- `stir`: the compact layout was checked with a drawn disc, not the camera. `stamp`: the toggle fix was checked with scripted messages, not by hand.
+- `vs_offset` in the Vsynth inventory was wrong (it is a constant value, not a shift); fixed.
+
 ## 2026-12-28: demo_brush, demo looks, f_mobius bench
 
 - `demo_brush` built and listed; site demos page synced (`802f3817`, mattfisher.io `e09d93a`).
