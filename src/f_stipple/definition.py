@@ -134,6 +134,7 @@ patcher["overrides"] = {
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
+    "glyphs": {"coarseness": "grain_size", "anisotropy": "stretched", "angle": "hatch_angle", "threshold": "dither_bias"},
     "rows": [["coarseness", "anisotropy", "angle", "threshold"], ["freq", "zoom", "colorize", "softness"],
              ["along_phase", "across_phase", "follow"]],
 }

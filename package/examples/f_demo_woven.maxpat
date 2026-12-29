@@ -907,7 +907,7 @@
 						1100.0,
 						360.0,
 						153.0,
-						160.0
+						173.0
 					],
 					"name": "f_stipple.maxpat",
 					"varname": "stipple36",

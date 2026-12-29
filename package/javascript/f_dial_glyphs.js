@@ -243,6 +243,7 @@ var GLYPHS = {
     hue_start: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W, 1); rect(x, 4, 1, 6); } grey(1); seg(n * (W - 1), 1, n * (W - 1), H, 1.4); },
     hue_sweep: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W * n, 1); rect(x, 3, 1, 6); } },
     color_amount: function (v, n) { var i; for (i = 0; i < 3; i++) { wheel(i / 3, n); rect(2 + i * 8.5, 2, 7, 8); } },
+    dither_bias: function (v, n) { var i; for (i = 0; i < 18; i++) { if ((i * 7) % 18 < n * 18) ink(); else grey(0.28); rect((i % 9) * 3.1, 2 + Math.floor(i / 9) * 4.5, 2.4, 3.6); } },
     two_sizes: function (v) { dot(9, 6, 1.8); dot(19, 6, Math.min(5.4, 1.8 * v)); },
     fall: function (v, n) { var y = 2 + n * 9; dot(14, 2, 1.6); if (n > 0.02) { seg(14, 2, 14, y, 1.4); seg(14, y, 11, y - 3, 1.4); seg(14, y, 17, y - 3, 1.4); } },
     aim: function (v) { var a = v * Math.PI / 180, x = Math.sin(a), y = Math.cos(a), tx = 14 + 5 * x, ty = 6 + 5 * y; seg(14 - 5 * x, 6 - 5 * y, tx, ty, 1.4); seg(tx, ty, tx - 3 * (x + y) * 0.8, ty - 3 * (y - x) * 0.8, 1.4); seg(tx, ty, tx - 3 * (x - y) * 0.8, ty - 3 * (y + x) * 0.8, 1.4); },

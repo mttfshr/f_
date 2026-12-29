@@ -111,5 +111,10 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T040 Batch 7 moved: rt (Invert a title-bar toggle), faraday (Speed a dial), jam, meander, stipple,
       vf_vortex_multi (one row per site), tf_author, bitfield. `arrange` gained `after_menus` and `below` for a pad or a
       text field (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40)
-- [ ] T041 Matt looks in Max: `scratch/ui_layout/look_moves8.maxpat`
+- [x] T041 Matt looks in Max: `scratch/ui_layout/look_moves8.maxpat`
 - Not moved: separate and engrave (deliberate grids, review.md E); lens (two pages of dials, needs its own design).
+- Live by Matt, 2026-12-28: batch 7 "rest are great" apart from stipple's dial glyphs.
+- [ ] T042 stipple dial glyphs (new: dither_bias, for Thresh, which is a dither bias and not a luma gate, review.md F9);
+      built, not yet seen in Max (offline by Claude, 2026-12-28: drift 92/106, conventions 40/40)
+- Wanted later (Matt, 2026-12-28): refactor vf_vortex_multi's UI to be like tf_author's (a pad with draggable points).
+  Its layout from T040 is a stopgap, not to be refined. Gate row P-vortex-multi-ui.

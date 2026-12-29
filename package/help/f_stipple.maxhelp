@@ -207,7 +207,7 @@
                         338.0,
                         294.0,
                         153.0,
-                        160.0
+                        173.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_stipple"
