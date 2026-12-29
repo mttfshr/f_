@@ -8,6 +8,8 @@
 
 **Demo learning path** (`.specify/demos/list.md`, top section): the Demos tab of `f_Launch` is reordered into five chapters and three side trips for readers who know Vsynth (2026-12-28; `test_launch.py` 12/12). The bridge demo that opens chapter 1 (`f_demo_two_cords`) is built and was seen running by Claude. Neither has been looked at in Max by Matt. Next steps are in `list.md`.
 
+**Requested, not started:** an edge mode menu (wrap, mirror and so on) for `f_vf_warp` (Matt, 2026-12-28; `.specify/stable/f_vf_warp/tasks.md` T056).
+
 **No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) the demo learning path's next steps (`demos/list.md`); (4) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
