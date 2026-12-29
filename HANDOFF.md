@@ -1,4 +1,4 @@
-## START HERE (2026-12-28: lessons, chapter 3 steps 1 to 3 passed; step 4 next)
+## START HERE (2026-12-28: lessons, chapter 3 steps 1 to 4 passed; step 5 next)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,10 +6,10 @@
 
 **Panel layout pass** (`.specify/ui_layout/`): builder changes done offline 2026-12-28; the look at the builder changes (`look_builder.maxpat`, T005) was not reported. Batch 1 (11 modules, `arrange` key in `build/arrange.py`) is built and signed off by Matt in Max; batch 2 (11 modules) is signed off too; batch 3 (11 modules) is signed off too; batch 4 (11 modules) is built, with Matt's notes applied (T030), all signed off (T032), batch 5 (10 modules) is signed off too (T036); batch 6 (10 modules) is signed off too (T039); batch 7 (8 modules) is signed off (stipple's glyphs too, T042); the three audio modules look fine to Matt (T044; Bypass not reported as heard), the script-built panels are done (T046-T049; attractor, grain and sirds are signed off, T052), dials are light grey everywhere (T048), the grids are signed off (T056-T059; the hue and luma processors and tone_curve needed no change, T053), masonry and texrouter are parked (gates `P-ui-masonry-texrouter`).
 
-**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 and 2 are finished (ten lessons). Chapter 3, "Lines without heads": the five-step table is agreed (`.specify/demos/curriculum.md`); **steps 1 (`compare`), 2 (`grain_read`) and 3 (`strokes`) passed by Matt, 2026-12-28.** **Next: step 4, `draw_lines`** (new: Author and Blend; `vs_lfo` turns Angle). `f_tf_blend` has no demo until it is built.
+**In progress: the lesson curriculum** (the Lessons tab of `f_Launch`). Chapters 1 and 2 are finished (ten lessons). Chapter 3, "Lines without heads": the five-step table is agreed (`.specify/demos/curriculum.md`); **steps 1 (`compare`), 2 (`grain_read`), 3 (`strokes`) and 4 (`draw_lines`) passed by Matt, 2026-12-28.** **Next: step 5, `along`** (new: the right half of `stretch`: Tensormap, Axisflow, then Advect carries the picture).
 
-1. One lesson at a time: build (`scratch/demos/grain_read.py` and `strokes.py` are the latest models), `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
-2. Then step 5 (`along`, new: Axisflow and Advect). Once those exist, `tensor_what`, `brush`, `stretch`, `brushwork` and `crossed` move to Examples in `demos.py`; they are still listed in chapter 3 until then.
+1. One lesson at a time: build (`scratch/demos/strokes.py` and `draw_lines.py` are the latest models), `build/py.sh build/check_cords.py <patch>`, look at it running in Max, hand it over, stop for his word.
+2. Once step 5 exists, `tensor_what`, `brush`, `stretch`, `brushwork` and `crossed` move to Examples in `demos.py`; they are still listed in chapter 3 until then.
 3. Examples patch `settle` (Smooth, Sharpen, Aniso Blur) is made but over the size rule with untidy cords.
 
 How they are built: one local, gitignored script per lesson in `scratch/demos/` (`python3 scratch/demos/<name>.py` from the repo root; helpers in `demolib.py`: `mod`, `bp`, `set`, `hid`, `route`, `lines_`). A patch saved from Max after its script last ran is the truth: compare dates first. Size: at most 1160 x 720. After changing `demos.py`: `build/py.sh build/generate_launch.py`, then `tests/run.sh -q tests/build/test_launch.py`. In Max: open with `sh scratch/demos/open.sh <name> <seconds>`; a rebuilt patch must be closed and reopened; background clicks do not work Max's own controls, so test a control by sending its message from a scratch copy; open one lesson at a time.

@@ -47,6 +47,8 @@ COLUMNS = [
              "tf_tensormap tf_glyph"),
             ("strokes", "Strokes along the edges", "Brush strokes follow the edges in a moving picture",
              "tf_tensormap tf_hatch"),
+            ("draw_lines", "Lines set by hand", "Lines you set, laid over the lines a picture has",
+             "tf_tensormap tf_author tf_blend tf_hatch"),
             ("tensor_what", "What is a tensor field?", "A line with no head at every pixel",
              "tf_author tf_glyph tf_hatch"),
             ("crossed", "Crossed wires", "What a field does in the wrong inlet",
