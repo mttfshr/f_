@@ -37,6 +37,9 @@ var NAMES = {
     purr: ["rate_hz", "amp_jit", "decay_ms", "tilt", "res_hz", "res_q", "breath_hz", "breath_skew", "breath_depth", "breath_rate_mod", "breath_shape"]
 };
 var p = {}, last = "", ready = false;
+// A drawing that costs tens of ms to paint would stall Max while an LFO drives its controls, so while the values keep
+// changing it is redrawn at most every SLOW ms, coarsely; the full drawing follows once they settle.
+var SLOW = { stereo: 200 }, drawn = 0, moving = false;
 var g = mgraphics;
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -69,7 +72,15 @@ function poll() {
     }
     ready = true;
     key += isOpen.call(this);
-    if (key !== last) { last = key; mgraphics.redraw(); }
+    var now = Date.now();
+    if (key !== last) {
+        if (SLOW[KIND]) {
+            if (now - drawn < SLOW[KIND]) return;    // `last` is left alone, so this change is drawn later
+            moving = now - drawn < 2 * SLOW[KIND];
+            drawn = now;
+        }
+        last = key; mgraphics.redraw();
+    } else if (moving && now - drawn >= 2 * SLOW[KIND]) { moving = false; mgraphics.redraw(); }
 }
 var task = new Task(poll, this);
 task.interval = POLL_MS;
@@ -485,6 +496,7 @@ DRAW.stereo = function () {               // a latitude / longitude grid through
         if (fract(ux * 12) < 0.07 || fract(uy * 6) < 0.07) return [0.8, 0.8, 0.8];
         return uy < 0.5 ? [0.08, 0.2 + 0.2 * ux, 0.35] : [0.35, 0.16 + 0.15 * ux, 0.08];
     }
+    if (moving) { cells(X, Y0, W, W, 55, 55, at); return; }
     cells(X, Y0, W, W, W, W, function (u, v) {      // one cell a point, 2 x 2 samples each, so lines and rim are smooth
         var d = 0.25 / W, a = at(u - d, v - d), b = at(u + d, v - d), c = at(u - d, v + d), e = at(u + d, v + d);
         return [(a[0] + b[0] + c[0] + e[0]) / 4, (a[1] + b[1] + c[1] + e[1]) / 4, (a[2] + b[2] + c[2] + e[2]) / 4];

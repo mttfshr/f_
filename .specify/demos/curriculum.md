@@ -2,9 +2,9 @@
 
 What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
 into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
-Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). Chapter 5 was built 2026-12-29 (all five lessons passed by Matt). **Chapters 6 on are a proposal:
+Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). Chapter 5 was built 2026-12-29 (all five lessons passed by Matt). Chapter 6 was built 2026-12-29 (all three lessons passed by Matt). **Chapters 7 on are a proposal:
 nothing built.** The launcher
-(`src/f_demos/demos.py`) shows the new grouping through chapter 5 (`sand` still sits there until chapter 8 is built).
+(`src/f_demos/demos.py`) shows the new grouping through chapter 6 (`sand` still sits there until chapter 8 is built).
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
@@ -57,6 +57,16 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 | Coupled-oscillator triggers | Clocks' bangs strike a wave field and restart Gray-Scott and Branch | `osc_trig`, passed by Matt 2026-12-29 |
 | Simulations as sources | A wave field's vecfield warps a picture and its height shades it | `sim_source`, passed by Matt 2026-12-29 |
 | Autonomous patches | Gray-Scott, a vortex, Advect and Hatch, run by Clocks and the pendulum | `autonomous`, passed by Matt 2026-12-29 |
+
+## Chapter 6: Coordinate transforms (built 2026-12-29)
+
+| Lesson | Contents | Source |
+|---|---|---|
+| UV coordinates and polar | The sample point shown as color: unchanged, polar, log-polar; then `f_droste` going the other way | `uv_what`, passed by Matt 2026-12-29 |
+| Recursive and conformal maps | `f_droste` and `f_mobius` in both orders, and a `f_poincare` tiling | `zoom`, passed by Matt 2026-12-29 |
+| Lens and dome projection | Color, mirrors, lens, then unroll to polar and flip so the center faces front on `f_stereo` | `lens`, passed by Matt 2026-12-29 |
+
+Autostereograms (`hidden`) moved to Examples.
 
 ## Examples (patches to open, not lessons; proposed titles)
 

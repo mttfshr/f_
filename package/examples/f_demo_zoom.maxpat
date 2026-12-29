@@ -10,10 +10,10 @@
 		},
 		"classnamespace": "box",
 		"rect": [
-			60.0,
-			40.0,
-			1100.0,
-			930.0
+			20.0,
+			45.0,
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Endless zoom",
+					"text": "Recursive and conformal maps",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -46,10 +46,10 @@
 					"patching_rect": [
 						20.0,
 						40.0,
-						1060.0,
+						820.0,
 						20.0
 					],
-					"text": "Watch: one set of bars folded three ways: into a spiral that repeats, a hyperbolic tiling, and a circle inversion."
+					"text": "A recursive map repeats a picture inside itself. A conformal map bends it and keeps its angles."
 				}
 			},
 			{
@@ -59,8 +59,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						960.0,
-						96.0,
+						1032.0,
+						8.0,
 						97.0,
 						147.0
 					],
@@ -157,7 +157,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						72.0,
+						68.0,
 						250.0,
 						20.0
 					],
@@ -173,7 +173,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						96.0,
+						88.0,
 						220.0,
 						132.0
 					],
@@ -200,10 +200,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
+						252.0,
+						88.0,
+						120.0,
+						130.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview6",
@@ -240,64 +240,13 @@
 			},
 			{
 				"box": {
-					"id": "t8",
-					"maxclass": "toggle",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						450.0,
-						100.0,
-						24.0,
-						24.0
-					],
-					"parameter_enable": 0,
-					"outlettype": [
-						"int"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c9",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						478.0,
-						102.0,
-						130.0,
-						20.0
-					],
-					"text": "keep turning"
-				}
-			},
-			{
-				"box": {
-					"id": "m10",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						1400.0,
-						240.0,
-						320.0,
-						22.0
-					],
-					"text": "1",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "droste11",
 					"maxclass": "bpatcher",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						360.0,
+						292.0,
 						153.0,
 						99.0
 					],
@@ -336,117 +285,17 @@
 			},
 			{
 				"box": {
-					"id": "lfo13",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1760.0,
-						192.0,
-						200,
-						300
-					],
-					"name": "f_lfo.maxpat",
-					"varname": "lfo13",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o14",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						192.0,
-						60.0,
-						22.0
-					],
-					"text": "gate 1 0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o15",
-					"maxclass": "newobj",
-					"numinlets": 6,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						220.0,
-						160.0,
-						22.0
-					],
-					"text": "scale 0. 1. 0.0 1.0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o16",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						248.0,
-						130.0,
-						22.0
-					],
-					"text": "prepend rotation",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m17",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						1400.0,
-						296.0,
-						320.0,
-						22.0
-					],
-					"text": "waveform 0, freq 0.05, curve 0.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "c18",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
-						340.0,
+						44.0,
+						230.0,
+						240.0,
 						20.0
 					],
-					"text": "Droste: a spiral that repeats",
+					"text": "1. Recursive: f_droste",
 					"fontface": 1
 				}
 			},
@@ -458,9 +307,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
-						340.0,
-						330.0
+						540.0,
+						260.0,
+						174.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview19",
@@ -484,8 +333,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						360.0,
+						860.0,
+						292.0,
 						153.0,
 						143.0
 					],
@@ -524,117 +373,17 @@
 			},
 			{
 				"box": {
-					"id": "lfo22",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1760.0,
-						496.0,
-						200,
-						300
-					],
-					"name": "f_lfo.maxpat",
-					"varname": "lfo22",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o23",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						392.0,
-						60.0,
-						22.0
-					],
-					"text": "gate 1 0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o24",
-					"maxclass": "newobj",
-					"numinlets": 6,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						420.0,
-						160.0,
-						22.0
-					],
-					"text": "scale 0. 1. -3.14 3.14",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o25",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						448.0,
-						130.0,
-						22.0
-					],
-					"text": "prepend rot",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m26",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						1400.0,
-						352.0,
-						320.0,
-						22.0
-					],
-					"text": "waveform 0, freq 0.03, curve 0.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "c27",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						324.0,
+						230.0,
+						240.0,
 						20.0
 					],
-					"text": "Poincare: tiles that shrink to the rim",
+					"text": "2. Then conformal: f_mobius",
 					"fontface": 1
 				}
 			},
@@ -645,10 +394,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						572.0,
-						340.0,
-						330.0
+						860.0,
+						540.0,
+						260.0,
+						174.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview28",
@@ -672,8 +421,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						360.0,
+						580.0,
+						292.0,
 						190.0,
 						119.0
 					],
@@ -704,107 +453,7 @@
 						320.0,
 						22.0
 					],
-					"text": "invert 0.6, zoom 0.5",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "lfo31",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1760.0,
-						800.0,
-						200,
-						300
-					],
-					"name": "f_lfo.maxpat",
-					"varname": "lfo31",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o32",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						592.0,
-						60.0,
-						22.0
-					],
-					"text": "gate 1 0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o33",
-					"maxclass": "newobj",
-					"numinlets": 6,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						620.0,
-						160.0,
-						22.0
-					],
-					"text": "scale 0. 1. 0.0 1.0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o34",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2110.0,
-						648.0,
-						130.0,
-						22.0
-					],
-					"text": "prepend rotate",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m35",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						1400.0,
-						408.0,
-						320.0,
-						22.0
-					],
-					"text": "waveform 0, freq 0.04, curve 0.",
+					"text": "invert 0.2, zoom 0.5",
 					"outlettype": [
 						""
 					]
@@ -817,12 +466,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						604.0,
+						230.0,
+						240.0,
 						20.0
 					],
-					"text": "Mobius: the plane turned inside out",
+					"text": "3. The other order",
 					"fontface": 1
 				}
 			},
@@ -833,13 +482,290 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
-						340.0,
-						330.0
+						580.0,
+						540.0,
+						260.0,
+						174.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview37",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_23",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						400.0,
+						94.0,
+						500.0,
+						20.0
+					],
+					"text": "Both maps only change where each pixel samples,"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_24",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						400.0,
+						112.0,
+						500.0,
+						20.0
+					],
+					"text": "so one can feed the next, and the order matters."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_25",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						400.0,
+						148.0,
+						500.0,
+						20.0
+					],
+					"text": "Play this: Inv on the M\u00f6bius panels (0 is no bend),"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_26",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						400.0,
+						166.0,
+						500.0,
+						20.0
+					],
+					"text": "and Twist on the Droste panels."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_27",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						44.0,
+						248.0,
+						240.0,
+						20.0
+					],
+					"text": "The bars repeat toward the"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_28",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						44.0,
+						266.0,
+						240.0,
+						20.0
+					],
+					"text": "center, in a spiral."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_29",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						324.0,
+						248.0,
+						240.0,
+						20.0
+					],
+					"text": "Bending the result moves the"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_30",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						324.0,
+						266.0,
+						240.0,
+						20.0
+					],
+					"text": "center and adds a second spiral."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_31",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						604.0,
+						248.0,
+						240.0,
+						20.0
+					],
+					"text": "Bend first, then repeat: the"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_32",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						604.0,
+						266.0,
+						240.0,
+						20.0
+					],
+					"text": "spiral stays in the center."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_33",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						884.0,
+						230.0,
+						240.0,
+						20.0
+					],
+					"text": "4. A recursive tiling",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_34",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						884.0,
+						248.0,
+						240.0,
+						20.0
+					],
+					"text": "f_poincare folds each pixel back"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_35",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						884.0,
+						266.0,
+						240.0,
+						20.0
+					],
+					"text": "into one tile, smaller at the rim."
+				}
+			},
+			{
+				"box": {
+					"id": "mob_after",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						300.0,
+						292.0,
+						190.0,
+						119.0
+					],
+					"name": "f_mobius.maxpat",
+					"varname": "mob_after",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "droste_after",
+					"maxclass": "bpatcher",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						428.0,
+						153.0,
+						99.0
+					],
+					"name": "f_droste.maxpat",
+					"varname": "droste_after",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "preview_after",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						300.0,
+						540.0,
+						260.0,
+						174.0
+					],
+					"name": "vs_preview.maxpat",
+					"varname": "preview_after",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -939,44 +865,6 @@
 						0
 					],
 					"destination": [
-						"m10",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m10",
-						0
-					],
-					"destination": [
-						"t8",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"source",
-						0
-					],
-					"destination": [
-						"droste11",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
 						"m12",
 						0
 					],
@@ -987,97 +875,6 @@
 				"patchline": {
 					"source": [
 						"m12",
-						0
-					],
-					"destination": [
-						"droste11",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m17",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m17",
-						0
-					],
-					"destination": [
-						"lfo13",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"t8",
-						0
-					],
-					"destination": [
-						"o14",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lfo13",
-						1
-					],
-					"destination": [
-						"o14",
-						1
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o14",
-						0
-					],
-					"destination": [
-						"o15",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o15",
-						0
-					],
-					"destination": [
-						"o16",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o16",
 						0
 					],
 					"destination": [
@@ -1102,18 +899,6 @@
 			{
 				"patchline": {
 					"source": [
-						"source",
-						0
-					],
-					"destination": [
-						"poincare20",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"del",
 						0
 					],
@@ -1128,97 +913,6 @@
 				"patchline": {
 					"source": [
 						"m21",
-						0
-					],
-					"destination": [
-						"poincare20",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m26",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m26",
-						0
-					],
-					"destination": [
-						"lfo22",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"t8",
-						0
-					],
-					"destination": [
-						"o23",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lfo22",
-						1
-					],
-					"destination": [
-						"o23",
-						1
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o23",
-						0
-					],
-					"destination": [
-						"o24",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o24",
-						0
-					],
-					"destination": [
-						"o25",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o25",
 						0
 					],
 					"destination": [
@@ -1243,11 +937,37 @@
 			{
 				"patchline": {
 					"source": [
-						"source",
+						"del",
+						0
+					],
+					"destination": [
+						"m30",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m30",
 						0
 					],
 					"destination": [
 						"mobius29",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"source",
+						0
+					],
+					"destination": [
+						"droste11",
 						0
 					]
 				}
@@ -1255,130 +975,121 @@
 			{
 				"patchline": {
 					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m30",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m30",
+						"preview6",
 						0
 					],
 					"destination": [
 						"mobius29",
 						0
 					],
-					"hidden": 1
+					"midpoints": [
+						261.5,
+						224.0,
+						589.5,
+						224.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"del",
+						"preview6",
 						0
 					],
 					"destination": [
-						"m35",
+						"poincare20",
 						0
 					],
-					"hidden": 1
+					"midpoints": [
+						261.5,
+						224.0,
+						869.5,
+						224.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"m35",
+						"droste11",
 						0
 					],
 					"destination": [
-						"lfo31",
+						"mob_after",
 						0
 					],
-					"hidden": 1
+					"midpoints": [
+						29.5,
+						410.0,
+						282.0,
+						410.0,
+						282.0,
+						286.0,
+						309.5,
+						286.0
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"t8",
+						"mob_after",
 						0
 					],
 					"destination": [
-						"o32",
+						"preview_after",
 						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lfo31",
-						1
-					],
-					"destination": [
-						"o32",
-						1
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o32",
-						0
-					],
-					"destination": [
-						"o33",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o33",
-						0
-					],
-					"destination": [
-						"o34",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o34",
-						0
-					],
-					"destination": [
-						"mobius29",
-						0
-					],
-					"hidden": 1
+					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
 						"mobius29",
+						0
+					],
+					"destination": [
+						"droste_after",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"droste_after",
 						0
 					],
 					"destination": [
 						"preview37",
 						0
 					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m12",
+						0
+					],
+					"destination": [
+						"droste_after",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m30",
+						0
+					],
+					"destination": [
+						"mob_after",
+						0
+					],
+					"hidden": 1
 				}
 			}
 		]

@@ -84,15 +84,14 @@ UV values outside [0,1] correspond to back-hemisphere content where the source t
 
 f_stereo samples its input in equirectangular coordinates — the x-axis is longitude (0–1 = full revolution), the y-axis is latitude (y=1 = north pole, y=0.5 = equator). This means the center of a flat source image maps to the *equator*, not the pole. Radially symmetric content (Chladni figures, Bessel modes, mandalas) with its axis of symmetry at the image center will arrive on the sphere with that axis lying in the equatorial belt — the widest, most distorted part of the projection. It looks wrong.
 
-The fix is to remap the source so its center lands at the north pole of the equirectangular grid. This is a two-step chain using existing Vsynth modules:
+The fix is to remap the source so its center lands on the edge of the grid that faces the viewer. At the default angles the middle of the disk samples y=1 and the rim samples y=0.5. This is a two-step chain using existing Vsynth modules:
 
-**source → vs_flipy → vs_poltocar → f_stereo**
+**source → vs_poltocar → vs_flip&swap (Inv. Y) → f_stereo**
 
-- `vs_poltocar` unwraps a circular source into a rectangle: x-axis = angle sweep (matches longitude), y-axis = radius from center. It puts r=0 (source center) at y=0 (top of rectangle).
-- f_stereo's north pole samples at y=1, so without the flip, the source center ends up at the south pole.
-- `vs_flipy` before poltocar inverts the source vertically, moving its center to y=1, which poltocar then maps correctly to the north pole.
+- `vs_poltocar` unwraps a circular source into a rectangle: x-axis = angle (matches longitude), y-axis = radius from center, with the source center at y=0.
+- The flip comes after the unroll and moves the center to y=1. Flipping the source before `vs_poltocar` does not: it only mirrors the angle.
 
-The result: the source's axis of symmetry aligns with the viewing axis. Rings become latitude bands. Radial lines become meridians. Verified working with f_chladni upstream — Bessel modes project cleanly onto the sphere.
+The result: the source's center sits in the middle of the disk, rings stay rings and radial lines become meridians. The front hemisphere shows about the inner half of the source's radius, so a large shape at the source's center fills much of the disk. Order checked in Max 2026-12-29 (Claude; `f_demo_lens`), correcting an earlier note that put the flip first.
 
 **Note on latitude nonlinearity:** f_stereo uses `asin` for latitude sampling, so the radial distribution is not perfectly linear — content is slightly compressed toward the center and expanded toward the edges of the disk. In practice this is imperceptible with organic sources.
 
@@ -124,6 +123,6 @@ f_stereo is agnostic to what feeds it. Tested upstream:
 
 Stereographic and orthographic projection are classical cartography and complex analysis -- stereographic projection is conformal (angle-preserving), orthographic is not; the blend between them is this module's own construction. No specific source was consulted; the equirectangular sampling (`atan2`/`asin`) is the standard sphere-unwrapping mapping.
 
-The rotation model (`Ry(lon)`, `Rx(lat)`, `Rz(spin)`) and the `vs_flipy` -> `vs_poltocar` recipe for radially symmetric sources (which must land their symmetry axis at a pole, not the equator) were derived and verified during this module's development. `atan2` in this GPU context was numerically verified against NumPy on 2026-10-12 (`tests/records/spike_atan2_safety.py`).
+The rotation model (`Ry(lon)`, `Rx(lat)`, `Rz(spin)`) and the `vs_poltocar` -> flip recipe for radially symmetric sources (which must land their symmetry axis at a pole, not the equator) were derived and verified during this module's development. `atan2` in this GPU context was numerically verified against NumPy on 2026-10-12 (`tests/records/spike_atan2_safety.py`).
 
 See `docs/f-reference/f_stereo.md` (this file) for the full rotation model, equirectangular sampling, and the radially-symmetric-source recipe.

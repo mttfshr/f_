@@ -21,6 +21,7 @@ import scenes  # noqa: E402
 
 OUT = REPO_ROOT / "package" / "media" / "stills"
 WIDTH, HEIGHT = 1280, 720
+SQUARE = ("tiles", "leaves")    # also written HEIGHT x HEIGHT, for patches with a square render
 T = 40    # the frame the moving scenes are taken at
 
 
@@ -35,9 +36,9 @@ def png(rgb):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def render(name):
+def render(name, width=WIDTH):
     y = (np.arange(HEIGHT, dtype=np.float32) + 0.5) / HEIGHT
-    x = (np.arange(WIDTH, dtype=np.float32) + 0.5 - WIDTH / 2) / HEIGHT + 0.5
+    x = (np.arange(width, dtype=np.float32) + 0.5 - width / 2) / HEIGHT + 0.5
     xx, yy = np.meshgrid(x, y)
     img = scenes.SCENES[name](xx, yy, T)
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
@@ -47,7 +48,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name in scenes.SCENES:
         (OUT / f"f_still_{name}.png").write_bytes(png(render(name)))
-    print(f"{len(scenes.SCENES)} stills in {OUT.relative_to(REPO_ROOT)}")
+    for name in SQUARE:
+        (OUT / f"f_still_{name}_square.png").write_bytes(png(render(name, HEIGHT)))
+    print(f"{len(scenes.SCENES) + len(SQUARE)} stills in {OUT.relative_to(REPO_ROOT)}")
 
 
 if __name__ == "__main__":

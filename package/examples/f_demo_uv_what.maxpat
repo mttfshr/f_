@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1460.0,
-			990.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "What is UV space?",
+					"text": "UV coordinates and polar",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -46,10 +46,10 @@
 					"patching_rect": [
 						20.0,
 						40.0,
-						1060.0,
+						820.0,
 						20.0
 					],
-					"text": "How each pixel of a new picture decides what to show, and how changing that decision bends the picture."
+					"text": "A coordinate transform draws a new picture by changing where each pixel samples the input."
 				}
 			},
 			{
@@ -59,8 +59,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						960.0,
-						96.0,
+						1032.0,
+						62.0,
 						97.0,
 						147.0
 					],
@@ -156,13 +156,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						250.0,
-						100.0,
-						660.0,
-						48.0
+						20.0,
+						84.0,
+						820.0,
+						20.0
 					],
-					"text": "A patch like this does not push pixels around. It draws a new picture every frame, and every pixel of the new picture has to work out what color to be.",
-					"linecount": 3
+					"text": "Each output pixel samples one point of the input. The point is two numbers, uv:"
 				}
 			},
 			{
@@ -172,13 +171,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						250.0,
-						154.0,
-						660.0,
-						48.0
+						20.0,
+						102.0,
+						820.0,
+						20.0
 					],
-					"text": "It does that by looking at one spot in the incoming picture and copying the color it finds. The spot is named by two numbers, called uv. u says how far across to look, from 0 at the left edge to 1 at the right. v says how far down, from 0 at the top to 1 at the bottom.",
-					"linecount": 3
+					"text": "u runs from 0 at the left to 1 at the right, v from 0 at the top to 1 at the bottom."
 				}
 			},
 			{
@@ -188,13 +186,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						250.0,
-						208.0,
-						660.0,
-						48.0
+						20.0,
+						138.0,
+						820.0,
+						20.0
 					],
-					"text": "If every pixel looks at its own position, you get the picture back unchanged. If each one looks somewhere else, following a rule, the picture seems to bend, fold or spin, although the incoming picture is the same. A warp is such a rule.",
-					"linecount": 3
+					"text": "A transform changes which point that is. The input stays as it is."
 				}
 			},
 			{
@@ -204,13 +201,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						250.0,
-						262.0,
-						660.0,
-						48.0
+						20.0,
+						174.0,
+						820.0,
+						20.0
 					],
-					"text": "Each column below is one rule. The upper square shows, as color, where each pixel looks (more red = farther across, more green = farther down). The lower square shows what it finds there.",
-					"linecount": 3
+					"text": "In columns 1 to 3 the upper square shows the point as color (red is u, green is v),"
 				}
 			},
 			{
@@ -434,12 +430,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						100.0,
-						260.0,
+						862.0,
+						40.0,
+						180.0,
 						20.0
 					],
-					"text": "The picture: it turns and zooms",
+					"text": "The input: it turns and zooms",
 					"fontface": 1
 				}
 			},
@@ -450,10 +446,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						124.0,
-						200.0,
-						196.0
+						880.0,
+						62.0,
+						140.0,
+						154.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview17",
@@ -478,11 +474,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
-						350.0,
+						236.0,
+						265.0,
 						20.0
 					],
-					"text": "1. Straight: look where you are",
+					"text": "1. Unchanged",
 					"fontface": 1
 				}
 			},
@@ -494,11 +490,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						356.0,
-						350.0,
+						254.0,
+						265.0,
 						20.0
 					],
-					"text": "Every pixel looks at its own place,"
+					"text": "Each pixel samples its own position,"
 				}
 			},
 			{
@@ -509,11 +505,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						374.0,
-						350.0,
+						272.0,
+						265.0,
 						20.0
 					],
-					"text": "so you see the picture as it is."
+					"text": "so the output equals the input."
 				}
 			},
 			{
@@ -657,9 +653,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						400.0,
-						340.0,
-						190.0
+						298.0,
+						265.0,
+						204.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview23",
@@ -817,9 +813,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						600.0,
-						340.0,
-						300.0
+						508.0,
+						265.0,
+						208.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview26",
@@ -843,12 +839,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						350.0,
+						300.0,
+						236.0,
+						265.0,
 						20.0
 					],
-					"text": "2. Polar: across is angle, down is distance",
+					"text": "2. Polar",
 					"fontface": 1
 				}
 			},
@@ -859,12 +855,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						356.0,
-						350.0,
+						300.0,
+						254.0,
+						265.0,
 						20.0
 					],
-					"text": "Circles become flat lines and spokes"
+					"text": "u is read as angle, v as radius."
 				}
 			},
 			{
@@ -874,12 +870,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						374.0,
-						350.0,
+						300.0,
+						272.0,
+						265.0,
 						20.0
 					],
-					"text": "become upright ones. Turning slides sideways."
+					"text": "Rings turn level and spokes upright."
 				}
 			},
 			{
@@ -1022,10 +1018,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						400.0,
-						340.0,
-						190.0
+						300.0,
+						298.0,
+						265.0,
+						204.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview32",
@@ -1182,10 +1178,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						600.0,
-						340.0,
-						300.0
+						300.0,
+						508.0,
+						265.0,
+						208.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview35",
@@ -1209,12 +1205,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						350.0,
+						580.0,
+						236.0,
+						265.0,
 						20.0
 					],
-					"text": "3. Log-polar: distance by ratio",
+					"text": "3. Log-polar",
 					"fontface": 1
 				}
 			},
@@ -1225,12 +1221,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						356.0,
-						350.0,
+						580.0,
+						254.0,
+						265.0,
 						20.0
 					],
-					"text": "Now zooming slides too, and at an even"
+					"text": "v steps the radius by equal ratios,"
 				}
 			},
 			{
@@ -1240,12 +1236,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						374.0,
-						350.0,
+						580.0,
+						272.0,
+						265.0,
 						20.0
 					],
-					"text": "speed. Rings evenly spaced by ratio."
+					"text": "so a zoom becomes an even slide."
 				}
 			},
 			{
@@ -1388,10 +1384,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						400.0,
-						340.0,
-						190.0
+						580.0,
+						298.0,
+						265.0,
+						204.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview41",
@@ -1548,10 +1544,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						600.0,
-						340.0,
-						300.0
+						580.0,
+						508.0,
+						265.0,
+						208.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview44",
@@ -1575,8 +1571,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1100.0,
-						400.0,
+						875.0,
+						300.0,
 						153.0,
 						99.0
 					],
@@ -1620,12 +1616,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1100.0,
-						336.0,
-						350.0,
+						896.0,
+						236.0,
+						230.0,
 						20.0
 					],
-					"text": "4. A module that works there",
+					"text": "4. The other way: f_droste",
 					"fontface": 1
 				}
 			},
@@ -1636,12 +1632,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1100.0,
-						356.0,
-						350.0,
+						896.0,
+						254.0,
+						230.0,
 						20.0
 					],
-					"text": "f_droste: the picture repeats inside itself."
+					"text": "It wraps the input around the center:"
 				}
 			},
 			{
@@ -1651,10 +1647,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1100.0,
-						600.0,
-						340.0,
-						300.0
+						860.0,
+						508.0,
+						265.0,
+						208.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview48",
@@ -1669,6 +1665,81 @@
 					"outlettype": [
 						"jit_gl_texture"
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_52",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						20.0,
+						192.0,
+						820.0,
+						20.0
+					],
+					"text": "and the lower square shows the result."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_53",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						896.0,
+						272.0,
+						230.0,
+						20.0
+					],
+					"text": "u to angle, v to log radius, repeated."
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_54",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						896.0,
+						420.0,
+						230.0,
+						20.0
+					],
+					"text": "Play this: Twist. At 0 the copies"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_55",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						896.0,
+						438.0,
+						230.0,
+						20.0
+					],
+					"text": "nest in rings; at 1 they join into"
+				}
+			},
+			{
+				"box": {
+					"id": "ch6_56",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						896.0,
+						456.0,
+						230.0,
+						20.0
+					],
+					"text": "one spiral."
 				}
 			}
 		],
@@ -2040,14 +2111,13 @@
 			{
 				"patchline": {
 					"source": [
-						"pix9",
+						"preview17",
 						0
 					],
 					"destination": [
 						"droste",
 						0
-					],
-					"hidden": 1
+					]
 				}
 			},
 			{

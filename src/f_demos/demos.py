@@ -89,13 +89,13 @@ COLUMNS = [
              "firefly pendulum_lfo gs vf_vortex vf_advect tf_tensormap tf_hatch"),
             ("sand", "Singing plate", "Sand gathers into figures as the note changes", "chladni particles"),
         ]),
-        ("Side trip: Bend space",
-         "Spirals, tilings, lenses and globes.", [
-            ("uv_what", "What is UV space?", "Where each pixel looks, and what polar does to it", "droste"),
-            ("zoom", "Endless zoom", "Spiral recursion and a hyperbolic tiling", "droste poincare mobius"),
-            ("lens", "Lens and dome", "Grade, mirror, bend, then wrap onto a globe",
+        ("6. Coordinate transforms",
+         "Change where each pixel samples.", [
+            ("uv_what", "UV coordinates and polar", "Where each pixel samples, and reading that as polar", "droste"),
+            ("zoom", "Recursive and conformal maps", "A spiral and a tiling, bent before or after they repeat",
+             "droste poincare mobius"),
+            ("lens", "Lens and dome projection", "Fold with mirrors, bend with a lens, project on a sphere",
              "channel_grader ngon lens stereo"),
-            ("hidden", "Hidden depth", "A stereogram with shapes moving inside", "sirds"),
         ]),
         ("Side trip: Picture tools",
          "Color, detail, delay, mixing and print.", [
@@ -154,6 +154,7 @@ COLUMNS = [
             ("avalanche", "Avalanches and fire", "Small local rules, large events", "sandpile vf_vortex ca"),
             ("meander", "A line that fills the light", "It grows where it is bright and never crosses",
              "meander blend"),
+            ("hidden", "Hidden depth", "A stereogram with shapes moving inside", "sirds"),
             ("cracks", "Cracking paint", "Cracks push the picture and glow as they open", "crack vf_warp vf_glow"),
         ]),
     ],
