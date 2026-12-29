@@ -2,7 +2,7 @@
 
 What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
 into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
-**Everything from chapter 4 on is a proposal: nothing built, none of the new patch ideas tried in Max.** The launcher
+Chapter 0 was built and passed the same day. **Everything from chapter 4 on is a proposal: nothing built, none of the new patch ideas tried in Max.** The launcher
 (`src/f_demos/demos.py`) still shows the earlier grouping from chapter 4 on.
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
@@ -29,7 +29,7 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 `amp` messages, and an audio front end is not built (gate `P-chladni-audio`). Autostereograms (`hidden`), Per-pixel dynamics
 (`dynamics`) and Audio test modules (`hear`) are mostly single-module demos; Claude proposes moving them to Examples.
 
-## Chapter 0: Orientation (proposed, on Matt's ask, 2026-12-29)
+## Chapter 0: Orientation (on Matt's ask; built and passed by Matt 2026-12-29)
 
 | Lesson | Contents | Source |
 |---|---|---|

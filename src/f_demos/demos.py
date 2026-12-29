@@ -14,6 +14,14 @@ Plan and order of work: .specify/demos/list.md.
 
 COLUMNS = [
     [
+        ("0. Orientation",
+         "What f_ adds inside Vsynth, and how to read it.", [
+            ("vsynth", "f_ and Vsynth", "Same render, cords and textures, plus new data types", "vf_vortex vf_warp"),
+            ("types", "Signal types and notation", "The panel dots, channel encoding and names",
+             "tf_tensormap tf_axisflow vf_warp"),
+            ("crossed", "Mismatched inlet types", "What each type does in the wrong inlet",
+             "vf_vortex vf_warp halftone tf_glyph tf_tensormap"),
+        ]),
         ("1. Vecfields and displacement",
          "A vecfield stores a 2D vector per pixel, used to displace a picture.", [
             ("two_cords", "Displacement and vecfields", "Separate x and y maps, or one vecfield",
@@ -121,8 +129,6 @@ COLUMNS = [
              "vf_vortex_multi tf_strain tf_hatch tf_tensormap tf_axisflow vf_advect"),
             ("brushwork", "Living brushwork", "Swimming defects drag the strokes around",
              "nematic tf_hatch singularities"),
-            ("crossed", "Crossed wires", "What a field does in the wrong inlet",
-             "vf_vortex vf_warp halftone tf_glyph tf_tensormap"),
             ("settle", "Settling the grain", "Smooth, sharpen or blur along a picture's lines",
              "tf_tensormap tf_glyph tf_smooth tf_sharpen tf_aniso_blur"),
             ("soap", "Soap film", "A draining film to pop and shove", "soap vf_warp vf_advect"),

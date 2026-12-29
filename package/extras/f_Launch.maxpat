@@ -85,7 +85,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 13.0,
-									"text": "1. Vecfields and displacement",
+									"text": "0. Orientation",
 									"patching_rect": [
 										12.0,
 										120.0,
@@ -109,7 +109,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A vecfield stores a 2D vector per pixel, used to displace a picture.",
+									"text": "What f_ adds inside Vsynth, and how to read it.",
 									"patching_rect": [
 										12.0,
 										150.0,
@@ -133,7 +133,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Displacement and vecfields",
+									"text": "f_ and Vsynth",
 									"patching_rect": [
 										12.0,
 										180.0,
@@ -159,8 +159,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
-									"varname": "demo_two_cords",
+									"hint": "f_demo_vsynth\nf_vf_vortex, f_vf_warp",
+									"varname": "demo_vsynth",
 									"id": "obj-4"
 								}
 							},
@@ -170,7 +170,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Separate x and y maps, or one vecfield",
+									"text": "Same render, cords and textures, plus new data types",
 									"patching_rect": [
 										182.0,
 										180.0,
@@ -184,7 +184,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
+									"hint": "f_demo_vsynth\nf_vf_vortex, f_vf_warp",
 									"id": "obj-5"
 								}
 							},
@@ -200,8 +200,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
-									"varname": "rundemo_two_cords",
+									"hint": "f_demo_vsynth\nf_vf_vortex, f_vf_warp",
+									"varname": "rundemo_vsynth",
 									"patching_rect": [
 										700.0,
 										180.0,
@@ -232,7 +232,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_two_cords.maxpat",
+									"text": "loadunique f_demo_vsynth.maxpat",
 									"id": "obj-7"
 								}
 							},
@@ -242,7 +242,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Vecfield basics",
+									"text": "Signal types and notation",
 									"patching_rect": [
 										12.0,
 										210.0,
@@ -268,8 +268,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
-									"varname": "demo_vec_what",
+									"hint": "f_demo_types\nf_tf_tensormap, f_tf_axisflow, f_vf_warp",
+									"varname": "demo_types",
 									"id": "obj-8"
 								}
 							},
@@ -279,7 +279,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One field shown as color, arrows and warp",
+									"text": "The panel dots, channel encoding and names",
 									"patching_rect": [
 										182.0,
 										210.0,
@@ -293,7 +293,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
+									"hint": "f_demo_types\nf_tf_tensormap, f_tf_axisflow, f_vf_warp",
 									"id": "obj-9"
 								}
 							},
@@ -309,8 +309,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
-									"varname": "rundemo_vec_what",
+									"hint": "f_demo_types\nf_tf_tensormap, f_tf_axisflow, f_vf_warp",
+									"varname": "rundemo_types",
 									"patching_rect": [
 										700.0,
 										210.0,
@@ -341,7 +341,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_vec_what.maxpat",
+									"text": "loadunique f_demo_types.maxpat",
 									"id": "obj-11"
 								}
 							},
@@ -351,7 +351,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Warp displacement direction",
+									"text": "Mismatched inlet types",
 									"patching_rect": [
 										12.0,
 										240.0,
@@ -377,8 +377,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
-									"varname": "demo_which_way",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
+									"varname": "demo_crossed",
 									"id": "obj-12"
 								}
 							},
@@ -388,7 +388,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Why the image moves opposite to the vectors",
+									"text": "What each type does in the wrong inlet",
 									"patching_rect": [
 										182.0,
 										240.0,
@@ -402,7 +402,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
 									"id": "obj-13"
 								}
 							},
@@ -418,8 +418,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
-									"varname": "rundemo_which_way",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
+									"varname": "rundemo_crossed",
 									"patching_rect": [
 										700.0,
 										240.0,
@@ -450,7 +450,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_which_way.maxpat",
+									"text": "loadunique f_demo_crossed.maxpat",
 									"id": "obj-15"
 								}
 							},
@@ -459,35 +459,22 @@
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
-									"fontsize": 12.0,
-									"text": "Vecfields from luminance",
+									"fontsize": 13.0,
+									"text": "1. Vecfields and displacement",
 									"patching_rect": [
 										12.0,
 										270.0,
-										162.0,
-										21.0
+										300.0,
+										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										170.0,
-										162.0,
-										21.0
+										178.0,
+										300.0,
+										22.0
 									],
-									"textcolor": [
-										0.58,
-										0.82,
-										1.0,
-										1.0
-									],
-									"bgcolor": [
-										0.11,
-										0.13,
-										0.16,
-										1.0
-									],
-									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
-									"varname": "demo_fields",
+									"fontface": 1,
 									"id": "obj-16"
 								}
 							},
@@ -497,70 +484,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Gradient and repulsion fields from a picture",
+									"text": "A vecfield stores a 2D vector per pixel, used to displace a picture.",
 									"patching_rect": [
-										182.0,
-										270.0,
-										376.0,
+										12.0,
+										300.0,
+										546.0,
 										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										182.0,
-										170.0,
-										376.0,
-										20.0
-									],
-									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
-									"id": "obj-17"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
-									"varname": "rundemo_fields",
-									"patching_rect": [
-										700.0,
-										270.0,
-										40.0,
-										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										170.0,
+										199.0,
 										546.0,
-										22.0
+										20.0
 									],
-									"id": "obj-18"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										760.0,
-										270.0,
-										200.0,
-										22.0
-									],
-									"text": "loadunique f_demo_fields.maxpat",
-									"id": "obj-19"
+									"fontface": 2,
+									"id": "obj-17"
 								}
 							},
 							{
@@ -569,17 +508,17 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Three uses of one vecfield",
+									"text": "Displacement and vecfields",
 									"patching_rect": [
 										12.0,
-										300.0,
+										330.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										194.0,
+										224.0,
 										162.0,
 										21.0
 									],
@@ -595,9 +534,9 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
-									"varname": "demo_one_field",
-									"id": "obj-20"
+									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
+									"varname": "demo_two_cords",
+									"id": "obj-18"
 								}
 							},
 							{
@@ -606,22 +545,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Warp, advection and caustics from one vortex",
+									"text": "Separate x and y maps, or one vecfield",
 									"patching_rect": [
 										182.0,
-										300.0,
+										330.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										194.0,
+										224.0,
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
-									"id": "obj-21"
+									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
+									"id": "obj-19"
 								}
 							},
 							{
@@ -636,22 +575,22 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
-									"varname": "rundemo_one_field",
+									"hint": "f_demo_two_cords\nf_vf_warp, f_vf_vortex",
+									"varname": "rundemo_two_cords",
 									"patching_rect": [
 										700.0,
-										300.0,
+										330.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										194.0,
+										224.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-22"
+									"id": "obj-20"
 								}
 							},
 							{
@@ -664,36 +603,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										300.0,
+										330.0,
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_one_field.maxpat",
-									"id": "obj-23"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 13.0,
-									"text": "2. Advection and fluids",
-									"patching_rect": [
-										12.0,
-										330.0,
-										300.0,
-										22.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										12.0,
-										226.0,
-										300.0,
-										22.0
-									],
-									"fontface": 1,
-									"id": "obj-24"
+									"text": "loadunique f_demo_two_cords.maxpat",
+									"id": "obj-21"
 								}
 							},
 							{
@@ -702,21 +617,106 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Feedback advection and fluid solvers that transport a picture.",
+									"text": "Vecfield basics",
 									"patching_rect": [
 										12.0,
 										360.0,
-										546.0,
-										20.0
+										162.0,
+										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										247.0,
-										546.0,
+										248.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
+									"varname": "demo_vec_what",
+									"id": "obj-22"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "One field shown as color, arrows and warp",
+									"patching_rect": [
+										182.0,
+										360.0,
+										376.0,
 										20.0
 									],
-									"fontface": 2,
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										248.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
+									"id": "obj-23"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_vec_what\nf_vf_vortex, f_vf_seeds, f_vf_warp",
+									"varname": "rundemo_vec_what",
+									"patching_rect": [
+										700.0,
+										360.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										248.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-24"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										360.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_vec_what.maxpat",
 									"id": "obj-25"
 								}
 							},
@@ -726,7 +726,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Advection by feedback",
+									"text": "Warp displacement direction",
 									"patching_rect": [
 										12.0,
 										390.0,
@@ -752,8 +752,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
-									"varname": "demo_carry",
+									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
+									"varname": "demo_which_way",
 									"id": "obj-26"
 								}
 							},
@@ -763,7 +763,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Small offsets accumulate over frames",
+									"text": "Why the image moves opposite to the vectors",
 									"patching_rect": [
 										182.0,
 										390.0,
@@ -777,7 +777,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
+									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
 									"id": "obj-27"
 								}
 							},
@@ -793,8 +793,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
-									"varname": "rundemo_carry",
+									"hint": "f_demo_which_way\nf_vf_warp, f_vf_seeds",
+									"varname": "rundemo_which_way",
 									"patching_rect": [
 										700.0,
 										390.0,
@@ -825,7 +825,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_carry.maxpat",
+									"text": "loadunique f_demo_which_way.maxpat",
 									"id": "obj-29"
 								}
 							},
@@ -835,7 +835,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Persistent flow with Fluid",
+									"text": "Vecfields from luminance",
 									"patching_rect": [
 										12.0,
 										420.0,
@@ -861,8 +861,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
-									"varname": "demo_lasts",
+									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
+									"varname": "demo_fields",
 									"id": "obj-30"
 								}
 							},
@@ -872,7 +872,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Velocity persists after forcing stops",
+									"text": "Gradient and repulsion fields from a picture",
 									"patching_rect": [
 										182.0,
 										420.0,
@@ -886,7 +886,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
+									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
 									"id": "obj-31"
 								}
 							},
@@ -902,8 +902,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
-									"varname": "rundemo_lasts",
+									"hint": "f_demo_fields\nf_vf_fieldmap, f_vf_repulse, f_vf_warp, f_vf_seeds",
+									"varname": "rundemo_fields",
 									"patching_rect": [
 										700.0,
 										420.0,
@@ -934,7 +934,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_lasts.maxpat",
+									"text": "loadunique f_demo_fields.maxpat",
 									"id": "obj-33"
 								}
 							},
@@ -944,7 +944,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Camera motion as fluid force",
+									"text": "Three uses of one vecfield",
 									"patching_rect": [
 										12.0,
 										450.0,
@@ -970,8 +970,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
-									"varname": "demo_stir",
+									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
+									"varname": "demo_one_field",
 									"id": "obj-34"
 								}
 							},
@@ -981,7 +981,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Optical flow from a camera drives a fluid",
+									"text": "Warp, advection and caustics from one vortex",
 									"patching_rect": [
 										182.0,
 										450.0,
@@ -995,7 +995,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
+									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
 									"id": "obj-35"
 								}
 							},
@@ -1011,8 +1011,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
-									"varname": "rundemo_stir",
+									"hint": "f_demo_one_field\nf_vf_vortex, f_vf_warp, f_vf_advect, f_caustic",
+									"varname": "rundemo_one_field",
 									"patching_rect": [
 										700.0,
 										450.0,
@@ -1043,7 +1043,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_stir.maxpat",
+									"text": "loadunique f_demo_one_field.maxpat",
 									"id": "obj-37"
 								}
 							},
@@ -1052,35 +1052,22 @@
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
-									"fontsize": 12.0,
-									"text": "Stamped dye and force",
+									"fontsize": 13.0,
+									"text": "2. Advection and fluids",
 									"patching_rect": [
 										12.0,
 										480.0,
-										162.0,
-										21.0
+										300.0,
+										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										344.0,
-										162.0,
-										21.0
+										352.0,
+										300.0,
+										22.0
 									],
-									"textcolor": [
-										0.58,
-										0.82,
-										1.0,
-										1.0
-									],
-									"bgcolor": [
-										0.11,
-										0.13,
-										0.16,
-										1.0
-									],
-									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
-									"varname": "demo_stamp",
+									"fontface": 1,
 									"id": "obj-38"
 								}
 							},
@@ -1090,70 +1077,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One shape injects color and force",
+									"text": "Feedback advection and fluid solvers that transport a picture.",
 									"patching_rect": [
-										182.0,
-										480.0,
-										376.0,
+										12.0,
+										510.0,
+										546.0,
 										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										182.0,
-										344.0,
-										376.0,
-										20.0
-									],
-									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
-									"id": "obj-39"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
-									"varname": "rundemo_stamp",
-									"patching_rect": [
-										700.0,
-										480.0,
-										40.0,
-										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										344.0,
+										373.0,
 										546.0,
-										22.0
+										20.0
 									],
-									"id": "obj-40"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										760.0,
-										480.0,
-										200.0,
-										22.0
-									],
-									"text": "loadunique f_demo_stamp.maxpat",
-									"id": "obj-41"
+									"fontface": 2,
+									"id": "obj-39"
 								}
 							},
 							{
@@ -1162,17 +1101,17 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Flow past an obstacle",
+									"text": "Advection by feedback",
 									"patching_rect": [
 										12.0,
-										510.0,
+										540.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										368.0,
+										398.0,
 										162.0,
 										21.0
 									],
@@ -1188,9 +1127,9 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
-									"varname": "demo_wake",
-									"id": "obj-42"
+									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
+									"varname": "demo_carry",
+									"id": "obj-40"
 								}
 							},
 							{
@@ -1199,22 +1138,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Vortex shedding behind a solid shape",
+									"text": "Small offsets accumulate over frames",
 									"patching_rect": [
 										182.0,
-										510.0,
+										540.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										368.0,
+										398.0,
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
-									"id": "obj-43"
+									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
+									"id": "obj-41"
 								}
 							},
 							{
@@ -1229,22 +1168,22 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
-									"varname": "rundemo_wake",
+									"hint": "f_demo_carry\nf_vf_advect, f_vf_warp, f_vf_seeds, f_lfo",
+									"varname": "rundemo_carry",
 									"patching_rect": [
 										700.0,
-										510.0,
+										540.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										368.0,
+										398.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-44"
+									"id": "obj-42"
 								}
 							},
 							{
@@ -1257,36 +1196,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										510.0,
+										540.0,
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_wake.maxpat",
-									"id": "obj-45"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 13.0,
-									"text": "3. Tensor fields",
-									"patching_rect": [
-										12.0,
-										540.0,
-										300.0,
-										22.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										12.0,
-										400.0,
-										300.0,
-										22.0
-									],
-									"fontface": 1,
-									"id": "obj-46"
+									"text": "loadunique f_demo_carry.maxpat",
+									"id": "obj-43"
 								}
 							},
 							{
@@ -1295,21 +1210,106 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "An orientation per pixel, for strokes that follow edges.",
+									"text": "Persistent flow with Fluid",
 									"patching_rect": [
 										12.0,
 										570.0,
-										546.0,
-										20.0
+										162.0,
+										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										421.0,
-										546.0,
+										422.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
+									"varname": "demo_lasts",
+									"id": "obj-44"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Velocity persists after forcing stops",
+									"patching_rect": [
+										182.0,
+										570.0,
+										376.0,
 										20.0
 									],
-									"fontface": 2,
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										422.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
+									"id": "obj-45"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_lasts\nf_vf_fluid, f_vf_vortex, f_vf_advect",
+									"varname": "rundemo_lasts",
+									"patching_rect": [
+										700.0,
+										570.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										422.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-46"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										570.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_lasts.maxpat",
 									"id": "obj-47"
 								}
 							},
@@ -1319,7 +1319,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Vectors vs. orientations",
+									"text": "Camera motion as fluid force",
 									"patching_rect": [
 										12.0,
 										600.0,
@@ -1345,8 +1345,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
-									"varname": "demo_compare",
+									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
+									"varname": "demo_stir",
 									"id": "obj-48"
 								}
 							},
@@ -1356,7 +1356,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Why opposite edge gradients share one orientation",
+									"text": "Optical flow from a camera drives a fluid",
 									"patching_rect": [
 										182.0,
 										600.0,
@@ -1370,7 +1370,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
+									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
 									"id": "obj-49"
 								}
 							},
@@ -1386,8 +1386,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
-									"varname": "rundemo_compare",
+									"hint": "f_demo_stir\nf_vf_lk, f_vf_fluid, f_vf_advect",
+									"varname": "rundemo_stir",
 									"patching_rect": [
 										700.0,
 										600.0,
@@ -1418,7 +1418,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_compare.maxpat",
+									"text": "loadunique f_demo_stir.maxpat",
 									"id": "obj-51"
 								}
 							},
@@ -1428,7 +1428,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Edge orientation analysis",
+									"text": "Stamped dye and force",
 									"patching_rect": [
 										12.0,
 										630.0,
@@ -1454,8 +1454,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
-									"varname": "demo_grain_read",
+									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
+									"varname": "demo_stamp",
 									"id": "obj-52"
 								}
 							},
@@ -1465,7 +1465,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Glyphs show local orientation and confidence",
+									"text": "One shape injects color and force",
 									"patching_rect": [
 										182.0,
 										630.0,
@@ -1479,7 +1479,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
 									"id": "obj-53"
 								}
 							},
@@ -1495,8 +1495,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
-									"varname": "rundemo_grain_read",
+									"hint": "f_demo_stamp\nf_vf_stamp, f_vf_fluid, f_vf_advect",
+									"varname": "rundemo_stamp",
 									"patching_rect": [
 										700.0,
 										630.0,
@@ -1527,7 +1527,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_grain_read.maxpat",
+									"text": "loadunique f_demo_stamp.maxpat",
 									"id": "obj-55"
 								}
 							},
@@ -1537,7 +1537,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Hatching along edges",
+									"text": "Flow past an obstacle",
 									"patching_rect": [
 										12.0,
 										660.0,
@@ -1563,8 +1563,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
-									"varname": "demo_strokes",
+									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
+									"varname": "demo_wake",
 									"id": "obj-56"
 								}
 							},
@@ -1574,7 +1574,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Strokes follow edge orientation",
+									"text": "Vortex shedding behind a solid shape",
 									"patching_rect": [
 										182.0,
 										660.0,
@@ -1588,7 +1588,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
+									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
 									"id": "obj-57"
 								}
 							},
@@ -1604,8 +1604,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
-									"varname": "rundemo_strokes",
+									"hint": "f_demo_wake\nf_vf_lbm, f_vf_advect",
+									"varname": "rundemo_wake",
 									"patching_rect": [
 										700.0,
 										660.0,
@@ -1636,7 +1636,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_strokes.maxpat",
+									"text": "loadunique f_demo_wake.maxpat",
 									"id": "obj-59"
 								}
 							},
@@ -1645,35 +1645,22 @@
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
-									"fontsize": 12.0,
-									"text": "Authored tensor fields",
+									"fontsize": 13.0,
+									"text": "3. Tensor fields",
 									"patching_rect": [
 										12.0,
 										690.0,
-										162.0,
-										21.0
+										300.0,
+										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										518.0,
-										162.0,
-										21.0
+										526.0,
+										300.0,
+										22.0
 									],
-									"textcolor": [
-										0.58,
-										0.82,
-										1.0,
-										1.0
-									],
-									"bgcolor": [
-										0.11,
-										0.13,
-										0.16,
-										1.0
-									],
-									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "demo_draw_lines",
+									"fontface": 1,
 									"id": "obj-60"
 								}
 							},
@@ -1683,70 +1670,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Blending an authored field with a measured one",
+									"text": "An orientation per pixel, for strokes that follow edges.",
 									"patching_rect": [
-										182.0,
-										690.0,
-										376.0,
+										12.0,
+										720.0,
+										546.0,
 										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										182.0,
-										518.0,
-										376.0,
-										20.0
-									],
-									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"id": "obj-61"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "rundemo_draw_lines",
-									"patching_rect": [
-										700.0,
-										690.0,
-										40.0,
-										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										518.0,
+										547.0,
 										546.0,
-										22.0
+										20.0
 									],
-									"id": "obj-62"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										760.0,
-										690.0,
-										200.0,
-										22.0
-									],
-									"text": "loadunique f_demo_draw_lines.maxpat",
-									"id": "obj-63"
+									"fontface": 2,
+									"id": "obj-61"
 								}
 							},
 							{
@@ -1755,17 +1694,17 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Advection along orientations",
+									"text": "Vectors vs. orientations",
 									"patching_rect": [
 										12.0,
-										720.0,
+										750.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										542.0,
+										572.0,
 										162.0,
 										21.0
 									],
@@ -1781,9 +1720,9 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
-									"varname": "demo_along",
-									"id": "obj-64"
+									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
+									"varname": "demo_compare",
+									"id": "obj-62"
 								}
 							},
 							{
@@ -1792,22 +1731,22 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Axisflow converts orientations to vectors",
+									"text": "Why opposite edge gradients share one orientation",
 									"patching_rect": [
 										182.0,
-										720.0,
+										750.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										542.0,
+										572.0,
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
-									"id": "obj-65"
+									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
+									"id": "obj-63"
 								}
 							},
 							{
@@ -1822,22 +1761,22 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
-									"varname": "rundemo_along",
+									"hint": "f_demo_compare\nf_vf_fieldmap, f_tf_tensormap, f_vf_seeds, f_tf_glyph",
+									"varname": "rundemo_compare",
 									"patching_rect": [
 										700.0,
-										720.0,
+										750.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										542.0,
+										572.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-66"
+									"id": "obj-64"
 								}
 							},
 							{
@@ -1850,36 +1789,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										720.0,
+										750.0,
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_along.maxpat",
-									"id": "obj-67"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 13.0,
-									"text": "4. Patterns that grow",
-									"patching_rect": [
-										12.0,
-										750.0,
-										300.0,
-										22.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										12.0,
-										574.0,
-										300.0,
-										22.0
-									],
-									"fontface": 1,
-									"id": "obj-68"
+									"text": "loadunique f_demo_compare.maxpat",
+									"id": "obj-65"
 								}
 							},
 							{
@@ -1888,21 +1803,106 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Simple rules that build shapes by themselves.",
+									"text": "Edge orientation analysis",
 									"patching_rect": [
 										12.0,
 										780.0,
-										546.0,
-										20.0
+										162.0,
+										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										595.0,
-										546.0,
+										596.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"varname": "demo_grain_read",
+									"id": "obj-66"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Glyphs show local orientation and confidence",
+									"patching_rect": [
+										182.0,
+										780.0,
+										376.0,
 										20.0
 									],
-									"fontface": 2,
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										596.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"id": "obj-67"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"varname": "rundemo_grain_read",
+									"patching_rect": [
+										700.0,
+										780.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										596.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-68"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										780.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_grain_read.maxpat",
 									"id": "obj-69"
 								}
 							},
@@ -1912,7 +1912,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Patterns that grow",
+									"text": "Hatching along edges",
 									"patching_rect": [
 										12.0,
 										810.0,
@@ -1938,8 +1938,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
-									"varname": "demo_patterns",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
+									"varname": "demo_strokes",
 									"id": "obj-70"
 								}
 							},
@@ -1949,7 +1949,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Four local rules build shapes from noise",
+									"text": "Strokes follow edge orientation",
 									"patching_rect": [
 										182.0,
 										810.0,
@@ -1963,7 +1963,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
 									"id": "obj-71"
 								}
 							},
@@ -1979,8 +1979,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
-									"varname": "rundemo_patterns",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
+									"varname": "rundemo_strokes",
 									"patching_rect": [
 										700.0,
 										810.0,
@@ -2011,7 +2011,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_patterns.maxpat",
+									"text": "loadunique f_demo_strokes.maxpat",
 									"id": "obj-73"
 								}
 							},
@@ -2021,7 +2021,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One byte, one world",
+									"text": "Authored tensor fields",
 									"patching_rect": [
 										12.0,
 										840.0,
@@ -2047,8 +2047,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
-									"varname": "demo_one_byte",
+									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"varname": "demo_draw_lines",
 									"id": "obj-74"
 								}
 							},
@@ -2058,7 +2058,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One number sets the whole pattern of a rule",
+									"text": "Blending an authored field with a measured one",
 									"patching_rect": [
 										182.0,
 										840.0,
@@ -2072,7 +2072,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
+									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
 									"id": "obj-75"
 								}
 							},
@@ -2088,8 +2088,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
-									"varname": "rundemo_one_byte",
+									"hint": "f_demo_draw_lines\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"varname": "rundemo_draw_lines",
 									"patching_rect": [
 										700.0,
 										840.0,
@@ -2120,7 +2120,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_one_byte.maxpat",
+									"text": "loadunique f_demo_draw_lines.maxpat",
 									"id": "obj-77"
 								}
 							},
@@ -2130,7 +2130,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Avalanches and fire",
+									"text": "Advection along orientations",
 									"patching_rect": [
 										12.0,
 										870.0,
@@ -2156,8 +2156,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
-									"varname": "demo_avalanche",
+									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
+									"varname": "demo_along",
 									"id": "obj-78"
 								}
 							},
@@ -2167,7 +2167,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Small local rules, large events",
+									"text": "Axisflow converts orientations to vectors",
 									"patching_rect": [
 										182.0,
 										870.0,
@@ -2181,7 +2181,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
+									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
 									"id": "obj-79"
 								}
 							},
@@ -2197,8 +2197,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
-									"varname": "rundemo_avalanche",
+									"hint": "f_demo_along\nf_tf_tensormap, f_tf_axisflow, f_vf_seeds, f_vf_advect",
+									"varname": "rundemo_along",
 									"patching_rect": [
 										700.0,
 										870.0,
@@ -2229,8 +2229,383 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_avalanche.maxpat",
+									"text": "loadunique f_demo_along.maxpat",
 									"id": "obj-81"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 13.0,
+									"text": "4. Patterns that grow",
+									"patching_rect": [
+										12.0,
+										900.0,
+										300.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										700.0,
+										300.0,
+										22.0
+									],
+									"fontface": 1,
+									"id": "obj-82"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Simple rules that build shapes by themselves.",
+									"patching_rect": [
+										12.0,
+										930.0,
+										546.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										721.0,
+										546.0,
+										20.0
+									],
+									"fontface": 2,
+									"id": "obj-83"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Patterns that grow",
+									"patching_rect": [
+										12.0,
+										960.0,
+										162.0,
+										21.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										746.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
+									"varname": "demo_patterns",
+									"id": "obj-84"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Four local rules build shapes from noise",
+									"patching_rect": [
+										182.0,
+										960.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										746.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
+									"id": "obj-85"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_patterns\nf_cgl, f_ks, f_gs, f_wc",
+									"varname": "rundemo_patterns",
+									"patching_rect": [
+										700.0,
+										960.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										746.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-86"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										960.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_patterns.maxpat",
+									"id": "obj-87"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "One byte, one world",
+									"patching_rect": [
+										12.0,
+										990.0,
+										162.0,
+										21.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										770.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
+									"varname": "demo_one_byte",
+									"id": "obj-88"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "One number sets the whole pattern of a rule",
+									"patching_rect": [
+										182.0,
+										990.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										770.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
+									"id": "obj-89"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_one_byte\nf_rulerow, f_substitution, f_bitfield",
+									"varname": "rundemo_one_byte",
+									"patching_rect": [
+										700.0,
+										990.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										770.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-90"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										990.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_one_byte.maxpat",
+									"id": "obj-91"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Avalanches and fire",
+									"patching_rect": [
+										12.0,
+										1020.0,
+										162.0,
+										21.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										794.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
+									"varname": "demo_avalanche",
+									"id": "obj-92"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Small local rules, large events",
+									"patching_rect": [
+										182.0,
+										1020.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										182.0,
+										794.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
+									"id": "obj-93"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_avalanche\nf_sandpile, f_vf_vortex, f_ca",
+									"varname": "rundemo_avalanche",
+									"patching_rect": [
+										700.0,
+										1020.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										12.0,
+										794.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-94"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										1020.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_avalanche.maxpat",
+									"id": "obj-95"
 								}
 							},
 							{
@@ -2242,14 +2617,14 @@
 									"text": "A tree seeks light",
 									"patching_rect": [
 										12.0,
-										900.0,
+										1050.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										692.0,
+										818.0,
 										162.0,
 										21.0
 									],
@@ -2267,7 +2642,7 @@
 									],
 									"hint": "f_demo_tree\nf_branch, f_vf_glow, f_vf_warp",
 									"varname": "demo_tree",
-									"id": "obj-82"
+									"id": "obj-96"
 								}
 							},
 							{
@@ -2279,19 +2654,19 @@
 									"text": "Branches grow toward the bright spots",
 									"patching_rect": [
 										182.0,
-										900.0,
+										1050.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										692.0,
+										818.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_tree\nf_branch, f_vf_glow, f_vf_warp",
-									"id": "obj-83"
+									"id": "obj-97"
 								}
 							},
 							{
@@ -2310,18 +2685,18 @@
 									"varname": "rundemo_tree",
 									"patching_rect": [
 										700.0,
-										900.0,
+										1050.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										692.0,
+										818.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-84"
+									"id": "obj-98"
 								}
 							},
 							{
@@ -2334,12 +2709,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										900.0,
+										1050.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_tree.maxpat",
-									"id": "obj-85"
+									"id": "obj-99"
 								}
 							},
 							{
@@ -2351,14 +2726,14 @@
 									"text": "A line that fills the light",
 									"patching_rect": [
 										12.0,
-										930.0,
+										1080.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										716.0,
+										842.0,
 										162.0,
 										21.0
 									],
@@ -2376,7 +2751,7 @@
 									],
 									"hint": "f_demo_meander\nf_meander, f_blend",
 									"varname": "demo_meander",
-									"id": "obj-86"
+									"id": "obj-100"
 								}
 							},
 							{
@@ -2388,19 +2763,19 @@
 									"text": "It grows where it is bright and never crosses",
 									"patching_rect": [
 										182.0,
-										930.0,
+										1080.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										716.0,
+										842.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_meander\nf_meander, f_blend",
-									"id": "obj-87"
+									"id": "obj-101"
 								}
 							},
 							{
@@ -2419,18 +2794,18 @@
 									"varname": "rundemo_meander",
 									"patching_rect": [
 										700.0,
-										930.0,
+										1080.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										716.0,
+										842.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-88"
+									"id": "obj-102"
 								}
 							},
 							{
@@ -2443,12 +2818,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										930.0,
+										1080.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_meander.maxpat",
-									"id": "obj-89"
+									"id": "obj-103"
 								}
 							},
 							{
@@ -2460,14 +2835,14 @@
 									"text": "Cracking paint",
 									"patching_rect": [
 										12.0,
-										960.0,
+										1110.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										740.0,
+										866.0,
 										162.0,
 										21.0
 									],
@@ -2485,7 +2860,7 @@
 									],
 									"hint": "f_demo_cracks\nf_crack, f_vf_warp, f_vf_glow",
 									"varname": "demo_cracks",
-									"id": "obj-90"
+									"id": "obj-104"
 								}
 							},
 							{
@@ -2497,19 +2872,19 @@
 									"text": "Cracks push the picture and glow as they open",
 									"patching_rect": [
 										182.0,
-										960.0,
+										1110.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										182.0,
-										740.0,
+										866.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_cracks\nf_crack, f_vf_warp, f_vf_glow",
-									"id": "obj-91"
+									"id": "obj-105"
 								}
 							},
 							{
@@ -2528,18 +2903,18 @@
 									"varname": "rundemo_cracks",
 									"patching_rect": [
 										700.0,
-										960.0,
+										1110.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
-										740.0,
+										866.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-92"
+									"id": "obj-106"
 								}
 							},
 							{
@@ -2552,12 +2927,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										960.0,
+										1110.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_cracks.maxpat",
-									"id": "obj-93"
+									"id": "obj-107"
 								}
 							},
 							{
@@ -2569,7 +2944,7 @@
 									"text": "5. Waves and rhythm",
 									"patching_rect": [
 										568.0,
-										990.0,
+										1140.0,
 										300.0,
 										22.0
 									],
@@ -2581,7 +2956,7 @@
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-94"
+									"id": "obj-108"
 								}
 							},
 							{
@@ -2593,7 +2968,7 @@
 									"text": "Ripples, swings and pulses that can drive other things.",
 									"patching_rect": [
 										568.0,
-										1020.0,
+										1170.0,
 										546.0,
 										20.0
 									],
@@ -2605,7 +2980,7 @@
 										20.0
 									],
 									"fontface": 2,
-									"id": "obj-95"
+									"id": "obj-109"
 								}
 							},
 							{
@@ -2617,7 +2992,7 @@
 									"text": "Waves and rivals",
 									"patching_rect": [
 										568.0,
-										1050.0,
+										1200.0,
 										162.0,
 										21.0
 									],
@@ -2642,7 +3017,7 @@
 									],
 									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
 									"varname": "demo_waves",
-									"id": "obj-96"
+									"id": "obj-110"
 								}
 							},
 							{
@@ -2654,7 +3029,7 @@
 									"text": "Ripples bend stripes, then two pictures compete",
 									"patching_rect": [
 										738.0,
-										1050.0,
+										1200.0,
 										376.0,
 										20.0
 									],
@@ -2666,7 +3041,7 @@
 										20.0
 									],
 									"hint": "f_demo_waves\nf_wave_field, f_wavetable, f_rivalry",
-									"id": "obj-97"
+									"id": "obj-111"
 								}
 							},
 							{
@@ -2685,7 +3060,7 @@
 									"varname": "rundemo_waves",
 									"patching_rect": [
 										700.0,
-										1050.0,
+										1200.0,
 										40.0,
 										22.0
 									],
@@ -2696,7 +3071,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-98"
+									"id": "obj-112"
 								}
 							},
 							{
@@ -2709,12 +3084,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1050.0,
+										1200.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_waves.maxpat",
-									"id": "obj-99"
+									"id": "obj-113"
 								}
 							},
 							{
@@ -2726,7 +3101,7 @@
 									"text": "Shaken dish",
 									"patching_rect": [
 										568.0,
-										1080.0,
+										1230.0,
 										162.0,
 										21.0
 									],
@@ -2751,7 +3126,7 @@
 									],
 									"hint": "f_demo_dish\nf_faraday, f_caustic",
 									"varname": "demo_dish",
-									"id": "obj-100"
+									"id": "obj-114"
 								}
 							},
 							{
@@ -2763,7 +3138,7 @@
 									"text": "Pitch changes a lattice of focused light",
 									"patching_rect": [
 										738.0,
-										1080.0,
+										1230.0,
 										376.0,
 										20.0
 									],
@@ -2775,7 +3150,7 @@
 										20.0
 									],
 									"hint": "f_demo_dish\nf_faraday, f_caustic",
-									"id": "obj-101"
+									"id": "obj-115"
 								}
 							},
 							{
@@ -2794,7 +3169,7 @@
 									"varname": "rundemo_dish",
 									"patching_rect": [
 										700.0,
-										1080.0,
+										1230.0,
 										40.0,
 										22.0
 									],
@@ -2805,7 +3180,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-102"
+									"id": "obj-116"
 								}
 							},
 							{
@@ -2818,12 +3193,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1080.0,
+										1230.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_dish.maxpat",
-									"id": "obj-103"
+									"id": "obj-117"
 								}
 							},
 							{
@@ -2835,7 +3210,7 @@
 									"text": "Singing plate",
 									"patching_rect": [
 										568.0,
-										1110.0,
+										1260.0,
 										162.0,
 										21.0
 									],
@@ -2860,7 +3235,7 @@
 									],
 									"hint": "f_demo_sand\nf_chladni, f_particles",
 									"varname": "demo_sand",
-									"id": "obj-104"
+									"id": "obj-118"
 								}
 							},
 							{
@@ -2872,7 +3247,7 @@
 									"text": "Sand gathers into figures as the note changes",
 									"patching_rect": [
 										738.0,
-										1110.0,
+										1260.0,
 										376.0,
 										20.0
 									],
@@ -2884,7 +3259,7 @@
 										20.0
 									],
 									"hint": "f_demo_sand\nf_chladni, f_particles",
-									"id": "obj-105"
+									"id": "obj-119"
 								}
 							},
 							{
@@ -2903,7 +3278,7 @@
 									"varname": "rundemo_sand",
 									"patching_rect": [
 										700.0,
-										1110.0,
+										1260.0,
 										40.0,
 										22.0
 									],
@@ -2914,7 +3289,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-106"
+									"id": "obj-120"
 								}
 							},
 							{
@@ -2927,12 +3302,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1110.0,
+										1260.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_sand.maxpat",
-									"id": "obj-107"
+									"id": "obj-121"
 								}
 							},
 							{
@@ -2944,7 +3319,7 @@
 									"text": "Order into chaos",
 									"patching_rect": [
 										568.0,
-										1140.0,
+										1290.0,
 										162.0,
 										21.0
 									],
@@ -2969,7 +3344,7 @@
 									],
 									"hint": "f_demo_pendulums\nf_pendulum_field, f_timemap",
 									"varname": "demo_pendulums",
-									"id": "obj-108"
+									"id": "obj-122"
 								}
 							},
 							{
@@ -2981,7 +3356,7 @@
 									"text": "Thousands of pendulums drift into chaos",
 									"patching_rect": [
 										738.0,
-										1140.0,
+										1290.0,
 										376.0,
 										20.0
 									],
@@ -2993,7 +3368,7 @@
 										20.0
 									],
 									"hint": "f_demo_pendulums\nf_pendulum_field, f_timemap",
-									"id": "obj-109"
+									"id": "obj-123"
 								}
 							},
 							{
@@ -3012,7 +3387,7 @@
 									"varname": "rundemo_pendulums",
 									"patching_rect": [
 										700.0,
-										1140.0,
+										1290.0,
 										40.0,
 										22.0
 									],
@@ -3023,7 +3398,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-110"
+									"id": "obj-124"
 								}
 							},
 							{
@@ -3036,12 +3411,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1140.0,
+										1290.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_pendulums.maxpat",
-									"id": "obj-111"
+									"id": "obj-125"
 								}
 							},
 							{
@@ -3053,7 +3428,7 @@
 									"text": "Clocks that find a rhythm",
 									"patching_rect": [
 										568.0,
-										1170.0,
+										1320.0,
 										162.0,
 										21.0
 									],
@@ -3078,7 +3453,7 @@
 									],
 									"hint": "f_demo_firefly\nf_firefly, f_wave_field",
 									"varname": "demo_firefly",
-									"id": "obj-112"
+									"id": "obj-126"
 								}
 							},
 							{
@@ -3090,7 +3465,7 @@
 									"text": "Eight clocks nudge each other and drop ripples",
 									"patching_rect": [
 										738.0,
-										1170.0,
+										1320.0,
 										376.0,
 										20.0
 									],
@@ -3102,7 +3477,7 @@
 										20.0
 									],
 									"hint": "f_demo_firefly\nf_firefly, f_wave_field",
-									"id": "obj-113"
+									"id": "obj-127"
 								}
 							},
 							{
@@ -3121,7 +3496,7 @@
 									"varname": "rundemo_firefly",
 									"patching_rect": [
 										700.0,
-										1170.0,
+										1320.0,
 										40.0,
 										22.0
 									],
@@ -3132,7 +3507,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-114"
+									"id": "obj-128"
 								}
 							},
 							{
@@ -3145,12 +3520,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1170.0,
+										1320.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_firefly.maxpat",
-									"id": "obj-115"
+									"id": "obj-129"
 								}
 							},
 							{
@@ -3162,7 +3537,7 @@
 									"text": "One pendulum, many knobs",
 									"patching_rect": [
 										568.0,
-										1200.0,
+										1350.0,
 										162.0,
 										21.0
 									],
@@ -3187,7 +3562,7 @@
 									],
 									"hint": "f_demo_modulate\nf_pendulum_lfo, f_quasi, f_vf_warp, f_hue_processor, f_util_matrix_2, f_util_vary",
 									"varname": "demo_modulate",
-									"id": "obj-116"
+									"id": "obj-130"
 								}
 							},
 							{
@@ -3199,7 +3574,7 @@
 									"text": "A chaotic pendulum plays several controls",
 									"patching_rect": [
 										738.0,
-										1200.0,
+										1350.0,
 										376.0,
 										20.0
 									],
@@ -3211,7 +3586,7 @@
 										20.0
 									],
 									"hint": "f_demo_modulate\nf_pendulum_lfo, f_quasi, f_vf_warp, f_hue_processor, f_util_matrix_2, f_util_vary",
-									"id": "obj-117"
+									"id": "obj-131"
 								}
 							},
 							{
@@ -3230,7 +3605,7 @@
 									"varname": "rundemo_modulate",
 									"patching_rect": [
 										700.0,
-										1200.0,
+										1350.0,
 										40.0,
 										22.0
 									],
@@ -3241,7 +3616,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-118"
+									"id": "obj-132"
 								}
 							},
 							{
@@ -3254,12 +3629,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1200.0,
+										1350.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_modulate.maxpat",
-									"id": "obj-119"
+									"id": "obj-133"
 								}
 							},
 							{
@@ -3271,7 +3646,7 @@
 									"text": "Side trip: Bend space",
 									"patching_rect": [
 										568.0,
-										1230.0,
+										1380.0,
 										300.0,
 										22.0
 									],
@@ -3283,7 +3658,7 @@
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-120"
+									"id": "obj-134"
 								}
 							},
 							{
@@ -3295,7 +3670,7 @@
 									"text": "Spirals, tilings, lenses and globes.",
 									"patching_rect": [
 										568.0,
-										1260.0,
+										1410.0,
 										546.0,
 										20.0
 									],
@@ -3307,7 +3682,7 @@
 										20.0
 									],
 									"fontface": 2,
-									"id": "obj-121"
+									"id": "obj-135"
 								}
 							},
 							{
@@ -3319,7 +3694,7 @@
 									"text": "What is UV space?",
 									"patching_rect": [
 										568.0,
-										1290.0,
+										1440.0,
 										162.0,
 										21.0
 									],
@@ -3344,7 +3719,7 @@
 									],
 									"hint": "f_demo_uv_what\nf_droste",
 									"varname": "demo_uv_what",
-									"id": "obj-122"
+									"id": "obj-136"
 								}
 							},
 							{
@@ -3356,7 +3731,7 @@
 									"text": "Where each pixel looks, and what polar does to it",
 									"patching_rect": [
 										738.0,
-										1290.0,
+										1440.0,
 										376.0,
 										20.0
 									],
@@ -3368,7 +3743,7 @@
 										20.0
 									],
 									"hint": "f_demo_uv_what\nf_droste",
-									"id": "obj-123"
+									"id": "obj-137"
 								}
 							},
 							{
@@ -3387,7 +3762,7 @@
 									"varname": "rundemo_uv_what",
 									"patching_rect": [
 										700.0,
-										1290.0,
+										1440.0,
 										40.0,
 										22.0
 									],
@@ -3398,7 +3773,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-124"
+									"id": "obj-138"
 								}
 							},
 							{
@@ -3411,12 +3786,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1290.0,
+										1440.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_uv_what.maxpat",
-									"id": "obj-125"
+									"id": "obj-139"
 								}
 							},
 							{
@@ -3428,7 +3803,7 @@
 									"text": "Endless zoom",
 									"patching_rect": [
 										568.0,
-										1320.0,
+										1470.0,
 										162.0,
 										21.0
 									],
@@ -3453,7 +3828,7 @@
 									],
 									"hint": "f_demo_zoom\nf_droste, f_poincare, f_mobius",
 									"varname": "demo_zoom",
-									"id": "obj-126"
+									"id": "obj-140"
 								}
 							},
 							{
@@ -3465,7 +3840,7 @@
 									"text": "Spiral recursion and a hyperbolic tiling",
 									"patching_rect": [
 										738.0,
-										1320.0,
+										1470.0,
 										376.0,
 										20.0
 									],
@@ -3477,7 +3852,7 @@
 										20.0
 									],
 									"hint": "f_demo_zoom\nf_droste, f_poincare, f_mobius",
-									"id": "obj-127"
+									"id": "obj-141"
 								}
 							},
 							{
@@ -3496,7 +3871,7 @@
 									"varname": "rundemo_zoom",
 									"patching_rect": [
 										700.0,
-										1320.0,
+										1470.0,
 										40.0,
 										22.0
 									],
@@ -3507,7 +3882,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-128"
+									"id": "obj-142"
 								}
 							},
 							{
@@ -3520,12 +3895,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1320.0,
+										1470.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_zoom.maxpat",
-									"id": "obj-129"
+									"id": "obj-143"
 								}
 							},
 							{
@@ -3537,7 +3912,7 @@
 									"text": "Lens and dome",
 									"patching_rect": [
 										568.0,
-										1350.0,
+										1500.0,
 										162.0,
 										21.0
 									],
@@ -3562,7 +3937,7 @@
 									],
 									"hint": "f_demo_lens\nf_channel_grader, f_ngon, f_lens, f_stereo",
 									"varname": "demo_lens",
-									"id": "obj-130"
+									"id": "obj-144"
 								}
 							},
 							{
@@ -3574,7 +3949,7 @@
 									"text": "Grade, mirror, bend, then wrap onto a globe",
 									"patching_rect": [
 										738.0,
-										1350.0,
+										1500.0,
 										376.0,
 										20.0
 									],
@@ -3586,7 +3961,7 @@
 										20.0
 									],
 									"hint": "f_demo_lens\nf_channel_grader, f_ngon, f_lens, f_stereo",
-									"id": "obj-131"
+									"id": "obj-145"
 								}
 							},
 							{
@@ -3605,7 +3980,7 @@
 									"varname": "rundemo_lens",
 									"patching_rect": [
 										700.0,
-										1350.0,
+										1500.0,
 										40.0,
 										22.0
 									],
@@ -3616,7 +3991,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-132"
+									"id": "obj-146"
 								}
 							},
 							{
@@ -3629,12 +4004,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1350.0,
+										1500.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_lens.maxpat",
-									"id": "obj-133"
+									"id": "obj-147"
 								}
 							},
 							{
@@ -3646,7 +4021,7 @@
 									"text": "Hidden depth",
 									"patching_rect": [
 										568.0,
-										1380.0,
+										1530.0,
 										162.0,
 										21.0
 									],
@@ -3671,7 +4046,7 @@
 									],
 									"hint": "f_demo_hidden\nf_sirds",
 									"varname": "demo_hidden",
-									"id": "obj-134"
+									"id": "obj-148"
 								}
 							},
 							{
@@ -3683,7 +4058,7 @@
 									"text": "A stereogram with shapes moving inside",
 									"patching_rect": [
 										738.0,
-										1380.0,
+										1530.0,
 										376.0,
 										20.0
 									],
@@ -3695,7 +4070,7 @@
 										20.0
 									],
 									"hint": "f_demo_hidden\nf_sirds",
-									"id": "obj-135"
+									"id": "obj-149"
 								}
 							},
 							{
@@ -3714,7 +4089,7 @@
 									"varname": "rundemo_hidden",
 									"patching_rect": [
 										700.0,
-										1380.0,
+										1530.0,
 										40.0,
 										22.0
 									],
@@ -3725,7 +4100,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-136"
+									"id": "obj-150"
 								}
 							},
 							{
@@ -3738,12 +4113,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1380.0,
+										1530.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_hidden.maxpat",
-									"id": "obj-137"
+									"id": "obj-151"
 								}
 							},
 							{
@@ -3755,7 +4130,7 @@
 									"text": "Side trip: Picture tools",
 									"patching_rect": [
 										568.0,
-										1410.0,
+										1560.0,
 										300.0,
 										22.0
 									],
@@ -3767,7 +4142,7 @@
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-138"
+									"id": "obj-152"
 								}
 							},
 							{
@@ -3779,7 +4154,7 @@
 									"text": "Color, detail, delay, mixing and print.",
 									"patching_rect": [
 										568.0,
-										1440.0,
+										1590.0,
 										546.0,
 										20.0
 									],
@@ -3791,7 +4166,7 @@
 										20.0
 									],
 									"fontface": 2,
-									"id": "obj-139"
+									"id": "obj-153"
 								}
 							},
 							{
@@ -3803,7 +4178,7 @@
 									"text": "Pick one color",
 									"patching_rect": [
 										568.0,
-										1470.0,
+										1620.0,
 										162.0,
 										21.0
 									],
@@ -3828,7 +4203,7 @@
 									],
 									"hint": "f_demo_selective\nf_hue_processor, f_luma_processor, f_tone_curve",
 									"varname": "demo_selective",
-									"id": "obj-140"
+									"id": "obj-154"
 								}
 							},
 							{
@@ -3840,7 +4215,7 @@
 									"text": "Change one hue or tone and hold the rest",
 									"patching_rect": [
 										738.0,
-										1470.0,
+										1620.0,
 										376.0,
 										20.0
 									],
@@ -3852,7 +4227,7 @@
 										20.0
 									],
 									"hint": "f_demo_selective\nf_hue_processor, f_luma_processor, f_tone_curve",
-									"id": "obj-141"
+									"id": "obj-155"
 								}
 							},
 							{
@@ -3871,7 +4246,7 @@
 									"varname": "rundemo_selective",
 									"patching_rect": [
 										700.0,
-										1470.0,
+										1620.0,
 										40.0,
 										22.0
 									],
@@ -3882,7 +4257,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-142"
+									"id": "obj-156"
 								}
 							},
 							{
@@ -3895,12 +4270,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1470.0,
+										1620.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_selective.maxpat",
-									"id": "obj-143"
+									"id": "obj-157"
 								}
 							},
 							{
@@ -3912,7 +4287,7 @@
 									"text": "Coarse and fine",
 									"patching_rect": [
 										568.0,
-										1500.0,
+										1650.0,
 										162.0,
 										21.0
 									],
@@ -3937,7 +4312,7 @@
 									],
 									"hint": "f_demo_bands\nf_crossover, f_halftone",
 									"varname": "demo_bands",
-									"id": "obj-144"
+									"id": "obj-158"
 								}
 							},
 							{
@@ -3949,7 +4324,7 @@
 									"text": "Treat big shapes and texture separately",
 									"patching_rect": [
 										738.0,
-										1500.0,
+										1650.0,
 										376.0,
 										20.0
 									],
@@ -3961,7 +4336,7 @@
 										20.0
 									],
 									"hint": "f_demo_bands\nf_crossover, f_halftone",
-									"id": "obj-145"
+									"id": "obj-159"
 								}
 							},
 							{
@@ -3980,7 +4355,7 @@
 									"varname": "rundemo_bands",
 									"patching_rect": [
 										700.0,
-										1500.0,
+										1650.0,
 										40.0,
 										22.0
 									],
@@ -3991,7 +4366,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-146"
+									"id": "obj-160"
 								}
 							},
 							{
@@ -4004,12 +4379,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1500.0,
+										1650.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_bands.maxpat",
-									"id": "obj-147"
+									"id": "obj-161"
 								}
 							},
 							{
@@ -4021,7 +4396,7 @@
 									"text": "Compressor for light",
 									"patching_rect": [
 										568.0,
-										1530.0,
+										1680.0,
 										162.0,
 										21.0
 									],
@@ -4046,7 +4421,7 @@
 									],
 									"hint": "f_demo_dynamics\nf_dynamics",
 									"varname": "demo_dynamics",
-									"id": "obj-148"
+									"id": "obj-162"
 								}
 							},
 							{
@@ -4058,7 +4433,7 @@
 									"text": "Audio dynamics on pixels: trails and cut-outs",
 									"patching_rect": [
 										738.0,
-										1530.0,
+										1680.0,
 										376.0,
 										20.0
 									],
@@ -4070,7 +4445,7 @@
 										20.0
 									],
 									"hint": "f_demo_dynamics\nf_dynamics",
-									"id": "obj-149"
+									"id": "obj-163"
 								}
 							},
 							{
@@ -4089,7 +4464,7 @@
 									"varname": "rundemo_dynamics",
 									"patching_rect": [
 										700.0,
-										1530.0,
+										1680.0,
 										40.0,
 										22.0
 									],
@@ -4100,7 +4475,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-150"
+									"id": "obj-164"
 								}
 							},
 							{
@@ -4113,12 +4488,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1530.0,
+										1680.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_dynamics.maxpat",
-									"id": "obj-151"
+									"id": "obj-165"
 								}
 							},
 							{
@@ -4130,7 +4505,7 @@
 									"text": "Motion echoes",
 									"patching_rect": [
 										568.0,
-										1560.0,
+										1710.0,
 										162.0,
 										21.0
 									],
@@ -4155,7 +4530,7 @@
 									],
 									"hint": "f_demo_echoes\nf_fn, f_timemap",
 									"varname": "demo_echoes",
-									"id": "obj-152"
+									"id": "obj-166"
 								}
 							},
 							{
@@ -4167,7 +4542,7 @@
 									"text": "Waves decide how old each part of the picture is",
 									"patching_rect": [
 										738.0,
-										1560.0,
+										1710.0,
 										376.0,
 										20.0
 									],
@@ -4179,7 +4554,7 @@
 										20.0
 									],
 									"hint": "f_demo_echoes\nf_fn, f_timemap",
-									"id": "obj-153"
+									"id": "obj-167"
 								}
 							},
 							{
@@ -4198,7 +4573,7 @@
 									"varname": "rundemo_echoes",
 									"patching_rect": [
 										700.0,
-										1560.0,
+										1710.0,
 										40.0,
 										22.0
 									],
@@ -4209,7 +4584,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-154"
+									"id": "obj-168"
 								}
 							},
 							{
@@ -4222,12 +4597,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1560.0,
+										1710.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_echoes.maxpat",
-									"id": "obj-155"
+									"id": "obj-169"
 								}
 							},
 							{
@@ -4239,7 +4614,7 @@
 									"text": "Losing sync",
 									"patching_rect": [
 										568.0,
-										1590.0,
+										1740.0,
 										162.0,
 										21.0
 									],
@@ -4264,7 +4639,7 @@
 									],
 									"hint": "f_demo_sync\nf_slip, f_util_profile",
 									"varname": "demo_sync",
-									"id": "obj-156"
+									"id": "obj-170"
 								}
 							},
 							{
@@ -4276,7 +4651,7 @@
 									"text": "Rows slide, roll and recover like a bad signal",
 									"patching_rect": [
 										738.0,
-										1590.0,
+										1740.0,
 										376.0,
 										20.0
 									],
@@ -4288,7 +4663,7 @@
 										20.0
 									],
 									"hint": "f_demo_sync\nf_slip, f_util_profile",
-									"id": "obj-157"
+									"id": "obj-171"
 								}
 							},
 							{
@@ -4307,7 +4682,7 @@
 									"varname": "rundemo_sync",
 									"patching_rect": [
 										700.0,
-										1590.0,
+										1740.0,
 										40.0,
 										22.0
 									],
@@ -4318,7 +4693,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-158"
+									"id": "obj-172"
 								}
 							},
 							{
@@ -4331,12 +4706,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1590.0,
+										1740.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_sync.maxpat",
-									"id": "obj-159"
+									"id": "obj-173"
 								}
 							},
 							{
@@ -4348,7 +4723,7 @@
 									"text": "Cut, route and combine",
 									"patching_rect": [
 										568.0,
-										1620.0,
+										1770.0,
 										162.0,
 										21.0
 									],
@@ -4373,7 +4748,7 @@
 									],
 									"hint": "f_demo_route\nf_texrouter, f_splitscreen, f_blend",
 									"varname": "demo_route",
-									"id": "obj-160"
+									"id": "obj-174"
 								}
 							},
 							{
@@ -4385,7 +4760,7 @@
 									"text": "Four pictures switched, cut into wedges, blended",
 									"patching_rect": [
 										738.0,
-										1620.0,
+										1770.0,
 										376.0,
 										20.0
 									],
@@ -4397,7 +4772,7 @@
 										20.0
 									],
 									"hint": "f_demo_route\nf_texrouter, f_splitscreen, f_blend",
-									"id": "obj-161"
+									"id": "obj-175"
 								}
 							},
 							{
@@ -4416,7 +4791,7 @@
 									"varname": "rundemo_route",
 									"patching_rect": [
 										700.0,
-										1620.0,
+										1770.0,
 										40.0,
 										22.0
 									],
@@ -4427,7 +4802,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-162"
+									"id": "obj-176"
 								}
 							},
 							{
@@ -4440,12 +4815,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1620.0,
+										1770.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_route.maxpat",
-									"id": "obj-163"
+									"id": "obj-177"
 								}
 							},
 							{
@@ -4457,7 +4832,7 @@
 									"text": "Frequency transplant",
 									"patching_rect": [
 										568.0,
-										1650.0,
+										1800.0,
 										162.0,
 										21.0
 									],
@@ -4482,7 +4857,7 @@
 									],
 									"hint": "f_demo_transplant\nf_convolve, f_phasemag",
 									"varname": "demo_transplant",
-									"id": "obj-164"
+									"id": "obj-178"
 								}
 							},
 							{
@@ -4494,7 +4869,7 @@
 									"text": "One picture borrows another's shapes or grain",
 									"patching_rect": [
 										738.0,
-										1650.0,
+										1800.0,
 										376.0,
 										20.0
 									],
@@ -4506,7 +4881,7 @@
 										20.0
 									],
 									"hint": "f_demo_transplant\nf_convolve, f_phasemag",
-									"id": "obj-165"
+									"id": "obj-179"
 								}
 							},
 							{
@@ -4525,7 +4900,7 @@
 									"varname": "rundemo_transplant",
 									"patching_rect": [
 										700.0,
-										1650.0,
+										1800.0,
 										40.0,
 										22.0
 									],
@@ -4536,7 +4911,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-166"
+									"id": "obj-180"
 								}
 							},
 							{
@@ -4549,12 +4924,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1650.0,
+										1800.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_transplant.maxpat",
-									"id": "obj-167"
+									"id": "obj-181"
 								}
 							},
 							{
@@ -4566,7 +4941,7 @@
 									"text": "Three-ink press",
 									"patching_rect": [
 										568.0,
-										1680.0,
+										1830.0,
 										162.0,
 										21.0
 									],
@@ -4591,7 +4966,7 @@
 									],
 									"hint": "f_demo_press\nf_separate, f_halftone, f_engrave",
 									"varname": "demo_press",
-									"id": "obj-168"
+									"id": "obj-182"
 								}
 							},
 							{
@@ -4603,7 +4978,7 @@
 									"text": "A picture splits into inks and prints",
 									"patching_rect": [
 										738.0,
-										1680.0,
+										1830.0,
 										376.0,
 										20.0
 									],
@@ -4615,7 +4990,7 @@
 										20.0
 									],
 									"hint": "f_demo_press\nf_separate, f_halftone, f_engrave",
-									"id": "obj-169"
+									"id": "obj-183"
 								}
 							},
 							{
@@ -4634,7 +5009,7 @@
 									"varname": "rundemo_press",
 									"patching_rect": [
 										700.0,
-										1680.0,
+										1830.0,
 										40.0,
 										22.0
 									],
@@ -4645,7 +5020,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-170"
+									"id": "obj-184"
 								}
 							},
 							{
@@ -4658,12 +5033,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1680.0,
+										1830.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_press.maxpat",
-									"id": "obj-171"
+									"id": "obj-185"
 								}
 							},
 							{
@@ -4675,7 +5050,7 @@
 									"text": "Side trip: Sound",
 									"patching_rect": [
 										568.0,
-										1710.0,
+										1860.0,
 										300.0,
 										22.0
 									],
@@ -4687,7 +5062,7 @@
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-172"
+									"id": "obj-186"
 								}
 							},
 							{
@@ -4699,7 +5074,7 @@
 									"text": "Pictures and circuits you can hear.",
 									"patching_rect": [
 										568.0,
-										1740.0,
+										1890.0,
 										546.0,
 										20.0
 									],
@@ -4711,7 +5086,7 @@
 										20.0
 									],
 									"fontface": 2,
-									"id": "obj-173"
+									"id": "obj-187"
 								}
 							},
 							{
@@ -4723,7 +5098,7 @@
 									"text": "Play a picture",
 									"patching_rect": [
 										568.0,
-										1770.0,
+										1920.0,
 										162.0,
 										21.0
 									],
@@ -4748,7 +5123,7 @@
 									],
 									"hint": "f_demo_stylus\nf_stylus, f_lfo",
 									"varname": "demo_stylus",
-									"id": "obj-174"
+									"id": "obj-188"
 								}
 							},
 							{
@@ -4760,7 +5135,7 @@
 									"text": "A circle through a moving picture is the sound",
 									"patching_rect": [
 										738.0,
-										1770.0,
+										1920.0,
 										376.0,
 										20.0
 									],
@@ -4772,7 +5147,7 @@
 										20.0
 									],
 									"hint": "f_demo_stylus\nf_stylus, f_lfo",
-									"id": "obj-175"
+									"id": "obj-189"
 								}
 							},
 							{
@@ -4791,7 +5166,7 @@
 									"varname": "rundemo_stylus",
 									"patching_rect": [
 										700.0,
-										1770.0,
+										1920.0,
 										40.0,
 										22.0
 									],
@@ -4802,7 +5177,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-176"
+									"id": "obj-190"
 								}
 							},
 							{
@@ -4815,12 +5190,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1770.0,
+										1920.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_stylus.maxpat",
-									"id": "obj-177"
+									"id": "obj-191"
 								}
 							},
 							{
@@ -4832,7 +5207,7 @@
 									"text": "Hear and see chaos",
 									"patching_rect": [
 										568.0,
-										1800.0,
+										1950.0,
 										162.0,
 										21.0
 									],
@@ -4857,7 +5232,7 @@
 									],
 									"hint": "f_demo_attractor\nf_attractor, f_lfo",
 									"varname": "demo_attractor",
-									"id": "obj-178"
+									"id": "obj-192"
 								}
 							},
 							{
@@ -4869,7 +5244,7 @@
 									"text": "One dial from a steady tone to chaos",
 									"patching_rect": [
 										738.0,
-										1800.0,
+										1950.0,
 										376.0,
 										20.0
 									],
@@ -4881,7 +5256,7 @@
 										20.0
 									],
 									"hint": "f_demo_attractor\nf_attractor, f_lfo",
-									"id": "obj-179"
+									"id": "obj-193"
 								}
 							},
 							{
@@ -4900,7 +5275,7 @@
 									"varname": "rundemo_attractor",
 									"patching_rect": [
 										700.0,
-										1800.0,
+										1950.0,
 										40.0,
 										22.0
 									],
@@ -4911,7 +5286,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-180"
+									"id": "obj-194"
 								}
 							},
 							{
@@ -4924,12 +5299,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1800.0,
+										1950.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_attractor.maxpat",
-									"id": "obj-181"
+									"id": "obj-195"
 								}
 							},
 							{
@@ -4941,7 +5316,7 @@
 									"text": "Hear it",
 									"patching_rect": [
 										568.0,
-										1830.0,
+										1980.0,
 										162.0,
 										21.0
 									],
@@ -4966,7 +5341,7 @@
 									],
 									"hint": "f_demo_hear\nf_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio",
 									"varname": "demo_hear",
-									"id": "obj-182"
+									"id": "obj-196"
 								}
 							},
 							{
@@ -4978,7 +5353,7 @@
 									"text": "A purr and test tones; starts silent",
 									"patching_rect": [
 										738.0,
-										1830.0,
+										1980.0,
 										376.0,
 										20.0
 									],
@@ -4990,7 +5365,7 @@
 										20.0
 									],
 									"hint": "f_demo_hear\nf_a_purr, f_a_ripple, f_a_decorrelate, f_chladni_audio",
-									"id": "obj-183"
+									"id": "obj-197"
 								}
 							},
 							{
@@ -5009,7 +5384,7 @@
 									"varname": "rundemo_hear",
 									"patching_rect": [
 										700.0,
-										1830.0,
+										1980.0,
 										40.0,
 										22.0
 									],
@@ -5020,7 +5395,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-184"
+									"id": "obj-198"
 								}
 							},
 							{
@@ -5033,12 +5408,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1830.0,
+										1980.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_hear.maxpat",
-									"id": "obj-185"
+									"id": "obj-199"
 								}
 							},
 							{
@@ -5050,7 +5425,7 @@
 									"text": "Examples",
 									"patching_rect": [
 										568.0,
-										1860.0,
+										2010.0,
 										300.0,
 										22.0
 									],
@@ -5062,7 +5437,7 @@
 										22.0
 									],
 									"fontface": 1,
-									"id": "obj-186"
+									"id": "obj-200"
 								}
 							},
 							{
@@ -5074,7 +5449,7 @@
 									"text": "Patches to open and take apart, in any order.",
 									"patching_rect": [
 										568.0,
-										1890.0,
+										2040.0,
 										546.0,
 										20.0
 									],
@@ -5086,7 +5461,7 @@
 										20.0
 									],
 									"fontface": 2,
-									"id": "obj-187"
+									"id": "obj-201"
 								}
 							},
 							{
@@ -5098,7 +5473,7 @@
 									"text": "Rain on glass",
 									"patching_rect": [
 										568.0,
-										1920.0,
+										2070.0,
 										162.0,
 										21.0
 									],
@@ -5123,7 +5498,7 @@
 									],
 									"hint": "f_demo_rain\nf_rain, f_vf_warp",
 									"varname": "demo_rain",
-									"id": "obj-188"
+									"id": "obj-202"
 								}
 							},
 							{
@@ -5135,7 +5510,7 @@
 									"text": "Drops run and bend the picture behind",
 									"patching_rect": [
 										738.0,
-										1920.0,
+										2070.0,
 										376.0,
 										20.0
 									],
@@ -5147,7 +5522,7 @@
 										20.0
 									],
 									"hint": "f_demo_rain\nf_rain, f_vf_warp",
-									"id": "obj-189"
+									"id": "obj-203"
 								}
 							},
 							{
@@ -5166,7 +5541,7 @@
 									"varname": "rundemo_rain",
 									"patching_rect": [
 										700.0,
-										1920.0,
+										2070.0,
 										40.0,
 										22.0
 									],
@@ -5177,7 +5552,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-190"
+									"id": "obj-204"
 								}
 							},
 							{
@@ -5190,12 +5565,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1920.0,
+										2070.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_rain.maxpat",
-									"id": "obj-191"
+									"id": "obj-205"
 								}
 							},
 							{
@@ -5207,7 +5582,7 @@
 									"text": "Laid and woven",
 									"patching_rect": [
 										568.0,
-										1950.0,
+										2100.0,
 										162.0,
 										21.0
 									],
@@ -5232,7 +5607,7 @@
 									],
 									"hint": "f_demo_woven\nf_masonry, f_vf_flow, f_vf_warp, f_weave, f_vf_potential, f_vf_vortex_multi, f_grain, f_stipple",
 									"varname": "demo_woven",
-									"id": "obj-192"
+									"id": "obj-206"
 								}
 							},
 							{
@@ -5244,7 +5619,7 @@
 									"text": "Bricks, threads, grain and dots",
 									"patching_rect": [
 										738.0,
-										1950.0,
+										2100.0,
 										376.0,
 										20.0
 									],
@@ -5256,7 +5631,7 @@
 										20.0
 									],
 									"hint": "f_demo_woven\nf_masonry, f_vf_flow, f_vf_warp, f_weave, f_vf_potential, f_vf_vortex_multi, f_grain, f_stipple",
-									"id": "obj-193"
+									"id": "obj-207"
 								}
 							},
 							{
@@ -5275,7 +5650,7 @@
 									"varname": "rundemo_woven",
 									"patching_rect": [
 										700.0,
-										1950.0,
+										2100.0,
 										40.0,
 										22.0
 									],
@@ -5286,7 +5661,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-194"
+									"id": "obj-208"
 								}
 							},
 							{
@@ -5299,12 +5674,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1950.0,
+										2100.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_woven.maxpat",
-									"id": "obj-195"
+									"id": "obj-209"
 								}
 							},
 							{
@@ -5316,7 +5691,7 @@
 									"text": "Crowded marks",
 									"patching_rect": [
 										568.0,
-										1980.0,
+										2130.0,
 										162.0,
 										21.0
 									],
@@ -5341,7 +5716,7 @@
 									],
 									"hint": "f_demo_crowd\nf_vf_vortex, f_jam, f_vf_seeds",
 									"varname": "demo_crowd",
-									"id": "obj-196"
+									"id": "obj-210"
 								}
 							},
 							{
@@ -5353,7 +5728,7 @@
 									"text": "Discs jam and slip, each carrying a mark",
 									"patching_rect": [
 										738.0,
-										1980.0,
+										2130.0,
 										376.0,
 										20.0
 									],
@@ -5365,7 +5740,7 @@
 										20.0
 									],
 									"hint": "f_demo_crowd\nf_vf_vortex, f_jam, f_vf_seeds",
-									"id": "obj-197"
+									"id": "obj-211"
 								}
 							},
 							{
@@ -5384,7 +5759,7 @@
 									"varname": "rundemo_crowd",
 									"patching_rect": [
 										700.0,
-										1980.0,
+										2130.0,
 										40.0,
 										22.0
 									],
@@ -5395,7 +5770,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-198"
+									"id": "obj-212"
 								}
 							},
 							{
@@ -5408,12 +5783,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										1980.0,
+										2130.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_crowd.maxpat",
-									"id": "obj-199"
+									"id": "obj-213"
 								}
 							},
 							{
@@ -5425,7 +5800,7 @@
 									"text": "Streaks and echoes",
 									"patching_rect": [
 										568.0,
-										2010.0,
+										2160.0,
 										162.0,
 										21.0
 									],
@@ -5450,7 +5825,7 @@
 									],
 									"hint": "f_demo_whirls\nf_vf_vortex_multi, f_vf_streak, f_vf_resonate, f_vf_vorticity, f_vf_advect",
 									"varname": "demo_whirls",
-									"id": "obj-200"
+									"id": "obj-214"
 								}
 							},
 							{
@@ -5462,7 +5837,7 @@
 									"text": "Three ways to draw dots along three whirls",
 									"patching_rect": [
 										738.0,
-										2010.0,
+										2160.0,
 										376.0,
 										20.0
 									],
@@ -5474,7 +5849,7 @@
 										20.0
 									],
 									"hint": "f_demo_whirls\nf_vf_vortex_multi, f_vf_streak, f_vf_resonate, f_vf_vorticity, f_vf_advect",
-									"id": "obj-201"
+									"id": "obj-215"
 								}
 							},
 							{
@@ -5493,7 +5868,7 @@
 									"varname": "rundemo_whirls",
 									"patching_rect": [
 										700.0,
-										2010.0,
+										2160.0,
 										40.0,
 										22.0
 									],
@@ -5504,7 +5879,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-202"
+									"id": "obj-216"
 								}
 							},
 							{
@@ -5517,12 +5892,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2010.0,
+										2160.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_whirls.maxpat",
-									"id": "obj-203"
+									"id": "obj-217"
 								}
 							},
 							{
@@ -5534,7 +5909,7 @@
 									"text": "What is a tensor field?",
 									"patching_rect": [
 										568.0,
-										2040.0,
+										2190.0,
 										162.0,
 										21.0
 									],
@@ -5559,7 +5934,7 @@
 									],
 									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
 									"varname": "demo_tensor_what",
-									"id": "obj-204"
+									"id": "obj-218"
 								}
 							},
 							{
@@ -5571,7 +5946,7 @@
 									"text": "A line with no head at every pixel",
 									"patching_rect": [
 										738.0,
-										2040.0,
+										2190.0,
 										376.0,
 										20.0
 									],
@@ -5583,7 +5958,7 @@
 										20.0
 									],
 									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
-									"id": "obj-205"
+									"id": "obj-219"
 								}
 							},
 							{
@@ -5602,7 +5977,7 @@
 									"varname": "rundemo_tensor_what",
 									"patching_rect": [
 										700.0,
-										2040.0,
+										2190.0,
 										40.0,
 										22.0
 									],
@@ -5613,7 +5988,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-206"
+									"id": "obj-220"
 								}
 							},
 							{
@@ -5626,12 +6001,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2040.0,
+										2190.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_tensor_what.maxpat",
-									"id": "obj-207"
+									"id": "obj-221"
 								}
 							},
 							{
@@ -5643,7 +6018,7 @@
 									"text": "Strokes with any brush",
 									"patching_rect": [
 										568.0,
-										2070.0,
+										2220.0,
 										162.0,
 										21.0
 									],
@@ -5668,7 +6043,7 @@
 									],
 									"hint": "f_demo_brush\nf_brush, f_tf_tensormap, f_tf_hatch",
 									"varname": "demo_brush",
-									"id": "obj-208"
+									"id": "obj-222"
 								}
 							},
 							{
@@ -5680,7 +6055,7 @@
 									"text": "A picture stamps every stroke",
 									"patching_rect": [
 										738.0,
-										2070.0,
+										2220.0,
 										376.0,
 										20.0
 									],
@@ -5692,7 +6067,7 @@
 										20.0
 									],
 									"hint": "f_demo_brush\nf_brush, f_tf_tensormap, f_tf_hatch",
-									"id": "obj-209"
+									"id": "obj-223"
 								}
 							},
 							{
@@ -5711,7 +6086,7 @@
 									"varname": "rundemo_brush",
 									"patching_rect": [
 										700.0,
-										2070.0,
+										2220.0,
 										40.0,
 										22.0
 									],
@@ -5722,7 +6097,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-210"
+									"id": "obj-224"
 								}
 							},
 							{
@@ -5735,12 +6110,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2070.0,
+										2220.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_brush.maxpat",
-									"id": "obj-211"
+									"id": "obj-225"
 								}
 							},
 							{
@@ -5752,7 +6127,7 @@
 									"text": "Where flow stretches",
 									"patching_rect": [
 										568.0,
-										2100.0,
+										2250.0,
 										162.0,
 										21.0
 									],
@@ -5777,7 +6152,7 @@
 									],
 									"hint": "f_demo_stretch\nf_vf_vortex_multi, f_tf_strain, f_tf_hatch, f_tf_tensormap, f_tf_axisflow, f_vf_advect",
 									"varname": "demo_stretch",
-									"id": "obj-212"
+									"id": "obj-226"
 								}
 							},
 							{
@@ -5789,7 +6164,7 @@
 									"text": "Strokes show where swirls pull a fluid apart",
 									"patching_rect": [
 										738.0,
-										2100.0,
+										2250.0,
 										376.0,
 										20.0
 									],
@@ -5801,7 +6176,7 @@
 										20.0
 									],
 									"hint": "f_demo_stretch\nf_vf_vortex_multi, f_tf_strain, f_tf_hatch, f_tf_tensormap, f_tf_axisflow, f_vf_advect",
-									"id": "obj-213"
+									"id": "obj-227"
 								}
 							},
 							{
@@ -5820,7 +6195,7 @@
 									"varname": "rundemo_stretch",
 									"patching_rect": [
 										700.0,
-										2100.0,
+										2250.0,
 										40.0,
 										22.0
 									],
@@ -5831,7 +6206,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-214"
+									"id": "obj-228"
 								}
 							},
 							{
@@ -5844,12 +6219,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2100.0,
+										2250.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_stretch.maxpat",
-									"id": "obj-215"
+									"id": "obj-229"
 								}
 							},
 							{
@@ -5861,7 +6236,7 @@
 									"text": "Living brushwork",
 									"patching_rect": [
 										568.0,
-										2130.0,
+										2280.0,
 										162.0,
 										21.0
 									],
@@ -5886,7 +6261,7 @@
 									],
 									"hint": "f_demo_brushwork\nf_nematic, f_tf_hatch, f_singularities",
 									"varname": "demo_brushwork",
-									"id": "obj-216"
+									"id": "obj-230"
 								}
 							},
 							{
@@ -5898,7 +6273,7 @@
 									"text": "Swimming defects drag the strokes around",
 									"patching_rect": [
 										738.0,
-										2130.0,
+										2280.0,
 										376.0,
 										20.0
 									],
@@ -5910,7 +6285,7 @@
 										20.0
 									],
 									"hint": "f_demo_brushwork\nf_nematic, f_tf_hatch, f_singularities",
-									"id": "obj-217"
+									"id": "obj-231"
 								}
 							},
 							{
@@ -5929,7 +6304,7 @@
 									"varname": "rundemo_brushwork",
 									"patching_rect": [
 										700.0,
-										2130.0,
+										2280.0,
 										40.0,
 										22.0
 									],
@@ -5940,7 +6315,7 @@
 										546.0,
 										22.0
 									],
-									"id": "obj-218"
+									"id": "obj-232"
 								}
 							},
 							{
@@ -5953,121 +6328,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2130.0,
+										2280.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_brushwork.maxpat",
-									"id": "obj-219"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 12.0,
-									"text": "Crossed wires",
-									"patching_rect": [
-										568.0,
-										2160.0,
-										162.0,
-										21.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										568.0,
-										1010.0,
-										162.0,
-										21.0
-									],
-									"textcolor": [
-										0.58,
-										0.82,
-										1.0,
-										1.0
-									],
-									"bgcolor": [
-										0.11,
-										0.13,
-										0.16,
-										1.0
-									],
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
-									"varname": "demo_crossed",
-									"id": "obj-220"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 12.0,
-									"text": "What a field does in the wrong inlet",
-									"patching_rect": [
-										738.0,
-										2160.0,
-										376.0,
-										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										738.0,
-										1010.0,
-										376.0,
-										20.0
-									],
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
-									"id": "obj-221"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
-									"varname": "rundemo_crossed",
-									"patching_rect": [
-										700.0,
-										2160.0,
-										40.0,
-										22.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										568.0,
-										1010.0,
-										546.0,
-										22.0
-									],
-									"id": "obj-222"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										760.0,
-										2160.0,
-										200.0,
-										22.0
-									],
-									"text": "loadunique f_demo_crossed.maxpat",
-									"id": "obj-223"
+									"id": "obj-233"
 								}
 							},
 							{
@@ -6079,14 +6345,14 @@
 									"text": "Settling the grain",
 									"patching_rect": [
 										568.0,
-										2190.0,
+										2310.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1034.0,
+										1010.0,
 										162.0,
 										21.0
 									],
@@ -6104,7 +6370,7 @@
 									],
 									"hint": "f_demo_settle\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
 									"varname": "demo_settle",
-									"id": "obj-224"
+									"id": "obj-234"
 								}
 							},
 							{
@@ -6116,19 +6382,19 @@
 									"text": "Smooth, sharpen or blur along a picture's lines",
 									"patching_rect": [
 										738.0,
-										2190.0,
+										2310.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										1034.0,
+										1010.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_settle\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
-									"id": "obj-225"
+									"id": "obj-235"
 								}
 							},
 							{
@@ -6147,18 +6413,18 @@
 									"varname": "rundemo_settle",
 									"patching_rect": [
 										700.0,
-										2190.0,
+										2310.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1034.0,
+										1010.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-226"
+									"id": "obj-236"
 								}
 							},
 							{
@@ -6171,12 +6437,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2190.0,
+										2310.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_settle.maxpat",
-									"id": "obj-227"
+									"id": "obj-237"
 								}
 							},
 							{
@@ -6188,14 +6454,14 @@
 									"text": "Soap film",
 									"patching_rect": [
 										568.0,
-										2220.0,
+										2340.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1058.0,
+										1034.0,
 										162.0,
 										21.0
 									],
@@ -6213,7 +6479,7 @@
 									],
 									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
 									"varname": "demo_soap",
-									"id": "obj-228"
+									"id": "obj-238"
 								}
 							},
 							{
@@ -6225,19 +6491,19 @@
 									"text": "A draining film to pop and shove",
 									"patching_rect": [
 										738.0,
-										2220.0,
+										2340.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										1058.0,
+										1034.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
-									"id": "obj-229"
+									"id": "obj-239"
 								}
 							},
 							{
@@ -6256,18 +6522,18 @@
 									"varname": "rundemo_soap",
 									"patching_rect": [
 										700.0,
-										2220.0,
+										2340.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1058.0,
+										1034.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-230"
+									"id": "obj-240"
 								}
 							},
 							{
@@ -6280,12 +6546,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2220.0,
+										2340.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_soap.maxpat",
-									"id": "obj-231"
+									"id": "obj-241"
 								}
 							},
 							{
@@ -6297,14 +6563,14 @@
 									"text": "Fluids that won't mix",
 									"patching_rect": [
 										568.0,
-										2250.0,
+										2370.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1082.0,
+										1058.0,
 										162.0,
 										21.0
 									],
@@ -6322,7 +6588,7 @@
 									],
 									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
 									"varname": "demo_two_fluids",
-									"id": "obj-232"
+									"id": "obj-242"
 								}
 							},
 							{
@@ -6334,19 +6600,19 @@
 									"text": "Two fluids curl together and never blend",
 									"patching_rect": [
 										738.0,
-										2250.0,
+										2370.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										1082.0,
+										1058.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
-									"id": "obj-233"
+									"id": "obj-243"
 								}
 							},
 							{
@@ -6365,18 +6631,18 @@
 									"varname": "rundemo_two_fluids",
 									"patching_rect": [
 										700.0,
-										2250.0,
+										2370.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1082.0,
+										1058.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-234"
+									"id": "obj-244"
 								}
 							},
 							{
@@ -6389,12 +6655,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2250.0,
+										2370.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_two_fluids.maxpat",
-									"id": "obj-235"
+									"id": "obj-245"
 								}
 							},
 							{
@@ -6406,14 +6672,14 @@
 									"text": "Fingers and plumes",
 									"patching_rect": [
 										568.0,
-										2280.0,
+										2400.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1106.0,
+										1082.0,
 										162.0,
 										21.0
 									],
@@ -6431,7 +6697,7 @@
 									],
 									"hint": "f_demo_plumes\nf_rt",
 									"varname": "demo_plumes",
-									"id": "obj-236"
+									"id": "obj-246"
 								}
 							},
 							{
@@ -6443,19 +6709,19 @@
 									"text": "Heavy sinks through light, carrying color",
 									"patching_rect": [
 										738.0,
-										2280.0,
+										2400.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										1106.0,
+										1082.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_plumes\nf_rt",
-									"id": "obj-237"
+									"id": "obj-247"
 								}
 							},
 							{
@@ -6474,18 +6740,18 @@
 									"varname": "rundemo_plumes",
 									"patching_rect": [
 										700.0,
-										2280.0,
+										2400.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1106.0,
+										1082.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-238"
+									"id": "obj-248"
 								}
 							},
 							{
@@ -6498,12 +6764,12 @@
 									],
 									"patching_rect": [
 										760.0,
-										2280.0,
+										2400.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_plumes.maxpat",
-									"id": "obj-239"
+									"id": "obj-249"
 								}
 							},
 							{
@@ -6515,14 +6781,14 @@
 									"text": "Wet ink",
 									"patching_rect": [
 										568.0,
-										2310.0,
+										2430.0,
 										162.0,
 										21.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1130.0,
+										1106.0,
 										162.0,
 										21.0
 									],
@@ -6540,7 +6806,7 @@
 									],
 									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
 									"varname": "demo_ink",
-									"id": "obj-240"
+									"id": "obj-250"
 								}
 							},
 							{
@@ -6552,19 +6818,19 @@
 									"text": "Three pens paint on wet paper and the ink bleeds",
 									"patching_rect": [
 										738.0,
-										2310.0,
+										2430.0,
 										376.0,
 										20.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										738.0,
-										1130.0,
+										1106.0,
 										376.0,
 										20.0
 									],
 									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
-									"id": "obj-241"
+									"id": "obj-251"
 								}
 							},
 							{
@@ -6583,18 +6849,18 @@
 									"varname": "rundemo_ink",
 									"patching_rect": [
 										700.0,
-										2310.0,
+										2430.0,
 										40.0,
 										22.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										568.0,
-										1130.0,
+										1106.0,
 										546.0,
 										22.0
 									],
-									"id": "obj-242"
+									"id": "obj-252"
 								}
 							},
 							{
@@ -6607,17 +6873,17 @@
 									],
 									"patching_rect": [
 										760.0,
-										2310.0,
+										2430.0,
 										200.0,
 										22.0
 									],
 									"text": "loadunique f_demo_ink.maxpat",
-									"id": "obj-243"
+									"id": "obj-253"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-244",
+									"id": "obj-254",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -6646,7 +6912,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-245",
+									"id": "obj-255",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -6664,7 +6930,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-246",
+									"id": "obj-256",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -6757,11 +7023,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-18",
+										"obj-20",
 										0
 									],
 									"destination": [
-										"obj-19",
+										"obj-21",
 										0
 									]
 								}
@@ -6769,7 +7035,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-19",
+										"obj-21",
 										0
 									],
 									"destination": [
@@ -6781,11 +7047,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-22",
+										"obj-24",
 										0
 									],
 									"destination": [
-										"obj-23",
+										"obj-25",
 										0
 									]
 								}
@@ -6793,7 +7059,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-23",
+										"obj-25",
 										0
 									],
 									"destination": [
@@ -6877,11 +7143,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-40",
+										"obj-42",
 										0
 									],
 									"destination": [
-										"obj-41",
+										"obj-43",
 										0
 									]
 								}
@@ -6889,7 +7155,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-41",
+										"obj-43",
 										0
 									],
 									"destination": [
@@ -6901,11 +7167,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-44",
+										"obj-46",
 										0
 									],
 									"destination": [
-										"obj-45",
+										"obj-47",
 										0
 									]
 								}
@@ -6913,7 +7179,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-45",
+										"obj-47",
 										0
 									],
 									"destination": [
@@ -6997,11 +7263,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-62",
+										"obj-64",
 										0
 									],
 									"destination": [
-										"obj-63",
+										"obj-65",
 										0
 									]
 								}
@@ -7009,7 +7275,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-63",
+										"obj-65",
 										0
 									],
 									"destination": [
@@ -7021,11 +7287,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-66",
+										"obj-68",
 										0
 									],
 									"destination": [
-										"obj-67",
+										"obj-69",
 										0
 									]
 								}
@@ -7033,7 +7299,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-67",
+										"obj-69",
 										0
 									],
 									"destination": [
@@ -7117,11 +7383,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-84",
+										"obj-86",
 										0
 									],
 									"destination": [
-										"obj-85",
+										"obj-87",
 										0
 									]
 								}
@@ -7129,31 +7395,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-85",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-88",
-										0
-									],
-									"destination": [
-										"obj-89",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-89",
+										"obj-87",
 										0
 									],
 									"destination": [
@@ -7165,11 +7407,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-92",
+										"obj-90",
 										0
 									],
 									"destination": [
-										"obj-93",
+										"obj-91",
 										0
 									]
 								}
@@ -7177,7 +7419,31 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-93",
+										"obj-91",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-94",
+										0
+									],
+									"destination": [
+										"obj-95",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-95",
 										0
 									],
 									"destination": [
@@ -7261,11 +7527,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-110",
+										"obj-112",
 										0
 									],
 									"destination": [
-										"obj-111",
+										"obj-113",
 										0
 									]
 								}
@@ -7273,31 +7539,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-111",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-114",
-										0
-									],
-									"destination": [
-										"obj-115",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-115",
+										"obj-113",
 										0
 									],
 									"destination": [
@@ -7309,11 +7551,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-118",
+										"obj-116",
 										0
 									],
 									"destination": [
-										"obj-119",
+										"obj-117",
 										0
 									]
 								}
@@ -7321,7 +7563,31 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-119",
+										"obj-117",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-120",
+										0
+									],
+									"destination": [
+										"obj-121",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-121",
 										0
 									],
 									"destination": [
@@ -7405,11 +7671,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-136",
+										"obj-138",
 										0
 									],
 									"destination": [
-										"obj-137",
+										"obj-139",
 										0
 									]
 								}
@@ -7417,7 +7683,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-137",
+										"obj-139",
 										0
 									],
 									"destination": [
@@ -7501,11 +7767,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-154",
+										"obj-156",
 										0
 									],
 									"destination": [
-										"obj-155",
+										"obj-157",
 										0
 									]
 								}
@@ -7513,31 +7779,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-155",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-158",
-										0
-									],
-									"destination": [
-										"obj-159",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-159",
+										"obj-157",
 										0
 									],
 									"destination": [
@@ -7549,11 +7791,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-162",
+										"obj-160",
 										0
 									],
 									"destination": [
-										"obj-163",
+										"obj-161",
 										0
 									]
 								}
@@ -7561,31 +7803,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-163",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-166",
-										0
-									],
-									"destination": [
-										"obj-167",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-167",
+										"obj-161",
 										0
 									],
 									"destination": [
@@ -7597,11 +7815,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-170",
+										"obj-164",
 										0
 									],
 									"destination": [
-										"obj-171",
+										"obj-165",
 										0
 									]
 								}
@@ -7609,7 +7827,55 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-171",
+										"obj-165",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-168",
+										0
+									],
+									"destination": [
+										"obj-169",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-169",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-172",
+										0
+									],
+									"destination": [
+										"obj-173",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-173",
 										0
 									],
 									"destination": [
@@ -7765,11 +8031,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-202",
+										"obj-204",
 										0
 									],
 									"destination": [
-										"obj-203",
+										"obj-205",
 										0
 									]
 								}
@@ -7777,31 +8043,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-203",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-206",
-										0
-									],
-									"destination": [
-										"obj-207",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-207",
+										"obj-205",
 										0
 									],
 									"destination": [
@@ -7813,11 +8055,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-210",
+										"obj-208",
 										0
 									],
 									"destination": [
-										"obj-211",
+										"obj-209",
 										0
 									]
 								}
@@ -7825,31 +8067,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-211",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-214",
-										0
-									],
-									"destination": [
-										"obj-215",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-215",
+										"obj-209",
 										0
 									],
 									"destination": [
@@ -7861,11 +8079,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-218",
+										"obj-212",
 										0
 									],
 									"destination": [
-										"obj-219",
+										"obj-213",
 										0
 									]
 								}
@@ -7873,31 +8091,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-219",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-222",
-										0
-									],
-									"destination": [
-										"obj-223",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-223",
+										"obj-213",
 										0
 									],
 									"destination": [
@@ -7909,11 +8103,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-226",
+										"obj-216",
 										0
 									],
 									"destination": [
-										"obj-227",
+										"obj-217",
 										0
 									]
 								}
@@ -7921,31 +8115,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-227",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-230",
-										0
-									],
-									"destination": [
-										"obj-231",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-231",
+										"obj-217",
 										0
 									],
 									"destination": [
@@ -7957,11 +8127,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-234",
+										"obj-220",
 										0
 									],
 									"destination": [
-										"obj-235",
+										"obj-221",
 										0
 									]
 								}
@@ -7969,31 +8139,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-235",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-238",
-										0
-									],
-									"destination": [
-										"obj-239",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-239",
+										"obj-221",
 										0
 									],
 									"destination": [
@@ -8005,11 +8151,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-242",
+										"obj-224",
 										0
 									],
 									"destination": [
-										"obj-243",
+										"obj-225",
 										0
 									]
 								}
@@ -8017,7 +8163,103 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-243",
+										"obj-225",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-228",
+										0
+									],
+									"destination": [
+										"obj-229",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-229",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-232",
+										0
+									],
+									"destination": [
+										"obj-233",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-233",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-236",
+										0
+									],
+									"destination": [
+										"obj-237",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-237",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-240",
+										0
+									],
+									"destination": [
+										"obj-241",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-241",
 										0
 									],
 									"destination": [
@@ -8045,7 +8287,79 @@
 										0
 									],
 									"destination": [
-										"obj-246",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-248",
+										0
+									],
+									"destination": [
+										"obj-249",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-249",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-252",
+										0
+									],
+									"destination": [
+										"obj-253",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-253",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-254",
+										0
+									],
+									"destination": [
+										"obj-255",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-255",
+										0
+									],
+									"destination": [
+										"obj-256",
 										0
 									]
 								}
