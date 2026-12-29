@@ -69,10 +69,21 @@ patcher = {
          "hint": "Inhale/exhale resonator offset (+-6 semitones)"},
         {"name": "ph_rate", "type": "float", "min": -1, "max": 1, "default": 0, "label": "Ph Rate",
          "hint": "Inhale/exhale click-rate offset (+-15%)"},
-        {"name": "gain", "type": "float", "min": 0, "max": 1, "default": 0.3, "label": "Gain",
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0, "max": 1, "default": 0.3, "label": "Gain",
          "hint": "Output level before the tanh safety ceiling"},
     ],
 }
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "purr", "height": 128}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here.
+patcher["arrange"] = {
+    "cols": 7,
+    "pitch": 46,
+    "rows": [["rate_hz", "rate_jit", "amp_jit", "jit_tau", "decay_ms", "decay_jit", "tilt"],
+             ["res_hz", "res_q", "breath_hz", "breath_skew", "breath_depth", "breath_rate_mod", "breath_shape"],
+             ["breath_jit", "run_prob", "run_oct", "breath_noise", "breath_src", "breath_src_ms", "ph_gain"],
+             ["ph_tilt", "ph_res", "ph_rate"]],
+    "glyphs": {"gain": "gain_bar"},
+}

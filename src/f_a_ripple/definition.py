@@ -44,10 +44,19 @@ patcher = {
          "hint": "Raised-cosine ramp at each end, percent of the stimulus"},
         {"name": "hearing_profile", "type": "menu", "options": ["NH", "Mild", "Mod", "Severe"], "default": 0,
          "label": "Hearing", "hint": "Hearing-correction boost staircase (0, 15, 30, 45 dB)"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Gain",
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Gain",
          "hint": "Output level before the tanh safety ceiling"},
     ],
 }
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "ripple", "height": 96}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here.
+patcher["arrange"] = {
+    "pitch": 52,
+    "menus": ["mod_type", "hearing_profile"],
+    "rows": [["depth", "tmr", "smr_mean", "smr_range", "smr_cycle"], ["pm_turns", "f0_lo", "f0_hi", "stim_dur", "ramp_pct"],
+             ["band"]],
+    "glyphs": {"band": "band_pick", "gain": "gain_bar"},
+}

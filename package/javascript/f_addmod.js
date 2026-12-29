@@ -39,9 +39,9 @@ var SIZES = {
     "masonry":        [342, 241],
     "particles":      [153, 257],
     "vf_seeds":       [190, 205],
-    "stipple":        [153, 160],
+    "stipple":        [153, 173],
     "weave":          [232, 170],
-    "faraday":        [227, 145],
+    "faraday":        [245, 145],
     "vf_fieldmap":    [123, 145],
     "vf_flow":        [116, 152],
     "vf_lk":          [153, 191],
@@ -104,9 +104,9 @@ var SIZES = {
     "texrouter":      [213, 130],
     "util_vary":      [372, 488],
     "attractor":      [156, 168],
-    "a_decorrelate":  [330, 152],
-    "a_purr":         [330, 288],
-    "a_ripple":       [330, 164],
+    "a_decorrelate":  [190, 214],
+    "a_purr":         [327, 330],
+    "a_ripple":       [190, 246],
     "stylus":         [196, 168]
 };
 // END SIZES

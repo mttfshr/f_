@@ -156,8 +156,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						330.0,
-						152.0
+						265.0,
+						214.0
 					],
 					"proportion": 0.5
 				}
@@ -207,8 +207,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						192.0,
 						34.0,
 						15.0
 					],
@@ -247,8 +247,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						164.0,
 						50.0,
 						18.0
 					],
@@ -279,9 +279,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						46.0,
-						52.0,
-						45.0,
+						30.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -323,13 +323,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.5,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						24.0,
 						18.0
 					],
 					"text": "Mod",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mod_type"
 				}
 			},
@@ -360,8 +360,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -407,8 +407,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						84.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -444,8 +444,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.0,
-						38.0,
+						58.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -491,8 +491,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.5,
-						20.0,
+						46.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -528,8 +528,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						188.0,
-						38.0,
+						110.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -575,8 +575,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						176.5,
-						20.0,
+						98.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -612,8 +612,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						234.0,
-						38.0,
+						162.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -659,8 +659,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						222.5,
-						20.0,
+						150.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -696,8 +696,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						280.0,
-						38.0,
+						214.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -743,8 +743,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						268.5,
-						20.0,
+						202.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -780,8 +780,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						6.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -827,8 +827,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						-5.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -864,8 +864,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						50.0,
-						100.0,
+						58.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -911,8 +911,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.5,
-						82.0,
+						46.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -924,13 +924,7 @@
 			{
 				"box": {
 					"id": "obj-47",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Wet / dry. The dry path is delayed to match the wet path",
 					"numinlets": 1,
@@ -943,20 +937,17 @@
 					"patching_rect": [
 						830.0,
 						60.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						100.0,
-						27.0,
-						43.0
+						214.0,
+						192.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -972,10 +963,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "mix"
 				}
 			},
@@ -995,8 +982,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						84.5,
-						82.0,
+						202.5,
+						164.0,
 						50.0,
 						18.0
 					],
@@ -1008,13 +995,7 @@
 			{
 				"box": {
 					"id": "obj-50",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Output trim after the tanh safety ceiling",
 					"numinlets": 1,
@@ -1027,20 +1008,17 @@
 					"patching_rect": [
 						920.0,
 						60.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.0,
-						100.0,
-						27.0,
-						43.0
+						162.0,
+						192.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -1056,10 +1034,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -1079,8 +1053,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.5,
-						82.0,
+						150.5,
+						164.0,
 						50.0,
 						18.0
 					],
@@ -1092,53 +1066,28 @@
 			{
 				"box": {
 					"id": "obj-53",
-					"maxclass": "live.text",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"mode": 1,
+					"maxclass": "jsui",
+					"filename": "bypass_toggle.js",
 					"hint": "Bypass: mutes the output (a generator's neutral is silence), slewed over about 5 ms",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 1,
 					"outlettype": [
-						"",
 						""
 					],
-					"parameter_enable": 1,
+					"presentation": 1,
 					"patching_rect": [
 						1010.0,
 						60.0,
-						40.0,
-						15.0
+						18.0,
+						12.0
 					],
-					"presentation": 1,
 					"presentation_rect": [
-						286.0,
-						2.0,
-						40.0,
-						15.0
+						243.0,
+						5.0,
+						18.0,
+						12.0
 					],
-					"text": "Bypass",
-					"texton": "Bypass",
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_enum": [
-								"Off",
-								"On"
-							],
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "bypass",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "bypass",
-							"parameter_type": 1,
-							"parameter_unitstyle": 0
-						}
-					},
+					"valuepopuplabel": 1,
 					"varname": "bypass"
 				}
 			},
@@ -2458,6 +2407,50 @@
 					],
 					"fontname": "Ableton Sans Light",
 					"fontsize": 12.0
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"band",
+						"band_pick",
+						1,
+						7,
+						9.0,
+						0.0,
+						"gain",
+						"gain_bar",
+						0.0,
+						1.5,
+						165.0,
+						0.0,
+						"mix",
+						"a_to_b",
+						0.0,
+						1.0,
+						217.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						700.0,
+						265.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						179.0,
+						265.0,
+						12.0
+					]
 				}
 			}
 		],
@@ -3789,11 +3782,6 @@
 			"obj-50": [
 				"gain",
 				"gain",
-				0
-			],
-			"obj-53": [
-				"bypass",
-				"bypass",
 				0
 			],
 			"parameterbanks": {

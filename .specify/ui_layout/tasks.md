@@ -13,7 +13,7 @@ and above the dials; start with the builder, per-module moves wait.
 
 ## Waiting
 
-- [ ] T006 Audio modules' Bypass is still a text button, not the round toggle (D5): the change also touches its wiring
+- [x] T006 Audio modules' Bypass is still a text button, not the round toggle (D5): the change also touches its wiring
 - [ ] T007 `f_masonry` and `f_texrouter` did not get the skin: they do not reproduce from their definitions
 - [ ] T008 Per-module moves (B, C, M, E), when Matt says
 - [ ] T009 Open for Matt: range selectors stay by their dials (M5), `blend` Mix stays a dial (B7), renames (F)
@@ -118,3 +118,7 @@ and above the dials; start with the builder, per-module moves wait.
       built, not yet seen in Max (offline by Claude, 2026-12-28: drift 92/106, conventions 40/40)
 - Wanted later (Matt, 2026-12-28): refactor vf_vortex_multi's UI to be like tf_author's (a pad with draggable points).
   Its layout from T040 is a stopgap, not to be refined. Gate row P-vortex-multi-ui.
+- [x] T043 Audio modules moved: a_decorrelate, a_ripple, a_purr. `build_audio` runs `arrange`; Bypass is the round
+      jsui toggle (T006, review D5), so it is no longer a Max parameter; a float control with `widget: numbox` is now a
+      number box (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40, test_module_contracts 9/9)
+- [ ] T044 Matt looks in Max: `scratch/ui_layout/look_moves9.maxpat`; Bypass mutes each, and `bypass 1` still works

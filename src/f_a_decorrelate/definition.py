@@ -40,9 +40,18 @@ patcher = {
          "hint": "Starting phase of the temporal modulation, radians"},
         {"name": "p", "type": "float", "min": 0.0, "max": 6.283185307, "default": 0.0, "label": "Phase p",
          "hint": "Starting phase of the spectral modulation sweep, radians"},
-        {"name": "mix", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Mix", "stage": "mix",
+        {"name": "mix", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Mix", "stage": "mix",
          "hint": "Wet / dry. The dry path is delayed to match the wet path"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 1.5, "default": 1.0, "label": "Gain", "stage": "gain",
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.5, "default": 1.0, "label": "Gain", "stage": "gain",
          "hint": "Output trim after the tanh safety ceiling"},
     ],
+}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here.
+patcher["arrange"] = {
+    "pitch": 52,
+    "menus": ["mod_type"],
+    "rows": [["depth", "tmr", "smr_mean", "smr_range", "smr_cycle"], ["q", "p"], ["band"]],
+    "pair": ["gain", "mix"],
+    "glyphs": {"band": "band_pick", "gain": "gain_bar", "mix": "a_to_b"},
 }

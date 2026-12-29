@@ -296,8 +296,8 @@
 					"patching_rect": [
 						20.0,
 						174.0,
-						330.0,
-						288.0
+						327.0,
+						330.0
 					],
 					"name": "f_a_purr.maxpat",
 					"varname": "purr11",
@@ -340,8 +340,8 @@
 					"patching_rect": [
 						380.0,
 						174.0,
-						330.0,
-						164.0
+						265.0,
+						226.0
 					],
 					"name": "f_a_ripple.maxpat",
 					"varname": "ripple13",
@@ -383,8 +383,8 @@
 					"patching_rect": [
 						740.0,
 						174.0,
-						330.0,
-						152.0
+						265.0,
+						214.0
 					],
 					"name": "f_a_decorrelate.maxpat",
 					"varname": "decorrelate15",
@@ -409,7 +409,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						474.0,
+						508.0,
 						24.0,
 						24.0
 					],
@@ -427,7 +427,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						48.0,
-						476.0,
+						508.0,
 						300.0,
 						20.0
 					],
@@ -634,7 +634,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						510.0,
+						536.0,
 						340.0,
 						200.0
 					],

@@ -1856,6 +1856,14 @@ def build(defn, debug=None, side_files=None):
         apply_skin(built["patcher"]["boxes"])
         if "panel_graph" in defn:
             built["patcher"]["boxes"].append(panel_graph_box(defn))
+        if defn.get("arrange"):
+            boxes = built["patcher"]["boxes"]
+            by_var = {b["box"].get("varname"): b["box"]["id"] for b in boxes}
+            keys = {"title": next(b["box"]["id"] for b in boxes if b["box"].get("text") == defn["title"])}
+            for n, p in enumerate(defn["params"]):
+                keys[f"{p['name']}.ctl"] = param_obj_id(n)
+                keys[f"{p['name']}.label"] = by_var.get(f"lbl_{p['name']}")
+            arrange(boxes, keys, defn["arrange"], defn)
         return built
     if "panel_graph" in defn:
         defn = dict(defn, raw_boxes=list(defn.get("raw_boxes", [])) + [panel_graph_box(defn)])
@@ -2924,9 +2932,9 @@ def build_audio(defn, debug=None, side_files=None):
 
     params_block = {}
     for n, p in enumerate(params):
-        if p["type"] == "float":
+        if p["type"] == "float" and p.get("widget") != "numbox":
             b = dial_box(n, p, core_name)
-        elif p["type"] == "int":
+        elif p["type"] in ("int", "float"):
             b = numbox_box(n, p, core_name)
         else:
             b = menu_box(n, p, core_name)
@@ -2956,20 +2964,12 @@ def build_audio(defn, debug=None, side_files=None):
                 lines.append(wire(param_obj_id(n), 0, tgt, inl))
         params_block[param_obj_id(n)] = [p["name"], p["name"], 0]
 
-    # Bypass: a toggle in the title bar -> `prepend bypass_gate` -> the core
+    # Bypass: the library's round toggle in the title bar -> `prepend bypass_gate` -> the core
     k = len(params)
     byp, byp_pre = bypass_jsui_id(k), bypass_pre_id(k)
-    boxes.append(box(byp, maxclass="live.text", fontname=FONT, fontsize=FONT_LABEL, mode=1,
-        hint="Bypass: mutes the output (a generator's neutral is silence), slewed over about 5 ms",
-        numinlets=1, numoutlets=2, outlettype=["", ""], parameter_enable=1,
-        patching_rect=[20.0 + k * 90.0, 60.0, AUDIO_BYPASS_W, 15.0],
-        presentation=1, presentation_rect=[pw - AUDIO_BYPASS_W - 4.0, 2.0, AUDIO_BYPASS_W, 15.0],
-        text="Bypass", texton="Bypass",
-        saved_attribute_attributes={"valueof": {
-            "parameter_enum": ["Off", "On"], "parameter_initial": [0.0], "parameter_initial_enable": 1,
-            "parameter_linknames": 1, "parameter_longname": "bypass", "parameter_mmax": 1.0, "parameter_mmin": 0.0,
-            "parameter_modmode": 0, "parameter_shortname": "bypass", "parameter_type": 1, "parameter_unitstyle": 0}},
-        varname="bypass"))
+    boxes.append(bypass_jsui_box(byp, core_name, pw))
+    boxes[-1]["box"]["patching_rect"] = [20.0 + k * 90.0, 60.0, 18.0, 12.0]
+    boxes[-1]["box"]["hint"] = "Bypass: mutes the output (a generator's neutral is silence), slewed over about 5 ms"
     if not pfft:
         boxes.append(box(byp_pre, maxclass="newobj", text="prepend bypass_gate", numinlets=1, numoutlets=1, outlettype=[""],
                          patching_rect=[20.0 + k * 90.0, 110.0 + (k % 2) * 40.0, 150.0, 22.0]))
@@ -2986,7 +2986,6 @@ def build_audio(defn, debug=None, side_files=None):
         lines.extend(fl)
         side_files[Path(__file__).parent.parent / "package" / "patchers" / inner_name_file] = inner_text
     lines.append(wire(OBJ_ROUTE, 0, byp, 0))
-    params_block[byp] = ["bypass", "bypass", 0]
     params_block["parameterbanks"] = {"0": {"index": 0, "name": "", "parameters": ["-"] * 8, "buttons": ["-"] * 8}}
     params_block["inherited_shortname"] = 1
 
