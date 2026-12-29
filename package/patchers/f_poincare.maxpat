@@ -269,8 +269,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						212.0,
-						90.0
+						153.0,
+						143.0
 					],
 					"proportion": 0.5
 				}
@@ -502,9 +502,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						62.0,
-						2.5,
-						52.0,
+						36.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "Whole",
@@ -600,8 +600,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						22.0,
-						41.0,
+						6.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -659,10 +659,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						41.0,
-						16.0,
-						15.0
+						-5.5,
+						102.0,
+						50.0,
+						18.0
 					],
 					"text": "p",
 					"textjustification": 1,
@@ -691,8 +691,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						22.0,
-						63.0,
+						43.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -750,10 +750,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						63.0,
-						16.0,
-						15.0
+						31.5,
+						102.0,
+						50.0,
+						18.0
 					],
 					"text": "q",
 					"textjustification": 1,
@@ -788,8 +788,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						64.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -854,8 +854,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						52.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -892,8 +892,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						101.0,
-						38.0,
+						43.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -958,8 +958,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						89.5,
-						20.0,
+						31.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -996,8 +996,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						138.0,
-						38.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1062,8 +1062,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						126.5,
-						20.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1100,8 +1100,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						175.0,
-						38.0,
+						117.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1166,8 +1166,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						163.5,
-						20.0,
+						105.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1195,7 +1195,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						188.0,
+						129.0,
 						5.0,
 						18.0,
 						12.0
@@ -1227,8 +1227,8 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
-						542.0,
+						410.0,
+						732.0,
 						40.0,
 						22.0
 					],
@@ -1245,8 +1245,8 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
-						542.0,
+						550.0,
+						732.0,
 						60.0,
 						22.0
 					],
@@ -1263,8 +1263,8 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
-						572.0,
+						550.0,
+						762.0,
 						70.0,
 						22.0
 					],
@@ -1279,8 +1279,8 @@
 					"id": "obj-rd-1",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
-						542.0,
+						460.0,
+						732.0,
 						60.0,
 						22.0
 					],
@@ -1298,8 +1298,8 @@
 					"id": "obj-rd-2",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
-						572.0,
+						460.0,
+						762.0,
 						60.0,
 						22.0
 					],
@@ -1317,8 +1317,8 @@
 					"id": "obj-rd-3",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
-						602.0,
+						410.0,
+						792.0,
 						120.0,
 						22.0
 					],
@@ -1335,8 +1335,8 @@
 					"id": "obj-rd-4",
 					"maxclass": "newobj",
 					"patching_rect": [
-						160.0,
-						602.0,
+						540.0,
+						792.0,
 						120.0,
 						22.0
 					],
@@ -1346,6 +1346,32 @@
 					"outlettype": [
 						""
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-fold_mode",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Mode",
+					"textjustification": 0,
+					"varname": "lbl_fold_mode"
 				}
 			}
 		],

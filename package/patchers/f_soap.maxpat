@@ -2423,7 +2423,7 @@
 						0.0,
 						0.0,
 						190.0,
-						172.0
+						211.0
 					],
 					"proportion": 0.5
 				}
@@ -2869,9 +2869,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.5,
-						22.0,
-						64.0,
+						42.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2932,13 +2932,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						21.0,
-						50.0,
+						6.0,
+						19.0,
+						36.0,
 						18.0
 					],
 					"text": "Light",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_light"
 				}
 			},
@@ -2970,8 +2970,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						7.5,
-						60.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -3036,8 +3036,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						42.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -3074,8 +3074,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.5,
-						60.0,
+						43.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -3121,8 +3121,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
-						42.0,
+						31.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -3159,8 +3159,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.5,
-						60.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -3225,8 +3225,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						42.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -3263,8 +3263,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
-						60.0,
+						117.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -3329,8 +3329,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
-						42.0,
+						105.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -3367,8 +3367,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						155.5,
-						60.0,
+						154.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -3414,8 +3414,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
-						42.0,
+						142.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -3446,8 +3446,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						148.0,
+						6.0,
+						143.0,
 						34.0,
 						15.0
 					],
@@ -3505,8 +3505,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						117.0,
+						-5.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -3537,8 +3537,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						148.0,
+						43.0,
+						143.0,
 						34.0,
 						15.0
 					],
@@ -3596,8 +3596,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
-						117.0,
+						31.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -3628,8 +3628,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						148.0,
+						80.0,
+						143.0,
 						34.0,
 						15.0
 					],
@@ -3687,8 +3687,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						117.0,
+						68.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -4274,8 +4274,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						157.0,
-						138.0,
+						11.0,
+						179.0,
 						24.0,
 						24.0
 					],
@@ -4317,8 +4317,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
-						117.0,
+						-2.0,
+						161.0,
 						50.0,
 						18.0
 					],
@@ -4339,31 +4339,31 @@
 						"sink",
 						0,
 						2,
-						7.0,
+						5.5,
 						0.0,
 						"tilt",
 						"roll_arrow",
 						-180,
 						180,
-						44.0,
+						42.5,
 						0.0,
 						"drain",
 						"fall",
 						0,
 						1,
-						81.0,
+						79.5,
 						0.0,
 						"feed",
 						"deposit",
 						0,
 						1,
-						118.0,
+						116.5,
 						0.0,
 						"heal",
 						"gap_split",
 						0.5,
 						10,
-						155.0,
+						153.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -4379,7 +4379,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						103.0,
+						101.0,
 						190.0,
 						12.0
 					]
@@ -4395,19 +4395,19 @@
 						"persist",
 						0,
 						4,
-						7.0,
+						9.0,
 						0.0,
 						"force",
 						"push_arrows",
 						0,
 						5,
-						44.0,
+						46.0,
 						0.0,
 						"flow",
 						"push_sign",
 						-4,
 						4,
-						81.0,
+						83.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -4423,7 +4423,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						135.0,
+						130.0,
 						190.0,
 						12.0
 					]

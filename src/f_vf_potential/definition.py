@@ -94,7 +94,7 @@ patcher = {
             "label": "Decay",
         },
         {
-            "name": "strength", "type": "float", "widget": "numbox",
+            "name": "strength", "type": "float",
             "min": 0.0, "max": 2.0, "default": 1.0,
             "hint": "Output scale",
             "label": "Strength",
@@ -128,3 +128,10 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("dt", "speed_arrow", 3.5), ("decay", "persist", 40.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "rows": [["dt", "decay", "strength"]],
+    "glyphs": {"strength": "gain_bar"},
+}

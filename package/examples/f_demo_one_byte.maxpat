@@ -499,8 +499,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						190.0,
-						148.0
+						191.5,
+						136.0
 					],
 					"name": "f_substitution.maxpat",
 					"varname": "substitution23",

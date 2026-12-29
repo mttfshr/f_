@@ -434,8 +434,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						196.0,
-						200.0
+						149.0,
+						251.0
 					],
 					"name": "f_sandpile.maxpat",
 					"varname": "sandpile15",
@@ -531,7 +531,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
+						615.0,
 						340.0,
 						330.0
 					],
@@ -559,8 +559,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						196.0,
-						200.0
+						149.0,
+						251.0
 					],
 					"name": "f_sandpile.maxpat",
 					"varname": "sandpile21",
@@ -656,7 +656,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						572.0,
+						615.0,
 						340.0,
 						330.0
 					],

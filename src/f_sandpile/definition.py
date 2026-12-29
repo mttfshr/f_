@@ -278,3 +278,13 @@ patcher["overrides"] = {
     "decay_amt.label": _at(95, 174, 46, 18), "decay_amt.ctl": _at(98, 192, 40, 15),
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "pitch": 48,
+    "menus": ["start_sel"],
+    "rows": [["rain_knob", "speed", "depth_amt"], ["spread_amt", "wind_amt", "leak_amt"],
+             ["cells", "trail_keep", "decay_amt"]],
+    "buttons": ["reset"],
+}

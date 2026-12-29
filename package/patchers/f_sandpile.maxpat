@@ -1538,8 +1538,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						212.0
+						149.0,
+						251.0
 					],
 					"proportion": 0.5
 				}
@@ -2008,8 +2008,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.0,
-						25.0,
+						42.0,
+						21.0,
 						98.0,
 						15.0
 					],
@@ -2130,13 +2130,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						24.0,
-						34.0,
+						6.0,
+						19.0,
+						36.0,
 						18.0
 					],
 					"text": "Start",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_start_sel"
 				}
 			},
@@ -2168,8 +2168,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						128.0,
+						6.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -2291,9 +2291,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						110.0,
-						46.0,
+						-5.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Spread",
@@ -2329,8 +2329,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						64.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -2452,9 +2452,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						46.0,
-						46.0,
+						-5.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Rain",
@@ -2490,8 +2490,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
+						54.0,
 						58.0,
-						64.0,
 						27.0,
 						43.0
 					],
@@ -2537,9 +2537,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						46.0,
-						46.0,
+						42.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Speed",
@@ -2575,8 +2575,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						104.0,
-						64.0,
+						102.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -2660,9 +2660,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						46.0,
-						46.0,
+						90.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Depth",
@@ -2698,8 +2698,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58.0,
-						128.0,
+						54.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -2764,9 +2764,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						110.0,
-						46.0,
+						42.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Wind",
@@ -2802,8 +2802,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						104.0,
-						128.0,
+						102.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -2925,9 +2925,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						110.0,
-						46.0,
+						90.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Leak",
@@ -2958,8 +2958,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						192.0,
-						40.0,
+						182.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3130,9 +3130,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						174.0,
-						46.0,
+						-5.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Cells",
@@ -3162,9 +3162,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						52.0,
-						192.0,
-						40.0,
+						54.0,
+						182.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3221,9 +3221,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						174.0,
-						46.0,
+						42.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Trail",
@@ -3253,9 +3253,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.0,
-						192.0,
-						40.0,
+						102.0,
+						182.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3388,9 +3388,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						174.0,
-						46.0,
+						90.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Decay",
@@ -3417,7 +3417,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						127.0,
 						5.0,
 						18.0,
 						12.0
@@ -3750,8 +3750,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						156.0,
-						24.0,
+						11.0,
+						219.0,
 						24.0,
 						24.0
 					],
@@ -3795,9 +3795,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						49.0,
-						34.0,
+						-2.0,
+						201.0,
+						50.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",

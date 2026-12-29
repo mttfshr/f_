@@ -263,8 +263,8 @@
                     "patching_rect": [
                         338.0,
                         200.0,
-                        196.0,
-                        150.0
+                        190.0,
+                        145.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_slip"

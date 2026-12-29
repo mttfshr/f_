@@ -242,8 +242,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						227.0,
-						148.0
+						153.0,
+						191.0
 					],
 					"name": "f_quasi.maxpat",
 					"varname": "quasi9",

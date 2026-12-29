@@ -74,7 +74,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "One-pole temporal smoother for a Tensor Map \u2014 inertia for edges, with attack none / release dial. Feeds Glyph, Hatch",
+     "text": "One-pole temporal smoother for a Tensor Map — inertia for edges, with attack none / release dial. Feeds Glyph, Hatch",
      "fontsize": 14.0,
      "linecount": 2,
      "varname": "autohelp_top_digest[3]"
@@ -105,7 +105,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nrelease [0 \u2013 1]",
+     "text": "External Control Messages\n\nrelease [0 – 1]",
      "fontsize": 12.0,
      "linecount": 3
     }
@@ -135,7 +135,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nOne-pole recurrence on the tensor's raw components;\nstandard. Tensor-space framing: opposite-edge axes\nreinforce instead of canceling (the f_tensorfield\nhub's argument). jit.fx.tp.filter is the stock\nrecurrence \u2014 this module is its performable\nre-shape (see docs note).\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_smooth.md",
+     "text": "References\n\nOne-pole recurrence on the tensor's raw components;\nstandard. Tensor-space framing: opposite-edge axes\nreinforce instead of canceling (the f_tensorfield\nhub's argument). jit.fx.tp.filter is the stock\nrecurrence — this module is its performable\nre-shape (see docs note).\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_smooth.md",
      "fontsize": 12.0,
      "linecount": 10
     }
@@ -167,8 +167,8 @@
      "patching_rect": [
       338.0,
       24.0,
-      154.0,
-      97.0
+      116.0,
+      99.0
      ],
      "bgmode": 1,
      "border": 1,

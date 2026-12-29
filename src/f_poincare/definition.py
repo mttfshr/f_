@@ -92,3 +92,9 @@ patcher["overrides"] = {
     "rot.label": {"presentation_rect": [163.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["fold_mode"],
+    "rows": [["tile_scale", "cam_x", "cam_y", "rot"], ["p_sides", "q_vertex"]],
+}

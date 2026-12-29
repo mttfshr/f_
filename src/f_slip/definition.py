@@ -155,3 +155,10 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [(n, g, _column(k) - 14) for k, (n, g) in enumerate(zip(_DIALS, ("hold_line", "fade_tail", "row_bend", "row_slip", "roll_arrow")))]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "title": ["feedback"],
+    "rows": [["grip", "damping", "pull", "detune", "roll"]],
+    "buttons": ["hit"],
+}

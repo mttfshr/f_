@@ -103,3 +103,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T037 Gain / Mix glyphs on gs, Gain on cgl (Twist got one too: a row with one glyph has them all) (offline by Claude,
   2026-12-28: conventions 40/40). gs Mix uses the Mix slider shape but steers from the Regime dial to the map (review F2)
 - Live by Matt, 2026-12-28: batch 5 after T035 and T037 "they look right".
+- [x] T038 Batch 6 moved: tf_sharpen, tf_smooth, vf_potential (Strength a dial), poincare, substitution, slip (Feedback
+      to the title bar), soap, sandpile, quasi, rain (offline by Claude, 2026-12-28: drift 92/106,
+      test_build_conventions 40/40). sirds is not moved: it has its own build script (src/f_sirds/build_sirds.py)
+- [ ] T039 Matt looks in Max: `scratch/ui_layout/look_moves7.maxpat`

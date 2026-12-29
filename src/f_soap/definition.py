@@ -230,3 +230,10 @@ patcher["glyph_strips"] = [
     _strip(103.0, _DIALS, ("sink", "roll_arrow", "fall", "deposit", "gap_split")),
     _strip(135.0, _BOXES, ("persist", "push_arrows", "push_sign")),
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["light"],
+    "rows": [["weight", "tilt", "drain", "feed", "heal"], ["hold", "force", "flow"]],
+    "buttons": ["restart"],
+}

@@ -100,7 +100,7 @@
                         270.0,
                         150.0
                     ],
-                    "text": "External Control Messages\n\nzoom [0.0 \u2013 1.0]\nzoom_rate [-0.02 \u2013 0.02]\ndrift [0.0 \u2013 1.0]\ndrift_rate [-0.02 \u2013 0.02]\ndensity [1.0 \u2013 12.0]\nenvelope [0.25 \u2013 0.7]\nbands [1.0 \u2013 12.0]\nangle [0.0 \u2013 180.0]\nwaves [1.0 \u2013 7.0]\ngain [0.0 \u2013 8.0]",
+                    "text": "External Control Messages\n\nzoom [0.0 – 1.0]\nzoom_rate [-0.02 – 0.02]\ndrift [0.0 – 1.0]\ndrift_rate [-0.02 – 0.02]\ndensity [1.0 – 12.0]\nenvelope [0.25 – 0.7]\nbands [1.0 – 12.0]\nangle [0.0 – 180.0]\nwaves [1.0 – 7.0]\ngain [0.0 – 8.0]",
                     "linecount": 11,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -208,8 +208,8 @@
                     "patching_rect": [
                         338.0,
                         24.0,
-                        227.0,
-                        164.0
+                        153.0,
+                        191.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_quasi"

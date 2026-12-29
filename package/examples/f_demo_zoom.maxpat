@@ -486,8 +486,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						212.0,
-						90.0
+						153.0,
+						143.0
 					],
 					"name": "f_poincare.maxpat",
 					"varname": "poincare20",

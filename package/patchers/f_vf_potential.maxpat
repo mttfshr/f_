@@ -441,8 +441,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						135.0
+						133.5,
+						99.0
 					],
 					"proportion": 0.5
 				}
@@ -823,7 +823,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -889,7 +889,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -927,7 +927,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						43.0,
 						38.0,
 						27.0,
 						43.0
@@ -993,7 +993,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -1006,7 +1006,13 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Output scale",
 					"numinlets": 1,
@@ -1018,19 +1024,22 @@
 					"param_connect": "#0_potential_pix::strength",
 					"parameter_enable": 1,
 					"patching_rect": [
-						182.0,
+						190.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						113.0,
-						34.0,
-						15.0
+						80.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -1046,6 +1055,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "strength"
 				}
 			},
@@ -1084,8 +1097,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						95.0,
+						68.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -1113,7 +1126,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						111.5,
 						5.0,
 						18.0,
 						12.0
@@ -1276,13 +1289,19 @@
 						"speed_arrow",
 						0.0,
 						0.05,
-						3.5,
+						5.5,
 						0.0,
 						"decay",
 						"persist",
 						0.8,
 						1.0,
-						40.5,
+						42.5,
+						0.0,
+						"strength",
+						"gain_bar",
+						0.0,
+						2.0,
+						79.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1292,14 +1311,14 @@
 					"patching_rect": [
 						30.0,
 						972.0,
-						190.0,
+						133.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						190.0,
+						133.5,
 						12.0
 					]
 				}

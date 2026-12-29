@@ -99,7 +99,7 @@
 						270.0,
 						210.0
 					],
-					"text": "External Control Messages\n\nrule [0 \u2013 255]\nspeed [0 \u2013 30]\ncells [1 \u2013 512]\nlevels [1 \u2013 9]\nstep [0 \u2013 255]\nstart [0 / 1]",
+					"text": "External Control Messages\n\nrule [0 – 255]\nspeed [0 – 30]\ncells [1 – 512]\nlevels [1 – 9]\nstep [0 – 255]\nstart [0 / 1]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -256,8 +256,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						190.0,
-						148.0
+						191.5,
+						136.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_substitution"

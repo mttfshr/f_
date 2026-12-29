@@ -466,8 +466,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						196.0,
-						150.0
+						190.0,
+						145.0
 					],
 					"name": "f_slip.maxpat",
 					"varname": "slip17",

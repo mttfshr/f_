@@ -656,8 +656,8 @@
 					"patching_rect": [
 						850.0,
 						96.0,
-						190.0,
-						135.0
+						133.5,
+						99.0
 					],
 					"name": "f_vf_potential.maxpat",
 					"varname": "potential25",

@@ -565,8 +565,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"name": "f_tf_smooth.maxpat",
 					"varname": "smooth21",
@@ -698,8 +698,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						154.0,
-						97.0
+						118.0,
+						99.0
 					],
 					"name": "f_tf_sharpen.maxpat",
 					"varname": "sharpen27",

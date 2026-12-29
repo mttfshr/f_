@@ -554,8 +554,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						196.0,
-						150.0
+						190.0,
+						145.0
 					],
 					"proportion": 0.5
 				}
@@ -811,7 +811,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						7.5,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -858,7 +858,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -896,7 +896,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.5,
+						43.0,
 						38.0,
 						27.0,
 						43.0
@@ -943,7 +943,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -981,7 +981,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.5,
+						80.0,
 						38.0,
 						27.0,
 						43.0
@@ -1028,7 +1028,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						68.5,
 						20.0,
 						50.0,
 						18.0
@@ -1066,7 +1066,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
+						117.0,
 						38.0,
 						27.0,
 						43.0
@@ -1113,7 +1113,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
+						105.5,
 						20.0,
 						50.0,
 						18.0
@@ -1151,7 +1151,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						155.5,
+						154.0,
 						38.0,
 						27.0,
 						43.0
@@ -1198,7 +1198,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
+						142.5,
 						20.0,
 						50.0,
 						18.0
@@ -1231,9 +1231,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						119.5,
-						82.0,
+						110.4,
+						3.0,
+						53.6,
 						16.0
 					],
 					"text": "Feedback",
@@ -1307,7 +1307,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						174.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -1788,8 +1788,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						157.0,
-						116.0,
+						11.0,
+						113.0,
 						24.0,
 						24.0
 					],
@@ -1831,8 +1831,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
-						96.0,
+						-2.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -1853,31 +1853,31 @@
 						"hold_line",
 						0,
 						1,
-						7.0,
+						5.5,
 						0.0,
 						"damping",
 						"fade_tail",
 						0,
 						1,
-						44.0,
+						42.5,
 						0.0,
 						"pull",
 						"row_bend",
 						0,
 						1,
-						81.0,
+						79.5,
 						0.0,
 						"detune",
 						"row_slip",
 						0,
 						1,
-						118.0,
+						116.5,
 						0.0,
 						"roll",
 						"roll_arrow",
 						-1,
 						1,
-						155.0,
+						153.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1887,14 +1887,14 @@
 					"patching_rect": [
 						30.0,
 						1042.0,
-						196.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						196.0,
+						190.0,
 						12.0
 					]
 				}

@@ -73,3 +73,9 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("sharpen", "contrast", 3.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "rows": [["sharpen"]],
+}

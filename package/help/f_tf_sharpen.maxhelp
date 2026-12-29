@@ -105,7 +105,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nsharpen [0 \u2013 4]",
+     "text": "External Control Messages\n\nsharpen [0 – 4]",
      "fontsize": 12.0,
      "linecount": 3
     }
@@ -167,8 +167,8 @@
      "patching_rect": [
       338.0,
       24.0,
-      154.0,
-      164.0
+      118.0,
+      99.0
      ],
      "bgmode": 1,
      "border": 1,
