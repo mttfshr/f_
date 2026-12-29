@@ -99,6 +99,7 @@ and above the dials; start with the builder, per-module moves wait.
 - Live by Matt, 2026-12-28: look_moves6 "rest are great" (ca, ks, rulerow, singularities, vf_erode, cgl).
 - [x] T035 Matt's batch 5 notes: crossover 3 over 4; gs, dynamics, blend graphs above the dials; wc Period a dial, 3 over
       4, P.Gain at right (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40)
-- [ ] T036 Matt looks in Max at those five (look_moves6.maxpat #2, #3, #7, #8, #9)
+- [x] T036 Matt looks in Max at those five (look_moves6.maxpat #2, #3, #7, #8, #9)
 - [x] T037 Gain / Mix glyphs on gs, Gain on cgl (Twist got one too: a row with one glyph has them all) (offline by Claude,
   2026-12-28: conventions 40/40). gs Mix uses the Mix slider shape but steers from the Regime dial to the map (review F2)
+- Live by Matt, 2026-12-28: batch 5 after T035 and T037 "they look right".
