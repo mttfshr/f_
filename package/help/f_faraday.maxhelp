@@ -203,8 +203,8 @@
 					"patching_rect": [
 						338.0,
 						140.0,
-						190.0,
-						150.0
+						245.0,
+						145.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_faraday"

@@ -165,8 +165,8 @@
 					"patching_rect": [
 						428.0,
 						24.0,
-						133.0,
-						212.0
+						190.0,
+						218.0
 					],
 					"bgmode": 1,
 					"border": 1,
@@ -220,7 +220,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						572.0,
+						622.0,
 						24.0,
 						270.0,
 						110.0
@@ -245,7 +245,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						572.0,
+						622.0,
 						146.0,
 						270.0,
 						82.0

@@ -108,3 +108,8 @@ and above the dials; start with the builder, per-module moves wait.
       test_build_conventions 40/40). sirds is not moved: it has its own build script (src/f_sirds/build_sirds.py)
 - [x] T039 Matt looks in Max: `scratch/ui_layout/look_moves7.maxpat`
 - Live by Matt, 2026-12-28: batch 6 panels "look right".
+- [x] T040 Batch 7 moved: rt (Invert a title-bar toggle), faraday (Speed a dial), jam, meander, stipple,
+      vf_vortex_multi (one row per site), tf_author, bitfield. `arrange` gained `after_menus` and `below` for a pad or a
+      text field (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40)
+- [ ] T041 Matt looks in Max: `scratch/ui_layout/look_moves8.maxpat`
+- Not moved: separate and engrave (deliberate grids, review.md E); lens (two pages of dials, needs its own design).

@@ -273,7 +273,7 @@
 						0.0,
 						0.0,
 						190.0,
-						190.0
+						209.0
 					],
 					"proportion": 0.5
 				}
@@ -542,9 +542,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						22.0,
-						84.0,
+						54.0,
+						21.0,
+						102.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -607,15 +607,15 @@
 						50.0,
 						18.0
 					],
-					"presentation": 0,
+					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						48.0,
 						18.0
 					],
 					"text": "Formula",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_formula_sel"
 				}
 			},
@@ -647,8 +647,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						21.0,
-						100.0,
+						22.83333333333333,
+						124.0,
 						27.0,
 						43.0
 					],
@@ -713,8 +713,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						82.0,
+						11.333333333333329,
+						106.0,
 						50.0,
 						18.0
 					],
@@ -751,8 +751,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.0,
-						100.0,
+						83.5,
+						124.0,
 						27.0,
 						43.0
 					],
@@ -817,8 +817,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						82.0,
+						72.0,
+						106.0,
 						50.0,
 						18.0
 					],
@@ -855,8 +855,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
-						100.0,
+						144.16666666666666,
+						124.0,
 						27.0,
 						43.0
 					],
@@ -902,8 +902,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
-						82.0,
+						132.66666666666666,
+						106.0,
 						50.0,
 						18.0
 					],
@@ -934,8 +934,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						166.0,
+						6.0,
+						186.0,
 						34.0,
 						15.0
 					],
@@ -993,8 +993,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						148.0,
+						-5.5,
+						168.0,
 						50.0,
 						18.0
 					],
@@ -1025,8 +1025,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						166.0,
+						43.0,
+						186.0,
 						34.0,
 						15.0
 					],
@@ -1084,8 +1084,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
-						148.0,
+						31.5,
+						168.0,
 						50.0,
 						18.0
 					],
@@ -1116,8 +1116,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						166.0,
+						80.0,
+						186.0,
 						34.0,
 						15.0
 					],
@@ -1175,8 +1175,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						148.0,
+						68.5,
+						168.0,
 						50.0,
 						18.0
 					],
@@ -1207,8 +1207,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						166.0,
+						117.0,
+						186.0,
 						34.0,
 						15.0
 					],
@@ -1266,8 +1266,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
-						148.0,
+						105.5,
+						168.0,
 						50.0,
 						18.0
 					],
@@ -1298,8 +1298,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						166.0,
+						154.0,
+						186.0,
 						34.0,
 						15.0
 					],
@@ -1357,9 +1357,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						146.0,
-						148.0,
-						42.0,
+						142.5,
+						168.0,
+						50.0,
 						18.0
 					],
 					"text": "Offset",
@@ -1995,11 +1995,12 @@
 					"text": "",
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						42.0,
+						6.0,
+						61.0,
 						174.0,
 						20.0
 					],
+					"varname": "formula_text",
 					"hint": "Type a formula of x, y, z, t, f and press return",
 					"annotation": "Type a formula of x, y, z, t, f and press return"
 				}
@@ -2019,11 +2020,12 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
 					"text": "x y z t f, then return",
+					"varname": "formula_hint",
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						63.0,
-						180.0,
+						85.0,
+						178.0,
 						17.0
 					]
 				}
@@ -2377,11 +2379,12 @@
 					"fontsize": 9.0,
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						21.0,
+						6.0,
+						40.0,
 						86.0,
 						17.0
 					],
+					"varname": "formula_examples",
 					"hint": "Ready-made formulas: pick one to run it and see how it is written",
 					"annotation": "Ready-made formulas: pick one to run it and see how it is written"
 				}

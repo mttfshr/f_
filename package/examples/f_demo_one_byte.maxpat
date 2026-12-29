@@ -664,7 +664,7 @@
 						740.0,
 						360.0,
 						190.0,
-						190.0
+						209.0
 					],
 					"name": "f_bitfield.maxpat",
 					"varname": "bitfield31",

@@ -493,8 +493,8 @@
 					"patching_rect": [
 						620.0,
 						96.0,
-						133.0,
-						212.0
+						190.0,
+						218.0
 					],
 					"name": "f_tf_author.maxpat",
 					"varname": "author18",

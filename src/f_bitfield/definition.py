@@ -168,15 +168,16 @@ patcher["raw_boxes"] += [
     _box(31, "textedit", [900.0, 340.0, 174.0, 20.0], numinlets=1, numoutlets=4,
          outlettype=["", "int", "", ""], keymode=1, fontname="Ableton Sans Light", fontsize=11.0,
          text="", presentation=1, presentation_rect=[8.0, 42.0, 174.0, 20.0],
+         varname="formula_text",
          hint="Type a formula of x, y, z, t, f and press return", annotation="Type a formula of x, y, z, t, f and press return"),
     _box(32, "comment", [900.0, 460.0, 180.0, 17.0], numinlets=1, numoutlets=0, fontname="Ableton Sans Light",
-         fontsize=9.0, text="x y z t f, then return", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
+         fontsize=9.0, text="x y z t f, then return", varname="formula_hint", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
     _obj(33, "pattr formula_store", 1, 3, [900.0, 500.0, 120.0, 22.0]),
     _obj(37, "prepend menu", 1, 1, [1060.0, 400.0, 80.0, 22.0]),
     # a plain umenu, not a parameter: a preset stores the text it loads, not the menu
     _box(39, "umenu", [1060.0, 340.0, 86.0, 17.0], numinlets=1, numoutlets=3, outlettype=["int", "", ""],
          items=" , ".join(["examples"] + EXAMPLES).split(" "), fontname="Ableton Sans Light", fontsize=9.0,
-         presentation=1, presentation_rect=[96.0, 21.0, 86.0, 17.0],
+         presentation=1, presentation_rect=[96.0, 21.0, 86.0, 17.0], varname="formula_examples",
          hint="Ready-made formulas: pick one to run it and see how it is written",
          annotation="Ready-made formulas: pick one to run it and see how it is written"),
     _obj(40, "prepend example", 1, 1, [1060.0, 370.0, 100.0, 22.0]),
@@ -238,3 +239,12 @@ patcher["overrides"] = {
     "offset_amt.label": _at(146, 148, 42, 18), "offset_amt.ctl": _at(152, 166, 34, 15),
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 5,
+    "spread": True,
+    "menus": ["formula_sel"],
+    "after_menus": ["formula_examples", "formula_text", "formula_hint"],
+    "rows": [["num_a", "cells", "speed"], ["bit_mask", "mod_n", "thresh_at", "bit_show", "offset_amt"]],
+}

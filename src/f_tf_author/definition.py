@@ -101,3 +101,12 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 118.0, "glyphs": [("angle", "hatch_angle", 7.5), ("stretch", "stretched", 52.5), ("core", "soft_dot", 97.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 5,
+    "spread": True,
+    "menus": ["type_a", "type_b", "type_c", "type_d"],
+    "rows": [["angle", "stretch", "core"]],
+    "below": ["points_pad"],
+}

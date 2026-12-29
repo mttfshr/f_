@@ -263,8 +263,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						190.0,
-						150.0
+						245.0,
+						145.0
 					],
 					"name": "f_faraday.maxpat",
 					"varname": "faraday",
@@ -307,7 +307,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						660.0,
+						699.0,
 						100.0,
 						24.0,
 						24.0
@@ -325,8 +325,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						688.0,
-						102.0,
+						699.0,
+						128.0,
 						130.0,
 						20.0
 					],

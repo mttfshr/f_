@@ -1324,8 +1324,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						150.0
+						245.0,
+						145.0
 					],
 					"proportion": 0.5
 				}
@@ -1668,7 +1668,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -1734,7 +1734,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -1772,7 +1772,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						46.0,
 						38.0,
 						27.0,
 						43.0
@@ -1819,7 +1819,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						34.5,
 						20.0,
 						50.0,
 						18.0
@@ -1857,7 +1857,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						86.0,
 						38.0,
 						27.0,
 						43.0
@@ -1923,7 +1923,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						74.5,
 						20.0,
 						50.0,
 						18.0
@@ -1961,7 +1961,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
+						126.0,
 						38.0,
 						27.0,
 						43.0
@@ -2027,7 +2027,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
+						114.5,
 						20.0,
 						50.0,
 						18.0
@@ -2065,7 +2065,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
+						166.0,
 						38.0,
 						27.0,
 						43.0
@@ -2131,7 +2131,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
+						154.5,
 						20.0,
 						50.0,
 						18.0
@@ -2144,7 +2144,13 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Sways per second",
 					"numinlets": 1,
@@ -2156,19 +2162,22 @@
 					"param_connect": "#0_faraday_enc::speed",
 					"parameter_enable": 1,
 					"patching_rect": [
-						398.0,
+						406.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						126.0,
-						34.0,
-						15.0
+						206.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -2184,6 +2193,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "speed"
 				}
 			},
@@ -2203,9 +2216,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						2.0,
-						95.0,
-						38.0,
+						194.5,
+						20.0,
+						50.0,
 						18.0
 					],
 					"text": "Speed",
@@ -2232,7 +2245,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						223.0,
 						5.0,
 						18.0,
 						12.0
@@ -2403,8 +2416,8 @@
 					"parameter_enable": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						46.0,
-						115.0,
+						11.0,
+						113.0,
 						24.0,
 						24.0
 					],
@@ -2446,7 +2459,7 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
+						-2.0,
 						95.0,
 						50.0,
 						18.0
@@ -3115,31 +3128,37 @@
 						"noise_freq",
 						82.0,
 						880.0,
-						3.5,
+						5.5,
 						0.0,
 						"loud",
 						"pulse_height",
 						0.0,
 						1.0,
-						40.5,
+						45.5,
 						0.0,
 						"square",
 						"cross",
 						0.0,
 						1.0,
-						77.5,
+						85.5,
 						0.0,
 						"skew",
 						"lines_to_dots",
 						0.0,
 						1.0,
-						114.5,
+						125.5,
 						0.0,
 						"sway",
 						"wobble",
 						0.0,
 						1.0,
-						151.5,
+						165.5,
+						0.0,
+						"speed",
+						"speed_arrow",
+						0.0,
+						4.0,
+						205.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -3149,46 +3168,14 @@
 					"patching_rect": [
 						410.0,
 						1272.0,
-						190.0,
+						245.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						190.0,
-						12.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-glyphs-1",
-					"maxclass": "jsui",
-					"filename": "f_dial_glyphs.js",
-					"jsarguments": [
-						"speed",
-						"speed_arrow",
-						0.0,
-						4.0,
-						7.0,
-						0.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"border": 0,
-					"varname": "glyphs_1",
-					"patching_rect": [
-						410.0,
-						1292.0,
-						40.0,
-						12.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						0.0,
-						113.0,
-						40.0,
+						245.0,
 						12.0
 					]
 				}

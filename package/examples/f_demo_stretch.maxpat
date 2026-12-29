@@ -174,8 +174,8 @@
 					"patching_rect": [
 						20.0,
 						96.0,
-						191.0,
-						222.0
+						225.0,
+						247.0
 					],
 					"name": "f_vf_vortex_multi.maxpat",
 					"varname": "multi6",
@@ -217,7 +217,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						240.0,
+						249.0,
 						100.0,
 						24.0,
 						24.0
@@ -236,7 +236,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						268.0,
-						102.0,
+						128.0,
 						130.0,
 						20.0
 					],

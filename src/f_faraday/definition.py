@@ -67,7 +67,7 @@ patcher = {
          "pix_target": "real", "hint": "Favors peaks over hollows: dots in a hexagonal layout take over (turn Square down)"},
         {"name": "sway", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Sway",
          "pix_target": "enc", "hint": "How far the waves rise and fall in place. 1 turns the surface over, peaks to hollows and back"},
-        {"name": "speed", "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0, "default": 0.5, "label": "Speed",
+        {"name": "speed", "type": "float",  "min": 0.0, "max": 4.0, "default": 0.5, "label": "Speed",
          "pix_wire": False, "hint": "Sways per second"},
         {"name": "note", "type": "raw_ui"},
         {"name": "reset", "type": "raw_ui"},
@@ -227,3 +227,11 @@ patcher["glyph_strips"] = [
                            ("skew", "lines_to_dots", 114.5), ("sway", "wobble", 151.5)]},
     {"y": 113.0, "w": 40.0, "glyphs": [("speed", "speed_arrow", 7.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "pitch": 40,
+    "cols": 6,
+    "rows": [["pitch", "loud", "square", "skew", "sway", "speed"]],
+    "buttons": ["reset"],
+}

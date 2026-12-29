@@ -380,8 +380,8 @@
 					"patching_rect": [
 						530.0,
 						172.0,
-						133.0,
-						212.0
+						190.0,
+						218.0
 					],
 					"varname": "f_tf_author",
 					"viewvisibility": 1

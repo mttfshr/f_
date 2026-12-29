@@ -131,3 +131,9 @@ patcher["overrides"] = {
     "zoom.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["coarseness", "anisotropy", "angle", "threshold"], ["freq", "zoom", "colorize", "softness"],
+             ["along_phase", "across_phase", "follow"]],
+}

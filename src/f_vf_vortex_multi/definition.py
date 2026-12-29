@@ -42,10 +42,10 @@ patcher = {
         # Shared
         {"name": "falloff",   "type": "float", "min": 0.0,  "max": 10.0, "default": 2.0,  "label": "Falloff",  "hint": "Shared exponential falloff rate"},
         # Global mod amounts (inlets 1-4)
-        {"name": "cx_amt",    "type": "float", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Cx Amt",   "hint": "cx modulation depth (inlet 1)"},
-        {"name": "cy_amt",    "type": "float", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Cy Amt",   "hint": "cy modulation depth (inlet 2)"},
-        {"name": "conv_amt",  "type": "float", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Conv Amt", "hint": "convergence modulation depth (inlet 3)"},
-        {"name": "curl_amt",  "type": "float", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Curl Amt", "hint": "curl modulation depth (inlet 4)"},
+        {"name": "cx_amt",    "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Cx Amt",   "hint": "cx modulation depth (inlet 1)"},
+        {"name": "cy_amt",    "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Cy Amt",   "hint": "cy modulation depth (inlet 2)"},
+        {"name": "conv_amt",  "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Conv Amt", "hint": "convergence modulation depth (inlet 3)"},
+        {"name": "curl_amt",  "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0,  "default": 0.0,  "label": "Curl Amt", "hint": "curl modulation depth (inlet 4)"},
         {"name": "bypass",    "type": "bypass"},
     ],
 
@@ -193,3 +193,13 @@ patcher["overrides"] = {
     "title": {"presentation_rect": [10.5, 0.0, 86.2, 21.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "pitch": 44,
+    "cols": 5,
+    "rows": [["s1_cx", "s1_cy", "s1_conv", "s1_curl", "falloff"],
+             ["s2_cx", "s2_cy", "s2_conv", "s2_curl"],
+             ["s3_cx", "s3_cy", "s3_conv", "s3_curl"],
+             ["cx_amt", "cy_amt", "conv_amt", "curl_amt"]],
+}

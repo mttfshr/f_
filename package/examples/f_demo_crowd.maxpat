@@ -476,8 +476,8 @@
 					"patching_rect": [
 						660.0,
 						96.0,
-						196.0,
-						199.0
+						227.0,
+						209.0
 					],
 					"name": "f_jam.maxpat",
 					"varname": "jam17",

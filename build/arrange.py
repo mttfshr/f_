@@ -7,6 +7,7 @@ for position.
         "pair":    ["gain", "mix_pct"],               # default: whichever of these the module has; bottom right
         "buttons": ["reset"],                         # own row, bottom left (the button's varname without "_button")
         "spread":  True,                              # dial rows share the panel width evenly
+        "after_menus": [...], "below": [...],         # other presented boxes by varname, at their own size
         "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
         "graph_top": True,                            # or: the panel_graph above the dials, full width
@@ -133,6 +134,16 @@ def arrange(boxes, keys, spec, defn):
     if cells:
         y += place_menus(cells, width, y, LEFT)
 
+    def stack(names, y):                          # other presented things (a pad, a text field), at their own size
+        for n in names:
+            b = named[n]
+            _, _, w, h = b["presentation_rect"]
+            b["presentation_rect"] = [LEFT, y, min(w, width - 2 * LEFT), h]
+            y += h + 4.0
+        return y
+
+    y = stack(spec.get("after_menus", []), y)
+
     # ---- a graph above the dials, the panel's width, drawn at its own height (no scaling)
     if spec.get("graph_top"):
         g = named["graph"]
@@ -220,6 +231,8 @@ def arrange(boxes, keys, spec, defn):
         placed.add(f"{n}_button")
     if buttons:
         y += 46.0
+
+    y = stack(spec.get("below", []), y)
 
     info = [b for b in by_id.values() if b.get("presentation") and str(b.get("varname", "")).endswith("_info")]
     for b in info:                                    # a module's status line goes under everything

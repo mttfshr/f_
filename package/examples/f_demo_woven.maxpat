@@ -611,8 +611,8 @@
 					"patching_rect": [
 						3200.0,
 						700.0,
-						191.0,
-						284.0
+						225.0,
+						247.0
 					],
 					"name": "f_vf_vortex_multi.maxpat",
 					"varname": "multi23",
@@ -906,7 +906,7 @@
 					"patching_rect": [
 						1100.0,
 						360.0,
-						191.0,
+						153.0,
 						160.0
 					],
 					"name": "f_stipple.maxpat",

@@ -99,7 +99,7 @@
                         270.0,
                         210.0
                     ],
-                    "text": "External Control Messages\n\nformula [0 \u2013 5]\nnum [0 \u2013 32]\ncells [1 \u2013 512]\nspeed [0 \u2013 600]\nmask [0 \u2013 255]\nmodulus [0 \u2013 256]\nthreshold [0 \u2013 255]\nbit [0 \u2013 8]\ncolor [0 / 1]\noffset [0 \u2013 1024]",
+                    "text": "External Control Messages\n\nformula [0 – 5]\nnum [0 – 32]\ncells [1 – 512]\nspeed [0 – 600]\nmask [0 – 255]\nmodulus [0 – 256]\nthreshold [0 – 255]\nbit [0 – 8]\ncolor [0 / 1]\noffset [0 – 1024]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -282,7 +282,7 @@
                         338.0,
                         24.0,
                         190.0,
-                        190.0
+                        209.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_bitfield"

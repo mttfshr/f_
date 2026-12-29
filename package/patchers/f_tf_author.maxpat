@@ -366,8 +366,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						133.0,
-						212.0
+						190.0,
+						218.0
 					],
 					"proportion": 0.5
 				}
@@ -673,9 +673,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						15.0,
-						24.0,
-						48.0,
+						18.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -739,13 +739,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						1.0,
-						22.0,
-						16.0,
+						6.0,
+						19.0,
+						12.0,
 						18.0
 					],
 					"text": "1",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_type_a"
 				}
 			},
@@ -772,9 +772,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						24.0,
-						48.0,
+						108.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -838,13 +838,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.0,
-						22.0,
-						16.0,
+						96.0,
+						19.0,
+						12.0,
 						18.0
 					],
 					"text": "2",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_type_b"
 				}
 			},
@@ -871,9 +871,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						15.0,
-						42.0,
-						48.0,
+						18.0,
+						41.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -937,13 +937,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						1.0,
-						40.0,
-						16.0,
+						6.0,
+						39.0,
+						12.0,
 						18.0
 					],
 					"text": "3",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_type_c"
 				}
 			},
@@ -970,9 +970,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						42.0,
-						48.0,
+						108.0,
+						41.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1036,13 +1036,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.0,
-						40.0,
-						16.0,
+						96.0,
+						39.0,
+						12.0,
 						18.0
 					],
 					"text": "4",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_type_d"
 				}
 			},
@@ -1074,8 +1074,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						74.0,
+						22.83333333333333,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1140,8 +1140,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-3.5,
-						58.0,
+						11.333333333333329,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1178,8 +1178,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						53.0,
-						74.0,
+						83.5,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1244,8 +1244,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.5,
-						58.0,
+						72.0,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1282,8 +1282,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.0,
-						74.0,
+						144.16666666666666,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1349,9 +1349,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						90.0,
-						58.0,
-						43.0,
+						132.66666666666666,
+						60.0,
+						50.0,
 						18.0
 					],
 					"text": "Core",
@@ -2106,7 +2106,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						109.0,
+						166.0,
 						5.0,
 						18.0,
 						12.0
@@ -2276,8 +2276,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						133.0,
+						6.0,
+						135.0,
 						125.0,
 						75.0
 					],
@@ -2295,19 +2295,19 @@
 						"hatch_angle",
 						0.0,
 						180.0,
-						7.5,
+						22.33333333333333,
 						0.0,
 						"stretch",
 						"stretched",
 						0.0,
 						1.0,
-						52.5,
+						83.0,
 						0.0,
 						"core",
 						"soft_dot",
 						0.0,
 						0.3,
-						97.5,
+						143.66666666666666,
 						0.0
 					],
 					"numinlets": 1,
@@ -2317,14 +2317,14 @@
 					"patching_rect": [
 						30.0,
 						922.0,
-						133.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						118.0,
-						133.0,
+						121.0,
+						190.0,
 						12.0
 					]
 				}

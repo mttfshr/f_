@@ -258,8 +258,8 @@
 					"patching_rect": [
 						338.0,
 						130.0,
-						208.0,
-						212.0
+						227.0,
+						209.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_jam"

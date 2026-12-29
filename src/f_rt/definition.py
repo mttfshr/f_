@@ -184,7 +184,8 @@ patcher["raw_boxes"] = [
          numinlets=1, numoutlets=0, presentation=1, presentation_rect=[137.0, 62.0, 50.0, 18.0],
          text="Drop", textjustification=1, varname="lbl_drop"),
     # Invert (spec A2): a toggle of its own, since it reaches three stages
-    _box(40, "live.toggle", [760.0, 320.0, 20.0, 20.0], numinlets=1, numoutlets=1, outlettype=[""], parameter_enable=1,
+    _box(40, "live.text", [760.0, 320.0, 48.0, 16.0], numinlets=1, numoutlets=2, outlettype=["", ""], parameter_enable=1,
+         mode=1, text="Invert", texton="Invert",
          presentation=1, presentation_rect=[160.0, 164.0, 20.0, 20.0], varname="invert_toggle",
          hint="Invert, in Image. Weight: dark parts are heavy instead of light. Finger: light parts are the sources",
          saved_attribute_attributes={"valueof": {
@@ -192,9 +193,6 @@ patcher["raw_boxes"] = [
              "parameter_longname": "invert", "parameter_shortname": "invert", "parameter_mmin": 0.0,
              "parameter_mmax": 1.0, "parameter_modmode": 0, "parameter_type": 2, "parameter_unitstyle": 0,
              "parameter_enum": ["off", "on"]}}),
-    _box(41, "comment", [760.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[150.0, 137.0, 40.0, 18.0],
-         text="Invert", textjustification=1, varname="lbl_invert"),
     _obj(42, "prepend param from_light", 1, 1, [760.0, 380.0, 150.0, 22.0]),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -276,3 +274,11 @@ patcher["glyph_strips"] = [
     {"y": 155.0, "glyphs": [("flow_gain", "gain_bar", 6.0), ("pour_thresh", "threshold", 44.0),
                             ("cut", "threshold", 81.0), ("bend", "bend", 118.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "title": ["invert_toggle"],
+    "menus": ["finger", "pour_on", "shape_mode", "gray_on"],
+    "rows": [["buoyancy", "viscosity", "ripples"], ["flow_gain", "pour_thresh", "cut", "bend"]],
+    "buttons": ["drop"],
+}

@@ -1759,8 +1759,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						190.0
+						206.7,
+						271.0
 					],
 					"proportion": 0.5
 				}
@@ -2061,9 +2061,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						42.0,
-						45.0,
+						54.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2219,13 +2219,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						24.0,
-						45.0,
+						6.0,
+						19.0,
+						48.0,
 						18.0
 					],
 					"text": "Physics",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_finger"
 				}
 			},
@@ -2252,9 +2252,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						42.0,
-						45.0,
+						36.0,
+						41.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2315,13 +2315,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						24.0,
-						45.0,
+						6.0,
+						39.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_pour_on"
 				}
 			},
@@ -2348,9 +2348,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
 						42.0,
-						45.0,
+						61.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2469,13 +2469,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						24.0,
-						45.0,
+						6.0,
+						59.0,
+						36.0,
 						18.0
 					],
 					"text": "Shape",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_shape_mode"
 				}
 			},
@@ -2502,9 +2502,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
-						42.0,
-						45.0,
+						36.0,
+						81.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2565,13 +2565,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
-						24.0,
-						45.0,
+						6.0,
+						79.0,
+						30.0,
 						18.0
 					],
 					"text": "Look",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_gray_on"
 				}
 			},
@@ -2603,8 +2603,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
-						80.0,
+						24.949999999999996,
+						118.0,
 						27.0,
 						43.0
 					],
@@ -2707,9 +2707,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						62.0,
-						46.0,
+						13.449999999999996,
+						100.0,
+						50.0,
 						18.0
 					],
 					"text": "Drive",
@@ -2745,8 +2745,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						55.0,
-						80.0,
+						89.84999999999998,
+						118.0,
 						27.0,
 						43.0
 					],
@@ -2830,9 +2830,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						45.0,
-						62.0,
-						48.0,
+						78.34999999999998,
+						100.0,
+						50.0,
 						18.0
 					],
 					"text": "Viscosity",
@@ -2868,8 +2868,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						100.0,
-						80.0,
+						154.75,
+						118.0,
 						27.0,
 						43.0
 					],
@@ -2953,9 +2953,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						91.0,
-						62.0,
-						46.0,
+						143.25,
+						100.0,
+						50.0,
 						18.0
 					],
 					"text": "Ripples",
@@ -2985,9 +2985,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						5.0,
-						167.0,
-						30.0,
+						6.0,
+						203.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3044,9 +3044,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						1.0,
-						137.0,
-						38.0,
+						-5.5,
+						175.0,
+						50.0,
 						18.0
 					],
 					"text": "Flow",
@@ -3077,8 +3077,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						167.0,
-						30.0,
+						203.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3135,9 +3135,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.0,
-						137.0,
-						40.0,
+						31.5,
+						175.0,
+						50.0,
 						18.0
 					],
 					"text": "Thresh",
@@ -3168,8 +3168,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80.0,
-						167.0,
-						30.0,
+						203.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3264,9 +3264,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						76.0,
-						137.0,
-						38.0,
+						68.5,
+						175.0,
+						50.0,
 						18.0
 					],
 					"text": "Cut",
@@ -3297,8 +3297,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						117.0,
-						167.0,
-						30.0,
+						203.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3355,9 +3355,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						112.0,
-						137.0,
-						38.0,
+						105.5,
+						175.0,
+						50.0,
 						18.0
 					],
 					"text": "Bend",
@@ -3384,7 +3384,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						184.7,
 						5.0,
 						18.0,
 						12.0
@@ -3555,8 +3555,8 @@
 					"parameter_enable": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						150.0,
-						90.0,
+						11.0,
+						239.0,
 						24.0,
 						24.0
 					],
@@ -3598,8 +3598,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						137.0,
-						62.0,
+						-2.0,
+						221.0,
 						50.0,
 						18.0
 					],
@@ -3611,25 +3611,29 @@
 			{
 				"box": {
 					"id": "obj-raw-40",
-					"maxclass": "live.toggle",
+					"maxclass": "live.text",
 					"patching_rect": [
 						760.0,
 						1086.0,
-						20.0,
-						20.0
+						48.0,
+						16.0
 					],
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"",
 						""
 					],
 					"parameter_enable": 1,
+					"mode": 1,
+					"text": "Invert",
+					"texton": "Invert",
 					"presentation": 1,
 					"presentation_rect": [
-						160.0,
-						164.0,
-						20.0,
-						20.0
+						137.5,
+						3.0,
+						43.2,
+						16.0
 					],
 					"varname": "invert_toggle",
 					"hint": "Invert, in Image. Weight: dark parts are heavy instead of light. Finger: light parts are the sources",
@@ -3653,38 +3657,30 @@
 							]
 						}
 					},
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"activebgoncolor": [
 						0.95,
 						0.65,
 						0.3,
 						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
 					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-41",
-					"maxclass": "comment",
-					"patching_rect": [
-						760.0,
-						1112.0,
-						50.0,
-						18.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"presentation": 1,
-					"presentation_rect": [
-						150.0,
-						137.0,
-						40.0,
-						18.0
-					],
-					"text": "Invert",
-					"textjustification": 1,
-					"varname": "lbl_invert"
 				}
 			},
 			{
@@ -4178,19 +4174,19 @@
 						"speed_arrow",
 						0.0,
 						1.0,
-						8.5,
+						24.449999999999996,
 						0.0,
 						"viscosity",
 						"swirl_calm",
 						0.0,
 						1.0,
-						54.5,
+						89.34999999999998,
 						0.0,
 						"ripples",
 						"noise_freq",
 						5.0,
 						24.0,
-						99.5,
+						154.25,
 						0.0
 					],
 					"numinlets": 1,
@@ -4200,14 +4196,14 @@
 					"patching_rect": [
 						400.0,
 						1466.0,
-						190.0,
+						206.7,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						123.0,
-						190.0,
+						161.0,
+						206.7,
 						12.0
 					]
 				}
@@ -4222,25 +4218,25 @@
 						"gain_bar",
 						0.0,
 						8.0,
-						6.0,
+						9.0,
 						0.0,
 						"pour_thresh",
 						"threshold",
 						0.0,
 						1.0,
-						44.0,
+						46.0,
 						0.0,
 						"cut",
 						"threshold",
 						0.0,
 						1.0,
-						81.0,
+						83.0,
 						0.0,
 						"bend",
 						"bend",
 						0.0,
 						1.0,
-						118.0,
+						120.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -4250,14 +4246,14 @@
 					"patching_rect": [
 						400.0,
 						1486.0,
-						190.0,
+						206.7,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						155.0,
 						190.0,
+						206.7,
 						12.0
 					]
 				}

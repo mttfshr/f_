@@ -285,8 +285,8 @@
 					"patching_rect": [
 						338.0,
 						280.0,
-						156.0,
-						208.0
+						153.0,
+						209.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_meander"

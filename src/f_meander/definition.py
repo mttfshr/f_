@@ -196,3 +196,9 @@ patcher["glyph_strips"] = [
     _strip(81.0, _DIALS, ("deposit", "fade_tail", "threshold"), _wide),
     _strip(113.0, _BOXES, ("speed_arrow", "pull_home", "thickness", "grain_size"), _column),
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["grow", "shrink", "level"], ["speed", "stiffness", "width", "spacing"]],
+    "buttons": ["restart"],
+}

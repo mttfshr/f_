@@ -417,8 +417,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						283.0
+						225.0,
+						247.0
 					],
 					"proportion": 0.5
 				}
@@ -825,7 +825,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -891,7 +891,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -929,7 +929,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						50.0,
 						38.0,
 						27.0,
 						43.0
@@ -995,7 +995,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						38.5,
 						20.0,
 						50.0,
 						18.0
@@ -1033,7 +1033,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						94.0,
 						38.0,
 						27.0,
 						43.0
@@ -1099,7 +1099,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						82.5,
 						20.0,
 						50.0,
 						18.0
@@ -1137,7 +1137,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
+						138.0,
 						38.0,
 						27.0,
 						43.0
@@ -1203,7 +1203,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
+						126.5,
 						20.0,
 						50.0,
 						18.0
@@ -1241,8 +1241,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						6.0,
+						100.0,
 						27.0,
 						43.0
 					],
@@ -1307,8 +1307,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						-5.5,
+						82.0,
 						50.0,
 						18.0
 					],
@@ -1345,7 +1345,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						50.0,
 						100.0,
 						27.0,
 						43.0
@@ -1411,7 +1411,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						38.5,
 						82.0,
 						50.0,
 						18.0
@@ -1449,7 +1449,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						94.0,
 						100.0,
 						27.0,
 						43.0
@@ -1515,7 +1515,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						82.5,
 						82.0,
 						50.0,
 						18.0
@@ -1553,7 +1553,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						138.0,
 						100.0,
 						27.0,
 						43.0
@@ -1619,7 +1619,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						126.5,
 						82.0,
 						50.0,
 						18.0
@@ -1657,8 +1657,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						100.0,
+						6.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1723,8 +1723,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						82.0,
+						-5.5,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1761,8 +1761,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						100.0,
+						50.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -1827,8 +1827,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						82.0,
+						38.5,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -1865,7 +1865,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						94.0,
 						162.0,
 						27.0,
 						43.0
@@ -1931,7 +1931,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						82.5,
 						144.0,
 						50.0,
 						18.0
@@ -1969,7 +1969,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						138.0,
 						162.0,
 						27.0,
 						43.0
@@ -2035,7 +2035,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						126.5,
 						144.0,
 						50.0,
 						18.0
@@ -2073,8 +2073,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						162.0,
+						182.0,
+						38.0,
 						27.0,
 						43.0
 					],
@@ -2139,8 +2139,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						144.0,
+						170.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -2152,13 +2152,7 @@
 			{
 				"box": {
 					"id": "obj-59",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "cx modulation depth (inlet 1)",
 					"numinlets": 1,
@@ -2170,22 +2164,19 @@
 					"param_connect": "#0_vf_vortex_multi_pix::cx_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
-						982.5,
+						974.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						162.0,
-						27.0,
-						43.0
+						6.0,
+						224.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -2201,10 +2192,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "cx_amt"
 				}
 			},
@@ -2243,8 +2230,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						144.0,
+						-5.5,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -2256,13 +2243,7 @@
 			{
 				"box": {
 					"id": "obj-62",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "cy modulation depth (inlet 2)",
 					"numinlets": 1,
@@ -2274,22 +2255,19 @@
 					"param_connect": "#0_vf_vortex_multi_pix::cy_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
-						1054.5,
+						1046.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						162.0,
-						27.0,
-						43.0
+						50.0,
+						224.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -2305,10 +2283,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "cy_amt"
 				}
 			},
@@ -2347,8 +2321,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						144.0,
+						38.5,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -2360,13 +2334,7 @@
 			{
 				"box": {
 					"id": "obj-65",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "convergence modulation depth (inlet 3)",
 					"numinlets": 1,
@@ -2378,22 +2346,19 @@
 					"param_connect": "#0_vf_vortex_multi_pix::conv_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
-						1126.5,
+						1118.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						94.0,
 						224.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -2409,10 +2374,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "conv_amt"
 				}
 			},
@@ -2451,7 +2412,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						82.5,
 						206.0,
 						50.0,
 						18.0
@@ -2464,13 +2425,7 @@
 			{
 				"box": {
 					"id": "obj-68",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "curl modulation depth (inlet 4)",
 					"numinlets": 1,
@@ -2482,22 +2437,19 @@
 					"param_connect": "#0_vf_vortex_multi_pix::curl_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
-						1198.5,
+						1190.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						138.0,
 						224.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -2513,10 +2465,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "curl_amt"
 				}
 			},
@@ -2555,7 +2503,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						126.5,
 						206.0,
 						50.0,
 						18.0
@@ -2584,7 +2532,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						203.0,
 						4.5,
 						18.0,
 						12.0
