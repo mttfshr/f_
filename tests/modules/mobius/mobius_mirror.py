@@ -35,7 +35,7 @@ def _fract(x):
     return (x - np.floor(x)).astype(F32)
 
 
-def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, inv_path=0.0, bug=None):
+def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, inv_path=0.0, bug=None, sampler=None):
     """One pass, whole frame. src: (H, W, 4) float32. Returns out1: (H, W, 4) float32."""
     h, w = src.shape[:2]
     norm_x, norm_y, _, _ = g.grid(h, w)
@@ -98,6 +98,6 @@ def mobius(src, cx=0.5, cy=0.5, rotate=0.0, zoom=0.5, invert=0.0, bypass=0.0, in
         uv_y = _fract(out_y + cy)
 
     # sample + bypass
-    effect_out = g.sample(src, uv_x, uv_y)
+    effect_out = (sampler or g.sample)(src, uv_x, uv_y)
     out1 = _mix(effect_out, g.sample(src, norm_x, norm_y), bypass)
     return out1

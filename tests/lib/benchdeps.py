@@ -66,6 +66,7 @@ DATA = {
     "bench_fn": _MACHINERY + ["src/f_fn/codebox_*.gen", "tests/modules/fn/fn_mirror.py", "tests/modules/ca/ca_mirror.py"],
     "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_sandpile": _MACHINERY + ["src/f_sandpile/codebox_*.gen", "tests/modules/sandpile/sandpile_mirror.py"],
+    "bench_mobius": _MACHINERY + ["src/f_mobius/codebox_*.gen", "tests/modules/mobius/mobius_mirror.py"],
     "bench_splitscreen": _MACHINERY + ["src/f_splitscreen/codebox_*.gen", "tests/modules/splitscreen/splitscreen_mirror.py"],
     "bench_stylus": _MACHINERY + ["src/f_stylus/codebox_ring.gen", "src/f_stylus/codebox_show.gen", "tests/modules/stylus/stylus_mirror.py"],
     "bench_stylus_module": _MODULE_BENCH + ["package/patchers/f_stylus.maxpat", "package/javascript/f_stylus.js", "tests/modules/stylus/stylus_mirror.py"],

@@ -51,6 +51,8 @@ _Last updated: 2026-05-26_
 - [x] T022 `inv_path`: a true Möbius path (default) beside the old blend, now Joukowski; Inv 0-1 under Möbius,
   0-10 under Joukowski; panel labels above the dials (`8a727744`). Offline test 12/12; range switch passed
   Matt's look, live.
-- [ ] T023 GPU bench: tier 2 against the mirror (no `bench_mobius.py` exists) and the module contract bench
-  after the patcher change. Not run.
+- [x] T023 GPU bench (2026-12-28, Claude, in Max): `tests/modules/mobius/bench_mobius.py` written, 5/5
+  (`tests/logs/20261228-165751-bench.log`); module contract bench 2/2 (`tests/logs/20261228-165802-bench.log`). The GPU matches the mirror once each pixel is compared with
+  nearest or bilinear: `sample()` reads nearest where the warp shrinks the picture. 1080p: default at most
+  0.77 ms, Mobius Inv 0.5 1.03 ms.
 - [ ] T024 Not tried: a preset saved in Joukowski with Inv above 1 may come back clipped to 1.

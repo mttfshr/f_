@@ -43,6 +43,7 @@ Edge wrapping uses `fract` (tiling), not mirroring — differs from the mirror-e
 
 - `invert` range in `definition.py` is 0.0–10.0 (spec.md describes it as a 0–1 blend) — under Joukowski, values above 1 push past pure inversion into extrapolated territory; expressive but unverified against spec's stated acceptance criteria.
 - Loxodromic sweet-spot exploration (spec.md's "budget an exploration session") not confirmed as complete.
+- Where the warp shrinks the picture, `sample()` reads the nearest texel (measured 2026-12-28, `bench_mobius.py`), so fine detail can alias there (inferred, not looked at).
 - Singularity guard is a fixed `max(mag_sq, 0.0001)` floor — no explicit NaN/inf check beyond that.
 
 ## References
