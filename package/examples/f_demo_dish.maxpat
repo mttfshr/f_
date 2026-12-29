@@ -479,8 +479,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						227.0,
-						148.0
+						153.0,
+						181.0
 					],
 					"name": "f_caustic.maxpat",
 					"varname": "caustic19",

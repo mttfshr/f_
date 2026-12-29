@@ -18,3 +18,10 @@ and above the dials; start with the builder, per-module moves wait.
 - [ ] T008 Per-module moves (B, C, M, E), when Matt says
 - [ ] T009 Open for Matt: range selectors stay by their dials (M5), `blend` Mix stays a dial (B7), renames (F)
 - [ ] T010 Glyph rows: a row with one glyph has them all (Matt, 2026-12-28; `review.md` R, 15 modules)
+- [x] T011 `build/arrange.py`: the `"arrange"` key lays a panel out by rows (offline by Claude, 2026-12-28)
+- [x] T012 Batch 1 moved: vf_glow, vf_streak, vf_prism, vf_advect, vf_lk, caustic, vf_vortex, phasemag, particles,
+      vf_repulse, convolve. Embeds resized in helpfiles and demos; convolve Normalize is a title-bar toggle
+      (offline by Claude: drift unchanged at 92/106, test_build_conventions 40/40; not looked at in Max)
+- [ ] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
+      (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
+- [ ] T014 Move the other modules (after T013)

@@ -174,8 +174,8 @@
 					"patching_rect": [
 						20.0,
 						96.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex6",
@@ -219,8 +219,8 @@
 					"patching_rect": [
 						230.0,
 						96.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex8",
@@ -552,7 +552,7 @@
 						380.0,
 						360.0,
 						190.0,
-						199.0
+						181.0
 					],
 					"name": "f_vf_advect.maxpat",
 					"varname": "advect22",

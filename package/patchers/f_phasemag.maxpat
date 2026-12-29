@@ -1102,8 +1102,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						191.0,
-						150.0
+						153.0,
+						181.0
 					],
 					"proportion": 0.5
 				}
@@ -1408,7 +1408,13 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "0 is the pure swap: A's magnitude with B's phase. Toward 100 the magnitude moves from A to B while the phase moves from B to A; 100 is the reverse swap (B's magnitude with A's phase)",
 					"numinlets": 1,
@@ -1420,19 +1426,22 @@
 					"param_connect": "#0_phasemag_swap::hybrid_pct",
 					"parameter_enable": 1,
 					"patching_rect": [
-						38.0,
+						46.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
-						34.0,
-						15.0
+						6.0,
+						74.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -1448,6 +1457,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "hybrid_pct"
 				}
 			},
@@ -1486,8 +1499,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						56.0,
 						50.0,
 						18.0
 					],
@@ -1519,8 +1532,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						37.0,
-						52.0,
+						9.0,
+						36.0,
 						45.0,
 						15.0
 					],
@@ -1582,7 +1595,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						6.5,
 						20.0,
 						50.0,
 						18.0
@@ -1615,8 +1628,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						74.0,
-						52.0,
+						60.0,
+						36.0,
 						45.0,
 						15.0
 					],
@@ -1678,7 +1691,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						57.5,
 						20.0,
 						50.0,
 						18.0
@@ -1710,8 +1723,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						80.0,
+						159.0,
 						34.0,
 						15.0
 					],
@@ -1769,8 +1782,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						68.5,
+						131.0,
 						50.0,
 						18.0
 					],
@@ -1801,8 +1814,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						117.0,
+						159.0,
 						34.0,
 						15.0
 					],
@@ -1860,8 +1873,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						105.5,
+						131.0,
 						50.0,
 						18.0
 					],
@@ -1889,7 +1902,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						169.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -1921,7 +1934,7 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						842.0,
 						40.0,
 						22.0
@@ -1939,7 +1952,7 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						842.0,
 						60.0,
 						22.0
@@ -1957,7 +1970,7 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						872.0,
 						70.0,
 						22.0
@@ -1966,6 +1979,76 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"hybrid_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						5.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						1222.0,
+						153.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						117.0,
+						153.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						0.0,
+						32.0,
+						83.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						120.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						30.0,
+						1242.0,
+						153.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						146.0,
+						153.0,
+						12.0
+					]
 				}
 			}
 		],

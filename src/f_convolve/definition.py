@@ -60,7 +60,7 @@ patcher = {
          "pix_target": ["smin", "imin", "out"], "pix_shared_attrui": True,
          "hint": "Wrap: the frame is a torus, so a feature at the right edge leaks onto the left. Pad: picture and IR "
                  "are halved into the middle of the grid, so nothing wraps, at half the resolution"},
-        {"name": "ir_normalize", "type": "menu", "options": ["Off", "On"], "default": 1, "label": "Normalize",
+        {"name": "ir_normalize", "type": "header_toggle", "min": 0.0, "max": 1.0, "default": 1.0, "header_label": "Normalize",
          "pix_target": "mul",
          "hint": "On: the IR is divided by its sum so the picture keeps its brightness (a zero or negative sum counts "
                  "as no IR). Off: a raw IR brightens or darkens the picture by its sum"},
@@ -103,3 +103,10 @@ patcher = {
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {}
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["edge_mode"],
+    "rows": [],
+    "glyphs": {"gain": "gain_bar", "mix_pct": "a_to_b"},
+}

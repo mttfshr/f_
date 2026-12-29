@@ -743,8 +743,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						150.0,
-						120.0
+						158.5,
+						106.0
 					],
 					"name": "f_convolve.maxpat",
 					"varname": "convolve22",
@@ -831,8 +831,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						191.0,
-						150.0
+						153.0,
+						181.0
 					],
 					"name": "f_phasemag.maxpat",
 					"varname": "phasemag26",

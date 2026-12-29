@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\ngain [-10 \u2013 10]\nreach [-0.5 \u2013 0.5]\nthreshold [-1 \u2013 1]\nmode [Cancel/Max/Abs Add/Turbulent]",
+					"text": "External Control Messages\n\ngain [-10 – 10]\nreach [-0.5 – 0.5]\nthreshold [-1 – 1]\nmode [Cancel/Max/Abs Add/Turbulent]",
 					"fontsize": 12.0,
 					"linecount": 6
 				}
@@ -167,8 +167,8 @@
 					"patching_rect": [
 						338.0,
 						170.0,
-						182.5,
-						148.0
+						153.0,
+						181.0
 					],
 					"bgmode": 1,
 					"border": 1,
@@ -197,7 +197,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						338.0,
+						355.0,
 						236.0,
 						249.0
 					],
@@ -223,7 +223,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						338.0,
-						600.0,
+						608.0,
 						260.0,
 						70.0
 					],

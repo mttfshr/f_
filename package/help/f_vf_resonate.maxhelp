@@ -263,7 +263,12 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 328.0, 190.0, 196.0 ],
+					"patching_rect": [
+						338.0,
+						371.0,
+						190.0,
+						196.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_vf_resonate"
 				}
@@ -291,7 +296,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						532.0,
+						571.0,
 						236.0,
 						249.0
 					],
@@ -311,8 +316,8 @@
 					"patching_rect": [
 						435.0,
 						156.0,
-						200.0,
-						164.0
+						190.0,
+						211.0
 					],
 					"bgmode": 1,
 					"border": 1,

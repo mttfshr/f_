@@ -308,8 +308,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						190.0,
-						199.0
+						153.0,
+						191.0
 					],
 					"name": "f_vf_lk.maxpat",
 					"varname": "lk",
@@ -486,7 +486,7 @@
 						740.0,
 						360.0,
 						190.0,
-						199.0
+						181.0
 					],
 					"name": "f_vf_advect.maxpat",
 					"varname": "advect16",

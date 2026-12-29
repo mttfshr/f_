@@ -33,8 +33,8 @@ patcher = {
         {"name": "gain",        "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.5,  "default": 0.3,  "label": "Gain", "hint": "Streak intensity. Renamed from strength 2026-07-12 to match the library-wide gain/mix naming convention."},
         {"name": "mix_pct",     "type": "float", "min": 0.0,  "max": 100.0,"default": 0.0,  "label": "Mix", "widget": "numbox", "hint": "Dry/wet crossfade toward the fully-composited (source+streak) state. Internal Param named mix_pct to avoid colliding with the codebox's mix() operator. Default 0 (off by default, matching this module's original load behavior)."},
         {"name": "length",      "type": "float", "min": 0.0,  "max": 20.0, "default": 0.15, "label": "Length"},
-        {"name": "falloff",     "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.99, "default": 0.0,  "label": "Falloff"},
-        {"name": "color_shift", "type": "float", "widget": "numbox", "min": 0.0,  "max": 20.0, "default": 0.0,  "label": "Color"},
+        {"name": "falloff",     "type": "float",  "min": 0.0,  "max": 1.99, "default": 0.0,  "label": "Falloff"},
+        {"name": "color_shift", "type": "float",  "min": 0.0,  "max": 20.0, "default": 0.0,  "label": "Color"},
         {"name": "src_vecfield", "type": "internal"},
         {"name": "bypass",      "type": "bypass"},
     ],
@@ -62,3 +62,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("length", "dash_reach", 3.5)]},
     {"y": 113.0, "glyphs": [("color_shift", "chroma", 118.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["length", "falloff", "color_shift"]],
+    "glyphs": {"falloff": "falloff", "gain": "gain_bar", "mix_pct": "a_to_b"},
+}

@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\ndt [0 \u2013 0.05]\ndecay [0.8 \u2013 1]\nstrength [0 \u2013 2]",
+					"text": "External Control Messages\n\ndt [0 – 0.05]\ndecay [0.8 – 1]\nstrength [0 – 2]",
 					"fontsize": 12.0,
 					"linecount": 5
 				}
@@ -208,8 +208,8 @@
 					"patching_rect": [
 						338.0,
 						170.0,
-						182.5,
-						91.0
+						153.0,
+						181.0
 					],
 					"varname": "f_vf_repulse",
 					"viewvisibility": 1
@@ -227,7 +227,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						281.0,
+						355.0,
 						207.5,
 						135.0
 					],
@@ -258,7 +258,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						422.0,
+						494.0,
 						236.0,
 						249.0
 					],

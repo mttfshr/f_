@@ -1014,8 +1014,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_streak.maxpat",
 					"varname": "streak43",

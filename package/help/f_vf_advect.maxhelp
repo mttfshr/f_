@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\ndt [0 \u2013 0.05]\ndecay [0.8 \u2013 1.5]\ninjection [0 \u2013 0.2]\ntrail [0 \u2013 120]\ngain [0 \u2013 4]\nmix_pct [0 \u2013 100]\nseparate [-2 \u2013 2]\nmode [Ride/Hold/Snap]",
+					"text": "External Control Messages\n\ndt [0 – 0.05]\ndecay [0.8 – 1.5]\ninjection [0 – 0.2]\ntrail [0 – 120]\ngain [0 – 4]\nmix_pct [0 – 100]\nseparate [-2 – 2]\nmode [Ride/Hold/Snap]",
 					"fontsize": 12.0,
 					"linecount": 9
 				}
@@ -169,8 +169,8 @@
 					"patching_rect": [
 						338.0,
 						271.0,
-						208.0,
-						199.0
+						190.0,
+						181.0
 					],
 					"bgmode": 1,
 					"border": 1,

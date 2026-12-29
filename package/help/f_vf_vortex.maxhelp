@@ -100,7 +100,7 @@
                         270.0,
                         183.0
                     ],
-                    "text": "External Control Messages\n\ncx [0.0 \u2013 1.0]\ncy [0.0 \u2013 1.0]\nconvergence [-1.0 \u2013 1.0]\ncurl [-1.0 \u2013 1.0]\nfalloff [0.0 \u2013 10.0]\ncx_amt [0.0 \u2013 1.0]\ncy_amt [0.0 \u2013 1.0]\nconvergence_amt [0.0 \u2013 1.0]\ncurl_amt [0.0 \u2013 1.0]",
+                    "text": "External Control Messages\n\ncx [0.0 – 1.0]\ncy [0.0 – 1.0]\nconvergence [-1.0 – 1.0]\ncurl [-1.0 – 1.0]\nfalloff [0.0 – 10.0]\ncx_amt [0.0 – 1.0]\ncy_amt [0.0 – 1.0]\nconvergence_amt [0.0 – 1.0]\ncurl_amt [0.0 – 1.0]",
                     "linecount": 11,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -174,7 +174,12 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 24.0, 196.0, 198.0 ],
+                    "patching_rect": [
+                        338.0,
+                        24.0,
+                        190.0,
+                        211.0
+                    ],
                     "viewvisibility": 1,
                     "varname": "f_vf_vortex"
                 }
@@ -200,7 +205,12 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 234.0, 236.0, 249.0 ],
+                    "patching_rect": [
+                        338.0,
+                        234.0,
+                        236.0,
+                        249.0
+                    ],
                     "viewvisibility": 1
                 }
             },

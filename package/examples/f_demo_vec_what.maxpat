@@ -224,8 +224,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex",

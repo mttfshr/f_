@@ -100,7 +100,7 @@
                         270.0,
                         122.0
                     ],
-                    "text": "External Control Messages\n\ngain [0.0 \u2013 1.5]\nmix_pct [0 \u2013 100]",
+                    "text": "External Control Messages\n\ngain [0.0 – 1.5]\nmix_pct [0 – 100]",
                     "linecount": 4,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -207,7 +207,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        330.0,
+                        375.0,
                         154.0,
                         91.0
                     ],
@@ -238,7 +238,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        431.0,
+                        470.0,
                         236.0,
                         249.0
                     ],
@@ -261,7 +261,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         510.0,
-                        330.0,
+                        375.0,
                         250.0,
                         58.0
                     ],
@@ -321,8 +321,8 @@
                     "patching_rect": [
                         420.0,
                         160.0,
-                        196.0,
-                        160.0
+                        190.0,
+                        211.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_vf_vortex"

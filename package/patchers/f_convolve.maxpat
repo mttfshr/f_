@@ -1488,8 +1488,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						150.0,
-						120.0
+						158.5,
+						106.0
 					],
 					"proportion": 0.5
 				}
@@ -1813,8 +1813,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						80.0,
+						84.0,
 						34.0,
 						15.0
 					],
@@ -1872,8 +1872,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						68.5,
+						56.0,
 						50.0,
 						18.0
 					],
@@ -1904,8 +1904,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						117.0,
+						84.0,
 						34.0,
 						15.0
 					],
@@ -1963,8 +1963,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						105.5,
+						56.0,
 						50.0,
 						18.0
 					],
@@ -1996,8 +1996,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						74.0,
-						52.0,
+						9.0,
+						36.0,
 						45.0,
 						15.0
 					],
@@ -2059,7 +2059,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						6.5,
 						20.0,
 						50.0,
 						18.0
@@ -2071,37 +2071,39 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
-					"maxclass": "live.menu",
+					"id": "obj-19a",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"hint": "On: the IR is divided by its sum so the picture keeps its brightness (a zero or negative sum counts as no IR). Off: a raw IR brightens or darkens the picture by its sum",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"",
-						"float"
+						""
 					],
 					"param_connect": "#0_convolve_mul::ir_normalize",
 					"parameter_enable": 1,
 					"patching_rect": [
-						246.0,
+						246.5,
 						250.0,
-						60.0,
-						15.0
+						59.0,
+						16.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.0,
-						52.0,
-						45.0,
-						15.0
+						73.5,
+						3.0,
+						59,
+						16.0
 					],
+					"text": "Normalize",
+					"texton": "Normalize",
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"Off",
-								"On"
+								"off",
+								"on"
 							],
 							"parameter_initial": [
 								1.0
@@ -2113,16 +2115,40 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "ir_normalize",
-							"parameter_type": 2,
+							"parameter_type": 1,
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "ir_normalize"
+					"varname": "ir_normalize",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-19c",
 					"maxclass": "attrui",
 					"attr": "ir_normalize",
 					"numinlets": 1,
@@ -2141,33 +2167,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						251.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						103.5,
-						20.0,
-						50.0,
-						18.0
-					],
-					"text": "Normalize",
-					"textjustification": 1,
-					"varname": "lbl_ir_normalize"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-32",
+					"id": "obj-29",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2184,7 +2184,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						128.0,
+						136.5,
 						5.0,
 						18.0,
 						12.0
@@ -2195,7 +2195,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-30",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2216,7 +2216,7 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						842.0,
 						40.0,
 						22.0
@@ -2234,7 +2234,7 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						842.0,
 						60.0,
 						22.0
@@ -2252,7 +2252,7 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						872.0,
 						70.0,
 						22.0
@@ -2261,6 +2261,44 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						0.0,
+						32.0,
+						83.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						120.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						1222.0,
+						158.5,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						71.0,
+						158.5,
+						12.0
+					]
 				}
 			}
 		],
@@ -2424,11 +2462,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-32",
+						"obj-29",
 						0
 					],
 					"destination": [
-						"obj-33",
+						"obj-30",
 						0
 					]
 				}
@@ -2436,7 +2474,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-33",
+						"obj-30",
 						0
 					],
 					"destination": [
@@ -2752,7 +2790,7 @@
 						3
 					],
 					"destination": [
-						"obj-29",
+						"obj-19a",
 						0
 					]
 				}
@@ -2760,11 +2798,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-19a",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-19c",
 						0
 					]
 				}
@@ -2772,7 +2810,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-30",
+						"obj-19c",
 						0
 					],
 					"destination": [
@@ -2822,7 +2860,7 @@
 				"edge_mode",
 				0
 			],
-			"obj-29": [
+			"obj-19a": [
 				"ir_normalize",
 				"ir_normalize",
 				0

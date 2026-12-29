@@ -611,8 +611,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						165.0,
-						148.0
+						153.0,
+						181.0
 					],
 					"name": "f_vf_repulse.maxpat",
 					"varname": "repulse23",
@@ -875,8 +875,8 @@
 					"patching_rect": [
 						1100.0,
 						360.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_prism.maxpat",
 					"varname": "prism35",

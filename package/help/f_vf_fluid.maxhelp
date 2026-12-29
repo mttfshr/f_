@@ -197,8 +197,8 @@
 					"patching_rect": [
 						338.0,
 						190.0,
-						190.0,
-						130.0
+						153.0,
+						191.0
 					],
 					"varname": "f_vf_lk",
 					"viewvisibility": 1

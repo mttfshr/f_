@@ -193,3 +193,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("reach", "ring_radius", 3.5), ("threshold", "threshold", 40.5)]},
     {"y": 113.0, "glyphs": [("gain", "push_sign", 7.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["mode"],
+    "rows": [["reach", "threshold"]],
+}

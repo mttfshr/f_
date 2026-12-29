@@ -106,7 +106,7 @@
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "text": "External Control Messages\n\ngain [0.0 \u2013 1.5]\nmix_pct [0.0 \u2013 100.0]\nlength [0.0 \u2013 20.0]\nfalloff [0.0 \u2013 1.99]\ncolor_shift [0.0 \u2013 20.0]",
+                    "text": "External Control Messages\n\ngain [0.0 – 1.5]\nmix_pct [0.0 – 100.0]\nlength [0.0 – 20.0]\nfalloff [0.0 – 1.99]\ncolor_shift [0.0 – 20.0]",
                     "textjustification": 0
                 }
             },
@@ -197,8 +197,8 @@
                     "patching_rect": [
                         338.0,
                         293.75,
-                        190.0,
-                        148.0
+                        153.0,
+                        145.0
                     ],
                     "varname": "f_vf_streak",
                     "viewvisibility": 1

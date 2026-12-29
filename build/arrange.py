@@ -1,0 +1,196 @@
+""""arrange": a panel laid out by rows (.specify/ui_layout/review.md), applied after `overrides`, which it replaces
+for position.
+
+    patcher["arrange"] = {
+        "menus":   ["mode"],                          # row under the title
+        "rows":    [["a", "b"], ["c", None, "d"]],    # param names on a 37 px grid; None leaves a cell empty
+        "pair":    ["gain", "mix_pct"],               # default: whichever of these the module has; bottom right
+        "buttons": ["reset"],                         # bottom left (the button's varname without "_button")
+        "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
+        "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
+    }
+
+A row with a dial is a dial row; numbers never share the first dial row.  A row where one control has a glyph
+must give all of them one.  Anything presented below the title bar and not named here is an error.
+"""
+
+PITCH = 37.0
+LEFT = 6.0              # first column: room for a label wider than its control
+TOP = 20.0
+MENU_H = 36.0
+PAIR = ("gain", "mix_pct")
+
+
+def arrange(boxes, keys, spec, defn):
+    by_id = {w["box"]["id"]: w["box"] for w in boxes}
+    params = {p["name"]: p for p in defn["params"]}
+    named = {b.get("varname"): b for b in by_id.values() if b.get("varname")}
+
+    def ctl(n):
+        key = f"{n}.ctl"
+        if key not in keys or keys[key] not in by_id:
+            raise ValueError(f"arrange: {n!r} is not a control of this module")
+        return by_id[keys[key]]
+
+    # glyphs the module already has, then the additions
+    glyphs = {}
+    for w in list(boxes):
+        b = w["box"]
+        if b.get("filename") == "f_dial_glyphs.js":
+            a = b["jsarguments"]
+            glyphs.update({a[i]: a[i + 1] for i in range(0, len(a), 6)})
+            boxes.remove(w)
+    glyphs.update(spec.get("glyphs", {}))
+
+    rows = [list(r) for r in spec["rows"]]
+    pair = spec.get("pair", [n for n in PAIR if n in params and f"{n}.ctl" in keys])
+    buttons = spec.get("buttons", [])
+    menus = spec.get("menus", [])
+    is_dial = lambda n: ctl(n)["maxclass"] == "live.dial"
+
+    ncols = max([4] + [len(r) for r in rows])
+    if pair or buttons:                       # they share the last row when it is a number row with room
+        last = rows[-1] if rows else []
+        room = bool(last) and not any(n and is_dial(n) for n in last)
+        used = [i for i, n in enumerate(last) if n]
+        if room and used and (min(used) < len(buttons) or max(used) >= ncols - len(pair)):
+            if len(last) + len(pair) <= 5 and min(used) >= len(buttons):
+                ncols = max(ncols, len(last) + len(pair))
+            else:
+                room = False
+        if not room:
+            last = []
+            rows.append(last)
+        last += [None] * (ncols - len(last))
+        for i, n in enumerate(pair):
+            last[ncols - len(pair) + i] = n
+    width = ncols * PITCH + 5.0
+    # ---- room in the title bar for the title and the on/off toggles
+    toggles = sorted((b for b in by_id.values() if b.get("maxclass") == "live.text" and b.get("presentation")
+                      and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params),
+                     key=lambda b: b["presentation_rect"][0])
+    title = next((by_id[keys[k]] for k in ("title",) if k in keys and keys[k] in by_id), None)
+    if toggles and title:
+        need = (title["presentation_rect"][0] + len(title.get("text", "")) * 7.0
+                + sum(t["presentation_rect"][2] + 3.0 for t in toggles) + 30.0)
+        width = max(width, need)
+
+    y = TOP
+    # ---- menu row
+    x = LEFT
+    for n in menus:
+        c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
+        _, _, w, h = c["presentation_rect"]
+        slot = max(w, len(lab["text"]) * 5.0 if lab else 0.0) + 6.0
+        if x + slot > width - 2.0 and x > LEFT:
+            x, y = LEFT, y + MENU_H
+        c["presentation_rect"] = [x + (slot - w) / 2.0, y + 16.0, w, h]
+        if lab:
+            lab["presentation_rect"] = [x + slot / 2.0 - 25.0, y, 50.0, 18.0]
+            lab["textjustification"] = 1
+            lab.pop("hidden", None)          # a title-bar menu's label was hidden there
+        x += slot
+    if menus:
+        y += MENU_H
+
+    # ---- control rows
+    tops, heights, strips, placed = [], [], [], set(menus)
+    moved = set()                                 # range selectors, moved with their control
+    for r, row in enumerate(rows):
+        names = [n for n in row if n]
+        dial = any(is_dial(n) for n in names)
+        glyphed = any(n in glyphs for n in names)
+        missing = [n for n in names if n not in glyphs]
+        if glyphed and missing:
+            raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
+        cells = []
+        for col, n in enumerate(row):
+            if not n:
+                continue
+            placed.add(n)
+            c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
+            ox, oy, w, h = c["presentation_rect"]
+            cx = LEFT + col * PITCH
+            top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
+            if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
+                w, h = 27.0, 43.0
+            elif c["maxclass"] == "live.numbox":
+                w, h = 34.0, 15.0
+            c["presentation_rect"] = [cx, top, w, h]
+            if lab:
+                lab["presentation_rect"] = [cx - 11.5, y, 50.0, 18.0]
+                lab.pop("hidden", None)          # a title-bar menu's label was hidden there
+            menu = by_id.get(keys.get(f"{n}.range_menu"))
+            if menu:                                  # a range selector stays with its control
+                moved.add(menu["id"])
+                mx, my, mw, mh = menu["presentation_rect"]
+                if dial:
+                    menu["presentation_rect"] = [cx + mx - ox, top + my - oy, mw, mh]
+                else:
+                    crowded = col + 1 < len(row) and row[col + 1]
+                    menu["presentation_rect"] = [cx - 18.0 if crowded else cx + 36.0, top, mw, mh]
+            if glyphed:
+                p = params[n]
+                cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]
+        gy = y + (61.0 if dial else 15.0)
+        if cells:
+            strips.append({"box": {"id": "obj-glyphs-%d" % len(strips), "maxclass": "jsui", "filename": "f_dial_glyphs.js",
+                                   "jsarguments": cells, "numinlets": 1, "numoutlets": 0, "border": 0,
+                                   "varname": "glyphs_%d" % len(strips),
+                                   "patching_rect": [400.0, 700.0 + len(strips) * 20.0, width, 12.0],
+                                   "presentation": 1, "presentation_rect": [0.0, gy, width, 12.0]}})
+        h = (75.0 if glyphed else 62.0) if dial else (46.0 if glyphed else 37.0)
+        tops.append(y)
+        heights.append(h)
+        y += h
+
+    # ---- buttons, bottom left
+    for col, n in enumerate(buttons):
+        b = named.get(f"{n}_button")
+        if b is None:
+            raise ValueError(f"arrange: no button {n!r}")
+        bx, by_, bw, bh = b["presentation_rect"]
+        near = [c for c in by_id.values() if c.get("maxclass") == "comment" and c.get("presentation")
+                and abs(c["presentation_rect"][0] + c["presentation_rect"][2] / 2 - bx - bw / 2) < 20
+                and 0 <= by_ - c["presentation_rect"][1] < 30]
+        new = [LEFT + col * PITCH + 5.0, tops[-1] + heights[-1] - 26.0, bw, bh]
+        for o in by_id.values():                      # the face and outline drawn under a ubutton
+            if o is not b and o.get("presentation_rect") == b["presentation_rect"]:
+                o["presentation_rect"] = list(new)
+        b["presentation_rect"] = new
+        if near:
+            near[-1]["presentation_rect"] = [new[0] + bw / 2 - 25.0, tops[-1], 50.0, 18.0]
+        placed.add(f"{n}_button")
+
+    height = y + 4.0
+    if "graph" in spec:
+        col, row, nc, nr = spec["graph"]
+        g = named["graph"]
+        a = g["jsarguments"]                          # kind, closed, open, width[, "inline"]
+        g["jsarguments"] = [a[0], 0.0, float(defn["panel_graph"]["height"]), a[3], "inline"]
+        g["presentation_rect"] = [LEFT + col * PITCH, tops[row] + 2.0, nc * PITCH - 3.0,
+                                  sum(heights[row:row + nr]) - 6.0]
+
+    # ---- the frame and the title bar follow the new width
+    panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]
+    frame = max(panels, key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])
+    fx, fy, fw, fh = frame["presentation_rect"]
+    frame["presentation_rect"] = [fx, fy, width, height]
+    shift = width - fw
+    for b in by_id.values():
+        r = b.get("presentation_rect")
+        if b.get("presentation") and r and b is not frame and r[1] < TOP - 1.0 and r[0] > fw / 2.0:
+            b["presentation_rect"] = [r[0] + shift, r[1], r[2], r[3]]
+
+    for b in by_id.values():                          # nothing may be left behind
+        r = b.get("presentation_rect")
+        if (b.get("presentation") and r and not b.get("hidden") and r[1] >= TOP - 1.0 and
+                b.get("maxclass") in ("live.dial", "live.numbox", "live.menu", "live.text", "button", "ubutton")):
+            if b.get("varname") not in placed and b["id"] not in moved:
+                raise ValueError(f"arrange: {b.get('varname')!r} is on the panel but not arranged")
+    right = width - 26.0                          # the toggles end left of bypass
+    for t in reversed(toggles):
+        _, ty, tw, th = t["presentation_rect"]
+        t["presentation_rect"] = [right - tw, ty, tw, th]
+        right -= tw + 3.0
+    boxes.extend(strips)

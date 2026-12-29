@@ -962,3 +962,10 @@ include the 12 px bar. The script resizes the enclosing bpatcher; the drawing is
   wrapping at the panel width. Everything else below the title bar moves down 36 px per row and the panel grows.
 - **`panel_graph` `"rect": [x, y, w, h]`.** The graph sits in the panel: no bar, never closed; `height` is the
   height it is drawn at before being scaled into the rect.
+
+## `arrange`: a panel laid out by rows (2026-12-28)
+
+`patcher["arrange"]` names the menu row, control rows, Gain/Mix pair, buttons, extra glyphs and inline graph; the
+builder places them and sizes the panel. Fields and rules: the docstring of `build/arrange.py`. It decides position
+for what it names, over `overrides`. After a size change, resize the module's embeds in helpfiles and demos and run
+`build/py.sh build/generate_menu.py`.

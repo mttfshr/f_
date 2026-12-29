@@ -148,8 +148,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex",
@@ -317,7 +317,7 @@
 						380.0,
 						334.0,
 						190.0,
-						199.0
+						181.0
 					],
 					"name": "f_vf_advect.maxpat",
 					"varname": "advect",
@@ -388,8 +388,8 @@
 					"patching_rect": [
 						740.0,
 						334.0,
-						227.0,
-						148.0
+						153.0,
+						181.0
 					],
 					"name": "f_caustic.maxpat",
 					"varname": "caustic",

@@ -32,10 +32,10 @@ patcher = {
 
     "params": [
         {"name": "radius",      "type": "float", "min": 0.0,  "max": 0.2,  "default": 0.01,  "label": "Radius"},
-        {"name": "falloff",     "type": "float", "widget": "numbox", "min": 0.0,  "max": 0.05, "default": 0.002, "label": "Falloff"},
+        {"name": "falloff",     "type": "float",  "min": 0.0,  "max": 0.05, "default": 0.002, "label": "Falloff"},
         {"name": "gain",        "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.5,  "default": 0.8,   "label": "Gain", "hint": "Glow intensity. Renamed from strength 2026-07-12 to match the library-wide gain/mix naming convention."},
         {"name": "mix_pct",     "type": "float", "min": 0.0,  "max": 100.0,"default": 0.0,   "label": "Mix", "widget": "numbox", "hint": "Dry/wet crossfade toward the fully-composited (source+glow) state. Internal Param named mix_pct to avoid colliding with the codebox's mix() operator — see jit-gen-codebox skill. Default 0 (off by default, matching this module's original load behavior)."},
-        {"name": "color_mix",   "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0,  "default": 0.0,   "label": "Color"},
+        {"name": "color_mix",   "type": "float",  "min": 0.0,  "max": 1.0,  "default": 0.0,   "label": "Color"},
         {"name": "direction",   "type": "int",   "min": 0,    "max": 2,    "default": 0,     "label": "Dir"},
         {"name": "src_vecfield", "type": "internal"},
         {"name": "bypass",      "type": "bypass"},
@@ -66,3 +66,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("radius", "mark_radius", 3.5)]},
     {"y": 113.0, "glyphs": [("falloff", "feather", 7.0), ("color_mix", "a_to_b", 118.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["radius", "falloff", "color_mix"], ["direction"]],
+    "glyphs": {"falloff": "falloff", "direction": "push_sign", "gain": "gain_bar", "mix_pct": "a_to_b"},
+}

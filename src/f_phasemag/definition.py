@@ -48,7 +48,7 @@ patcher = {
                  "hint": "A's magnitude with B's phase, gray (256 x 256 grid, soft). Bypass: A"}],
 
     "params": [
-        {"name": "hybrid_pct", "type": "float", "widget": "numbox", "min": 0.0, "max": 100.0, "default": 0.0,
+        {"name": "hybrid_pct", "type": "float",  "min": 0.0, "max": 100.0, "default": 0.0,
          "label": "Hybrid", "pix_target": "swap",
          "hint": "0 is the pure swap: A's magnitude with B's phase. Toward 100 the magnitude moves from A to B while the "
                  "phase moves from B to A; 100 is the reverse swap (B's magnitude with A's phase)"},
@@ -101,3 +101,10 @@ patcher = {
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {}
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["window", "out_range"],
+    "rows": [["hybrid_pct"]],
+    "glyphs": {"hybrid_pct": "a_to_b", "gain": "gain_bar", "mix_pct": "a_to_b"},
+}

@@ -530,8 +530,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_glow.maxpat",
 					"varname": "glow21",

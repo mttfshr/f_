@@ -17,6 +17,7 @@ from pathlib import Path
 
 import layout as edit_layout   # edit-view (patching_rect) layout pass -- .specify/build_layout/
 from skin import apply_skin    # one look for toggles and buttons -- .specify/ui_layout/
+from arrange import arrange    # "arrange": a panel laid out by rows -- .specify/ui_layout/
 
 # ---------------------------------------------------------------------------
 # Styling constants
@@ -2661,6 +2662,8 @@ def build(defn, debug=None, side_files=None):
     apply_skin(boxes)
     if defn.get("menu_row"):
         apply_menu_row(boxes, keys, defn["menu_row"], ui_params, pw)
+    if defn.get("arrange"):
+        arrange(boxes, keys, defn["arrange"], defn)
 
     # Edit-view layout pass (.specify/build_layout/spec.md): rewrites patching_rect ONLY.
     # Opt out per module with "edit_layout": False in definition.py. Self-verifying:

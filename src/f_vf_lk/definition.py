@@ -234,7 +234,7 @@ patcher = {
             "pix_target": "d",
         },
         {
-            "name": "injection", "type": "float", "widget": "numbox",
+            "name": "injection", "type": "float", 
             "min": 0.0, "max": 2.0, "default": 0.3,
             "hint": "How strongly this frame's fresh solve blends into the accumulated field each frame.",
             "label": "Inject",
@@ -248,7 +248,7 @@ patcher = {
             "pix_target": "bh",
         },
         {
-            "name": "reach", "type": "float", "widget": "numbox",
+            "name": "reach", "type": "float", 
             "min": 0.0, "max": 0.1, "default": 0.01,
             "hint": "Stage E directional-fill tap spacing (normalized UV) along the locally-ambiguous axis (T035). Same naming/role as f_vf_prism's own Reach dial.",
             "label": "Reach",
@@ -295,3 +295,8 @@ patcher["glyph_strips"] = [
     {"y": 113.0, "glyphs": [("scale", "window", 7.0), ("gain", "gain_bar", 44.0), ("mask_lo", "mask_lo", 81.0), ("mask_hi", "mask_hi", 118.0), ("injection", "deposit", 155.0)]},
     {"y": 164.0, "glyphs": [("step", "speed_arrow", 7.0), ("reach", "reach_span", 44.0), ("mix_pct", "a_to_b", 81.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["decay", "injection", "reach"], ["mask_lo", "mask_hi"], ["scale", "step"]],
+}

@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nradius [0 \u2013 0.2]\nfalloff [0 \u2013 0.05]\ngain [0 \u2013 1.5]\nmix_pct [0 \u2013 100]\ncolor_mix [0 \u2013 1]\ndirection [0 \u2013 2]",
+					"text": "External Control Messages\n\nradius [0 – 0.2]\nfalloff [0 – 0.05]\ngain [0 – 1.5]\nmix_pct [0 – 100]\ncolor_mix [0 – 1]\ndirection [0 – 2]",
 					"fontsize": 12.0,
 					"linecount": 8
 				}
@@ -167,9 +167,9 @@
 					],
 					"patching_rect": [
 						338.0,
-						328.0,
-						208.0,
-						148.0
+						371.0,
+						153.0,
+						145.0
 					],
 					"bgmode": 1,
 					"border": 1,
@@ -198,7 +198,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						482.0,
+						520.0,
 						236.0,
 						249.0
 					],
@@ -224,7 +224,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						556.0,
-						328.0,
+						371.0,
 						205.0,
 						98.0
 					],
@@ -285,8 +285,8 @@
 					"patching_rect": [
 						435.0,
 						156.0,
-						200.0,
-						164.0
+						190.0,
+						211.0
 					],
 					"bgmode": 1,
 					"border": 1,

@@ -159,3 +159,9 @@ patcher["glyph_strips"] = [
     {"y": 113.0, "glyphs": [("injection", "deposit", 7.0), ("gain", "gain_bar", 44.0), ("mix_pct", "a_to_b", 81.0), ("separate", "split", 118.0)]},
     {"y": 164.0, "glyphs": [("trail", "trail", 81.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["mode"],
+    "rows": [["dt", "decay"], ["injection", "separate", "trail"]],
+}

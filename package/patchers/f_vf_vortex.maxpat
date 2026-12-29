@@ -409,8 +409,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"proportion": 0.5
 				}
@@ -792,7 +792,13 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Fixed point X position",
 					"numinlets": 1,
@@ -804,19 +810,22 @@
 					"param_connect": "#0_vf_vortex_pix::cx",
 					"parameter_enable": 1,
 					"patching_rect": [
-						38.0,
+						46.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						126.0,
-						34.0,
-						15.0
+						6.0,
+						113.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -832,6 +841,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "cx"
 				}
 			},
@@ -870,7 +883,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						95.0,
 						50.0,
 						18.0
@@ -883,7 +896,13 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Fixed point Y position",
 					"numinlets": 1,
@@ -895,19 +914,22 @@
 					"param_connect": "#0_vf_vortex_pix::cy",
 					"parameter_enable": 1,
 					"patching_rect": [
-						110.0,
+						118.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						126.0,
-						34.0,
-						15.0
+						43.0,
+						113.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -923,6 +945,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "cy"
 				}
 			},
@@ -961,7 +987,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						31.5,
 						95.0,
 						50.0,
 						18.0
@@ -999,7 +1025,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -1065,7 +1091,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -1103,7 +1129,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						43.0,
 						38.0,
 						27.0,
 						43.0
@@ -1169,7 +1195,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -1182,7 +1208,13 @@
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Exponential falloff rate. 0=uniform field",
 					"numinlets": 1,
@@ -1194,19 +1226,22 @@
 					"param_connect": "#0_vf_vortex_pix::falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
-						326.0,
+						334.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						126.0,
-						34.0,
-						15.0
+						80.0,
+						113.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								2.0
@@ -1222,6 +1257,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "falloff"
 				}
 			},
@@ -1260,7 +1299,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						68.5,
 						95.0,
 						50.0,
 						18.0
@@ -1292,8 +1331,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						126.0,
+						43.0,
+						188.0,
 						34.0,
 						15.0
 					],
@@ -1351,8 +1390,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						95.0,
+						31.5,
+						170.0,
 						50.0,
 						18.0
 					],
@@ -1383,8 +1422,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						126.0,
+						117.0,
+						188.0,
 						34.0,
 						15.0
 					],
@@ -1442,8 +1481,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						95.0,
+						105.5,
+						170.0,
 						50.0,
 						18.0
 					],
@@ -1474,8 +1513,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						164.0,
+						6.0,
+						188.0,
 						34.0,
 						15.0
 					],
@@ -1533,8 +1572,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						146.0,
+						-5.5,
+						170.0,
 						50.0,
 						18.0
 					],
@@ -1565,8 +1604,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						164.0,
+						80.0,
+						188.0,
 						34.0,
 						15.0
 					],
@@ -1624,8 +1663,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						146.0,
+						68.5,
+						170.0,
 						50.0,
 						18.0
 					],
@@ -1653,7 +1692,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						174.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -1688,9 +1727,10 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"vortex",
-						198.0,
-						322.0,
-						196.0
+						0.0,
+						124.0,
+						196.0,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1704,10 +1744,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						186.0,
-						196.0,
-						136.0
+						80.0,
+						22.0,
+						108.0,
+						69.0
 					]
 				}
 			},
@@ -1721,13 +1761,13 @@
 						"sink",
 						-1.0,
 						1.0,
-						3.5,
+						5.5,
 						0.0,
 						"curl",
 						"curl",
 						-1.0,
 						1.0,
-						40.5,
+						42.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1737,14 +1777,14 @@
 					"patching_rect": [
 						30.0,
 						542.0,
-						196.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						196.0,
+						190.0,
 						12.0
 					]
 				}
@@ -1755,11 +1795,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
+						"cx",
+						"pos_x",
+						0.0,
+						1.0,
+						5.5,
+						0.0,
+						"cy",
+						"pos_y",
+						0.0,
+						1.0,
+						42.5,
+						0.0,
 						"falloff",
 						"falloff",
 						0.0,
 						10.0,
-						81.0,
+						79.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1769,14 +1821,14 @@
 					"patching_rect": [
 						30.0,
 						562.0,
-						196.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						113.0,
-						196.0,
+						156.0,
+						190.0,
 						12.0
 					]
 				}

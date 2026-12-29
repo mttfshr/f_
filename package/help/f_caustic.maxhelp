@@ -106,7 +106,7 @@
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "text": "External Control Messages\n\nmix_pct [0.0 \u2013 100.0]\ngain [0.0 \u2013 2.0]\nscale [0.0 \u2013 1.0]\nexpo [0.3 \u2013 1.5]\nedge [0 \u2013 3]  (0 Off, 1 Wrap, 2 Mirror, 3 Clamp)",
+                    "text": "External Control Messages\n\nmix_pct [0.0 – 100.0]\ngain [0.0 – 2.0]\nscale [0.0 – 1.0]\nexpo [0.3 – 1.5]\nedge [0 – 3]  (0 Off, 1 Wrap, 2 Mirror, 3 Clamp)",
                     "textjustification": 0
                 }
             },
@@ -197,8 +197,8 @@
                     "patching_rect": [
                         338.0,
                         250.0,
-                        227.0,
-                        148.0
+                        153.0,
+                        181.0
                     ],
                     "varname": "f_caustic",
                     "viewvisibility": 1
@@ -227,7 +227,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        404.0,
+                        435.0,
                         236.0,
                         249.0
                     ],

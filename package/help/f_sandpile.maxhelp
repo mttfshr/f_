@@ -348,8 +348,8 @@
 					"patching_rect": [
 						610.0,
 						24.0,
-						196.0,
-						198.0
+						190.0,
+						211.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_vf_vortex"

@@ -87,3 +87,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("reach", "offset_copy", 3.5), ("spread", "chroma", 40.5), ("threshold", "threshold", 77.5)]},
     {"y": 113.0, "glyphs": [("threshold_width", "soft_edge", 7.0), ("feather", "feather", 44.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["reach", "spread", "threshold"], ["feather", "threshold_width"]],
+    "glyphs": {"gain": "gain_bar", "mix_pct": "a_to_b"},
+}
