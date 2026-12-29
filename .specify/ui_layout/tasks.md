@@ -106,4 +106,5 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T038 Batch 6 moved: tf_sharpen, tf_smooth, vf_potential (Strength a dial), poincare, substitution, slip (Feedback
       to the title bar), soap, sandpile, quasi, rain (offline by Claude, 2026-12-28: drift 92/106,
       test_build_conventions 40/40). sirds is not moved: it has its own build script (src/f_sirds/build_sirds.py)
-- [ ] T039 Matt looks in Max: `scratch/ui_layout/look_moves7.maxpat`
+- [x] T039 Matt looks in Max: `scratch/ui_layout/look_moves7.maxpat`
+- Live by Matt, 2026-12-28: batch 6 panels "look right".
