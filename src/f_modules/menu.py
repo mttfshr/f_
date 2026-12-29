@@ -202,9 +202,7 @@ _RECIPES_PARKED = [
     ("Vorticity Fluid", ["vf_fieldmap", "vf_fluid", "vf_vorticity"]),             # f_demo_vorticity
 ]
 
-SIZE_OVERRIDES = {
-    "vf_vortex_multi": ([279, 247], "its center control and node pad reach x 279, past the 225 px wide panel"),
-}
+SIZE_OVERRIDES = {}
 
 NOT_IN_MENU = {
     "f_modules":       "the menu itself",

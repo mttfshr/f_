@@ -198,6 +198,7 @@ patcher["overrides"] = {
 patcher["arrange"] = {
     "pitch": 44,
     "cols": 5,
+    "min_width": 285,          # the node pad (raw_boxes) reaches x 279
     "rows": [["s1_cx", "s1_cy", "s1_conv", "s1_curl", "falloff"],
              ["s2_cx", "s2_cy", "s2_conv", "s2_curl"],
              ["s3_cx", "s3_cy", "s3_conv", "s3_curl"],

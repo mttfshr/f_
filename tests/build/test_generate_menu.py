@@ -72,8 +72,7 @@ def test_every_menu_module_has_a_size_and_none_is_left_over():
     for m in modules:
         want = menu.SIZE_OVERRIDES[m][0] if m in menu.SIZE_OVERRIDES else g.panel_size(m)
         _eq(f"{m}: the panel size, or its override", sizes[m], want)
-    _eq("the one module whose controls extend past the panel is overridden",
-        sorted(menu.SIZE_OVERRIDES), ["vf_vortex_multi"])
+    _eq("no module's controls extend past its panel, so none is overridden", sorted(menu.SIZE_OVERRIDES), [])
 
 
 def test_no_module_is_clipped_by_the_size_the_menu_gives_it():
@@ -423,8 +422,8 @@ def test_check_reports_a_stale_file_and_write_fixes_it():
                 p.write_text(p.read_text() + " ")                       # any byte change
             else:                                                       # text outside the block is kept; edit INSIDE it
                 text = j.read_text()
-                assert "[279, 247]" in text
-                j.write_text(text.replace("[279, 247]", "[280, 247]"))
+                assert "[285, 247]" in text
+                j.write_text(text.replace("[285, 247]", "[286, 247]"))
             g.OUT_PATCHER, g.OUT_JS = p, j
             _eq(f"--check fails when the {which} file is stale", g.main(["--check"]), 1)
             _eq(f"a write repairs it", (g.main([]), g.main(["--check"])), (0, 0))

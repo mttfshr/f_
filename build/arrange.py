@@ -10,6 +10,7 @@ for position.
         "after_menus": [...], "below": [...],         # other presented boxes by varname, at their own size
         "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
+        "min_width": 285,                             # for hand-placed boxes right of the columns, which are not counted
         "graph_top": True,                            # or: the panel_graph above the dials, full width
     }
 
@@ -109,7 +110,7 @@ def arrange(boxes, keys, spec, defn):
         for i, n in enumerate(pair):
             last[ncols - len(pair) + i] = n
     pitch = float(spec.get("pitch", PITCH))         # wider columns for a module with long labels
-    width = ncols * pitch + 5.0
+    width = max(ncols * pitch + 5.0, float(spec.get("min_width", 0.0)))
     # ---- room in the title bar for the title and the on/off toggles
     toggles = sorted((b for b in by_id.values() if b.get("maxclass") == "live.text" and b.get("presentation")
                       and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params
