@@ -123,7 +123,8 @@ def arrange(boxes, keys, spec, defn):
         if glyphed and missing:
             raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
         cells = []
-        spread = dial and ncols == 4 and len(names) == 3 and all(row[:3])     # three dials share four columns' width
+        beside = "graph" in spec and spec["graph"][1] <= r < spec["graph"][1] + spec["graph"][3]
+        spread = dial and ncols == 4 and len(names) == 3 and all(row[:3]) and not beside   # share the four columns
         for col, n in enumerate(row):
             if not n:
                 continue
@@ -152,8 +153,8 @@ def arrange(boxes, keys, spec, defn):
                 crowded = col + 1 < len(row) and row[col + 1]
                 if dial:
                     menu["presentation_rect"] = [cx + 32.0, y + 1.0, mw, mh]
-                else:
-                    menu["presentation_rect"] = [cx - mw - 2.0 if crowded else cx + 36.0, top, mw, mh]
+                else:                                 # beside the name, not down beside the neighbor's box
+                    menu["presentation_rect"] = [cx - mw + 2.0 if crowded else cx + 36.0, y + 1.0, mw, mh]
             if glyphed:
                 p = params[n]
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]
@@ -194,8 +195,9 @@ def arrange(boxes, keys, spec, defn):
         a = g["jsarguments"]                          # kind, closed, open, width[, "inline"]
         gw = float(spec.get("graph_width", a[3]))      # the drawing's own width, which sets its shape
         g["jsarguments"] = [a[0], 0.0, float(defn["panel_graph"]["height"]), gw, "inline"]
-        g["presentation_rect"] = [LEFT + col * PITCH, tops[row] + 2.0, nc * PITCH - 3.0,
-                                  sum(heights[row:row + nr]) - 6.0]
+        gsize = spec.get("graph_size", [nc * PITCH - 3.0, sum(heights[row:row + nr]) - 6.0])
+        g["presentation_rect"] = [LEFT + col * PITCH, tops[row] + 2.0] + [float(v) for v in gsize]
+        width = max(width, LEFT + col * PITCH + gsize[0] + 5.0)
 
     # ---- the frame and the title bar follow the new width
     panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]

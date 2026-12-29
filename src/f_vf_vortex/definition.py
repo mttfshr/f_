@@ -127,9 +127,10 @@ patcher["panel_graph"] = {"kind": "vortex", "height": 124}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
-    "rows": [["convergence", "curl"], ["falloff"], ["cx", "cy"],
-             ["convergence_amt", "cx_amt", "curl_amt", "cy_amt", None]],
+    "rows": [["convergence", "curl", "falloff"], ["cx", "cy"],
+             ["convergence_amt", "cx_amt", "curl_amt", "cy_amt"]],
     "glyphs": {"cx": "pos_x", "cy": "pos_y"},
-    "graph": [2, 0, 3, 2],
+    "graph": [3, 0, 2, 2],
+    "graph_size": [88, 96],           # beside the three dials; keeps 114 x 124
     "graph_width": 114,               # a square field: width - 8 = the 106 it is tall
 }

@@ -46,7 +46,7 @@ var SIZES = {
     "vf_flow":        [150, 100],
     "vf_lk":          [153, 191],
     "vf_repulse":     [153, 165],
-    "vf_vortex":      [190, 257],
+    "vf_vortex":      [210, 182],
     "vf_vortex_multi":[191, 284],
     "vf_vorticity":   [133,  93],
     "vf_advect":      [153, 165],
