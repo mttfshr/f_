@@ -42,15 +42,15 @@
 					"patching_rect": [
 						600,
 						20,
-						330,
-						156
+						200,
+						282
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
-						330,
-						156
+						200,
+						282
 					],
 					"proportion": 0.5
 				}
@@ -145,6 +145,36 @@
 			},
 			{
 				"box": {
+					"id": "l_waveform",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						40,
+						40,
+						16
+					],
+					"text": "Wave",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						21,
+						40,
+						16
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "c_waveform",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
@@ -164,8 +194,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						60,
-						2,
+						46,
+						22,
 						90,
 						15
 					],
@@ -208,13 +238,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						308.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						308.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
@@ -238,9 +268,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						162,
-						22,
-						164,
+						6,
+						60,
+						188,
 						62
 					],
 					"hint": "one cycle of the output, and where it is now"
@@ -266,10 +296,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						38,
-						46,
-						46
+						23.5,
+						142,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -315,9 +345,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						4,
-						21.0,
-						34,
+						7.0,
+						126.0,
+						50,
 						16.0
 					]
 				}
@@ -342,10 +372,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						38,
-						46,
-						46
+						86.5,
+						142,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -391,9 +421,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						21.0,
-						46,
+						75.0,
+						126.0,
+						50,
 						16.0
 					]
 				}
@@ -418,10 +448,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						38,
-						46,
-						46
+						149.5,
+						142,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -467,9 +497,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						21.0,
-						46,
+						138.0,
+						126.0,
+						50,
 						16.0
 					]
 				}
@@ -497,8 +527,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						88,
+						6,
+						188,
 						44,
 						14
 					],
@@ -528,8 +558,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						88,
+						54,
+						188,
 						44,
 						14
 					],
@@ -559,8 +589,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						88,
+						102,
+						188,
 						44,
 						14
 					],
@@ -587,8 +617,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						102,
+						6,
+						202,
 						44,
 						15.0
 					],
@@ -631,8 +661,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						102,
+						54,
+						202,
 						44,
 						15.0
 					],
@@ -675,8 +705,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
 						102,
+						202,
 						44,
 						15.0
 					],
@@ -722,8 +752,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						88,
+						150,
+						188,
 						44,
 						14
 					],
@@ -750,8 +780,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						102,
+						150,
+						202,
 						44,
 						15.0
 					],
@@ -797,10 +827,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						268,
-						88,
+						4,
 						40,
-						14
+						40,
+						16
 					]
 				}
 			},
@@ -825,8 +855,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						268.0,
-						102.0,
+						46.0,
+						41.0,
 						40,
 						16.0
 					],
@@ -900,8 +930,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.5,
-						21.5,
+						42.5,
+						126.0,
 						15.0,
 						15.0
 					],
@@ -981,8 +1011,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						120,
+						6,
+						221,
 						44,
 						14
 					],
@@ -1009,8 +1039,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						134,
+						6,
+						235,
 						44,
 						15.0
 					],
@@ -1056,8 +1086,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						120,
+						52,
+						221,
 						48,
 						14
 					],
@@ -1084,8 +1114,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						134,
+						54,
+						235,
 						44,
 						15.0
 					],
@@ -1131,8 +1161,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						120,
+						102,
+						221,
 						44,
 						14
 					],
@@ -1159,8 +1189,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						134,
+						102,
+						235,
 						44,
 						15.0
 					],
@@ -1206,8 +1236,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						120,
+						145,
+						221,
 						54,
 						14
 					],
@@ -1234,8 +1264,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						134,
+						150,
+						235,
 						44,
 						15.0
 					],
@@ -1279,8 +1309,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						268,
-						134,
+						6,
+						258,
 						48,
 						16
 					],

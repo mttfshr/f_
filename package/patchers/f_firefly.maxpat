@@ -42,15 +42,15 @@
 					"patching_rect": [
 						600,
 						20,
-						254,
-						114
+						200,
+						232
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
-						254,
-						114
+						200,
+						232
 					],
 					"proportion": 0.5
 				}
@@ -156,13 +156,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						232.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						232.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
@@ -186,10 +186,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						164,
-						22,
-						84,
-						84
+						50,
+						40,
+						100,
+						100
 					],
 					"hint": "the clocks: neighbors in the ring pull each other"
 				}
@@ -214,10 +214,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						38,
-						46,
-						46
+						14.5,
+						160,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -264,8 +264,8 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						6,
-						21.0,
+						3.0,
+						144.0,
 						50,
 						16.0
 					]
@@ -291,10 +291,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						38,
-						46,
-						46
+						62.5,
+						160,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -341,8 +341,8 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						56,
-						21.0,
+						51.0,
+						144.0,
 						50,
 						16.0
 					]
@@ -368,10 +368,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						38,
-						46,
-						46
+						110.5,
+						160,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -418,11 +418,57 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						106,
-						21.0,
+						99.0,
+						144.0,
 						50,
 						16.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_spread",
+					"maxclass": "live.dial",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						780,
+						120,
+						50,
+						60
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158.5,
+						160,
+						27,
+						43
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.5
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "spread",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "spread",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"varname": "spread",
+					"hint": "how different the clocks' speeds are"
 				}
 			},
 			{
@@ -432,9 +478,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						600,
-						190,
-						40,
+						780,
+						100,
+						50,
 						16
 					],
 					"text": "Spread",
@@ -446,59 +492,14 @@
 						0.8,
 						1.0
 					],
+					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						85,
-						44,
-						14
-					],
-					"textjustification": 1
-				}
-			},
-			{
-				"box": {
-					"id": "c_spread",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						600,
-						210,
+						147.0,
+						144.0,
 						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						8,
-						100,
-						44,
-						15
-					],
-					"hint": "how different the clocks' speeds are",
-					"varname": "spread",
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.5
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "spread",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "spread",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					}
+						16.0
+					]
 				}
 			},
 			{
@@ -522,8 +523,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						99,
+						6,
+						210,
 						46,
 						16
 					],
@@ -597,8 +598,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						99,
+						58,
+						210,
 						46,
 						16
 					],
@@ -672,8 +673,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						2,
+						50,
+						22,
 						46,
 						15
 					],
@@ -725,10 +726,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66,
-						2,
-						42,
-						15
+						4,
+						21,
+						44,
+						16
 					]
 				}
 			},

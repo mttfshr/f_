@@ -124,3 +124,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T044 Matt looks in Max: `scratch/ui_layout/look_moves9.maxpat`; Bypass mutes each, and `bypass 1` still works
 - Live by Matt, 2026-12-28: audio panels "look fine for now"; titles changed to Decorrelate, Ripple, Purr. Whether
   Bypass mutes was not reported.
+- [x] T045 Script-built modules moved (their own build scripts): lfo, pendulum_lfo, firefly now 200 wide, menus on top,
+      display above the dials, restart / scatter / nudge in a button row; firefly Spread is a fourth dial; brush Invert
+      in the title bar (offline by Claude, 2026-12-28: test_build_conventions and test_module_contracts pass)
+- [ ] T046 Matt looks in Max: `scratch/ui_layout/look_moves10.maxpat` (the three displays are not drawn offline)

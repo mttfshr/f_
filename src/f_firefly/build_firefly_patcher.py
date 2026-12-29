@@ -22,7 +22,8 @@ boxes, lines = [], []
 
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 254, 114
+# Panel rows (.specify/ui_layout/, 2026-12-28): menus under the title, the display above the dials, number boxes, buttons last.
+W, H = 200, 232
 
 
 def add(b): boxes.append({"box": b})
@@ -77,33 +78,27 @@ add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "pat
      "presentation": 1, "presentation_rect": [10.5, 0.0, 70.0, 21.0]})
 bypass_pill(W)
 add({"id": "disp", "maxclass": "jsui", "filename": "f_firefly_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 84, 84],
-     "presentation": 1, "presentation_rect": [164, 22, 84, 84], "hint": "the clocks: neighbors in the ring pull each other"})
+     "presentation": 1, "presentation_rect": [50, 40, 100, 100], "hint": "the clocks: neighbors in the ring pull each other"})
 
 HINTS = {"rate": "average speed of a clock, Hz", "coupling": "how hard a firing pulls its two neighbors", "balance": "how hard a firing pushes the other five, as a share of the pull; 0 lets them lock",
          "spread": "how different the clocks' speeds are"}
-for k, (nm, lo, hi, init, x) in enumerate((("rate", 0.05, 4.0, 1.0, 8), ("coupling", 0.0, 0.38, 0.3, 58), ("balance", 0.0, 1.25, 1.0, 108))):
-    dial(nm, [x, 38, 46, 46], lo, hi, init, [600 + 60 * k, 120, 50, 60], showname=0)
+for k, (nm, lo, hi, init, x) in enumerate((("rate", 0.05, 4.0, 1.0, 14.5), ("coupling", 0.0, 0.38, 0.3, 62.5), ("balance", 0.0, 1.25, 1.0, 110.5), ("spread", 0.0, 1.0, 0.5, 158.5))):
+    dial(nm, [x, 160, 27, 43], lo, hi, init, [600 + 60 * k, 120, 50, 60], showname=0)
     boxes[-1]["box"]["hint"] = HINTS[nm]
     add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600 + 60 * k, 100, 50, 16], "text": nm.capitalize(), "fontname": FONT, "fontsize": 9.5,
-         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [x - 2, 21.0, 50, 16.0]})
+         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [x - 11.5, 144.0, 50, 16.0]})
 
-com("l_spread", "Spread", [600, 190, 40, 16], [8, 85, 44, 14])
-add({"id": "c_spread", "maxclass": "live.numbox", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
-     "patching_rect": [600, 210, 50, 22], "presentation": 1, "presentation_rect": [8, 100, 44, 15], "hint": HINTS["spread"], "varname": "spread",
-     "saved_attribute_attributes": {"valueof": {"parameter_initial": [0.5], "parameter_initial_enable": 1, "parameter_linknames": 1, "parameter_longname": "spread",
-                                                "parameter_mmax": 1.0, "parameter_mmin": 0.0, "parameter_modmode": 0, "parameter_shortname": "spread",
-                                                "parameter_type": 0, "parameter_unitstyle": 1}}})
-for k, (nm, x, hint) in enumerate((("scatter", 58, "throw every clock to a random place in its cycle"), ("nudge", 108, "pull every clock closer to firing; use on a beat"))):
+for k, (nm, x, hint) in enumerate((("scatter", 6, "throw every clock to a random place in its cycle"), ("nudge", 58, "pull every clock closer to firing; use on a beat"))):
     add({"id": "b_" + nm, "maxclass": "textbutton", "text": nm, "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [680 + 60 * k, 210, 50, 22],
-         "presentation": 1, "presentation_rect": [x, 99, 46, 16], "fontname": FONT, "fontsize": 9.0, "hint": hint})
+         "presentation": 1, "presentation_rect": [x, 210, 46, 16], "fontname": FONT, "fontsize": 9.0, "hint": hint})
     msg("m_" + nm, nm, [680 + 60 * k, 240, 50, 22]); ln("b_" + nm, 0, "m_" + nm, 0); ln("m_" + nm, 0, "js", 0)
 
 add({"id": "c_clockmenu", "maxclass": "live.menu", "fontname": FONT, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "float"], "parameter_enable": 1,
-     "patching_rect": [820, 210, 60, 20], "presentation": 1, "presentation_rect": [108, 2, 46, 15], "hint": "how many clocks", "varname": "clockmenu",
+     "patching_rect": [820, 210, 60, 20], "presentation": 1, "presentation_rect": [50, 22, 46, 15], "hint": "how many clocks", "varname": "clockmenu",
      "saved_attribute_attributes": {"valueof": {"parameter_enum": ["8", "12", "16"], "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
                                                 "parameter_longname": "clockmenu", "parameter_mmax": 2.0, "parameter_mmin": 0.0, "parameter_modmode": 0,
                                                 "parameter_shortname": "clockmenu", "parameter_type": 2, "parameter_unitstyle": 0}}})
-com("l_clocks", "Clocks", [760, 190, 40, 16], [66, 2, 42, 15])
+com("l_clocks", "Clocks", [760, 190, 40, 16], [4, 21, 44, 16])
 
 # ---- persistence ----
 for k, nm in enumerate(("rate", "coupling", "balance", "spread", "clockmenu")):

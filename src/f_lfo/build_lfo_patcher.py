@@ -27,7 +27,8 @@ OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxp
 boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 330, 156
+# Panel rows (.specify/ui_layout/, 2026-12-28): menus under the title, the display above the dials, number boxes, buttons last.
+W, H = 200, 282
 
 
 def add(b): boxes.append({"box": b})
@@ -123,41 +124,42 @@ for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-
          "patching_rect": [600, 250 + y, 5.0, 5.0], "presentation": 1, "presentation_rect": [4.0, y, 5.0, 5.0], "rounded": 6})
 add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 60, 21], "text": "LFO", "fontname": FONT, "fontsize": 12.0,
      "presentation": 1, "presentation_rect": [10.5, 0.0, 50.0, 21.0]})
-# title bar: waveform menu and the enable toggle
-menu("waveform", ["Sine", "Triangle", "Pulse", "Wobble", "Drunk"], [60, 2, 90, 15], [600, 60, 90, 20])
+# menu row: the waveform (Output, the other named choice, is on the line under it)
+com("l_waveform", "Wave", [600, 40, 40, 16], [4, 21, 40, 16])
+menu("waveform", ["Sine", "Triangle", "Pulse", "Wobble", "Drunk"], [46, 22, 90, 15], [600, 60, 90, 20])
 bypass_pill(W)                                              # the library bypass pill, top right; 1 = the module is held (spec A2)
 # the waveform display (Phase 5): the engine sends range / curve / marker / active on its outlet 1; the jsui holds no shape math
 add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],
-     "presentation": 1, "presentation_rect": [162, 22, 164, 62], "hint": "one cycle of the output, and where it is now"})
+     "presentation": 1, "presentation_rect": [6, 60, 188, 62], "hint": "one cycle of the output, and where it is now"})
 # row 1: the primary dials (rule 1); row 2: secondary number boxes and the two switches (rule 3: no number boxes on the first row)
 # the three dials carry no name of their own: each has a label comment in a strip above it (y 22), as the builder's modules do, so the freq range menu can sit right of
 # the "freq" label (16 x 15 at y 21.5) without lying inside the dial's rectangle, where it could not be clicked
-for k, (nm, lo, hi, init, x, lw) in enumerate((("freq", 0.0, 10.0, 1.0, 8, 34), ("depth", 0.0, 1.0, 1.0, 58, 46), ("offset", 0.0, 1.0, 0.5, 108, 46))):
-    dial(nm, [x, 38, 46, 46], lo, hi, init, [600 + 60 * k, 120, 50, 60], showname=0)
-    lx = 4 if nm == "freq" else x
+for k, (nm, lo, hi, init, x, lw) in enumerate((("freq", 0.0, 10.0, 1.0, 23.5, 50), ("depth", 0.0, 1.0, 1.0, 86.5, 50), ("offset", 0.0, 1.0, 0.5, 149.5, 50))):
+    dial(nm, [x, 142, 27, 43], lo, hi, init, [600 + 60 * k, 120, 50, 60], showname=0)
+    lx = x + 13.5 - lw / 2 - (5 if nm == "freq" else 0)      # "freq" and its range arrow are centered together
     add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600 + 60 * k, 100, 40, 16], "text": nm.capitalize(), "fontname": FONT, "fontsize": 9.5,
-         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [lx, 21.0, lw, 16.0]})
+         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [lx, 126.0, lw, 16.0]})
 for k, (lab, nm) in enumerate((("Phase", "phase"), ("PW/Skew", "pw"), ("Steps", "steps"))):
-    com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [8 + 50 * k, 88, 44, 14])
-flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
-flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
-integer("steps", [108, 102, 44, 16], 0, 64, [720, 210, 50, 22])
-com("l_cycles", "Cycles", [780, 190, 40, 16], [158, 88, 44, 14])
-integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
-com("l_bipolar", "Output", [900, 190, 40, 16], [268, 88, 40, 14])
-text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
+    com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [6 + 48 * k, 188, 44, 14])
+flonum("phase", [6, 202, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
+flonum("pw", [54, 202, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
+integer("steps", [102, 202, 44, 16], 0, 64, [720, 210, 50, 22])
+com("l_cycles", "Cycles", [780, 190, 40, 16], [150, 188, 44, 14])
+integer("cycles", [150, 202, 44, 16], 1, 64, [780, 210, 50, 22])
+com("l_bipolar", "Output", [900, 190, 40, 16], [4, 40, 40, 16])
+text_button("bipolar", "Uni", "Bi", [46, 41, 40, 16], [900, 210, 40, 20])
 # row 3: the response curve, shape, ripple, ripple rate and the restart button (rate is Hz only, the Vsynth convention: no note or BPM)
 # the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) right of the dial's label, above the dial (inside the dial's rectangle it could not be clicked), tiers named by
 # their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
-menu("freq_range", ["1.0", "10.0"], [38, 21.5, 16, 15], [840, 210, 60, 20])
-com("l_curve", "Curve", [600, 250, 40, 16], [8, 120, 44, 14])
-flonum("curve", [8, 134, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
+menu("freq_range", ["1.0", "10.0"], [42, 126, 16, 15], [840, 210, 60, 20])
+com("l_curve", "Curve", [600, 250, 40, 16], [6, 221, 44, 14])
+flonum("curve", [6, 235, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
 # shape (pulls values toward the extremes, or the middle when negative) and ripple (a small sine on its own Hz clock), spec A12
-com("l_shape", "Shape", [660, 250, 40, 16], [58, 120, 48, 14]); flonum("shape", [58, 134, 44, 16], -1.0, 1.0, [660, 270, 50, 22])
-com("l_ripple", "Ripple", [720, 250, 40, 16], [108, 120, 44, 14]); flonum("ripple", [108, 134, 44, 16], 0.0, 1.0, [720, 270, 50, 22])
-com("l_ripple_rate", "Ripple Hz", [780, 250, 50, 16], [158, 120, 54, 14]); flonum("ripple_rate", [158, 134, 44, 16], 0.05, 20.0, [780, 270, 50, 22])
+com("l_shape", "Shape", [660, 250, 40, 16], [52, 221, 48, 14]); flonum("shape", [54, 235, 44, 16], -1.0, 1.0, [660, 270, 50, 22])
+com("l_ripple", "Ripple", [720, 250, 40, 16], [102, 221, 44, 14]); flonum("ripple", [102, 235, 44, 16], 0.0, 1.0, [720, 270, 50, 22])
+com("l_ripple_rate", "Ripple Hz", [780, 250, 50, 16], [145, 221, 54, 14]); flonum("ripple_rate", [150, 235, 44, 16], 0.05, 20.0, [780, 270, 50, 22])
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [268, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
+     "presentation": 1, "presentation_rect": [6, 258, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
 
 # the freq dial's range follows the range menu (0-1 or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 range would do nothing above 1.
 # `_parameter_range` is the message a live.* object takes for a new range (the builder's range_tiers modules use it)

@@ -27,14 +27,14 @@
 						500,
 						20,
 						150,
-						104
+						86
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
 						150,
-						104
+						86
 					],
 					"angle": 270.0,
 					"background": 1,
@@ -288,8 +288,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						83.5,
+						96.0,
+						2.5,
 						46.0,
 						16.0
 					],

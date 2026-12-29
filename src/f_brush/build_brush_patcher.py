@@ -15,7 +15,7 @@ from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_brush.maxpat"
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 150, 104
+W, H = 150, 86
 CODE = "Param invert(0);\nv = dot(sample(in1, norm), vec(0.299, 0.587, 0.114, 0.0));\nv = mix(v, 1.0 - v, invert) * sample(in1, norm).w;\nout1 = vec(v, v, v, 1.0);\n"
 
 
@@ -50,7 +50,7 @@ def build():
         fontname=FONT, fontsize=9.0, textcolor=LIGHT)
     add("drop", "dropfile", [500, 240, 134, 30], 1, 2, ["", ""], pres=[8.0, 50.0, 134.0, 30.0])
     add("dropbg", "panel", [500, 180, 134, 30], 1, 0, pres=[8.0, 50.0, 134.0, 30.0], bgcolor=[0.08, 0.08, 0.08, 1.0], border=1, bordercolor=[0.3, 0.3, 0.3, 1.0], mode=0)
-    add("inv", "live.text", [500, 300, 46, 16], 1, 2, ["", ""], pres=[8.0, 84.0, 46.0, 15.0], parameter_enable=1, varname="invert", text="Invert", texton="Invert",
+    add("inv", "live.text", [500, 300, 46, 16], 1, 2, ["", ""], pres=[96.0, 3.0, 46.0, 15.0], parameter_enable=1, varname="invert", text="Invert", texton="Invert",
         hint="for black drawings on white", saved_attribute_attributes={"valueof": {"parameter_enum": ["off", "on"], "parameter_initial": [0],
         "parameter_initial_enable": 1, "parameter_longname": "invert", "parameter_mmax": 1, "parameter_modmode": 0, "parameter_shortname": "invert", "parameter_type": 2}})
 

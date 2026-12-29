@@ -412,8 +412,8 @@
 					"patching_rect": [
 						1760.0,
 						192.0,
-						330.0,
-						156.0
+						200,
+						282
 					],
 					"name": "f_lfo.maxpat",
 					"varname": "lfo16",

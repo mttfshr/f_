@@ -42,15 +42,15 @@
 					"patching_rect": [
 						600,
 						20,
-						330,
-						146
+						200,
+						316
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
-						330,
-						146
+						200,
+						316
 					],
 					"proportion": 0.5
 				}
@@ -145,6 +145,36 @@
 			},
 			{
 				"box": {
+					"id": "l_source",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						40,
+						40,
+						16
+					],
+					"text": "Source",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						21,
+						44,
+						16
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "c_source",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
@@ -164,8 +194,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						84,
-						2,
+						60,
+						22,
 						70,
 						15
 					],
@@ -208,13 +238,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						308.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						308.0,
+						178.0,
 						5.0,
 						18.0,
 						12.0
@@ -243,10 +273,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						38,
-						46,
-						46
+						14.5,
+						210,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -293,9 +323,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						21.0,
-						46,
+						3.0,
+						194.0,
+						50,
 						16.0
 					]
 				}
@@ -320,10 +350,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						38,
-						46,
-						46
+						62.5,
+						210,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -370,9 +400,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						21.0,
-						46,
+						51.0,
+						194.0,
+						50,
 						16.0
 					]
 				}
@@ -397,10 +427,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						38,
-						46,
-						46
+						110.5,
+						210,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -447,9 +477,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						21.0,
-						46,
+						99.0,
+						194.0,
+						50,
 						16.0
 					]
 				}
@@ -474,10 +504,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						38,
-						46,
-						46
+						158.5,
+						210,
+						27,
+						43
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -524,9 +554,9 @@
 					"textjustification": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						21.0,
-						46,
+						147.0,
+						194.0,
+						50,
 						16.0
 					]
 				}
@@ -554,8 +584,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						88,
+						6,
+						256,
 						44,
 						14
 					],
@@ -582,8 +612,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						102,
+						6,
+						270,
 						44,
 						15.0
 					],
@@ -630,8 +660,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						88,
+						54,
+						256,
 						44,
 						14
 					],
@@ -658,8 +688,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						102,
+						54,
+						270,
 						44,
 						15.0
 					],
@@ -706,10 +736,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						88,
-						50,
-						14
+						4,
+						40,
+						56,
+						16
 					]
 				}
 			},
@@ -734,10 +764,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						102,
-						44,
-						16
+						60,
+						41,
+						70,
+						15
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -786,10 +816,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						88,
-						40,
-						14
+						4,
+						59,
+						44,
+						16
 					]
 				}
 			},
@@ -814,8 +844,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158.0,
-						102.0,
+						60.0,
+						60.0,
 						40,
 						16.0
 					],
@@ -884,10 +914,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						212,
-						22,
-						110,
-						118
+						6,
+						80,
+						188,
+						110
 					],
 					"hint": "the pendulum, and the four sources over the last few seconds"
 				}
@@ -913,8 +943,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						124,
+						6,
+						293,
 						48,
 						16
 					],

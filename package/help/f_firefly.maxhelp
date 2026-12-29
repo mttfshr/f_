@@ -99,7 +99,7 @@
                         270,
                         185
                     ],
-                    "text": "External Control Messages\n\nclocks [8 / 12 / 16]\nrate [0.05 \u2013 4.0]\ncoupling [0.0 \u2013 0.38]\nbalance [0.0 \u2013 1.25]\nspread [0.0 \u2013 1.0]\nscatter\nnudge [0.0 \u2013 0.5]\nbypass [0 / 1]",
+                    "text": "External Control Messages\n\nclocks [8 / 12 / 16]\nrate [0.05 – 4.0]\ncoupling [0.0 – 0.38]\nbalance [0.0 – 1.25]\nspread [0.0 – 1.0]\nscatter\nnudge [0.0 – 0.5]\nbypass [0 / 1]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -273,8 +273,8 @@
                     "patching_rect": [
                         338,
                         90,
-                        254,
-                        114
+                        200,
+                        232
                     ],
                     "outlettype": [
                         "jit_gl_texture",
@@ -313,7 +313,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         338,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -331,7 +331,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         374,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -349,7 +349,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         410,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -367,7 +367,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         446,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -385,7 +385,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         482,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -403,7 +403,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         518,
-                        232,
+                        326,
                         30,
                         30
                     ],
@@ -465,7 +465,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         338,
-                        266,
+                        360,
                         300,
                         22
                     ],
@@ -487,7 +487,7 @@
                     "numoutlets": 2,
                     "patching_rect": [
                         338,
-                        304,
+                        386,
                         56,
                         22
                     ],
@@ -506,7 +506,7 @@
                     "numoutlets": 2,
                     "patching_rect": [
                         520,
-                        304,
+                        386,
                         56,
                         22
                     ],
@@ -533,7 +533,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         398,
-                        304,
+                        386,
                         115,
                         22
                     ],
@@ -593,7 +593,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         338,
-                        344,
+                        412,
                         300,
                         22
                     ],
@@ -630,7 +630,7 @@
                     ],
                     "patching_rect": [
                         338,
-                        372,
+                        438,
                         236,
                         249
                     ],

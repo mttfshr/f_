@@ -160,8 +160,8 @@
 					"patching_rect": [
 						338.0,
 						90.0,
-						150.0,
-						104.0
+						150,
+						86
 					],
 					"viewvisibility": 1,
 					"varname": "f_brush"

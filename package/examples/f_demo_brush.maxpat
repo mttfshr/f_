@@ -493,8 +493,8 @@
 					"patching_rect": [
 						660.0,
 						96.0,
-						150.0,
-						104.0
+						150,
+						86
 					],
 					"name": "f_brush.maxpat",
 					"varname": "brush18",

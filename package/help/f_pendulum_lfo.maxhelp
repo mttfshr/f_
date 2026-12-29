@@ -9,14 +9,24 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 100.0, 99.0, 771.0, 880.0 ],
+        "rect": [
+            100.0,
+            99.0,
+            771.0,
+            880.0
+        ],
         "gridonopen": 2,
         "toolbarvisible": 0,
         "helpsidebarclosed": 1,
         "boxes": [
             {
                 "box": {
-                    "bgcolor": [ 0.2, 0.2, 0.2, 0.0 ],
+                    "bgcolor": [
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.0
+                    ],
                     "fontface": 0,
                     "fontname": "Ableton Sans Medium",
                     "fontsize": 36.0,
@@ -24,7 +34,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 15.0, 15.0, 270.0, 50.0 ],
+                    "patching_rect": [
+                        15.0,
+                        15.0,
+                        270.0,
+                        50.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -36,7 +51,12 @@
             },
             {
                 "box": {
-                    "bgcolor": [ 0.2, 0.2, 0.2, 0.0 ],
+                    "bgcolor": [
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.0
+                    ],
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
                     "fontsize": 14.0,
@@ -45,7 +65,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 15.0, 75.0, 270.0, 57.0 ],
+                    "patching_rect": [
+                        15.0,
+                        75.0,
+                        270.0,
+                        57.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -57,7 +82,12 @@
             },
             {
                 "box": {
-                    "bgcolor": [ 0.2, 0.2, 0.2, 0.0 ],
+                    "bgcolor": [
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.0
+                    ],
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
                     "id": "d-8",
@@ -65,7 +95,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 15.0, 150.0, 201.0, 179.0 ],
+                    "patching_rect": [
+                        15.0,
+                        150.0,
+                        201.0,
+                        179.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -76,7 +111,12 @@
             },
             {
                 "box": {
-                    "bgcolor": [ 0.2, 0.2, 0.2, 0.0 ],
+                    "bgcolor": [
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.0
+                    ],
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
                     "id": "i-1",
@@ -84,7 +124,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 15.0, 360.0, 271.0, 525.0 ],
+                    "patching_rect": [
+                        15.0,
+                        360.0,
+                        271.0,
+                        525.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -95,7 +140,12 @@
             },
             {
                 "box": {
-                    "bgcolor": [ 0.2, 0.2, 0.2, 0.0 ],
+                    "bgcolor": [
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.0
+                    ],
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
                     "fontsize": 12.0,
@@ -104,7 +154,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 15.0, 900.0, 270.0, 179.0 ],
+                    "patching_rect": [
+                        15.0,
+                        900.0,
+                        270.0,
+                        179.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -119,12 +174,22 @@
                     "maxclass": "panel",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 0.0, -2.0, 303.0, 1050.0 ]
+                    "patching_rect": [
+                        0.0,
+                        -2.0,
+                        303.0,
+                        1050.0
+                    ]
                 }
             },
             {
                 "box": {
-                    "bgcolor": [ 0.0, 0.0, 0.0, 0.0 ],
+                    "bgcolor": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
                     "bubble": 1,
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
@@ -132,7 +197,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 338.0, 298.0, 380.0, 25.0 ],
+                    "patching_rect": [
+                        338.0,
+                        410.0,
+                        380.0,
+                        25.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -155,16 +225,33 @@
                     "name": "f_pendulum_lfo.maxpat",
                     "numinlets": 1,
                     "numoutlets": 3,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "jit_gl_texture", "jit_gl_texture", "" ],
-                    "patching_rect": [ 338.0, 90.0, 330.0, 146.0 ],
+                    "offset": [
+                        0.0,
+                        0.0
+                    ],
+                    "outlettype": [
+                        "jit_gl_texture",
+                        "jit_gl_texture",
+                        ""
+                    ],
+                    "patching_rect": [
+                        338.0,
+                        90.0,
+                        200,
+                        316
+                    ],
                     "varname": "f_pendulum_lfo",
                     "viewvisibility": 1
                 }
             },
             {
                 "box": {
-                    "bgcolor": [ 0.0, 0.0, 0.0, 0.0 ],
+                    "bgcolor": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
                     "bubble": 1,
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
@@ -173,7 +260,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 338.0, 322.0, 380.0, 39.0 ],
+                    "patching_rect": [
+                        338.0,
+                        439.0,
+                        380.0,
+                        39.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -184,7 +276,12 @@
             },
             {
                 "box": {
-                    "bgcolor": [ 0.0, 0.0, 0.0, 0.0 ],
+                    "bgcolor": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
                     "bubble": 1,
                     "fontface": 0,
                     "fontname": "Ableton Sans Light",
@@ -192,7 +289,12 @@
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 338.0, 12.0, 380.0, 25.0 ],
+                    "patching_rect": [
+                        338.0,
+                        12.0,
+                        380.0,
+                        25.0
+                    ],
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -207,9 +309,16 @@
                     "maxclass": "toggle",
                     "numinlets": 1,
                     "numoutlets": 1,
-                    "outlettype": [ "int" ],
+                    "outlettype": [
+                        "int"
+                    ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 338.0, 42.0, 22.0, 22.0 ]
+                    "patching_rect": [
+                        338.0,
+                        42.0,
+                        22.0,
+                        22.0
+                    ]
                 }
             },
             {
@@ -220,8 +329,15 @@
                     "maxclass": "newobj",
                     "numinlets": 2,
                     "numoutlets": 1,
-                    "outlettype": [ "bang" ],
-                    "patching_rect": [ 370.0, 42.0, 70.0, 24.0 ],
+                    "outlettype": [
+                        "bang"
+                    ],
+                    "patching_rect": [
+                        370.0,
+                        42.0,
+                        70.0,
+                        24.0
+                    ],
                     "text": "qmetro 33"
                 }
             },
@@ -233,7 +349,12 @@
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 448.0, 42.0, 52.0, 24.0 ],
+                    "patching_rect": [
+                        448.0,
+                        42.0,
+                        52.0,
+                        24.0
+                    ],
                     "text": "s draw"
                 }
             },
@@ -251,9 +372,19 @@
                     "name": "vs_preview.maxpat",
                     "numinlets": 1,
                     "numoutlets": 1,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 338.0, 512.0, 236.0, 249.0 ],
+                    "offset": [
+                        0.0,
+                        0.0
+                    ],
+                    "outlettype": [
+                        "jit_gl_texture"
+                    ],
+                    "patching_rect": [
+                        338.0,
+                        537.0,
+                        236.0,
+                        249.0
+                    ],
                     "viewvisibility": 1
                 }
             },
@@ -265,8 +396,18 @@
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 4,
-                    "outlettype": [ "float", "float", "float", "float" ],
-                    "patching_rect": [ 338.0, 244.0, 120.0, 23.0 ],
+                    "outlettype": [
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ],
+                    "patching_rect": [
+                        338.0,
+                        482.0,
+                        120.0,
+                        23.0
+                    ],
                     "text": "unpack 0. 0. 0. 0."
                 }
             },
@@ -279,9 +420,17 @@
                     "maxclass": "flonum",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "outlettype": [ "", "bang" ],
+                    "outlettype": [
+                        "",
+                        "bang"
+                    ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 338.0, 270.0, 60.0, 24.0 ]
+                    "patching_rect": [
+                        338.0,
+                        509.0,
+                        60.0,
+                        24.0
+                    ]
                 }
             },
             {
@@ -293,9 +442,17 @@
                     "maxclass": "flonum",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "outlettype": [ "", "bang" ],
+                    "outlettype": [
+                        "",
+                        "bang"
+                    ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 404.0, 270.0, 60.0, 24.0 ]
+                    "patching_rect": [
+                        404.0,
+                        509.0,
+                        60.0,
+                        24.0
+                    ]
                 }
             },
             {
@@ -307,9 +464,17 @@
                     "maxclass": "flonum",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "outlettype": [ "", "bang" ],
+                    "outlettype": [
+                        "",
+                        "bang"
+                    ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 470.0, 270.0, 60.0, 24.0 ]
+                    "patching_rect": [
+                        470.0,
+                        482.0,
+                        60.0,
+                        24.0
+                    ]
                 }
             },
             {
@@ -321,78 +486,188 @@
                     "maxclass": "flonum",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "outlettype": [ "", "bang" ],
+                    "outlettype": [
+                        "",
+                        "bang"
+                    ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 536.0, 270.0, 60.0, 24.0 ]
+                    "patching_rect": [
+                        536.0,
+                        270.0,
+                        60.0,
+                        24.0
+                    ]
                 }
             }
         ],
         "lines": [
             {
                 "patchline": {
-                    "destination": [ "d-5", 0 ],
-                    "source": [ "d-4", 0 ]
+                    "destination": [
+                        "d-5",
+                        0
+                    ],
+                    "source": [
+                        "d-4",
+                        0
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-u", 0 ],
-                    "source": [ "d-4", 2 ]
+                    "destination": [
+                        "d-u",
+                        0
+                    ],
+                    "source": [
+                        "d-4",
+                        2
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-s", 0 ],
-                    "source": [ "d-me", 0 ]
+                    "destination": [
+                        "d-s",
+                        0
+                    ],
+                    "source": [
+                        "d-me",
+                        0
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-me", 0 ],
-                    "source": [ "d-t", 0 ]
+                    "destination": [
+                        "d-me",
+                        0
+                    ],
+                    "source": [
+                        "d-t",
+                        0
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-n0", 0 ],
-                    "source": [ "d-u", 0 ]
+                    "destination": [
+                        "d-n0",
+                        0
+                    ],
+                    "source": [
+                        "d-u",
+                        0
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-n1", 0 ],
-                    "source": [ "d-u", 1 ]
+                    "destination": [
+                        "d-n1",
+                        0
+                    ],
+                    "source": [
+                        "d-u",
+                        1
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-n2", 0 ],
-                    "source": [ "d-u", 2 ]
+                    "destination": [
+                        "d-n2",
+                        0
+                    ],
+                    "source": [
+                        "d-u",
+                        2
+                    ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "d-n3", 0 ],
-                    "source": [ "d-u", 3 ]
+                    "destination": [
+                        "d-n3",
+                        0
+                    ],
+                    "source": [
+                        "d-u",
+                        3
+                    ]
                 }
             }
         ],
         "parameters": {
-            "d-4::c_bipolar": [ "bipolar", "bipolar", 0 ],
-            "d-4::c_depth": [ "depth", "depth", 0 ],
-            "d-4::c_energy": [ "energy", "energy", 0 ],
-            "d-4::c_map": [ "map", "map", 0 ],
-            "d-4::c_offset": [ "offset", "offset", 0 ],
-            "d-4::c_source": [ "source", "source", 0 ],
-            "d-4::c_speed": [ "speed", "speed", 0 ],
-            "d-4::c_theta1": [ "theta1", "theta1", 0 ],
-            "d-4::c_theta2": [ "theta2", "theta2", 0 ],
+            "d-4::c_bipolar": [
+                "bipolar",
+                "bipolar",
+                0
+            ],
+            "d-4::c_depth": [
+                "depth",
+                "depth",
+                0
+            ],
+            "d-4::c_energy": [
+                "energy",
+                "energy",
+                0
+            ],
+            "d-4::c_map": [
+                "map",
+                "map",
+                0
+            ],
+            "d-4::c_offset": [
+                "offset",
+                "offset",
+                0
+            ],
+            "d-4::c_source": [
+                "source",
+                "source",
+                0
+            ],
+            "d-4::c_speed": [
+                "speed",
+                "speed",
+                0
+            ],
+            "d-4::c_theta1": [
+                "theta1",
+                "theta1",
+                0
+            ],
+            "d-4::c_theta2": [
+                "theta2",
+                "theta2",
+                0
+            ],
             "parameterbanks": {
                 "0": {
                     "index": 0,
                     "name": "",
-                    "parameters": [ "-", "-", "-", "-", "-", "-", "-", "-" ],
-                    "buttons": [ "-", "-", "-", "-", "-", "-", "-", "-" ]
+                    "parameters": [
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-"
+                    ],
+                    "buttons": [
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-"
+                    ]
                 }
             },
             "inherited_shortname": 1
