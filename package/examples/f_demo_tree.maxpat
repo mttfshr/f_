@@ -338,8 +338,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						156.0,
-						208.0
+						153.0,
+						209.0
 					],
 					"name": "f_branch.maxpat",
 					"varname": "branch10",
@@ -651,8 +651,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp25",

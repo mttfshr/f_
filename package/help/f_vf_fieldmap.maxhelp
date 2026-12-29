@@ -106,7 +106,7 @@
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "text": "External Control Messages\n\ngain [-10.0 \u2013 10.0]\nscale [-0.05 \u2013 0.05]\nrotate [-180.0 \u2013 180.0]\nthresh [-2.0 \u2013 2.0]",
+                    "text": "External Control Messages\n\ngain [-10.0 – 10.0]\nscale [-0.05 – 0.05]\nrotate [-180.0 – 180.0]\nthresh [-2.0 – 2.0]",
                     "textjustification": 0
                 }
             },
@@ -196,8 +196,8 @@
                     "patching_rect": [
                         338.0,
                         293.75,
-                        154.0,
-                        101.0
+                        122.5,
+                        145.0
                     ],
                     "varname": "f_vf_fieldmap",
                     "viewvisibility": 1
@@ -226,7 +226,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        404.75,
+                        442.75,
                         236.0,
                         249.0
                     ],

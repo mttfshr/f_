@@ -27,7 +27,7 @@ patcher = {
     ],
 
     "params": [
-        {"name": "gain",     "type": "float", "min": -10.0, "max": 10.0, "default": 4.0,  "label": "Gain",   "hint": "Gradient magnitude scale. Calibrate to input contrast."},
+        {"name": "gain",     "type": "float", "widget": "numbox", "min": -10.0, "max": 10.0, "default": 4.0,  "label": "Gain",   "hint": "Gradient magnitude scale. Calibrate to input contrast."},
         {"name": "scale",    "type": "float", "min": -0.05, "max": 0.05,  "default": 0.004, "label": "Scale",  "hint": "Central difference step size, as a fraction of the frame height. Low=fine, High=coarse."},
         {"name": "rotate",   "type": "float", "min": -180.0, "max": 180.0, "default": 0.0, "label": "Rotate", "hint": "Rotate gradient vector in degrees."},
         {"name": "thresh",   "type": "float", "min": -2.0,  "max": 2.0,   "default": 0.0,  "label": "Thresh", "hint": "Suppress field below source luma threshold."},
@@ -92,3 +92,9 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("gain", "push_sign", 3.5), ("scale", "window", 40.5), ("rotate", "hatch_angle", 77.5), ("thresh", "threshold", 114.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "rows": [["scale", "rotate", "thresh"]],
+}

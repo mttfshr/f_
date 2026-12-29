@@ -105,7 +105,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nmode [Along/Across]\nangle [-180 \u2013 180]\ngain [-4 \u2013 4]\ngate [0 \u2013 1]",
+     "text": "External Control Messages\n\nmode [Along/Across]\nangle [-180 – 180]\ngain [-4 – 4]\ngate [0 – 1]",
      "fontsize": 12.0,
      "linecount": 6
     }
@@ -226,7 +226,12 @@
      "outlettype": [
       "jit_gl_texture"
      ],
-     "patching_rect": [ 338.0, 294.0, 154.0, 102.0 ],
+     "patching_rect": [
+      338.0,
+      294.0,
+      133.5,
+      164.0
+     ],
      "bgmode": 1,
      "border": 1,
      "clickthrough": 0,
@@ -254,7 +259,7 @@
      ],
      "patching_rect": [
       338.0,
-      404.0,
+      462.0,
       236.0,
       249.0
      ],

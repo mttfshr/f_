@@ -665,8 +665,8 @@
 					"patching_rect": [
 						120.0,
 						495.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp19",
@@ -991,8 +991,8 @@
 					"patching_rect": [
 						1190.0,
 						510.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp31",

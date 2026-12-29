@@ -370,8 +370,8 @@
 					"patching_rect": [
 						20.0,
 						380.0,
-						133.0,
-						150.0
+						120.0,
+						165.0
 					],
 					"name": "f_tf_strain.maxpat",
 					"varname": "strain16",
@@ -896,8 +896,8 @@
 					"patching_rect": [
 						1270.0,
 						130.0,
-						154.0,
-						102.0
+						133.5,
+						164.0
 					],
 					"name": "f_tf_axisflow.maxpat",
 					"varname": "axisflow37",

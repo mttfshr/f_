@@ -297,8 +297,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						154.0,
-						102.0
+						133.5,
+						164.0
 					],
 					"proportion": 0.5
 				}
@@ -581,9 +581,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108.0,
-						38.0,
-						44.0,
+						36.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -644,13 +644,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mode"
 				}
 			},
@@ -682,8 +682,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						19.5,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -748,8 +748,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-8.0,
-						20.0,
+						8.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -761,13 +761,7 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Signed output amplitude: negative reverses the flow. Vecfield units are the short side of the frame, so consumers usually want small values.",
 					"numinlets": 1,
@@ -779,22 +773,19 @@
 					"param_connect": "#0_axisflow_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						190.5,
+						182.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
-						27.0,
-						43.0
+						97.5,
+						130.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -810,10 +801,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -852,8 +839,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						30.0,
-						20.0,
+						86.0,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -890,8 +877,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						73.5,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -956,8 +943,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.0,
-						20.0,
+						62.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -985,7 +972,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						129.0,
+						108.5,
 						5.0,
 						18.0,
 						12.0
@@ -1145,9 +1132,9 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"axisflow",
-						102.0,
-						214.0,
-						154.0
+						164.0,
+						276.0,
+						133.5
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1162,9 +1149,41 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						90.0,
-						154.0,
+						152.0,
+						133.5,
 						124.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						-4.0,
+						4.0,
+						100.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						922.0,
+						133.5,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						117.0,
+						133.5,
+						12.0
 					]
 				}
 			}

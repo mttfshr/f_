@@ -208,8 +208,8 @@
                     "patching_rect": [
                         338.0,
                         346.0,
-                        154.0,
-                        91.0
+                        116.0,
+                        70.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_vf_warp"

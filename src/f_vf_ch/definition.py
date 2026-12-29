@@ -236,3 +236,9 @@ patcher["glyph_strips"] = [
     {"y": 113.0, "glyphs": [("iface", "soft_edge", 7.0), ("thresh", "threshold", 44.0), ("pull", "pull_home", 81.0)]},
     {"y": 164.0, "glyphs": [("fill", "two_parts", 7.0), ("mix_pct", "a_to_b", 44.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["dt", "coarsen", "inject"], ["iface", "thresh", "pull", "fill"]],
+    "buttons": ["reset"],
+}

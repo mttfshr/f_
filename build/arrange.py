@@ -50,6 +50,8 @@ def arrange(boxes, keys, spec, defn):
 
     def ctl(n):
         key = f"{n}.ctl"
+        if (key not in keys or keys[key] not in by_id) and n in named:
+            return named[n]
         if key not in keys or keys[key] not in by_id:
             raise ValueError(f"arrange: {n!r} is not a control of this module")
         return by_id[keys[key]]
@@ -89,13 +91,23 @@ def arrange(boxes, keys, spec, defn):
     width = ncols * PITCH + 5.0
     # ---- room in the title bar for the title and the on/off toggles
     toggles = sorted((b for b in by_id.values() if b.get("maxclass") == "live.text" and b.get("presentation")
-                      and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params),
+                      and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params
+                      and b.get("varname") not in spec.get("title", []) and b.get("varname") not in menus),
                      key=lambda b: b["presentation_rect"][0])
+    for n in spec.get("title", []):
+        c = ctl(n)
+        stem = str(c.get("text", n)).replace(" off", "").replace(" on", "")
+        c["presentation_rect"] = [width - 26.0, 3.0, max(34.0, len(stem) * 5.2 + 12.0), 16.0]
+        toggles.append(c)
     title = next((by_id[keys[k]] for k in ("title",) if k in keys and keys[k] in by_id), None)
     if title:                                     # the title clears bypass, and any toggles
         tx, _, tw, _ = title["presentation_rect"]        # the title is centered in its box
         need = (tx + tw / 2.0 + len(title.get("text", "")) * 4.5
                 + sum(t["presentation_rect"][2] + 3.0 for t in toggles) + 30.0)
+        if not toggles:                               # a module built narrow stays narrow
+            was = max((b["presentation_rect"][2] for b in by_id.values()
+                       if b.get("maxclass") == "panel" and b.get("presentation")), default=need)
+            need = min(need, was)
         width = max(width, need)
 
     y = TOP
@@ -176,7 +188,7 @@ def arrange(boxes, keys, spec, defn):
         if b is None:
             raise ValueError(f"arrange: no button {n!r}")
         bx, by_, bw, bh = b["presentation_rect"]
-        near = [c for c in by_id.values() if c.get("maxclass") == "comment" and c.get("presentation")
+        near = [named[f"lbl_{n}"]] if f"lbl_{n}" in named else [c for c in by_id.values() if c.get("maxclass") == "comment" and c.get("presentation")
                 and abs(c["presentation_rect"][0] + c["presentation_rect"][2] / 2 - bx - bw / 2) < 20
                 and 0 <= by_ - c["presentation_rect"][1] < 30]
         new = [LEFT + col * PITCH + 5.0, tops[-1] + heights[-1] - 26.0, bw, bh]
@@ -188,7 +200,17 @@ def arrange(boxes, keys, spec, defn):
             near[-1]["presentation_rect"] = [new[0] + bw / 2 - 25.0, tops[-1], 50.0, 18.0]
         placed.add(f"{n}_button")
 
+    info = [b for b in by_id.values() if b.get("presentation") and str(b.get("varname", "")).endswith("_info")]
+    for b in info:                                    # a module's status line goes under everything
+        b["presentation_rect"] = [LEFT, y, width - LEFT - 4.0, 18.0]
+        y += 18.0
     height = y + 4.0
+    g = named.get("graph")
+    if g is not None and "graph" not in spec:         # a collapsible graph hangs under the panel
+        gh = float(defn["panel_graph"]["height"])
+        height = y + 4.0 + 12.0                       # its closed bar
+        g["jsarguments"] = [g["jsarguments"][0], height, height + gh, width]
+        g["presentation_rect"] = [0.0, height - 12.0, width, 12.0 + gh]
     if "graph" in spec:
         col, row, nc, nr = spec["graph"]
         g = named["graph"]
@@ -214,7 +236,7 @@ def arrange(boxes, keys, spec, defn):
         r = b.get("presentation_rect")
         if (b.get("presentation") and r and not b.get("hidden") and r[1] >= TOP - 1.0 and
                 b.get("maxclass") in ("live.dial", "live.numbox", "live.menu", "live.text", "button", "ubutton")):
-            if b.get("varname") not in placed and b["id"] not in moved:
+            if b.get("varname") not in placed and b["id"] not in moved and b.get("varname") not in spec.get("title", []):
                 raise ValueError(f"arrange: {b.get('varname')!r} is on the panel but not arranged")
     right = width - 26.0                          # the toggles end left of bypass
     for t in reversed(toggles):

@@ -508,8 +508,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						150.0,
-						101.0
+						122.5,
+						145.0
 					],
 					"name": "f_vf_fieldmap.maxpat",
 					"varname": "fieldmap15",

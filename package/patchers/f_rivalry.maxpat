@@ -4487,8 +4487,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						252.0
+						153.0,
+						251.0
 					],
 					"proportion": 0.5
 				}
@@ -4818,8 +4818,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						80.0,
+						16.666666666666668,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -4941,9 +4941,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						62.0,
-						46.0,
+						5.166666666666668,
+						60.0,
+						50.0,
 						18.0
 					],
 					"text": "Rivalry",
@@ -4979,8 +4979,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58.0,
-						80.0,
+						65.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -5102,9 +5102,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						62.0,
-						46.0,
+						53.5,
+						60.0,
+						50.0,
 						18.0
 					],
 					"text": "Adapt",
@@ -5140,8 +5140,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						104.0,
-						80.0,
+						113.33333333333333,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -5263,9 +5263,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						62.0,
-						46.0,
+						101.83333333333333,
+						60.0,
+						50.0,
 						18.0
 					],
 					"text": "Coupling",
@@ -5301,8 +5301,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						156.0,
+						16.666666666666668,
+						153.0,
 						27.0,
 						43.0
 					],
@@ -5424,9 +5424,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						138.0,
-						46.0,
+						5.166666666666668,
+						135.0,
+						50.0,
 						18.0
 					],
 					"text": "Noise",
@@ -5462,8 +5462,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58.0,
-						156.0,
+						65.0,
+						153.0,
 						27.0,
 						43.0
 					],
@@ -5585,9 +5585,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						138.0,
-						46.0,
+						53.5,
+						135.0,
+						50.0,
 						18.0
 					],
 					"text": "Balance",
@@ -5623,8 +5623,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						104.0,
-						156.0,
+						113.33333333333333,
+						153.0,
 						27.0,
 						43.0
 					],
@@ -5670,9 +5670,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						138.0,
-						46.0,
+						101.83333333333333,
+						135.0,
+						50.0,
 						18.0
 					],
 					"text": "Rate",
@@ -5702,9 +5702,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						232.0,
-						40.0,
+						43.0,
+						228.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -5780,9 +5780,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						214.0,
-						46.0,
+						31.5,
+						210.0,
+						50.0,
 						18.0
 					],
 					"text": "Soft",
@@ -5812,9 +5812,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						52.0,
-						232.0,
-						40.0,
+						80.0,
+						228.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -5985,9 +5985,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						214.0,
-						46.0,
+						68.5,
+						210.0,
+						50.0,
 						18.0
 					],
 					"text": "Cells",
@@ -6018,9 +6018,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						42.0,
-						60.0,
+						36.0,
+						21.0,
+						82.5,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -6082,13 +6082,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						24.0,
-						60.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_seam_on"
 				}
 			},
@@ -6115,9 +6115,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						75.0,
 						42.0,
-						70.0,
+						41.0,
+						95.5,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -6178,13 +6178,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						75.0,
-						24.0,
-						46.0,
+						6.0,
+						39.0,
+						36.0,
 						18.0
 					],
 					"text": "Color",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_seam_color"
 				}
 			},
@@ -6210,9 +6210,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.0,
-						232.0,
-						40.0,
+						117.0,
+						228.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -6269,9 +6269,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						214.0,
-						46.0,
+						105.5,
+						210.0,
+						50.0,
 						18.0
 					],
 					"text": "Mix",
@@ -6298,7 +6298,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -7126,8 +7126,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						156.0,
-						24.0,
+						11.0,
+						221.0,
 						24.0,
 						24.0
 					],
@@ -7171,9 +7171,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						49.0,
-						34.0,
+						-2.0,
+						210.0,
+						50.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",
@@ -7617,19 +7617,19 @@
 						"hard_lines",
 						0,
 						1,
-						11.5,
+						16.166666666666668,
 						0.0,
 						"p_adapt",
 						"fade_tail",
 						0,
 						1,
-						57.5,
+						64.5,
 						0.0,
 						"p_coupling",
 						"agreement",
 						0,
 						1,
-						103.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -7639,14 +7639,14 @@
 					"patching_rect": [
 						30.0,
 						1770.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						123.0,
-						190.0,
+						121.0,
+						153.0,
 						12.0
 					]
 				}
@@ -7661,19 +7661,19 @@
 						"grain_count",
 						0,
 						1,
-						11.5,
+						16.166666666666668,
 						0.0,
 						"p_balance",
 						"a_to_b",
 						-1,
 						1,
-						57.5,
+						64.5,
 						0.0,
 						"rate",
 						"speed_arrow",
 						0,
 						60,
-						103.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -7683,14 +7683,14 @@
 					"patching_rect": [
 						30.0,
 						1790.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						199.0,
-						190.0,
+						196.0,
+						153.0,
 						12.0
 					]
 				}

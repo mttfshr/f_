@@ -53,7 +53,7 @@ patcher = {
     ],
 
     "params": [
-        {"name": "gain", "type": "float", "min": 0.0, "max": 1.5,
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.5,
          "default": 0.0, "label": "Gain",
          "hint": "Warp depth — 0=none, 1=±1 UV offset. Renamed from strength 2026-10-19 (T052) to match the library-wide gain/mix naming convention."},
         {"name": "mix_pct", "type": "float", "min": 0.0, "max": 100.0, "default": 100.0,
@@ -108,3 +108,10 @@ patcher["overrides"] = {
     "gain.ctl": {"appearance": 1, "presentation_rect": [4.0, 38.0, 25.0, 23.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "rows": [],
+    "glyphs": {"gain": "gain_bar", "mix_pct": "a_to_b"},
+}

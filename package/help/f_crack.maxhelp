@@ -265,8 +265,8 @@
      "patching_rect": [
       338.0,
       56.0,
-      196.0,
-      208.0
+      193.5,
+      209.0
      ],
      "viewvisibility": 1,
      "varname": "f_crack"

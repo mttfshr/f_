@@ -59,7 +59,7 @@ patcher = {
         {"name": "angle", "type": "float", "min": -180.0, "max": 180.0, "default": 0.0,
          "label": "Angle",
          "hint": "Reference direction in degrees. Flow is strongest where an edge runs parallel to it and fades to zero where an edge is perpendicular to it (Along). With a reference vecfield connected it rotates that field instead."},
-        {"name": "gain", "type": "float", "min": -4.0, "max": 4.0, "default": 1.0,
+        {"name": "gain", "type": "float", "widget": "numbox", "min": -4.0, "max": 4.0, "default": 1.0,
          "label": "Gain",
          "hint": "Signed output amplitude: negative reverses the flow. Vecfield units are the short side of the frame, so consumers usually want small values."},
         {"name": "gate", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0,
@@ -86,3 +86,11 @@ patcher["overrides"] = {
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "axisflow", "height": 112}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["mode"],
+    "rows": [["angle", "gate"]],
+    "glyphs": {"gain": "gain_bar"},
+}

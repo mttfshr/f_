@@ -477,8 +477,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						150.0,
-						101.0
+						122.5,
+						145.0
 					],
 					"name": "f_vf_fieldmap.maxpat",
 					"varname": "fieldmap17",
@@ -522,8 +522,8 @@
 					"patching_rect": [
 						190.0,
 						360.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp19",
@@ -656,8 +656,8 @@
 					"patching_rect": [
 						560.0,
 						360.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp25",

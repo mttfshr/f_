@@ -339,8 +339,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						78.0,
-						90.0
+						116.0,
+						70.0
 					],
 					"proportion": 0.5
 				}
@@ -640,13 +640,7 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Warp depth \u2014 0=none, 1=\u00b11 UV offset. Renamed from strength 2026-10-19 (T052) to match the library-wide gain/mix naming convention.",
 					"numinlets": 1,
@@ -658,22 +652,19 @@
 					"param_connect": "#0_vfwarp_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						46.5,
+						38.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
-						25.0,
-						23.0
+						43.0,
+						48.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -689,10 +680,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain",
 					"appearance": 1
 				}
@@ -732,7 +719,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -764,8 +751,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						80.0,
+						48.0,
 						34.0,
 						15.0
 					],
@@ -823,7 +810,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						68.5,
 						20.0,
 						50.0,
 						18.0
@@ -852,7 +839,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						56.0,
+						94.0,
 						5.0,
 						18.0,
 						12.0
@@ -877,6 +864,44 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						0.0,
+						1.5,
+						46.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						83.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						542.0,
+						116.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						35.0,
+						116.0,
+						12.0
+					]
 				}
 			}
 		],

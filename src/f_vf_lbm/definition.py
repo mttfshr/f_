@@ -66,7 +66,7 @@ patcher = {
         {"name": "tilt", "type": "float", "min": -30.0, "max": 30.0, "default": 0.0,
          "label": "Tilt", "pix_target": "collide",
          "hint": "Wind direction in degrees: 0 = straight left to right, positive = the wind blows toward the top. The speed stays Wind (it is split into x and y parts); the flow still enters through the left edge and wraps top to bottom. Large angles are less accurate"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 10.0, "default": 3.0,
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 3.0,
          "label": "Gain",
          "hint": "Output scale applied to the velocity before encoding (clamped to the vecfield range)"},
 
@@ -187,3 +187,11 @@ patcher["overrides"] = {
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "lbm", "height": 96}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["speed"],
+    "rows": [["omega", "inflow", "tilt"]],
+    "glyphs": {"gain": "gain_bar"},
+}

@@ -73,7 +73,7 @@ patcher = {
          "hint": "Comb: number of copies, the original included"},
         {"name": "echo_decay", "type": "float", "widget": "numbox", "min": -1.0, "max": 1.0, "default": 0.5, "label": "E.Decay",
          "hint": "Comb: weight of echo m is echo_decay^m; negative alternates sign (odd teeth). Normalized by the sum of |weights|, so it stays bounded"},
-        {"name": "angle",      "type": "float", "widget": "numbox", "min": -180.0, "max": 180.0, "default": 0.0, "label": "Angle",
+        {"name": "angle",      "type": "float",  "min": -180.0, "max": 180.0, "default": 0.0, "label": "Angle",
          "hint": "Direction in degrees where there is no field (nothing on inlet 1, or a black texel)"},
         {"name": "jitter",     "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Jitter",
          "hint": "Per-pixel dither of the tap positions (hides banding at long reach, smears fast ripples). 0 = exact"},
@@ -105,3 +105,10 @@ patcher["overrides"] = {
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "resonate", "height": 90}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["kernel", "walk"],
+    "rows": [["radius", "freq", "decay", "angle"], ["phase", "direction", "spacing", "echoes", "taps"],
+             ["echo_decay", "jitter", "color_mix"]],
+}

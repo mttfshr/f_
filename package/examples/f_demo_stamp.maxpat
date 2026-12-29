@@ -688,8 +688,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_fluid.maxpat",
 					"varname": "fluid28",
@@ -910,7 +910,7 @@
 						1100.0,
 						360.0,
 						190.0,
-						196.0
+						212.0
 					],
 					"name": "f_vf_resonate.maxpat",
 					"varname": "resonate38",

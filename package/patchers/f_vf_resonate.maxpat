@@ -422,7 +422,7 @@
 						0.0,
 						0.0,
 						190.0,
-						196.0
+						212.0
 					],
 					"proportion": 0.5
 				}
@@ -859,8 +859,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -925,8 +925,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -963,8 +963,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						43.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1029,8 +1029,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						31.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1067,8 +1067,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
+						80.0,
 						78.0,
-						38.0,
 						27.0,
 						43.0
 					],
@@ -1133,8 +1133,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						68.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1165,8 +1165,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						6.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1224,8 +1224,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						-5.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1256,8 +1256,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						154.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1315,8 +1315,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						142.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1347,8 +1347,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						43.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1406,8 +1406,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						31.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1438,8 +1438,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						80.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1497,8 +1497,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						68.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1529,8 +1529,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						100.0,
+						117.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1588,8 +1588,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						82.0,
+						105.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1620,8 +1620,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						100.0,
+						6.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -1679,8 +1679,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						82.0,
+						-5.5,
+						159.0,
 						50.0,
 						18.0
 					],
@@ -1692,7 +1692,13 @@
 			{
 				"box": {
 					"id": "obj-47",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Direction in degrees where there is no field (nothing on inlet 1, or a black texel)",
 					"numinlets": 1,
@@ -1704,19 +1710,22 @@
 					"param_connect": "#0_vfresonate_pix::angle",
 					"parameter_enable": 1,
 					"patching_rect": [
-						686.0,
+						694.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						100.0,
-						34.0,
-						15.0
+						117.0,
+						78.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -1732,6 +1741,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "angle"
 				}
 			},
@@ -1770,8 +1783,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						82.0,
+						105.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1802,8 +1815,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						162.0,
+						43.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -1861,8 +1874,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						144.0,
+						31.5,
+						159.0,
 						50.0,
 						18.0
 					],
@@ -1893,8 +1906,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						162.0,
+						80.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -1952,8 +1965,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						144.0,
+						68.5,
+						159.0,
 						50.0,
 						18.0
 					],
@@ -1984,8 +1997,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						162.0,
+						117.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -2043,8 +2056,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						144.0,
+						105.5,
+						159.0,
 						50.0,
 						18.0
 					],
@@ -2075,8 +2088,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						162.0,
+						154.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -2134,8 +2147,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						144.0,
+						142.5,
+						159.0,
 						50.0,
 						18.0
 					],
@@ -2167,9 +2180,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						74.0,
-						2.0,
-						42.0,
+						48.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "Reson",
@@ -2266,9 +2279,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.0,
-						2.0,
-						46.0,
+						36.0,
+						41.0,
+						76.0,
 						16.0
 					],
 					"text": "Straight",
@@ -2393,8 +2406,8 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						110.0,
-						542.0,
+						460.0,
+						732.0,
 						40.0,
 						22.0
 					],
@@ -2411,8 +2424,8 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						250.0,
-						542.0,
+						600.0,
+						732.0,
 						60.0,
 						22.0
 					],
@@ -2429,8 +2442,8 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						250.0,
-						572.0,
+						600.0,
+						762.0,
 						70.0,
 						22.0
 					],
@@ -2447,8 +2460,8 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"resonate",
-						196.0,
-						286.0,
+						212.0,
+						302.0,
 						190.0
 					],
 					"numinlets": 1,
@@ -2456,18 +2469,70 @@
 					"border": 0,
 					"varname": "graph",
 					"patching_rect": [
-						30.0,
-						982.0,
+						380.0,
+						1172.0,
 						190.0,
 						102.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						184.0,
+						200.0,
 						190.0,
 						102.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-kernel",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						42.0,
+						18.0
+					],
+					"text": "Kernel",
+					"textjustification": 0,
+					"varname": "lbl_kernel"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-walk",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						39.0,
+						30.0,
+						18.0
+					],
+					"text": "Walk",
+					"textjustification": 0,
+					"varname": "lbl_walk"
 				}
 			}
 		],

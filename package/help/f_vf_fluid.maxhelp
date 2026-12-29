@@ -228,8 +228,8 @@
 					"patching_rect": [
 						548.0,
 						190.0,
-						190.0,
-						150.0
+						153.0,
+						145.0
 					],
 					"varname": "f_vf_fluid",
 					"viewvisibility": 1

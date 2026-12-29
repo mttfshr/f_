@@ -739,8 +739,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						156.0,
-						208.0
+						153.0,
+						209.0
 					],
 					"proportion": 0.5
 				}
@@ -1047,7 +1047,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						7.5,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -1094,7 +1094,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -1132,7 +1132,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.5,
+						43.0,
 						38.0,
 						27.0,
 						43.0
@@ -1179,7 +1179,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -1217,7 +1217,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.5,
+						80.0,
 						38.0,
 						27.0,
 						43.0
@@ -1264,7 +1264,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						68.5,
 						20.0,
 						50.0,
 						18.0
@@ -1302,7 +1302,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
+						117.0,
 						38.0,
 						27.0,
 						43.0
@@ -1349,7 +1349,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
+						105.5,
 						20.0,
 						50.0,
 						18.0
@@ -1381,8 +1381,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						126.0,
+						6.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1421,7 +1421,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
+						-5.5,
 						95.0,
 						50.0,
 						18.0
@@ -1453,8 +1453,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						126.0,
+						43.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1512,7 +1512,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
+						31.5,
 						95.0,
 						50.0,
 						18.0
@@ -1544,8 +1544,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						126.0,
+						117.0,
+						169.0,
 						34.0,
 						15.0
 					],
@@ -1603,8 +1603,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						95.0,
+						105.5,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -1635,8 +1635,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						126.0,
+						80.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1675,7 +1675,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
+						68.5,
 						95.0,
 						50.0,
 						18.0
@@ -1704,7 +1704,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						134.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -1993,9 +1993,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
+						6.0,
 						187.0,
-						140.0,
+						143.0,
 						18.0
 					],
 					"text": "",
@@ -2363,14 +2363,32 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
+						11.0,
 						161.0,
 						24.0,
 						24.0
 					],
 					"varname": "cut_button",
 					"hint": "Cut the trunk somewhere: all beyond it falls, and the stump grows again. As a message: cut, across and down, 0 to 1",
-					"annotation": "Cut the trunk somewhere: all beyond it falls, and the stump grows again. As a message: cut, across and down, 0 to 1"
+					"annotation": "Cut the trunk somewhere: all beyond it falls, and the stump grows again. As a message: cut, across and down, 0 to 1",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -2388,8 +2406,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						142.0,
+						-2.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -2417,14 +2435,32 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						46.0,
+						48.0,
 						161.0,
 						24.0,
 						24.0
 					],
 					"varname": "restart_button",
 					"hint": "Start over from the root with new points to grow toward",
-					"annotation": "Start over from the root with new points to grow toward"
+					"annotation": "Start over from the root with new points to grow toward",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -2442,8 +2478,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						33.0,
-						142.0,
+						35.0,
+						141.0,
 						50.0,
 						18.0
 					],
@@ -2464,25 +2500,25 @@
 						"speed_arrow",
 						0,
 						3,
-						7.0,
+						5.5,
 						0.0,
 						"linger",
 						"persist",
 						0,
 						5,
-						44.0,
+						42.5,
 						0.0,
 						"level",
 						"threshold",
 						0,
 						0.9,
-						81.0,
+						79.5,
 						0.0,
 						"density",
 						"grain_count",
 						0.05,
 						1,
-						118.0,
+						116.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -2492,14 +2528,14 @@
 					"patching_rect": [
 						30.0,
 						1082.0,
-						156.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						156.0,
+						153.0,
 						12.0
 					]
 				}
@@ -2514,25 +2550,19 @@
 						"thickness",
 						0.3,
 						5,
-						7.0,
+						9.0,
 						0.0,
 						"reach",
 						"mark_radius",
 						2,
 						60,
-						44.0,
-						0.0,
-						"gain",
-						"push_sign",
-						-4,
-						4,
-						81.0,
+						46.0,
 						0.0,
 						"fade",
 						"trail",
 						0.05,
 						5,
-						118.0,
+						83.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2542,14 +2572,46 @@
 					"patching_rect": [
 						30.0,
 						1102.0,
-						156.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						113.0,
+						110.0,
+						153.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-2",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"push_sign",
+						-4,
+						4,
+						120.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_2",
+					"patching_rect": [
+						30.0,
+						1122.0,
+						153.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
 						156.0,
+						153.0,
 						12.0
 					]
 				}

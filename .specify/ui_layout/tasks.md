@@ -24,7 +24,7 @@ and above the dials; start with the builder, per-module moves wait.
       (offline by Claude: drift unchanged at 92/106, test_build_conventions 40/40; not looked at in Max)
 - [x] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
       (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
-- [ ] T014 Move the other modules (after T013)
+- [ ] T014 Move the other modules (after T013): batch 2 is T020; more batches follow
 - [x] T015 Menu labels left of their menus, not above (Matt, 2026-12-28)
 - [x] T016 Batch 1 changes from Matt's notes (2026-12-28): advect inject / separate dials, narrower; lk scale and step
       up a row; caustic expo dial beside scale; vortex graph square (falloff under converge, cx / cy number boxes);
@@ -41,3 +41,10 @@ and above the dials; start with the builder, per-module moves wait.
       dial centered in three (offline by Claude, 2026-12-28)
 - Live by Matt, 2026-12-28: #6, #8 and #10 "look right" after T019; with #7 and "rest look great" earlier, batch 1's
   panels are signed off. The helpfiles and demos with pushed boxes have not been reported as looked at.
+- [x] T020 Batch 2 moved: vf_warp, vf_resonate, branch, crack, vf_fluid, vf_fieldmap, tf_axisflow, tf_strain, vf_lbm,
+      vf_ch, rivalry (offline by Claude, 2026-12-28: drift unchanged at 92/106, test_build_conventions 40/40).
+      `arrange` gained `title` (existing on/off buttons into the title bar: crack Heal, Steer), collapsible graphs,
+      info lines and hand-built controls. Gain is now a number box in vf_warp, vf_fieldmap, tf_axisflow, tf_strain,
+      vf_lbm; resonate Angle is a dial and Kernel / Walk are in the menu row
+- [ ] T021 Matt looks in Max: `scratch/ui_layout/look_moves2.maxpat`
+- grain is not moved: hand-built controls with no labels need their own look.

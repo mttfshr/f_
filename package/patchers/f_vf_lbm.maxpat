@@ -1012,8 +1012,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						197.0,
-						122.0
+						172.0,
+						164.0
 					],
 					"proportion": 0.5
 				}
@@ -1269,8 +1269,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1335,8 +1335,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1373,8 +1373,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						43.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1439,8 +1439,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						31.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1477,8 +1477,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1543,8 +1543,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1556,13 +1556,7 @@
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Output scale applied to the velocity before encoding (clamped to the vecfield range)",
 					"numinlets": 1,
@@ -1574,22 +1568,19 @@
 					"param_connect": "#0_lbm_enc::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						254.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
-						27.0,
-						43.0
+						136.0,
+						130.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								3.0
@@ -1605,10 +1596,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -1647,8 +1634,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						124.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1680,9 +1667,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						148.0,
-						52.0,
-						45.0,
+						42.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1726,13 +1713,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						36.0,
 						18.0
 					],
 					"text": "Speed",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_speed"
 				}
 			},
@@ -1755,7 +1742,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						175.0,
+						150.0,
 						5.0,
 						18.0,
 						12.0
@@ -2024,9 +2011,9 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"lbm",
-						122.0,
-						218.0,
-						197.0
+						164.0,
+						260.0,
+						172.0
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2041,9 +2028,41 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						110.0,
-						197.0,
+						152.0,
+						172.0,
 						108.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						0.0,
+						10.0,
+						139.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						100.0,
+						1202.0,
+						172.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						117.0,
+						172.0,
+						12.0
 					]
 				}
 			}

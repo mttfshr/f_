@@ -459,3 +459,10 @@ patcher["glyph_strips"] = [
     {"y": 199.0, "glyphs": [("p_noise", "grain_count", 11.5), ("p_balance", "a_to_b", 57.5),
                             ("rate", "speed_arrow", 103.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["seam_on", "seam_color"],
+    "rows": [["p_rivalry", "p_adapt", "p_coupling"], ["p_noise", "p_balance", "rate"], [None, "p_soft", "cells"]],
+    "buttons": ["reset"],
+}

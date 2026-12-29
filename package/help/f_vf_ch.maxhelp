@@ -321,8 +321,8 @@
 					"patching_rect": [
 						338.0,
 						391.0,
-						190.0,
-						150.0
+						153.0,
+						145.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_vf_fluid_a"
@@ -352,8 +352,8 @@
 					"patching_rect": [
 						548.0,
 						354.0,
-						190.0,
-						150.0
+						153.0,
+						145.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_vf_fluid_b"
@@ -384,8 +384,8 @@
 					"patching_rect": [
 						338.0,
 						540.0,
-						190.0,
-						199.0
+						153.0,
+						191.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_vf_ch"

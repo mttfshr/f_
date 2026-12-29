@@ -56,7 +56,7 @@ patcher = {
     "params": [
         {"name": "axis", "type": "menu", "options": ["Stretch", "Squeeze"], "default": 0, "label": "Axis", "pix_target": "c",
          "hint": "Which way marks lie: along the direction the flow stretches, or along the one it squeezes (90 degrees apart)"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 4.0, "default": 0.2, "exponent": 3.0, "label": "Gain", "pix_target": "c",
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0, "default": 0.2, "exponent": 3.0, "label": "Gain", "pix_target": "c",
          "hint": "Strength of the tensor, spreading and spin. Doesn't change direction. Raise it for slow flows"},
         {"name": "size", "type": "float", "min": 0.002, "max": 0.05, "default": 0.008, "exponent": 2.0, "label": "Size", "pix_target": "a",
          "hint": "How far apart the flow is read, as a fraction of the frame height. Low follows fine detail; high reads only broad movement"},
@@ -91,3 +91,11 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 103.0, "glyphs": [("gain", "gain_bar", 7.5), ("size", "dash_reach", 52.5), ("average", "feather", 97.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["axis"],
+    "rows": [["size", "average"], ["floor_amt"]],
+    "glyphs": {"floor_amt": "threshold"},
+}

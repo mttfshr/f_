@@ -266,8 +266,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						150.0,
-						101.0
+						122.5,
+						145.0
 					],
 					"proportion": 0.5
 				}
@@ -479,13 +479,7 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Gradient magnitude scale. Calibrate to input contrast.",
 					"numinlets": 1,
@@ -497,22 +491,19 @@
 					"param_connect": "#0_fieldmap_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						46.5,
+						38.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
-						27.0,
-						43.0
+						86.5,
+						123.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								4.0
@@ -528,10 +519,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -570,8 +557,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						75.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -608,7 +595,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -674,7 +661,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -712,7 +699,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						43.0,
 						38.0,
 						27.0,
 						43.0
@@ -778,7 +765,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						31.5,
 						20.0,
 						50.0,
 						18.0
@@ -816,7 +803,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
+						80.0,
 						38.0,
 						27.0,
 						43.0
@@ -882,7 +869,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
+						68.5,
 						20.0,
 						50.0,
 						18.0
@@ -911,7 +898,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						129.0,
+						101.5,
 						5.0,
 						18.0,
 						12.0
@@ -1070,29 +1057,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"gain",
-						"push_sign",
-						-10.0,
-						10.0,
-						3.5,
-						0.0,
 						"scale",
 						"window",
 						-0.05,
 						0.05,
-						40.5,
+						5.5,
 						0.0,
 						"rotate",
 						"hatch_angle",
 						-180.0,
 						180.0,
-						77.5,
+						42.5,
 						0.0,
 						"thresh",
 						"threshold",
 						-2.0,
 						2.0,
-						114.5,
+						79.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1102,14 +1083,46 @@
 					"patching_rect": [
 						30.0,
 						922.0,
-						150.0,
+						122.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						150.0,
+						122.5,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"push_sign",
+						-10.0,
+						10.0,
+						89.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						30.0,
+						942.0,
+						122.5,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						110.0,
+						122.5,
 						12.0
 					]
 				}

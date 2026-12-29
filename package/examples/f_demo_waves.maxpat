@@ -680,8 +680,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						190.0,
-						252.0
+						153.0,
+						251.0
 					],
 					"name": "f_rivalry.maxpat",
 					"varname": "rivalry27",

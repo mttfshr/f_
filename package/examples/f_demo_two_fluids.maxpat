@@ -264,8 +264,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_fluid.maxpat",
 					"varname": "fluid10",
@@ -309,8 +309,8 @@
 					"patching_rect": [
 						660.0,
 						96.0,
-						190.0,
-						148.0
+						153.0,
+						145.0
 					],
 					"name": "f_vf_fluid.maxpat",
 					"varname": "fluid12",
@@ -370,8 +370,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						190.0,
-						199.0
+						153.0,
+						191.0
 					],
 					"name": "f_vf_ch.maxpat",
 					"varname": "ch",
