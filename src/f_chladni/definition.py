@@ -223,16 +223,16 @@ patcher = {
     "presentation_height": 160,
 
     "params": [
-        {"name": "note",          "type": "float", "min": 0.0,     "max": 127.0,  "default": 60.0,  "label": "note",    "hint": "MIDI note (0-127) — selects Bessel mode via linear mapping"},
-        {"name": "amp",           "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 1.0,   "label": "amp",     "hint": "Amplitude envelope — scales output brightness"},
-        {"name": "dishradius",    "type": "float", "widget": "numbox", "min": 0.1,     "max": 4.0,    "default": 1.0,   "label": "radius",  "hint": "Plate radius — scales field in both view modes"},
-        {"name": "reflectamt",    "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "reflect", "hint": "Boundary reflection amount — adds reflected wave"},
-        {"name": "linesharpness", "type": "float", "min": 0.1,     "max": 100.0,  "default": 10.0,  "label": "sharp",   "hint": "Nodal line sharpness — higher = thinner lines"},
-        {"name": "ph0",           "type": "float", "min": -6.2832, "max": 6.2832, "default": 0.0,   "label": "phase",   "hint": "Global phase offset — rotates nodal pattern"},
-        {"name": "spread",        "type": "float", "widget": "numbox", "min": 0.1,     "max": 1.0,    "default": 0.3,   "label": "spread",  "hint": "Mode B falloff width — 0.1=snap 0.5=broad. Only acts when mode = 1 (Mode A has no spread)"},
-        {"name": "mode",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "mode",    "hint": "0=linear interp between modes  1=Gaussian resonance snap"},
-        {"name": "view_mode",     "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "view",    "hint": "0=circular plate  1=unwrapped strip"},
-        {"name": "gain",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 20.0,   "default": 1.0,   "label": "gain",    "hint": "Scales out3 (raw modal magnitude) — no hard ceiling on effective range"},
+        {"name": "note",          "type": "float", "min": 0.0,     "max": 127.0,  "default": 60.0,  "label": "Note",    "hint": "MIDI note (0-127) — selects Bessel mode via linear mapping"},
+        {"name": "amp",           "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 1.0,   "label": "Amp",     "hint": "Amplitude envelope — scales output brightness"},
+        {"name": "dishradius",    "type": "float", "widget": "numbox", "min": 0.1,     "max": 4.0,    "default": 1.0,   "label": "Radius",  "hint": "Plate radius — scales field in both view modes"},
+        {"name": "reflectamt",    "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "Reflect", "hint": "Boundary reflection amount — adds reflected wave"},
+        {"name": "linesharpness", "type": "float", "min": 0.1,     "max": 100.0,  "default": 10.0,  "label": "Sharp",   "hint": "Nodal line sharpness — higher = thinner lines"},
+        {"name": "ph0",           "type": "float", "min": -6.2832, "max": 6.2832, "default": 0.0,   "label": "Phase",   "hint": "Global phase offset — rotates nodal pattern"},
+        {"name": "spread",        "type": "float", "widget": "numbox", "min": 0.1,     "max": 1.0,    "default": 0.3,   "label": "Spread",  "hint": "Mode B falloff width — 0.1=snap 0.5=broad. Only acts when mode = 1 (Mode A has no spread)"},
+        {"name": "mode",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "Mode",    "hint": "0=linear interp between modes  1=Gaussian resonance snap"},
+        {"name": "view_mode",     "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "View",    "hint": "0=circular plate  1=unwrapped strip"},
+        {"name": "gain",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 20.0,   "default": 1.0,   "label": "Gain",    "hint": "Scales out3 (raw modal magnitude) — no hard ceiling on effective range"},
         {"name": "width",         "type": "internal"},
         {"name": "height",        "type": "internal"},
         {"name": "bypass",        "type": "bypass"},
@@ -271,3 +271,8 @@ patcher["overrides"] = {
     "view_mode.label": {"presentation_rect": [177.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["note", "linesharpness", "ph0"], ["amp", "dishradius", "reflectamt"], ["spread", "mode", "view_mode"]],
+}

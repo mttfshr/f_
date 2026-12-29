@@ -269,8 +269,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						185.0,
-						103.0
+						190.0,
+						119.0
 					],
 					"proportion": 0.5
 				}
@@ -507,8 +507,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						36.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -573,9 +573,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						21.0,
-						35.0,
+						-5.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Cx",
@@ -611,7 +611,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						36.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -676,9 +676,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						47.0,
-						21.0,
-						35.0,
+						31.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Cy",
@@ -713,8 +713,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						36.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -779,9 +779,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						79.0,
-						21.0,
-						35.0,
+						68.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Rot",
@@ -816,8 +816,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						113.0,
-						36.0,
+						117.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -882,9 +882,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.0,
-						21.0,
-						35.0,
+						105.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Zoom",
@@ -919,8 +919,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						148.0,
-						36.0,
+						154.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -985,9 +985,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						150.0,
-						21.0,
-						35.0,
+						142.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Inv",
@@ -1017,9 +1017,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						3.5,
-						66.0,
+						36.0,
+						21.0,
+						82.5,
 						16.0
 					],
 					"text": "M\u00f6bius",
@@ -1112,7 +1112,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						167.0,
+						172.0,
 						5.0,
 						18.0,
 						12.0
@@ -1153,7 +1153,7 @@
 						""
 					],
 					"patching_rect": [
-						330.0,
+						680.0,
 						542.0,
 						50.0,
 						22.0
@@ -1171,7 +1171,7 @@
 						""
 					],
 					"patching_rect": [
-						330.0,
+						680.0,
 						572.0,
 						200.0,
 						22.0
@@ -1189,11 +1189,37 @@
 						""
 					],
 					"patching_rect": [
-						330.0,
+						680.0,
 						602.0,
 						200.0,
 						22.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-inv_path",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						632.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Path",
+					"varname": "lbl_inv_path",
+					"textjustification": 0
 				}
 			},
 			{
@@ -1206,7 +1232,7 @@
 						"pos_x",
 						0.0,
 						1.0,
-						7.5,
+						5.5,
 						0.0,
 						"cy",
 						"pos_y",
@@ -1214,11 +1240,23 @@
 						1.0,
 						42.5,
 						0.0,
+						"rotate",
+						"hatch_angle",
+						0.0,
+						1.0,
+						79.5,
+						0.0,
+						"zoom",
+						"two_sizes",
+						0.0,
+						1.0,
+						116.5,
+						0.0,
 						"invert",
 						"inversion",
 						0.0,
 						1.0,
-						147.5,
+						153.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1226,16 +1264,16 @@
 					"border": 0,
 					"varname": "glyphs_0",
 					"patching_rect": [
-						30.0,
+						380.0,
 						1202.0,
-						185.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						79.0,
-						185.0,
+						101.0,
+						190.0,
 						12.0
 					]
 				}

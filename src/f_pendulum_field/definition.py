@@ -269,3 +269,10 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("speed", "speed_arrow", 40.5), ("spread", "spread", 77.5), ("coupling", "springs", 114.5), ("sync", "agreement", 151.5), ("damp", "fade_tail", 188.5)]},
     {"y": 113.0, "w": 80.0, "glyphs": [("gain", "gain_bar", 7.0), ("push", "push_arrows", 46.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["view"],
+    "rows": [["speed", "spread", "coupling", "sync", "damp"], [None, "push"]],
+    "buttons": ["reset"],
+}

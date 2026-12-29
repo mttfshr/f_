@@ -298,8 +298,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						150.0,
-						102.0
+						153.0,
+						99.0
 					],
 					"name": "f_droste.maxpat",
 					"varname": "droste11",
@@ -674,8 +674,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						185.0,
-						103.0
+						190.0,
+						119.0
 					],
 					"name": "f_mobius.maxpat",
 					"varname": "mobius29",

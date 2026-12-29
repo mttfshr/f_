@@ -70,7 +70,7 @@ patcher = {
          "hint": "Hue+Luma: phase as hue, amplitude as brightness. Phase: hue only. Amplitude: brightness only. Gradient: how fast the phase changes (shows phase turbulence)"},
         {"name": "twist", "type": "int", "min": 1, "max": 4, "default": 1, "label": "Twist", "pix_target": "enc",
          "hint": "Hue cycles faster: the phase is multiplied by this (1 to 4)"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 20.0, "default": 5.0, "label": "Gain", "pix_target": "enc",
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 20.0, "default": 5.0, "label": "Gain", "pix_target": "enc",
          "hint": "Gradient view contrast"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
@@ -196,3 +196,10 @@ patcher["raw_lines"] = [
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {}
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["seed", "view"],
+    "rows": [["c1", "eps", "scale", "rate"], [None, "twist"]],
+    "buttons": ["reset"],
+}

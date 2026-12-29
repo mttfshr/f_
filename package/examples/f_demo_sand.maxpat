@@ -174,7 +174,7 @@
 					"patching_rect": [
 						20.0,
 						96.0,
-						227.0,
+						153.0,
 						160.0
 					],
 					"name": "f_chladni.maxpat",

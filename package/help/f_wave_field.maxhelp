@@ -100,7 +100,7 @@
                         270.0,
                         213.0
                     ],
-                    "text": "External Control Messages\n\nspeed [0.0 \u2013 0.5]\ndamping [0.001 \u2013 5.0]\ndispersion [0.5 \u2013 2.0]\nring [0.0 \u2013 50.0]\nedge [0.0 \u2013 1.0]\nforce [0.0 \u2013 1.5]\nstrength [0.0 \u2013 1.0]\ngain [0.0 \u2013 10.0]\nlmode [0 / 1]\nstrike [bang / 1 / 0]\nreset [bang]",
+                    "text": "External Control Messages\n\nspeed [0.0 – 0.5]\ndamping [0.001 – 5.0]\ndispersion [0.5 – 2.0]\nring [0.0 – 50.0]\nedge [0.0 – 1.0]\nforce [0.0 – 1.5]\nstrength [0.0 – 1.0]\ngain [0.0 – 10.0]\nlmode [0 / 1]\nstrike [bang / 1 / 0]\nreset [bang]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -330,7 +330,7 @@
                         338.0,
                         200.0,
                         190.0,
-                        258.0
+                        240.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_wave_field"

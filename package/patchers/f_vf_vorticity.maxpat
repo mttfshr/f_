@@ -265,8 +265,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						133.0,
-						93.0
+						127.0,
+						119.0
 					],
 					"proportion": 0.5
 				}
@@ -503,8 +503,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						21.25,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -569,8 +569,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						4.75,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -601,8 +601,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						27.0,
-						21.5,
+						57.25,
+						40.0,
 						15.0,
 						15.0
 					],
@@ -727,9 +727,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						37.0,
-						38.0,
-						52.0,
+						36.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -792,13 +792,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.0,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Step",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_step_mode"
 				}
 			},
@@ -830,8 +830,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						94.0,
-						38.0,
+						78.75,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -897,8 +897,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						82.5,
-						20.0,
+						67.25,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -926,7 +926,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						109.0,
+						103.0,
 						5.0,
 						18.0,
 						12.0
@@ -1090,7 +1090,13 @@
 						"swirl",
 						0.0,
 						1.0,
-						3.5,
+						20.75,
+						0.0,
+						"step_n",
+						"steps",
+						16.0,
+						4096.0,
+						78.25,
 						0.0
 					],
 					"numinlets": 1,
@@ -1100,14 +1106,14 @@
 					"patching_rect": [
 						30.0,
 						1094.0,
-						133.0,
+						127.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						81.0,
-						133.0,
+						101.0,
+						127.0,
 						12.0
 					]
 				}

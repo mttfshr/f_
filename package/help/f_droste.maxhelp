@@ -100,7 +100,7 @@
                         270.0,
                         122.0
                     ],
-                    "text": "External Control Messages\n\nzoom [1.1 \u2013 100.0]\nn_arms [1 \u2013 16]\ntwist [-8.0 \u2013 8.0]\nrotation [0.0 \u2013 1.0]\ntime_s [continuous]\nbypass [0 / 1]",
+                    "text": "External Control Messages\n\nzoom [1.1 – 100.0]\nn_arms [1 – 16]\ntwist [-8.0 – 8.0]\nrotation [0.0 – 1.0]\ntime_s [continuous]\nbypass [0 / 1]",
                     "linecount": 8,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -264,8 +264,8 @@
                     "patching_rect": [
                         338.0,
                         293.75,
-                        154.0,
-                        101.5
+                        153.0,
+                        99.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_droste"

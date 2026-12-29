@@ -378,7 +378,7 @@
 						0.0,
 						0.0,
 						190.0,
-						244.0
+						288.0
 					],
 					"proportion": 0.5
 				}
@@ -790,8 +790,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -856,8 +856,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -894,8 +894,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						43.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -960,8 +960,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						31.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -998,8 +998,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						80.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -1064,8 +1064,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						68.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -1102,8 +1102,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						117.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -1168,8 +1168,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						105.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -1206,8 +1206,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						154.0,
+						178.0,
 						27.0,
 						43.0
 					],
@@ -1272,8 +1272,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						142.5,
+						160.0,
 						50.0,
 						18.0
 					],
@@ -1310,8 +1310,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						43.0,
+						240.0,
 						27.0,
 						43.0
 					],
@@ -1357,8 +1357,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						31.5,
+						222.0,
 						50.0,
 						18.0
 					],
@@ -1395,8 +1395,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						80.0,
+						240.0,
 						27.0,
 						43.0
 					],
@@ -1442,8 +1442,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						68.5,
+						222.0,
 						50.0,
 						18.0
 					],
@@ -1475,9 +1475,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						74.0,
-						114.5,
-						35.0,
+						48.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "Norm",
@@ -1574,9 +1574,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.0,
-						114.5,
-						47.0,
+						54.0,
+						41.0,
+						70.0,
 						16.0
 					],
 					"text": "Radial",
@@ -1702,7 +1702,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						564.0,
+						754.0,
 						40.0,
 						22.0
 					],
@@ -1720,7 +1720,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						564.0,
+						754.0,
 						60.0,
 						22.0
 					],
@@ -1738,7 +1738,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						594.0,
+						784.0,
 						70.0,
 						22.0
 					],
@@ -1754,7 +1754,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						564.0,
+						754.0,
 						60.0,
 						22.0
 					],
@@ -1773,7 +1773,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						594.0,
+						784.0,
 						60.0,
 						22.0
 					],
@@ -1792,7 +1792,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						624.0,
+						814.0,
 						120.0,
 						22.0
 					],
@@ -1810,7 +1810,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						610.0,
-						624.0,
+						814.0,
 						120.0,
 						22.0
 					],
@@ -1828,7 +1828,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						564.0,
+						754.0,
 						24.0,
 						24.0
 					],
@@ -1852,8 +1852,8 @@
 					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						188.0,
+						11.0,
+						258.0,
 						24.0,
 						24.0
 					],
@@ -1866,7 +1866,7 @@
 					"maxclass": "ubutton",
 					"patching_rect": [
 						30.0,
-						564.0,
+						754.0,
 						24.0,
 						24.0
 					],
@@ -1886,8 +1886,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						188.0,
+						11.0,
+						258.0,
 						24.0,
 						24.0
 					],
@@ -1901,7 +1901,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						564.0,
+						754.0,
 						24.0,
 						24.0
 					],
@@ -1925,8 +1925,8 @@
 					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						188.0,
+						11.0,
+						258.0,
 						24.0,
 						24.0
 					],
@@ -1939,7 +1939,7 @@
 					"maxclass": "comment",
 					"patching_rect": [
 						30.0,
-						590.0,
+						780.0,
 						50.0,
 						18.0
 					],
@@ -1949,8 +1949,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						67.0,
-						164.0,
+						-2.0,
+						222.0,
 						50.0,
 						18.0
 					],
@@ -1965,7 +1965,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						794.0,
+						984.0,
 						90.0,
 						22.0
 					],
@@ -1986,7 +1986,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						829.0,
+						1019.0,
 						40.0,
 						22.0
 					],
@@ -2005,7 +2005,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						864.0,
+						1054.0,
 						40.0,
 						22.0
 					],
@@ -2024,7 +2024,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						30.0,
-						899.0,
+						1089.0,
 						30.0,
 						22.0
 					],
@@ -2042,7 +2042,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						90.0,
-						899.0,
+						1089.0,
 						120.0,
 						22.0
 					],
@@ -2060,7 +2060,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						230.0,
-						899.0,
+						1089.0,
 						36.0,
 						22.0
 					],
@@ -2078,7 +2078,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						794.0,
+						984.0,
 						30.0,
 						22.0
 					],
@@ -2096,7 +2096,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						340.0,
-						824.0,
+						1014.0,
 						30.0,
 						22.0
 					],
@@ -2114,7 +2114,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						854.0,
+						1044.0,
 						40.0,
 						22.0
 					],
@@ -2133,7 +2133,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						300.0,
-						884.0,
+						1074.0,
 						120.0,
 						22.0
 					],
@@ -2151,7 +2151,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						764.0,
+						954.0,
 						50.0,
 						22.0
 					],
@@ -2169,7 +2169,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						230.0,
-						869.0,
+						1059.0,
 						60.0,
 						22.0
 					],
@@ -2187,7 +2187,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						564.0,
+						754.0,
 						70.0,
 						22.0
 					],
@@ -2206,7 +2206,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						594.0,
+						784.0,
 						100.0,
 						22.0
 					],
@@ -2225,7 +2225,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						580.0,
-						564.0,
+						754.0,
 						280.0,
 						22.0
 					],
@@ -2243,7 +2243,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						580.0,
-						594.0,
+						784.0,
 						280.0,
 						22.0
 					],
@@ -2261,7 +2261,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						644.0,
+						834.0,
 						30.0,
 						22.0
 					],
@@ -2279,7 +2279,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						674.0,
+						864.0,
 						360.0,
 						22.0
 					],
@@ -2297,7 +2297,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						704.0,
+						894.0,
 						150.0,
 						22.0
 					],
@@ -2315,7 +2315,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						734.0,
+						924.0,
 						110.0,
 						22.0
 					],
@@ -2334,9 +2334,10 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"stamp",
-						244.0,
-						340.0,
-						190.0
+						0.0,
+						96.0,
+						178.0,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2344,17 +2345,69 @@
 					"varname": "graph",
 					"patching_rect": [
 						400.0,
-						1004.0,
+						1194.0,
 						190.0,
 						108.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						232.0,
-						190.0,
-						108.0
+						6.0,
+						60.0,
+						178.0,
+						96.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-invert",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						564.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						42.0,
+						18.0
+					],
+					"text": "Invert",
+					"textjustification": 0,
+					"varname": "lbl_invert"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-impulse",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						564.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						39.0,
+						48.0,
+						18.0
+					],
+					"text": "Impulse",
+					"textjustification": 0,
+					"varname": "lbl_impulse"
 				}
 			}
 		],

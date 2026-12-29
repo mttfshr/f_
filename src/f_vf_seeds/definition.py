@@ -256,3 +256,11 @@ patcher["glyph_strips"] = [
     {"y": 113.0, "w": 80.0, "glyphs": [("strength", "push_arrows", 7.0), ("mag_weight", "thickness", 44.0)]},
     {"y": 164.0, "glyphs": [("bomb", "two_marks", 7.0), ("phase", "scroll", 44.0), ("color_mode", "a_to_b", 155.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "pitch": 46,
+    "rows": [["density", "jitter", "size", "stretch"], ["strength", "mag_weight", "field_priority", "field_gain"],
+             ["bomb", "phase", "size_mod", "stretch_mod", "color_mode"]],
+    "glyphs": {"field_priority": "aim", "field_gain": "gain_bar", "size_mod": "two_sizes", "stretch_mod": "stretched"},
+}

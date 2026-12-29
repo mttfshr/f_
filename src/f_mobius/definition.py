@@ -82,3 +82,10 @@ patcher["raw_lines"] = [
     {"patchline": {"source": ["obj-rng-0", 0], "destination": [_widget("invert"), 0]}},
     {"patchline": {"source": ["obj-rng-1", 0], "destination": [_widget("invert"), 0]}},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["inv_path"],
+    "rows": [["cx", "cy", "rotate", "zoom", "invert"]],
+    "glyphs": {"rotate": "hatch_angle", "zoom": "two_sizes"},
+}

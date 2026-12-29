@@ -467,7 +467,7 @@
 						20.0,
 						360.0,
 						190.0,
-						258.0
+						240.0
 					],
 					"name": "f_wave_field.maxpat",
 					"varname": "field17",

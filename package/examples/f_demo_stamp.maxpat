@@ -416,7 +416,7 @@
 						20.0,
 						360.0,
 						190.0,
-						244.0
+						288.0
 					],
 					"name": "f_vf_stamp.maxpat",
 					"varname": "stamp14",
@@ -660,7 +660,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						640.0,
+						652.0,
 						340.0,
 						265.0
 					],
@@ -733,8 +733,8 @@
 					"patching_rect": [
 						580.0,
 						360.0,
-						133.0,
-						93.0
+						127.0,
+						119.0
 					],
 					"name": "f_vf_vorticity.maxpat",
 					"varname": "vorticity30",

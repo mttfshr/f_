@@ -1577,8 +1577,8 @@
 					"patching_rect": [
 						1100.0,
 						400.0,
-						150.0,
-						102.0
+						153.0,
+						99.0
 					],
 					"name": "f_droste.maxpat",
 					"varname": "droste",

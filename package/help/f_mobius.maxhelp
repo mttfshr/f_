@@ -100,7 +100,7 @@
                         270.0,
                         122.0
                     ],
-                    "text": "External Control Messages\n\ncx [0.0 \u2013 1.0]\ncy [0.0 \u2013 1.0]\nrotate [0.0 \u2013 1.0]\nzoom [0.0 \u2013 1.0]\ninvert [0.0 \u2013 1.0; Joukowski to 10]\ninv_path [0 Mobius / 1 Joukowski]\nbypass [0 / 1]",
+                    "text": "External Control Messages\n\ncx [0.0 – 1.0]\ncy [0.0 – 1.0]\nrotate [0.0 – 1.0]\nzoom [0.0 – 1.0]\ninvert [0.0 – 1.0; Joukowski to 10]\ninv_path [0 Mobius / 1 Joukowski]\nbypass [0 / 1]",
                     "linecount": 8,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -204,7 +204,12 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 190.0, 185.0, 104.0 ],
+                    "patching_rect": [
+                        338.0,
+                        190.0,
+                        190.0,
+                        119.0
+                    ],
                     "viewvisibility": 1,
                     "varname": "f_mobius"
                 }
@@ -232,7 +237,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        301.0,
+                        313.0,
                         236.0,
                         249.0
                     ],

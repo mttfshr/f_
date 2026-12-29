@@ -100,7 +100,7 @@
       270.0,
       165.0
      ],
-     "text": "External Control Messages\n\nview [0 \u2013 2]\nspeed [0.0 \u2013 960.0]\nspread [0.01 \u2013 1.0]\ncoupling [0.0 \u2013 20.0]\nsync [0.0 \u2013 4.0]\ndamp [0.0 \u2013 5.0]\ngain [0.0 \u2013 10.0]\npush [0.0 \u2013 10.0]\nreset",
+     "text": "External Control Messages\n\nview [0 – 2]\nspeed [0.0 – 960.0]\nspread [0.01 – 1.0]\ncoupling [0.0 – 20.0]\nsync [0.0 – 4.0]\ndamp [0.0 – 5.0]\ngain [0.0 – 10.0]\npush [0.0 – 10.0]\nreset",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -206,8 +206,8 @@
      "patching_rect": [
       338.0,
       24.0,
-      228.0,
-      156.0
+      190.0,
+      165.0
      ],
      "viewvisibility": 1,
      "varname": "f_pendulum_field"
@@ -236,7 +236,7 @@
      ],
      "patching_rect": [
       338.0,
-      186.0,
+      193.0,
       236.0,
       200.0
      ],

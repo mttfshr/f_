@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\ndensity [0.0 \u2013 1.0]\njitter [0.0 \u2013 1.0]\nsize [0.0 \u2013 0.5]\nstretch [0.0 \u2013 1.0]\nstrength [0.0 \u2013 1.0]\nmag_weight [0.0 \u2013 1.0]\nfield_priority [0.0 \u2013 1.0]\nfield_gain [-1.5 \u2013 1.5]\nbomb [0.0 \u2013 1.0]\nphase [-1.0 \u2013 1.0]\nsize_mod [-1.0 \u2013 1.0]\nstretch_mod [-1.0 \u2013 1.0]\ncolor_mode [0.0 \u2013 1.0]",
+					"text": "External Control Messages\n\ndensity [0.0 – 1.0]\njitter [0.0 – 1.0]\nsize [0.0 – 0.5]\nstretch [0.0 – 1.0]\nstrength [0.0 – 1.0]\nmag_weight [0.0 – 1.0]\nfield_priority [0.0 – 1.0]\nfield_gain [-1.5 – 1.5]\nbomb [0.0 – 1.0]\nphase [-1.0 – 1.0]\nsize_mod [-1.0 – 1.0]\nstretch_mod [-1.0 – 1.0]\ncolor_mode [0.0 – 1.0]",
 					"fontsize": 12.0,
 					"linecount": 15
 				}
@@ -169,8 +169,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						208.0,
-						215.0
+						235.0,
+						191.0
 					],
 					"bgmode": 1,
 					"border": 1,

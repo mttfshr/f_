@@ -74,7 +74,8 @@ def arrange(boxes, keys, spec, defn):
     is_dial = lambda n: ctl(n)["maxclass"] == "live.dial"
 
     ncols = max([spec.get("cols", 4)] + [len(r) for r in rows])
-    if pair or buttons:                       # they share the last row when it is a number row with room
+    free = not pair and bool(rows) and len(rows[-1]) > len(buttons) and not any(rows[-1][:len(buttons)])
+    if (pair or buttons) and not free:        # they share the last row when it is a number row with room
         last = rows[-1] if rows else []
         room = bool(last) and not any(n and is_dial(n) for n in last)
         used = [i for i, n in enumerate(last) if n]
@@ -89,7 +90,8 @@ def arrange(boxes, keys, spec, defn):
         last += [None] * (ncols - len(last))
         for i, n in enumerate(pair):
             last[ncols - len(pair) + i] = n
-    width = ncols * PITCH + 5.0
+    pitch = float(spec.get("pitch", PITCH))         # wider columns for a module with long labels
+    width = ncols * pitch + 5.0
     # ---- room in the title bar for the title and the on/off toggles
     toggles = sorted((b for b in by_id.values() if b.get("maxclass") == "live.text" and b.get("presentation")
                       and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params
@@ -118,7 +120,7 @@ def arrange(boxes, keys, spec, defn):
         lab = by_id.get(keys.get(f"{n}.label"))
         if lab is None:                           # a menu that sat in the title bar had none
             like = next(by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id)
-            lab = dict(like, id=f"obj-menulabel-{n}", text=params[n]["label"], varname=f"lbl_{n}")
+            lab = dict(like, id=f"obj-menulabel-{n}", text=params[n].get("label", n.title()), varname=f"lbl_{n}")
             lab.pop("hidden", None)
             boxes.append({"box": lab})
         cells.append((ctl(n), lab))
@@ -153,11 +155,11 @@ def arrange(boxes, keys, spec, defn):
             placed.add(n)
             c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
             ox, oy, w, h = c["presentation_rect"]
-            cx = LEFT + col * PITCH
+            cx = LEFT + col * pitch
             if n in pair:                             # the pair sits against the right edge
-                cx += width - (ncols * PITCH + 5.0)
+                cx += width - (ncols * pitch + 5.0)
             if spread:
-                cx = LEFT + max((ncols - 1) * PITCH + 34.0, width - 2 * LEFT) * (col + 0.5) / len(names) - 13.5
+                cx = LEFT + max((ncols - 1) * pitch + 34.0, width - 2 * LEFT) * (col + 0.5) / len(names) - 13.5
             top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0
@@ -200,7 +202,7 @@ def arrange(boxes, keys, spec, defn):
         near = [named[f"lbl_{n}"]] if f"lbl_{n}" in named else [c for c in by_id.values() if c.get("maxclass") == "comment" and c.get("presentation")
                 and abs(c["presentation_rect"][0] + c["presentation_rect"][2] / 2 - bx - bw / 2) < 20
                 and 0 <= by_ - c["presentation_rect"][1] < 30]
-        new = [LEFT + col * PITCH + 5.0, tops[-1] + heights[-1] - 26.0, bw, bh]
+        new = [LEFT + col * pitch + 5.0, tops[-1] + heights[-1] - 26.0, bw, bh]
         for o in by_id.values():                      # the face and outline drawn under a ubutton
             if o is not b and o.get("presentation_rect") == b["presentation_rect"]:
                 o["presentation_rect"] = list(new)
@@ -226,9 +228,9 @@ def arrange(boxes, keys, spec, defn):
         a = g["jsarguments"]                          # kind, closed, open, width[, "inline"]
         gw = float(spec.get("graph_width", a[3]))      # the drawing's own width, which sets its shape
         g["jsarguments"] = [a[0], 0.0, float(defn["panel_graph"]["height"]), gw, "inline"]
-        gsize = spec.get("graph_size", [nc * PITCH - 3.0, sum(heights[row:row + nr]) - 6.0])
-        g["presentation_rect"] = [LEFT + col * PITCH, tops[row] + 2.0] + [float(v) for v in gsize]
-        width = max(width, LEFT + col * PITCH + gsize[0] + 5.0)
+        gsize = spec.get("graph_size", [nc * pitch - 3.0, sum(heights[row:row + nr]) - 6.0])
+        g["presentation_rect"] = [LEFT + col * pitch, tops[row] + 2.0] + [float(v) for v in gsize]
+        width = max(width, LEFT + col * pitch + gsize[0] + 5.0)
 
     # ---- the frame and the title bar follow the new width
     panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]

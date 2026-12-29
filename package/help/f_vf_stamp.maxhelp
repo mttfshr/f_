@@ -100,7 +100,7 @@
 						270.0,
 						198.0
 					],
-					"text": "External Control Messages\n\nthreshold [0.0 \u2013 1.0]\nsoftness [0.0 \u2013 1.0]\namount [0.0 \u2013 4.0]\nforce [0.0 \u2013 2.0]\nrim [0.005 \u2013 0.05]\nattack [0.0 \u2013 60.0]\nrelease [0.0 \u2013 120.0]\ninvert [0 / 1]\nimpulse [0 / 1]\nstamp [bang / 1 / 0]",
+					"text": "External Control Messages\n\nthreshold [0.0 – 1.0]\nsoftness [0.0 – 1.0]\namount [0.0 – 4.0]\nforce [0.0 – 2.0]\nrim [0.005 – 0.05]\nattack [0.0 – 60.0]\nrelease [0.0 – 120.0]\ninvert [0 / 1]\nimpulse [0 / 1]\nstamp [bang / 1 / 0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -263,7 +263,12 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 200.0, 190.0, 244.0 ],
+					"patching_rect": [
+						338.0,
+						200.0,
+						190.0,
+						288.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_vf_stamp"
 				}
@@ -291,7 +296,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						450.0,
+						492.0,
 						236.0,
 						249.0
 					],

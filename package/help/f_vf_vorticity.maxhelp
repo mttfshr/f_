@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nconfinement [0 \u2013 1]\nstep_mode [Render/dim/256/Manual]\nstep_n [16 \u2013 4096]",
+					"text": "External Control Messages\n\nconfinement [0 – 1]\nstep_mode [Render/dim/256/Manual]\nstep_n [16 – 4096]",
 					"fontsize": 12.0,
 					"linecount": 5
 				}
@@ -167,8 +167,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						140.3,
-						93.0
+						127.0,
+						119.0
 					],
 					"bgmode": 1,
 					"border": 1,
@@ -197,7 +197,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						135.0,
+						147.0,
 						236.0,
 						249.0
 					],

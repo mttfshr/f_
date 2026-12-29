@@ -267,8 +267,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						150.0,
-						101.5
+						153.0,
+						99.0
 					],
 					"proportion": 0.5
 				}
@@ -505,8 +505,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						36.0,
+						6.0,
+						38.0,
 						27.0,
 						43.0
 					],
@@ -571,9 +571,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						21.0,
-						35.0,
+						-5.5,
+						20.0,
+						50.0,
 						18.0
 					],
 					"text": "Zoom",
@@ -608,8 +608,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						36.0,
+						43.0,
+						38.0,
 						27.0,
 						43.0
 					],
@@ -674,9 +674,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						39.0,
-						21.0,
-						35.0,
+						31.5,
+						20.0,
+						50.0,
 						18.0
 					],
 					"text": "Arms",
@@ -711,8 +711,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						36.0,
+						80.0,
+						38.0,
 						27.0,
 						43.0
 					],
@@ -777,9 +777,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						76.0,
-						21.0,
-						35.0,
+						68.5,
+						20.0,
+						50.0,
 						18.0
 					],
 					"text": "Twist",
@@ -814,8 +814,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						36.0,
+						117.0,
+						38.0,
 						27.0,
 						43.0
 					],
@@ -880,9 +880,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						21.0,
-						30.0,
+						105.5,
+						20.0,
+						50.0,
 						18.0
 					],
 					"text": "Rot",
@@ -908,7 +908,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						129.0,
+						132.0,
 						4.0,
 						18.0,
 						12.0
@@ -980,17 +980,29 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
+						"zoom",
+						"two_sizes",
+						1.1,
+						100.0,
+						5.5,
+						0.0,
 						"n_arms",
 						"arms",
 						1.0,
 						16.0,
-						40.5,
+						42.5,
 						0.0,
 						"twist",
 						"spiral",
 						-8.0,
 						8.0,
-						77.5,
+						79.5,
+						0.0,
+						"rotation",
+						"hatch_angle",
+						0.0,
+						1.0,
+						116.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1000,14 +1012,14 @@
 					"patching_rect": [
 						430.0,
 						1242.0,
-						150.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						79.0,
-						150.0,
+						81.0,
+						153.0,
 						12.0
 					]
 				}

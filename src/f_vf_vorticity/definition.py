@@ -157,3 +157,11 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("confinement", "swirl", 3.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["step_mode"],
+    "rows": [["confinement", "step_n"]],
+    "glyphs": {"step_n": "steps"},
+}

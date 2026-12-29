@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nangle [0 \u2013 1]\nspread [0 \u2013 1]",
+					"text": "External Control Messages\n\nangle [0 – 1]\nspread [0 – 1]",
 					"fontsize": 12.0,
 					"linecount": 4
 				}
@@ -194,7 +194,12 @@
 					"outlettype": [
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 170.0, 167.5, 100.0 ],
+					"patching_rect": [
+						338.0,
+						170.0,
+						116.0,
+						152.0
+					],
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -222,7 +227,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						281.0,
+						326.0,
 						236.0,
 						249.0
 					],

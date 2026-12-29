@@ -52,3 +52,8 @@ and above the dials; start with the builder, per-module moves wait.
       three dials over four columns. Dials also center on panels widened for their title (caustic, phasemag move a few
       pixels). Lattice graph's caption clear of its arrows (offline by Claude, 2026-12-28)
 - Live by Matt, 2026-12-28: batch 2 panels "look right" after T022. Helpfiles and demos not reported as looked at.
+- [x] T023 Batch 3 moved: fn, cgl, wave_field, pendulum_field, chladni, droste, mobius, vf_seeds, vf_vorticity,
+      vf_stamp, vf_flow (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40). Graphs inline
+      above the dials in vf_stamp and vf_flow; Gain a number box in cgl and wave_field; chladni labels capitalized;
+      `arrange` gained `pitch` (vf_seeds, 46) and lets a button sit in an empty left cell of the last row
+- [ ] T024 Matt looks in Max: `scratch/ui_layout/look_moves3.maxpat`

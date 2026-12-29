@@ -100,3 +100,9 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 79.0, "glyphs": [("n_arms", "arms", 40.5), ("twist", "spiral", 77.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "rows": [["zoom", "n_arms", "twist", "rotation"]],
+    "glyphs": {"zoom": "two_sizes", "rotation": "hatch_angle"},
+}

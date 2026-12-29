@@ -99,7 +99,7 @@
 						270.0,
 						265.0
 					],
-					"text": "External Control Messages\n\nmode [0 \u2013 2]\nlife [0 \u2013 3]\nlook [0 \u2013 1]\npattern [0 \u2013 2]\nexcitability [0 \u2013 1]\nrecovery [0.01 \u2013 0.1]\ncurl [0 \u2013 1]\nrate [0 \u2013 1]\ngain [0 \u2013 10]\nfloor [0 \u2013 0.5]\nnoise [0 \u2013 0.05]\nhue [0 \u2013 360]\ncores [1 \u2013 6]\nreset",
+					"text": "External Control Messages\n\nmode [0 – 2]\nlife [0 – 3]\nlook [0 – 1]\npattern [0 – 2]\nexcitability [0 – 1]\nrecovery [0.01 – 0.1]\ncurl [0 – 1]\nrate [0 – 1]\ngain [0 – 10]\nfloor [0 – 0.5]\nnoise [0 – 0.05]\nhue [0 – 360]\ncores [1 – 6]\nreset",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -257,8 +257,8 @@
 					"patching_rect": [
 						338.0,
 						130.0,
-						190.0,
-						252.0
+						154.0,
+						253.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_fn"

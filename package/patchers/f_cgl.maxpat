@@ -1565,7 +1565,7 @@
 						0.0,
 						0.0,
 						190.0,
-						140.0
+						163.0
 					],
 					"proportion": 0.5
 				}
@@ -1820,8 +1820,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1905,8 +1905,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1943,8 +1943,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						43.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -2028,8 +2028,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						31.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -2066,8 +2066,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
+						80.0,
 						78.0,
-						38.0,
 						27.0,
 						43.0
 					],
@@ -2151,8 +2151,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						68.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -2189,8 +2189,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						117.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -2312,8 +2312,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						105.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -2345,9 +2345,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						148.0,
-						52.0,
-						45.0,
+						36.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2408,13 +2408,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Seed",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_seed"
 				}
 			},
@@ -2441,9 +2441,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						114.0,
-						45.0,
+						36.0,
+						41.0,
+						82.5,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2506,13 +2506,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
-						50.0,
+						6.0,
+						39.0,
+						30.0,
 						18.0
 					],
 					"text": "View",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_view"
 				}
 			},
@@ -2538,8 +2538,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						43.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -2597,8 +2597,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						31.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -2610,13 +2610,7 @@
 			{
 				"box": {
 					"id": "obj-41",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Gradient view contrast",
 					"numinlets": 1,
@@ -2628,22 +2622,19 @@
 					"param_connect": "#0_cgl_enc::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						550.5,
+						542.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						100.0,
-						27.0,
-						43.0
+						154.0,
+						140.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								5.0
@@ -2659,10 +2650,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -2701,8 +2688,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						82.0,
+						142.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -2792,8 +2779,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						98.0,
+						11.0,
+						133.0,
 						24.0,
 						24.0
 					],
@@ -2835,8 +2822,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						139.0,
-						78.0,
+						-2.0,
+						122.0,
 						50.0,
 						18.0
 					],

@@ -79,7 +79,7 @@ patcher = {
         {"name": "strength", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0,
          "label": "Strength", "pix_target": "real",
          "hint": "How hard Strike hits: on the outlines of the texture on inlet 0, or at the frame centre with nothing connected. 0 = no strike. An LFO on inlet 1 shapes the pulse"},
-        {"name": "gain", "type": "float", "min": 0.0, "max": 10.0, "default": 1.0,
+        {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 1.0,
          "label": "Gain", "pix_target": "enc",
          "hint": "Output strength before the soft tanh limiter: raise it to see quiet waves, lower it for big ones"},
         {"name": "lmode", "type": "text_button", "options": ["LFO uni", "LFO bi"], "default": 0, "label": "LFO mode",
@@ -249,3 +249,10 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("speed", "speed_arrow", 3.5), ("damping", "fade_tail", 40.5), ("dispersion", "chirp", 77.5), ("ring", "rings", 114.5), ("edge", "wall", 151.5)]},
     {"y": 156.0, "glyphs": [("force", "deposit", 3.5), ("strength", "thickness", 40.5), ("gain", "gain_bar", 77.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["lmode"],
+    "rows": [["speed", "damping", "dispersion", "ring", "edge"], ["force", "strength"]],
+    "buttons": ["strike", "reset"],
+}

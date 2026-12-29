@@ -687,8 +687,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						196.0,
-						200.0
+						235.0,
+						191.0
 					],
 					"name": "f_vf_seeds.maxpat",
 					"varname": "seeds23",
@@ -777,8 +777,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						196.0,
-						200.0
+						235.0,
+						191.0
 					],
 					"name": "f_vf_seeds.maxpat",
 					"varname": "seeds27",

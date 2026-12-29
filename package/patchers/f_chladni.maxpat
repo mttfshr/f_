@@ -362,7 +362,7 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						227.0,
+						153.0,
 						160.0
 					],
 					"proportion": 0.5
@@ -632,7 +632,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						16.666666666666668,
 						38.0,
 						27.0,
 						43.0
@@ -698,12 +698,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						5.166666666666668,
 						20.0,
 						50.0,
 						18.0
 					],
-					"text": "note",
+					"text": "Note",
 					"textjustification": 1,
 					"varname": "lbl_note"
 				}
@@ -730,7 +730,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						100.0,
 						34.0,
 						15.0
@@ -789,12 +789,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "amp",
+					"text": "Amp",
 					"textjustification": 1,
 					"varname": "lbl_amp"
 				}
@@ -821,7 +821,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						43.0,
 						100.0,
 						34.0,
 						15.0
@@ -880,12 +880,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						31.5,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "radius",
+					"text": "Radius",
 					"textjustification": 1,
 					"varname": "lbl_dishradius"
 				}
@@ -912,7 +912,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						80.0,
 						100.0,
 						34.0,
 						15.0
@@ -971,12 +971,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						68.5,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "reflect",
+					"text": "Reflect",
 					"textjustification": 1,
 					"varname": "lbl_reflectamt"
 				}
@@ -1009,7 +1009,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						65.0,
 						38.0,
 						27.0,
 						43.0
@@ -1075,12 +1075,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						53.5,
 						20.0,
 						50.0,
 						18.0
 					],
-					"text": "sharp",
+					"text": "Sharp",
 					"textjustification": 1,
 					"varname": "lbl_linesharpness"
 				}
@@ -1113,7 +1113,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						113.33333333333333,
 						38.0,
 						27.0,
 						43.0
@@ -1179,12 +1179,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						101.83333333333333,
 						20.0,
 						50.0,
 						18.0
 					],
-					"text": "phase",
+					"text": "Phase",
 					"textjustification": 1,
 					"varname": "lbl_ph0"
 				}
@@ -1211,8 +1211,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						100.0,
+						6.0,
+						137.0,
 						34.0,
 						15.0
 					],
@@ -1270,12 +1270,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						82.0,
+						-5.5,
+						119.0,
 						50.0,
 						18.0
 					],
-					"text": "spread",
+					"text": "Spread",
 					"textjustification": 1,
 					"varname": "lbl_spread"
 				}
@@ -1302,8 +1302,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						100.0,
+						43.0,
+						137.0,
 						34.0,
 						15.0
 					],
@@ -1361,12 +1361,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						82.0,
+						31.5,
+						119.0,
 						50.0,
 						18.0
 					],
-					"text": "mode",
+					"text": "Mode",
 					"textjustification": 1,
 					"varname": "lbl_mode"
 				}
@@ -1393,8 +1393,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						189.0,
-						100.0,
+						80.0,
+						137.0,
 						34.0,
 						15.0
 					],
@@ -1452,12 +1452,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						177.5,
-						82.0,
+						68.5,
+						119.0,
 						50.0,
 						18.0
 					],
-					"text": "view",
+					"text": "View",
 					"textjustification": 1,
 					"varname": "lbl_view_mode"
 				}
@@ -1484,8 +1484,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						138.0,
+						117.0,
+						137.0,
 						34.0,
 						15.0
 					],
@@ -1543,12 +1543,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						120.0,
+						105.5,
+						119.0,
 						50.0,
 						18.0
 					],
-					"text": "gain",
+					"text": "Gain",
 					"textjustification": 1,
 					"varname": "lbl_gain"
 				}
@@ -1572,7 +1572,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						205.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0

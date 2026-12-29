@@ -204,8 +204,8 @@
 					"patching_rect": [
 						338,
 						24,
-						193,
-						143
+						190.0,
+						163.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_cgl"

@@ -466,8 +466,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						226.0,
-						156.0
+						190.0,
+						165.0
 					],
 					"name": "f_pendulum_field.maxpat",
 					"varname": "field17",
@@ -591,8 +591,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						226.0,
-						156.0
+						190.0,
+						165.0
 					],
 					"name": "f_pendulum_field.maxpat",
 					"varname": "field23",

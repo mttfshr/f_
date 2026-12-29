@@ -590,8 +590,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						190.0,
-						205.0
+						235.0,
+						191.0
 					],
 					"name": "f_vf_seeds.maxpat",
 					"varname": "seeds22",

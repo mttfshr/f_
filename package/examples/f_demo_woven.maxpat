@@ -431,8 +431,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						150.0,
-						100.0
+						116.0,
+						152.0
 					],
 					"name": "f_vf_flow.maxpat",
 					"varname": "flow15",

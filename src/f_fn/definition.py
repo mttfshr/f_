@@ -271,3 +271,11 @@ patcher["glyph_strips"] = [
     {"y": 157.0, "glyphs": [("excitability", "trigger_level", 11.5), ("recovery", "fade_tail", 57.5),
                             ("curl", "tight_spiral", 103.5), ("rate", "speed_arrow", 149.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["mode", "life", "look", "pattern"],
+    "rows": [["excitability", "recovery", "curl", "rate"], ["floor", "noise", "hue", "cores"]],
+    "buttons": ["reset"],
+    "glyphs": {},
+}
