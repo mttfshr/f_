@@ -43,14 +43,14 @@
 						20.0,
 						20.0,
 						156,
-						168
+						182
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						156,
-						168
+						182
 					],
 					"proportion": 0.5
 				}
@@ -193,9 +193,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						24,
-						68,
+						48,
+						22,
+						100,
 						15
 					],
 					"saved_attribute_attributes": {
@@ -244,9 +244,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80,
-						24,
-						68,
+						48,
+						41,
+						100,
 						15
 					],
 					"saved_attribute_attributes": {
@@ -300,7 +300,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						14,
-						60,
+						78,
 						27,
 						43
 					],
@@ -346,7 +346,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						2.5,
-						42,
+						60,
 						50,
 						18
 					],
@@ -384,7 +384,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						64,
-						60,
+						78,
 						27,
 						43
 					],
@@ -429,7 +429,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						52.5,
-						42,
+						60,
 						50,
 						18
 					],
@@ -467,7 +467,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						114,
-						60,
+						78,
 						27,
 						43
 					],
@@ -512,7 +512,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						102.5,
-						42,
+						60,
 						50,
 						18
 					],
@@ -544,7 +544,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4,
-						120,
+						138,
 						34,
 						15
 					],
@@ -583,7 +583,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						1.0,
-						104,
+						122,
 						40,
 						18
 					],
@@ -615,7 +615,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						42,
-						120,
+						138,
 						34,
 						15
 					],
@@ -653,7 +653,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						39.0,
-						104,
+						122,
 						40,
 						18
 					],
@@ -685,7 +685,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80,
-						120,
+						138,
 						34,
 						15
 					],
@@ -723,7 +723,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						77.0,
-						104,
+						122,
 						40,
 						18
 					],
@@ -755,7 +755,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						118,
-						120,
+						138,
 						34,
 						15
 					],
@@ -793,7 +793,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						104,
+						122,
 						40,
 						18
 					],
@@ -801,6 +801,54 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"textjustification": 1
+				}
+			},
+			{
+				"box": {
+					"id": "l_circuit",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						700,
+						111,
+						44,
+						18
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						21,
+						44,
+						18
+					],
+					"text": "Circuit",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5
+				}
+			},
+			{
+				"box": {
+					"id": "l_gray",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						700,
+						130,
+						44,
+						18
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						40,
+						44,
+						18
+					],
+					"text": "Color",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5
 				}
 			},
 			{
@@ -818,7 +866,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						3,
-						146,
+						162,
 						150,
 						18
 					],

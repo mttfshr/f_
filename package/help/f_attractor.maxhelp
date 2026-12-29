@@ -212,8 +212,8 @@
 					"patching_rect": [
 						338.0,
 						200.0,
-						156.0,
-						168.0
+						156,
+						182
 					],
 					"name": "f_attractor.maxpat",
 					"varname": "f_attractor",

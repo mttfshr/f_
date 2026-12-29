@@ -17,19 +17,19 @@ import build_patcher as bp  # noqa: E402
 
 OUT = ROOT / "package" / "patchers" / "f_attractor.maxpat"
 VER = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}
-W, H = 156, 168
+W, H = 156, 182
 
 # name, label, kind, min, max, default, (x, y) in the panel, more. Menus on top, then the dials (primaries), then the number boxes (rules 1 to 3).
 CONTROLS = [
-    ("circuit", None, "menu", 0, 2, 0, (8, 24), {"options": ["Chua", "Duffing", "Lorenz"], "hint": "which circuit"}),
-    ("gray", None, "menu", 0, 1, 0, (80, 24), {"options": ["Warm", "Gray"], "hint": "color of the figure; gray for coloring downstream"}),
-    ("hz", "Pitch", "dial", 40, 1000, 220, (14, 60), {"exponent": 2.5, "hint": "Hz; messages: hz, note"}),
-    ("chaos", "Chaos", "dial", 0, 1, 0.15, (64, 60), {"hint": "steady tone, doubled, chaos"}),
-    ("bright", "Bright", "dial", 0, 1, 0, (114, 60), {"hint": "adds overtones"}),
-    ("fade", "Fade", "numbox", 0.25, 4, 1, (4, 120), {"exponent": 2, "hint": "how long old light stays"}),
-    ("size", "Size", "numbox", 0.2, 2, 1, (42, 120), {"hint": "size of the figure"}),
-    ("push", "Push", "numbox", 0, 1, 0, (80, 120), {"hint": "how hard the picture at inlet 1 pushes the circuit"}),
-    ("level", "Level", "numbox", 0, 1, 0.25, (118, 120), {"hint": "loudness of outlets 1 and 2"}),
+    ("circuit", None, "menu", 0, 2, 0, (48, 22), {"options": ["Chua", "Duffing", "Lorenz"], "hint": "which circuit"}),
+    ("gray", None, "menu", 0, 1, 0, (48, 41), {"options": ["Warm", "Gray"], "hint": "color of the figure; gray for coloring downstream"}),
+    ("hz", "Pitch", "dial", 40, 1000, 220, (14, 78), {"exponent": 2.5, "hint": "Hz; messages: hz, note"}),
+    ("chaos", "Chaos", "dial", 0, 1, 0.15, (64, 78), {"hint": "steady tone, doubled, chaos"}),
+    ("bright", "Bright", "dial", 0, 1, 0, (114, 78), {"hint": "adds overtones"}),
+    ("fade", "Fade", "numbox", 0.25, 4, 1, (4, 138), {"exponent": 2, "hint": "how long old light stays"}),
+    ("size", "Size", "numbox", 0.2, 2, 1, (42, 138), {"hint": "size of the figure"}),
+    ("push", "Push", "numbox", 0, 1, 0, (80, 138), {"hint": "how hard the picture at inlet 1 pushes the circuit"}),
+    ("level", "Level", "numbox", 0, 1, 0.25, (118, 138), {"hint": "loudness of outlets 1 and 2"}),
 ]
 
 
@@ -83,7 +83,7 @@ def build():
         b = make(n, p, "none")
         box = b["box"]
         del box["param_connect"]                       # the controls feed the script, not a pix
-        size = {"menu": [68, 15], "dial": [27, 43], "numbox": [34, 15]}[kind]
+        size = {"menu": [100, 15], "dial": [27, 43], "numbox": [34, 15]}[kind]
         box["presentation_rect"] = [x, y, *size]
         if kind == "numbox" and "exponent" in p:
             box["saved_attribute_attributes"]["valueof"]["parameter_exponent"] = float(p["exponent"])
@@ -93,7 +93,9 @@ def build():
             wide, up = (50, 18) if kind == "dial" else (40, 16)     # the number boxes' labels stay inside the panel
             add("l_" + name, "comment", [700 + 50 * n, 20, wide, 18], 1, 0, pres=[x + size[0] / 2 - wide / 2, y - up, wide, 18], text=label,
                 fontname=bp.FONT, fontsize=bp.FONT_LABEL, textjustification=1)
-    add("note", "comment", [700, 60, 150, 18], 1, 0, pres=[3, 146, 150, 18], text="", fontname=bp.FONT, fontsize=bp.FONT_LABEL, textjustification=1,
+    for i, text, y in (("l_circuit", "Circuit", 21), ("l_gray", "Color", 40)):      # menu rows: the label left of the menu
+        add(i, "comment", [700, 90 + y, 44, 18], 1, 0, pres=[4, y, 44, 18], text=text, fontname=bp.FONT, fontsize=bp.FONT_LABEL)
+    add("note", "comment", [700, 60, 150, 18], 1, 0, pres=[3, 162, 150, 18], text="", fontname=bp.FONT, fontsize=bp.FONT_LABEL, textjustification=1,
         textcolor=[0.9, 0.55, 0.2, 1.0])
 
     # ---- controls ----

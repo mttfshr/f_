@@ -133,3 +133,6 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T048 31 dials that showed Max's default color are light grey like the rest (Matt, 2026-12-28: no blue dials beside
       amber glyphs): firefly, lfo, pendulum_lfo, hue_processor, luma_processor, tone_curve, util_vary (offline by
       Claude, 2026-12-28: no presented live.dial is left without a color; drift 92/106, both test files pass)
+- [x] T049 attractor moved: Circuit and Color menus on labeled rows above the dials, panel 182 tall. stylus already
+      follows the rules and is unchanged (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [ ] T050 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat`
