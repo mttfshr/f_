@@ -1537,7 +1537,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What is a tensor field?",
+									"text": "Strokes along the edges",
 									"patching_rect": [
 										12.0,
 										660.0,
@@ -1563,8 +1563,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
-									"varname": "demo_tensor_what",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
+									"varname": "demo_strokes",
 									"id": "obj-56"
 								}
 							},
@@ -1574,7 +1574,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A line with no head at every pixel",
+									"text": "Brush strokes follow the edges in a moving picture",
 									"patching_rect": [
 										182.0,
 										660.0,
@@ -1588,7 +1588,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
 									"id": "obj-57"
 								}
 							},
@@ -1604,8 +1604,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
-									"varname": "rundemo_tensor_what",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_hatch",
+									"varname": "rundemo_strokes",
 									"patching_rect": [
 										700.0,
 										660.0,
@@ -1636,7 +1636,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_tensor_what.maxpat",
+									"text": "loadunique f_demo_strokes.maxpat",
 									"id": "obj-59"
 								}
 							},
@@ -1646,7 +1646,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What a tensor field can do",
+									"text": "What is a tensor field?",
 									"patching_rect": [
 										12.0,
 										690.0,
@@ -1672,8 +1672,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "demo_strokes",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"varname": "demo_tensor_what",
 									"id": "obj-60"
 								}
 							},
@@ -1683,7 +1683,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Brush lines follow edges in a moving picture",
+									"text": "A line with no head at every pixel",
 									"patching_rect": [
 										182.0,
 										690.0,
@@ -1697,7 +1697,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
 									"id": "obj-61"
 								}
 							},
@@ -1713,8 +1713,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "rundemo_strokes",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"varname": "rundemo_tensor_what",
 									"patching_rect": [
 										700.0,
 										690.0,
@@ -1745,7 +1745,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_strokes.maxpat",
+									"text": "loadunique f_demo_tensor_what.maxpat",
 									"id": "obj-63"
 								}
 							},
