@@ -174,7 +174,7 @@
 					"patching_rect": [
 						20.0,
 						96.0,
-						225.0,
+						285.0,
 						247.0
 					],
 					"name": "f_vf_vortex_multi.maxpat",
@@ -217,7 +217,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						249.0,
+						309.0,
 						100.0,
 						24.0,
 						24.0
@@ -235,9 +235,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						268.0,
-						128.0,
-						130.0,
+						337.0,
+						102.0,
+						108.0,
 						20.0
 					],
 					"text": "move one whirl"

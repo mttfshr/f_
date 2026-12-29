@@ -476,8 +476,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						342.0,
-						241.0
+						306.0,
+						243.0
 					],
 					"name": "f_masonry.maxpat",
 					"varname": "masonry17",
@@ -611,7 +611,7 @@
 					"patching_rect": [
 						3200.0,
 						700.0,
-						225.0,
+						285.0,
 						247.0
 					],
 					"name": "f_vf_vortex_multi.maxpat",
@@ -816,8 +816,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						227.0,
-						214.0
+						229.0,
+						216.0
 					],
 					"name": "f_grain.maxpat",
 					"varname": "grain32",
