@@ -1565,7 +1565,7 @@
 						0.0,
 						0.0,
 						190.0,
-						209.0
+						218.0
 					],
 					"proportion": 0.5
 				}
@@ -2539,7 +2539,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						140.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -2630,7 +2630,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						154.0,
-						140.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -2780,7 +2780,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						177.0,
+						186.0,
 						24.0,
 						24.0
 					],
@@ -2823,7 +2823,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-2.0,
-						159.0,
+						168.0,
 						50.0,
 						18.0
 					],
@@ -3051,6 +3051,44 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"twist",
+						"hue_cycles",
+						1,
+						4,
+						9.0,
+						0.0,
+						"gain",
+						"gain_bar",
+						0.0,
+						20.0,
+						157.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1368.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						137.0,
+						190.0,
+						12.0
 					]
 				}
 			}

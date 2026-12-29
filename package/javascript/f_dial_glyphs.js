@@ -239,6 +239,7 @@ var GLYPHS = {
     freq_mod: function (v, n) { curve(function (x) { return 6 - 4.5 * Math.sin(x * 0.7 + n * 3 * Math.sin(x * 0.3)); }); },
     pulse_width: function (v, n) { var w = 2 + n * 22; seg(1, 10, 1, 2, 1.3); seg(1, 2, 1 + w, 2, 1.3); seg(1 + w, 2, 1 + w, 10, 1.3); seg(1 + w, 10, 27, 10, 1.3); },
     // f_vf_chroma
+    hue_cycles: function (v) { var x; for (x = 0; x < W; x++) { wheel(x / W * v, 1); rect(x, 3, 1, 6); } },
     hue_start: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W, 1); rect(x, 4, 1, 6); } grey(1); seg(n * (W - 1), 1, n * (W - 1), H, 1.4); },
     hue_sweep: function (v, n) { var x; for (x = 0; x < W; x++) { wheel(x / W * n, 1); rect(x, 3, 1, 6); } },
     color_amount: function (v, n) { var i; for (i = 0; i < 3; i++) { wheel(i / 3, n); rect(2 + i * 8.5, 2, 7, 8); } },
