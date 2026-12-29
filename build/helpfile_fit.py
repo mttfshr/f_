@@ -10,7 +10,9 @@ one implementation.  Read-only; never writes.
     check(module)           dict of the two comparisons for a shipped module (see below)
 
 Rules (from the 2026-10-13 incident, f_tf_glyph / hatch / aniso_blur):
-  * content may poke FRAME_SLACK px past the frame (the 50 px label boxes center their text);
+  * content may poke FRAME_SLACK px past the frame;
+  * a centered label counts as wide as its text, not its box: a 50 px label box over a 34 px number box in the last
+    column hangs past the frame with nothing drawn there (f_tf_strain's Gain, 2026-12-28);
   * the helpfile's bpatcher must be at least as large as the frame.
 """
 import json
@@ -21,6 +23,15 @@ PATCHERS_DIR = REPO_ROOT / "package" / "patchers"
 HELP_DIR = REPO_ROOT / "package" / "help"
 
 FRAME_SLACK = 1.5
+CHAR_W = 0.6            # width of one character, as a share of the font size: an estimate, on the wide side
+
+
+def right_edge(b):
+    """The right edge of what a presented box draws (its box, or a centered label's text)."""
+    x, _, w, _ = b["presentation_rect"]
+    if b.get("maxclass") == "comment" and b.get("textjustification") == 1:
+        return x + (w + min(w, CHAR_W * b.get("fontsize", 12.0) * len(b.get("text", "")))) / 2
+    return x + w
 
 
 def content_extent(path):
@@ -34,7 +45,7 @@ def content_extent(path):
         if b is frame or b.get("filename") == "f_panel_graph.js" or not b.get("presentation") or not b.get("presentation_rect"):
             continue
         r = b["presentation_rect"]
-        right, bottom = max(right, r[0] + r[2]), max(bottom, r[1] + r[3])
+        right, bottom = max(right, right_edge(b)), max(bottom, r[1] + r[3])
     return tuple(frame["presentation_rect"][2:]), (right, bottom)
 
 

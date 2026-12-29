@@ -208,12 +208,20 @@ def frame_border(module):
     return [round(c, 3) for c in big["bordercolor"]]
 
 
-def title_bar_dots(module, title_x):
-    """({id: dot box}, the module-name comments sitting right of the dots, every box id) of a patcher."""
+def title_bar_dots(module, title_x, title, arranged):
+    """({id: dot box}, the module-name comments sitting right of the dots, every box id) of a patcher.
+    The name starts at title_x.  `arrange` moves a long one right so its text stays in the panel (f_cgl, f_ks; seen
+    live by Matt 2026-12-28), so in an arranged module it may start further right, with its box inside the frame."""
     p = json.loads((g.PATCHERS_DIR / f"f_{module}.maxpat").read_text())["patcher"]
     boxes = {b["box"]["id"]: b["box"] for b in p["boxes"]}
+    frame_w = max((b["presentation_rect"] for b in boxes.values() if b.get("maxclass") == "panel" and b.get("presentation")),
+                  key=lambda r: r[2] * r[3])[2]
+    def placed(b):
+        r = b["presentation_rect"]
+        moved = arranged and b.get("text") == title and title_x < r[0] and r[0] + r[2] <= frame_w
+        return r[1] < 8 and (r[0] == title_x or moved)
     names = [b for b in boxes.values() if b.get("maxclass") == "comment" and b.get("presentation")
-             and b["presentation_rect"][0] == title_x and b["presentation_rect"][1] < 8]
+             and placed(b)]
     dots = {i: b for i, b in boxes.items() if i in ("obj-19" + c for c in "fghijk")}
     return dots, names, boxes
 
@@ -234,7 +242,7 @@ def test_the_type_dots_show_which_port_types_each_module_has():
                 continue
             defn = bp.load_definition(root / "src" / f"f_{m}" / "definition.py")
             ins, outs = bp.port_types(defn)
-            dots, names, boxes = title_bar_dots(m, bp.title_x(defn))
+            dots, names, boxes = title_bar_dots(m, bp.title_x(defn), defn["title"], "arrange" in defn)
             want = {}
             for sd, ts in (("in", ins), ("out", outs)):
                 for k, t in enumerate(bp.side_types(ts)):
@@ -252,7 +260,7 @@ def test_the_type_dots_show_which_port_types_each_module_has():
 
 def test_the_tensor_modules_are_not_cropped_by_their_frame_or_their_helpfile_embed():
     """f_tf_glyph / hatch / aniso_blur shipped on a 154 x 84 frame and lost their right-hand dials and second row.
-    Content may poke 1.5 px past the frame (the 50 px label boxes center their text); the helpfile's bpatcher
+    Content may poke 1.5 px past the frame, a centered label measured by its text; the helpfile's bpatcher
     must be at least as large as the frame."""
     menu = g.load_menu()
     for _, items in menu.CATEGORIES:

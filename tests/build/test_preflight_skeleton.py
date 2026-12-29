@@ -41,6 +41,14 @@ def _tree(frame=(100, 80), content=(90, 70), embed=(100, 80), help_=True):
     return d
 
 
+def test_a_centered_label_is_measured_by_its_text():
+    label = lambda text, **kw: {"maxclass": "comment", "fontsize": 10.0, "text": text,
+                                "presentation_rect": [60, 0, 50, 18], **kw}
+    assert hf.right_edge(label("Gain", textjustification=1)) == 97      # 4 characters of 6 px, centered on 85
+    assert hf.right_edge(label("Gain gain gain", textjustification=1)) == 110      # text as wide as the box: all of it
+    assert hf.right_edge(label("Gain")) == 110                          # not centered: the box
+
+
 def test_content_extent_finds_the_frame_and_the_far_edge():
     d = _tree()
     assert hf.content_extent(d / "patchers" / "f_x.maxpat") == ((100, 80), (90, 70))
