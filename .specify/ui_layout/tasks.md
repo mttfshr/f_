@@ -136,3 +136,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T049 attractor moved: Circuit and Color menus on labeled rows above the dials, panel 182 tall. stylus already
       follows the rules and is unchanged (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
 - [ ] T050 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat`
+- [x] T051 grain moved (arrange: Edge in the menu row, Gain a number box beside Mix, Seed and Field under S.var and
+      Jitter with a new `reseed` glyph); sirds shrunk to 100x86 and its label fixed, "Depth" (review E15, B3, M2)
+      (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [ ] T050/T052 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat` (attractor, grain, sirds)

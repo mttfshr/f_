@@ -27,7 +27,7 @@ HERE = Path(__file__).parent
 NAME         = "f_sirds"
 PREFIX       = "sirds"
 TITLE        = "SIRDS"
-PW, PH       = 190.0, 130.0
+PW, PH       = 100.0, 86.0
 
 NUM_STRIPS   = 12
 # Every stage draws at the render size (the f_weave wiring): `r dim` into each pix, which must be `@adapt 0` to take it, and a
@@ -47,7 +47,7 @@ CODEBOX_STAGE_N_TMPL = open(HERE / "codebox_stage_n.gen").read()
 
 PARAMS = [
     {"name": "depth_factor", "type": "float", "min": -0.3, "max": 0.3,
-     "default": 0.0, "label": "depth"},
+     "default": 0.0, "label": "Depth"},
 ]
 
 # ---------------------------------------------------------------------------
@@ -166,7 +166,7 @@ def gen_stage_n(stage_index):
 # UI box builders
 # ---------------------------------------------------------------------------
 def dial_box(p):
-    x, y = 4.0, 38.0
+    x, y = 36.5, 38.0
     return box(OBJ_DF_DIAL,
         maxclass="live.dial",
         activedialcolor=DIAL_COLOR, fontname=FONT,
@@ -191,7 +191,7 @@ def dial_box(p):
         varname=p["name"])
 
 def label_box(p):
-    x, y = -7.5, 20.0
+    x, y = 25.0, 20.0
     return box(OBJ_DF_LABEL,
         maxclass="comment", fontname=FONT, fontsize=FONT_LABEL,
         numinlets=1, numoutlets=0,

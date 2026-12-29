@@ -214,6 +214,7 @@ var GLYPHS = {
     two_parts: function (v, n) { rect(0, 3, n * W, 6); grey(0.35); rect(n * W, 3, (1 - n) * W, 6); },
     a_to_b: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); seg(2, 2, 2, 10, 1); seg(26, 2, 26, 10, 1); ink(); dot(2 + n * 24, 6, 3); },
     // f_wave_field, f_particles, f_tf_hatch, f_vf_lk
+    reseed: function (v) { var i, h; for (i = 0; i < 9; i++) { h = Math.sin((i + 1) * 12.9898 + v * 7.233) * 43758.5453; h -= Math.floor(h); dot(3 + i * 2.75, 2 + h * 8, 1.3); } },
     gain_bar: function (v, n) { var i; for (i = 0; i < 9; i++) { var h = 1.5 + i * 1.1; if (i / 9 < n + 0.01) ink(); else grey(0.28); rect(i * 3.1, 11 - h, 2.2, h); } },
     fade_tail: function (v, n) { curve(function (x) { return 6 - 5.5 * Math.exp(-x / (30 - 27 * Math.sqrt(n))) * Math.sin(x * 0.9); }); },
     chirp: function (v, n) { var q = n * 1.5 - 0.5; curve(function (x) { return 6 + 4.5 * Math.sin(x * 0.55 + q * 0.035 * (x - 14) * (x - 14)); }); },

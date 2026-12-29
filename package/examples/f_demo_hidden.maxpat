@@ -595,8 +595,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						190.0,
-						130.0
+						100.0,
+						86.0
 					],
 					"name": "f_sirds.maxpat",
 					"varname": "sirds19",

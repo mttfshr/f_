@@ -66,7 +66,7 @@ patcher = {
     # Params, in the shipped route order (the order of the route tokens is the param order).
     "params": [
         {"name": "density",     "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5, "label": "Dens",   "hint": "Grain density"},
-        {"name": "gain",        "type": "float", "min": 0.0,  "max": 2.0, "default": 1.0, "label": "Gain",
+        {"name": "gain",        "type": "float", "widget": "numbox", "min": 0.0,  "max": 2.0, "default": 1.0, "label": "Gain",
          "hint": "Grain intensity (unbounded). Renamed from amount 2026-10-09 (T003) to match the library-wide gain/mix convention."},
         {"name": "persistence", "type": "float", "min": 0.0,  "max": 1.0, "default": 1.0, "label": "Freeze", "hint": "Temporal persistence (0=boil 1=frozen)",
          "pix_wire": False},
@@ -148,3 +148,16 @@ patcher["overrides"] = {
     "title": {"fontsize": None, "presentation_rect": [10.5, 0.5, 66.5, 21.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here. The two seed boxes sit under
+# the dial they reshuffle (Field: Jitter; Seed: S.var).
+patcher["arrange"] = {
+    "cols": 6,
+    "menus": ["edge_mode_menu"],
+    "labels": {"edge_mode_menu": "Edge", "field_1": "Field", "sv_seed": "Seed"},
+    "rows": [["size", "size_var", "jitter", "shape", "softness", "displace"],
+             ["density", "persistence", "fade", "ch_diverge", "luma_gate"],
+             [None, "sv_seed", "field_1", None, "gain", "mix_pct"]],
+    "pair": [],
+    "glyphs": {"sv_seed": "reseed", "field_1": "reseed", "gain": "gain_bar", "mix_pct": "a_to_b"},
+}

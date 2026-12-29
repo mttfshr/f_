@@ -389,8 +389,8 @@
 					"presentation_rect": [
 						2.0,
 						2.0,
-						231.5,
-						176.0
+						227.0,
+						214.0
 					],
 					"proportion": 0.5
 				}
@@ -663,8 +663,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.00000011920929,
-						115.0,
+						6.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -729,9 +729,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.00000125169754,
-						99.00000295042992,
-						35.0,
+						-5.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Dens",
@@ -742,13 +742,7 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Grain intensity (unbounded). Renamed from amount 2026-10-09 (T003) to match the library-wide gain/mix convention.",
 					"numinlets": 1,
@@ -760,22 +754,19 @@
 					"param_connect": "#0_grain_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						190.5,
+						182.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						115.0,
-						27.0,
-						43.0
+						154.0,
+						192.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -791,10 +782,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "gain"
 				}
 			},
@@ -833,9 +820,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						99.0,
-						30.0,
+						142.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Gain",
@@ -871,8 +858,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						188.0,
-						38.0,
+						43.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -918,9 +905,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						184.0,
-						22.0,
-						37.5,
+						31.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Freeze",
@@ -957,8 +944,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						80.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1023,9 +1010,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						153.0,
-						22.0,
-						30.0,
+						68.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Fade",
@@ -1062,7 +1049,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1127,9 +1114,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						5.0,
-						22.0,
-						30.0,
+						-5.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Size",
@@ -1165,8 +1152,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.00000011920929,
-						38.0,
+						43.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1231,9 +1218,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.00000011920929,
-						22.0,
-						32.0,
+						31.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "S.var",
@@ -1269,8 +1256,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						117.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1335,9 +1322,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						112.0,
-						22.0,
-						35.0,
+						105.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Shape",
@@ -1373,8 +1360,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						115.0,
+						154.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1439,9 +1426,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						99.0,
-						28.0,
+						142.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Soft",
@@ -1477,8 +1464,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						79.0,
-						38.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1543,9 +1530,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						77.0,
-						22.0,
-						31.0,
+						68.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Jitter",
@@ -1582,8 +1569,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						86.0,
-						107.0,
+						117.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1648,9 +1635,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						79.00000235438347,
-						99.00000295042992,
-						34.0,
+						105.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "Color",
@@ -1686,8 +1673,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						115.0,
+						154.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1752,9 +1739,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						99.0,
-						35.333334386348724,
+						142.5,
+						102.0,
+						50.0,
 						18.0
 					],
 					"text": "L.gate",
@@ -1791,8 +1778,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						188.0,
-						115.0,
+						191.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1857,9 +1844,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						187.0,
-						99.0,
-						34.0,
+						179.5,
+						40.0,
+						50.0,
 						18.0
 					],
 					"text": "Displ",
@@ -1889,8 +1876,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						3.5,
+						191.0,
+						192.0,
 						34.0,
 						15.0
 					],
@@ -1948,8 +1935,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.5,
-						2.0,
+						179.5,
+						164.0,
 						50.0,
 						18.0
 					],
@@ -1977,7 +1964,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						208.00000309944153,
+						203.50000309944153,
 						5.600000083446503,
 						18.0,
 						12.0
@@ -2009,7 +1996,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						642.0,
+						832.0,
 						40.0,
 						22.0
 					],
@@ -2027,7 +2014,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						642.0,
+						832.0,
 						60.0,
 						22.0
 					],
@@ -2045,7 +2032,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						672.0,
+						862.0,
 						70.0,
 						22.0
 					],
@@ -2061,7 +2048,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						642.0,
+						832.0,
 						60.0,
 						22.0
 					],
@@ -2080,7 +2067,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						672.0,
+						862.0,
 						60.0,
 						22.0
 					],
@@ -2099,7 +2086,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						702.0,
+						892.0,
 						120.0,
 						22.0
 					],
@@ -2117,7 +2104,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						610.0,
-						702.0,
+						892.0,
 						120.0,
 						22.0
 					],
@@ -2144,15 +2131,15 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						971.0,
-						968.0,
+						1158.0,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						77.0,
 						80.0,
-						31.0,
+						192.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2181,7 +2168,7 @@
 					],
 					"patching_rect": [
 						953.0,
-						1089.5,
+						1279.5,
 						120.0,
 						22.0
 					],
@@ -2199,7 +2186,7 @@
 					],
 					"patching_rect": [
 						30.0,
-						1367.5,
+						1557.5,
 						50.0,
 						22.0
 					],
@@ -2217,7 +2204,7 @@
 					],
 					"patching_rect": [
 						62.0,
-						1408.5,
+						1598.5,
 						28.0,
 						22.0
 					],
@@ -2237,7 +2224,7 @@
 					"parameter_enable": 0,
 					"patching_rect": [
 						93.0,
-						1491.5,
+						1681.5,
 						160.0,
 						22.0
 					]
@@ -2295,15 +2282,15 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						890.5,
-						964.0,
+						1154.0,
 						115.0,
 						23.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						210.0,
-						97.0,
-						23.5,
+						36.0,
+						21.0,
+						70.0,
 						23.0
 					],
 					"saved_attribute_attributes": {
@@ -2337,7 +2324,7 @@
 					"parameter_enable": 0,
 					"patching_rect": [
 						897.0,
-						1033.5,
+						1223.5,
 						157.0,
 						22.0
 					]
@@ -2354,7 +2341,7 @@
 					],
 					"patching_rect": [
 						83.0,
-						1367.5,
+						1557.5,
 						180.0,
 						22.0
 					],
@@ -2372,7 +2359,7 @@
 					],
 					"patching_rect": [
 						69.5,
-						1450.5,
+						1640.5,
 						32.0,
 						22.0
 					],
@@ -2391,7 +2378,7 @@
 					],
 					"patching_rect": [
 						109.0,
-						1412.5,
+						1602.5,
 						42.0,
 						22.0
 					],
@@ -2411,7 +2398,7 @@
 					"parameter_enable": 0,
 					"patching_rect": [
 						985.0,
-						1124.5,
+						1314.5,
 						140.0,
 						22.0
 					]
@@ -2432,14 +2419,14 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1039.5,
-						968.0,
+						1158.0,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38.00000011920929,
-						80.0,
+						43.0,
+						192.0,
 						34.0,
 						15.0
 					],
@@ -2473,7 +2460,7 @@
 					"parameter_enable": 0,
 					"patching_rect": [
 						1033.0,
-						1162.5,
+						1352.5,
 						152.0,
 						22.0
 					]
@@ -2490,11 +2477,139 @@
 					],
 					"patching_rect": [
 						257.0,
-						1539.0,
+						1729.0,
 						48.0,
 						22.0
 					],
 					"text": "r draw"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-edge_mode_menu",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						642.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Edge",
+					"varname": "lbl_edge_mode_menu",
+					"textjustification": 0
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-field_1",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						642.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						68.5,
+						164.0,
+						50.0,
+						18.0
+					],
+					"text": "Field",
+					"varname": "lbl_field_1",
+					"textjustification": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-sv_seed",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						642.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						31.5,
+						164.0,
+						50.0,
+						18.0
+					],
+					"text": "Seed",
+					"varname": "lbl_sv_seed",
+					"textjustification": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"sv_seed",
+						"reseed",
+						0.0,
+						5.0,
+						46.0,
+						0.0,
+						"field_1",
+						"reseed",
+						0.0,
+						5.0,
+						83.0,
+						0.0,
+						"gain",
+						"gain_bar",
+						0.0,
+						2.0,
+						157.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						194.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1212.0,
+						227.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						179.0,
+						227.0,
+						12.0
+					]
 				}
 			}
 		],

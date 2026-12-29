@@ -2150,15 +2150,15 @@
 					"patching_rect": [
 						20.0,
 						20.0,
-						190.0,
-						130.0
+						100.0,
+						86.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						130.0
+						100.0,
+						86.0
 					],
 					"proportion": 0.5
 				}
@@ -2393,7 +2393,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						36.5,
 						38.0,
 						27.0,
 						43.0
@@ -2459,12 +2459,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						25.0,
 						20.0,
 						50.0,
 						18.0
 					],
-					"text": "depth",
+					"text": "Depth",
 					"textjustification": 1
 				}
 			},
@@ -2481,13 +2481,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						168.0,
+						78.0,
 						5.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						78.0,
 						5.0,
 						18.0,
 						12.0

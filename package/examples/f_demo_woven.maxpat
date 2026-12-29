@@ -816,8 +816,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						232.0,
-						176.0
+						227.0,
+						214.0
 					],
 					"name": "f_grain.maxpat",
 					"varname": "grain32",

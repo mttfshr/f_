@@ -56,7 +56,7 @@ patcher = {
     # not literally consumed by build_patcher.py's default single-target wiring)
     "mod_inlets": [
         {
-            "label":       "depth",
+            "label":       "Depth",
             "vs_instate":  True,
             "state_param": None,  # no src_mode gating needed -- vs_black
                                   # depth (all-zero) already means "no

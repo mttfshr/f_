@@ -73,6 +73,23 @@ def arrange(boxes, keys, spec, defn):
     pair = spec.get("pair", [n for n in PAIR if n in params and f"{n}.ctl" in keys])
     buttons = spec.get("buttons", [])
     menus = spec.get("menus", [])
+
+    def made_label(n, text):                      # for a control that has none
+        like = next((by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id),
+                    {"maxclass": "comment", "fontname": "Ableton Sans Light", "fontsize": 10.0, "numinlets": 1,
+                     "numoutlets": 0, "patching_rect": [400.0, 660.0, 50.0, 18.0], "presentation": 1})
+        lab = dict(like, id=f"obj-menulabel-{n}", text=text, varname=f"lbl_{n}")
+        lab.pop("hidden", None)
+        boxes.append({"box": lab})
+        by_id[lab["id"]] = named[lab["varname"]] = lab
+        return lab
+
+    for n, text in spec.get("labels", {}).items():
+        if by_id.get(keys.get(f"{n}.label")) is None and f"lbl_{n}" not in named:
+            made_label(n, text)
+
+    def label_of(n):
+        return by_id.get(keys.get(f"{n}.label")) or named.get(f"lbl_{n}")
     is_dial = lambda n: ctl(n)["maxclass"] == "live.dial"
 
     ncols = max([spec.get("cols", 4)] + [len(r) for r in rows])
@@ -122,14 +139,7 @@ def arrange(boxes, keys, spec, defn):
     # ---- menu row
     cells = []
     for n in menus:
-        lab = by_id.get(keys.get(f"{n}.label"))
-        if lab is None:                           # a menu that sat in the title bar had none
-            like = next((by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id),
-                        {"maxclass": "comment", "fontname": "Ableton Sans Light", "fontsize": 10.0, "numinlets": 1,
-                         "numoutlets": 0, "patching_rect": [400.0, 660.0, 50.0, 18.0], "presentation": 1})
-            lab = dict(like, id=f"obj-menulabel-{n}", text=params[n].get("label", n.title()), varname=f"lbl_{n}")
-            lab.pop("hidden", None)
-            boxes.append({"box": lab})
+        lab = label_of(n) or made_label(n, params[n].get("label", n.title()))      # a title-bar menu had none
         cells.append((ctl(n), lab))
     if cells:
         y += place_menus(cells, width, y, LEFT)
@@ -170,7 +180,7 @@ def arrange(boxes, keys, spec, defn):
             if not n:
                 continue
             placed.add(n)
-            c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
+            c, lab = ctl(n), label_of(n)
             ox, oy, w, h = c["presentation_rect"]
             cx = LEFT + col * pitch
             if n in pair:                             # the pair sits against the right edge
@@ -197,7 +207,10 @@ def arrange(boxes, keys, spec, defn):
                     lab["presentation_rect"] = [mid - 25.0, y, 50.0, 18.0]
                 menu["presentation_rect"] = [mid + half, y, 15.0, 15.0]     # clear of the glyph row
             if glyphed:
-                p = params[n]
+                p = params.get(n)
+                if p is None or "min" not in p:       # a hand-made control: its range is in what Max saved
+                    vo = c["saved_attribute_attributes"]["valueof"]
+                    p = {"min": vo.get("parameter_mmin", 0.0), "max": vo.get("parameter_mmax", 1.0)}
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]
         gy = y + (61.0 if dial else 15.0)
         if cells:
