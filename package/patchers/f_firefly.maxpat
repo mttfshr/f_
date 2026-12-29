@@ -43,14 +43,14 @@
 						600,
 						20,
 						200,
-						232
+						256
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
 						200,
-						232
+						256
 					],
 					"proportion": 0.5
 				}
@@ -504,32 +504,57 @@
 			},
 			{
 				"box": {
-					"id": "b_scatter",
-					"maxclass": "textbutton",
-					"text": "scatter",
-					"mode": 0,
+					"id": "l_scatter",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 0,
+					"patching_rect": [
+						680,
+						190,
+						50,
+						16
+					],
+					"text": "Scatter",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						3,
+						208.0,
+						50,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "b_scatter",
+					"maxclass": "button",
+					"numinlets": 1,
+					"numoutlets": 1,
 					"outlettype": [
-						"",
-						"",
-						"int"
+						"bang"
 					],
 					"patching_rect": [
 						680,
 						210,
-						50,
-						22
+						24,
+						24
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6,
-						210,
-						46,
-						16
+						16.0,
+						224.0,
+						24.0,
+						24.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
 					"hint": "throw every clock to a random place in its cycle",
 					"bgcolor": [
 						0.2,
@@ -537,22 +562,16 @@
 						0.2,
 						1.0
 					],
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
 						1.0
 					],
-					"bgoncolor": [
+					"blinkcolor": [
 						0.95,
 						0.65,
 						0.3,
-						1.0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
 						1.0
 					]
 				}
@@ -579,32 +598,57 @@
 			},
 			{
 				"box": {
-					"id": "b_nudge",
-					"maxclass": "textbutton",
-					"text": "nudge",
-					"mode": 0,
+					"id": "l_nudge",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 0,
+					"patching_rect": [
+						740,
+						190,
+						50,
+						16
+					],
+					"text": "Nudge",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						51,
+						208.0,
+						50,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "b_nudge",
+					"maxclass": "button",
+					"numinlets": 1,
+					"numoutlets": 1,
 					"outlettype": [
-						"",
-						"",
-						"int"
+						"bang"
 					],
 					"patching_rect": [
 						740,
 						210,
-						50,
-						22
+						24,
+						24
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						210,
-						46,
-						16
+						64.0,
+						224.0,
+						24.0,
+						24.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
 					"hint": "pull every clock closer to firing; use on a beat",
 					"bgcolor": [
 						0.2,
@@ -612,22 +656,16 @@
 						0.2,
 						1.0
 					],
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
 						1.0
 					],
-					"bgoncolor": [
+					"blinkcolor": [
 						0.95,
 						0.65,
 						0.3,
-						1.0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
 						1.0
 					]
 				}

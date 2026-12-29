@@ -175,7 +175,7 @@
 						450.0,
 						96.0,
 						200,
-						316
+						336
 					],
 					"name": "f_pendulum_lfo.maxpat",
 					"varname": "lfo6",
@@ -449,7 +449,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						380.0,
-						416.0,
+						436.0,
 						116.0,
 						70.0
 					],
@@ -531,7 +531,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						380.0,
-						490.0,
+						510.0,
 						340.0,
 						20.0
 					],

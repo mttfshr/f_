@@ -23,7 +23,7 @@ boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
 # Panel rows (.specify/ui_layout/, 2026-12-28): menus under the title, the display above the dials, number boxes, buttons last.
-W, H = 200, 232
+W, H = 200, 256
 
 
 def add(b): boxes.append({"box": b})
@@ -88,9 +88,11 @@ for k, (nm, lo, hi, init, x) in enumerate((("rate", 0.05, 4.0, 1.0, 14.5), ("cou
     add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600 + 60 * k, 100, 50, 16], "text": nm.capitalize(), "fontname": FONT, "fontsize": 9.5,
          "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [x - 11.5, 144.0, 50, 16.0]})
 
-for k, (nm, x, hint) in enumerate((("scatter", 6, "throw every clock to a random place in its cycle"), ("nudge", 58, "pull every clock closer to firing; use on a beat"))):
-    add({"id": "b_" + nm, "maxclass": "textbutton", "text": nm, "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [680 + 60 * k, 210, 50, 22],
-         "presentation": 1, "presentation_rect": [x, 210, 46, 16], "fontname": FONT, "fontsize": 9.0, "hint": hint})
+for k, (nm, x, hint) in enumerate((("scatter", 28, "throw every clock to a random place in its cycle"), ("nudge", 76, "pull every clock closer to firing; use on a beat"))):
+    add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [680 + 60 * k, 190, 50, 16], "text": nm.capitalize(), "fontname": FONT, "fontsize": 9.5,
+         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [x - 25, 208.0, 50, 16.0]})
+    add({"id": "b_" + nm, "maxclass": "button", "numinlets": 1, "numoutlets": 1, "outlettype": ["bang"], "patching_rect": [680 + 60 * k, 210, 24, 24],
+         "presentation": 1, "presentation_rect": [x - 12, 224, 24, 24], "hint": hint})
     msg("m_" + nm, nm, [680 + 60 * k, 240, 50, 22]); ln("b_" + nm, 0, "m_" + nm, 0); ln("m_" + nm, 0, "js", 0)
 
 add({"id": "c_clockmenu", "maxclass": "live.menu", "fontname": FONT, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "float"], "parameter_enable": 1,

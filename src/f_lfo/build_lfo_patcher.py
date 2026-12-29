@@ -28,7 +28,7 @@ boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
 # Panel rows (.specify/ui_layout/, 2026-12-28): menus under the title, the display above the dials, number boxes, buttons last.
-W, H = 200, 282
+W, H = 200, 300
 
 
 def add(b): boxes.append({"box": b})
@@ -158,8 +158,10 @@ flonum("curve", [6, 235, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
 com("l_shape", "Shape", [660, 250, 40, 16], [52, 221, 48, 14]); flonum("shape", [54, 235, 44, 16], -1.0, 1.0, [660, 270, 50, 22])
 com("l_ripple", "Ripple", [720, 250, 40, 16], [102, 221, 44, 14]); flonum("ripple", [102, 235, 44, 16], 0.0, 1.0, [720, 270, 50, 22])
 com("l_ripple_rate", "Ripple Hz", [780, 250, 50, 16], [145, 221, 54, 14]); flonum("ripple_rate", [150, 235, 44, 16], 0.05, 20.0, [780, 270, 50, 22])
-add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [6, 258, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
+add({"id": "l_restart", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [860, 250, 50, 16], "text": "Restart", "fontname": FONT, "fontsize": 9.5,
+     "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [3, 253, 50, 16.0]})
+add({"id": "restart", "maxclass": "button", "numinlets": 1, "numoutlets": 1, "outlettype": ["bang"], "patching_rect": [860, 270, 24, 24], "presentation": 1,
+     "presentation_rect": [16, 269, 24, 24], "hint": "restart the cycle at the phase setting"})
 
 # the freq dial's range follows the range menu (0-1 or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 range would do nothing above 1.
 # `_parameter_range` is the message a live.* object takes for a new range (the builder's range_tiers modules use it)

@@ -128,3 +128,5 @@ and above the dials; start with the builder, per-module moves wait.
       display above the dials, restart / scatter / nudge in a button row; firefly Spread is a fourth dial; brush Invert
       in the title bar (offline by Claude, 2026-12-28: test_build_conventions and test_module_contracts pass)
 - [ ] T046 Matt looks in Max: `scratch/ui_layout/look_moves10.maxpat` (the three displays are not drawn offline)
+- [x] T047 restart, scatter and nudge are the library's round button with the label above (live by Matt, 2026-12-28:
+      the four panels of T046 look fine apart from the button style; Matt likes the blue default dials those scripts have)

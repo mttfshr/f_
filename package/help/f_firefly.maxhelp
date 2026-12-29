@@ -274,7 +274,7 @@
                         338,
                         90,
                         200,
-                        232
+                        256
                     ],
                     "outlettype": [
                         "jit_gl_texture",
@@ -313,7 +313,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         338,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -331,7 +331,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         374,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -349,7 +349,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         410,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -367,7 +367,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         446,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -385,7 +385,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         482,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -403,7 +403,7 @@
                     "numoutlets": 1,
                     "patching_rect": [
                         518,
-                        326,
+                        350,
                         30,
                         30
                     ],
@@ -465,7 +465,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         338,
-                        360,
+                        384,
                         300,
                         22
                     ],
@@ -487,7 +487,7 @@
                     "numoutlets": 2,
                     "patching_rect": [
                         338,
-                        386,
+                        410,
                         56,
                         22
                     ],
@@ -506,7 +506,7 @@
                     "numoutlets": 2,
                     "patching_rect": [
                         520,
-                        386,
+                        410,
                         56,
                         22
                     ],
@@ -533,7 +533,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         398,
-                        386,
+                        410,
                         115,
                         22
                     ],
@@ -593,7 +593,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         338,
-                        412,
+                        436,
                         300,
                         22
                     ],
@@ -630,7 +630,7 @@
                     ],
                     "patching_rect": [
                         338,
-                        438,
+                        462,
                         236,
                         249
                     ],

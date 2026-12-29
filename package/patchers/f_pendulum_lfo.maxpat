@@ -43,14 +43,14 @@
 						600,
 						20,
 						200,
-						316
+						336
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
 						200,
-						316
+						336
 					],
 					"proportion": 0.5
 				}
@@ -924,32 +924,57 @@
 			},
 			{
 				"box": {
-					"id": "restart",
-					"maxclass": "textbutton",
-					"text": "restart",
-					"mode": 0,
+					"id": "l_restart",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 0,
+					"patching_rect": [
+						860,
+						250,
+						50,
+						16
+					],
+					"text": "Restart",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						3,
+						289,
+						50,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "restart",
+					"maxclass": "button",
+					"numinlets": 1,
+					"numoutlets": 1,
 					"outlettype": [
-						"",
-						"",
-						"int"
+						"bang"
 					],
 					"patching_rect": [
 						860,
 						270,
-						50,
-						22
+						24,
+						24
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6,
-						293,
-						48,
-						16
+						16.0,
+						305.0,
+						24.0,
+						24.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
 					"hint": "Back to the start angles, with both speeds at 0",
 					"bgcolor": [
 						0.2,
@@ -957,22 +982,16 @@
 						0.2,
 						1.0
 					],
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
 						1.0
 					],
-					"bgoncolor": [
+					"blinkcolor": [
 						0.95,
 						0.65,
 						0.3,
-						1.0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
 						1.0
 					]
 				}

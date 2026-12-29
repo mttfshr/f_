@@ -35,7 +35,7 @@ boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
 # Panel rows (.specify/ui_layout/, 2026-12-28): menus under the title, the display above the dials, number boxes, buttons last.
-W, H = 200, 316
+W, H = 200, 336
 HINTS = {'source': 'Which of the four values the gray texture (outlet 1) carries: Angle 1, Angle 2, Speed 1 or Speed 2. The color texture (outlet 0) and the list (outlet 2) always carry all four', 'speed': 'Pendulum steps per second (fixed step of 0.02 time units): 0 holds the pendulum, 100 is two time units a second', 'energy': 'Where it starts: 0 hangs at rest and stays still, 1 is balanced on top. From about 0.4 up it can flip over and never settles. Changing it restarts and puts both arms at the same angle', 'depth': 'How much of the 0 to 1 range the four outputs use: 0 holds each at Offset', 'offset': 'The center of that range: 0.5 is the middle', 'theta1': 'Start angle of the upper arm in degrees from hanging straight down. Changing it restarts and updates Energy', 'theta2': 'Start angle of the lower arm in degrees from hanging straight down. Changing it restarts and updates Energy', 'map': 'Angle outputs: Sin is 0.5 + 0.5 sin(angle), smooth through a full turn; Wrapped is the angle as a fraction of a turn, which jumps from 1 back to 0 at the boundary', 'bipolar': 'Uni: the outputs run 0 to 1. Bi: they run -1 to 1, for modulation inlets that expect it'}      # the controls' tooltips (the library gives every control one)
 TH0 = 126.86989764584402        # acos(1 - 2 * 0.8) in degrees: the default energy 0.8 (tasks.md T005)
 
@@ -141,8 +141,10 @@ com("l_bipolar", "Output", [800, 190, 40, 16], [4, 59, 44, 16]); text_button("bi
 add({"id": "disp", "maxclass": "jsui", "filename": "f_pendulum_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 110, 118],
      "presentation": 1, "presentation_rect": [6, 80, 188, 110], "hint": "the pendulum, and the four sources over the last few seconds"})
 # row 3: restart
-add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [6, 293, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "Back to the start angles, with both speeds at 0"})
+add({"id": "l_restart", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [860, 250, 50, 16], "text": "Restart", "fontname": FONT, "fontsize": 9.5,
+     "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [3, 289, 50, 16.0]})
+add({"id": "restart", "maxclass": "button", "numinlets": 1, "numoutlets": 1, "outlettype": ["bang"], "patching_rect": [860, 270, 24, 24], "presentation": 1,
+     "presentation_rect": [16, 305, 24, 24], "hint": "Back to the start angles, with both speeds at 0"})
 
 # ---- persistence: one plain pattr per setting ----
 for k, nm in enumerate(("speed", "energy", "theta1", "theta2", "source", "map", "depth", "offset", "bipolar")):

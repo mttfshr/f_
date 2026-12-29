@@ -270,7 +270,7 @@
 						2460.0,
 						192.0,
 						200,
-						282
+						300
 					],
 					"name": "f_lfo.maxpat",
 					"varname": "lfo10",
@@ -368,9 +368,9 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						2460.0,
-						478.0,
+						496.0,
 						200,
-						282
+						300
 					],
 					"name": "f_lfo.maxpat",
 					"varname": "lfo15",
