@@ -285,7 +285,7 @@
 						92.0,
 						21.0
 					],
-					"text": "f_a_ripple"
+					"text": "Ripple"
 				}
 			},
 			{

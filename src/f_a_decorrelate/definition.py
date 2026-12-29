@@ -7,7 +7,7 @@
 patcher = {
     "name": "f_a_decorrelate",
     "prefix": "fad",
-    "title": "f_a_decorrelate",
+    "title": "Decorrelate",
     "archetype": "audio_pfft",
     "core": "pfft",
     "inner": "inner.maxpat",

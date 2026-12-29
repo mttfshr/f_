@@ -8,7 +8,7 @@ CODEBOX = (Path(__file__).parent / "codebox.gen").read_text()
 patcher = {
     "name": "f_a_ripple",
     "prefix": "far",
-    "title": "f_a_ripple",
+    "title": "Ripple",
     "archetype": "audio_gen",
     "core": "gen",
     "audio_in": False,                  # a generator: no inlet~

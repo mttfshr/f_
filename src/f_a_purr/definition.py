@@ -10,7 +10,7 @@ CODEBOX = (Path(__file__).parent / "codebox.gen").read_text()
 patcher = {
     "name": "f_a_purr",
     "prefix": "fap",
-    "title": "f_a_purr",
+    "title": "Purr",
     "archetype": "audio_gen",
     "core": "gen",
     "audio_in": True,                   # an external 0-1 breath phase (a control signal), used when breath_src = 1

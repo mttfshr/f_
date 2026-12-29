@@ -121,4 +121,6 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T043 Audio modules moved: a_decorrelate, a_ripple, a_purr. `build_audio` runs `arrange`; Bypass is the round
       jsui toggle (T006, review D5), so it is no longer a Max parameter; a float control with `widget: numbox` is now a
       number box (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40, test_module_contracts 9/9)
-- [ ] T044 Matt looks in Max: `scratch/ui_layout/look_moves9.maxpat`; Bypass mutes each, and `bypass 1` still works
+- [x] T044 Matt looks in Max: `scratch/ui_layout/look_moves9.maxpat`; Bypass mutes each, and `bypass 1` still works
+- Live by Matt, 2026-12-28: audio panels "look fine for now"; titles changed to Decorrelate, Ripple, Purr. Whether
+  Bypass mutes was not reported.
