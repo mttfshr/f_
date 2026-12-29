@@ -130,3 +130,6 @@ and above the dials; start with the builder, per-module moves wait.
 - [ ] T046 Matt looks in Max: `scratch/ui_layout/look_moves10.maxpat` (the three displays are not drawn offline)
 - [x] T047 restart, scatter and nudge are the library's round button with the label above (live by Matt, 2026-12-28:
       the four panels of T046 look fine apart from the button style; Matt likes the blue default dials those scripts have)
+- [x] T048 31 dials that showed Max's default color are light grey like the rest (Matt, 2026-12-28: no blue dials beside
+      amber glyphs): firefly, lfo, pendulum_lfo, hue_processor, luma_processor, tone_curve, util_vary (offline by
+      Claude, 2026-12-28: no presented live.dial is left without a color; drift 92/106, both test files pass)

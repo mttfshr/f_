@@ -45,7 +45,7 @@ def com(i, text, rect, prect, size=9.5):
 
 
 def dial(name, prect, lo, hi, init, rect, showname=1):
-    add({"id": "c_" + name, "maxclass": "live.dial", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
+    add({"id": "c_" + name, "maxclass": "live.dial", "activedialcolor": [0.8, 0.8, 0.8, 1.0], "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
          "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
          "saved_attribute_attributes": {"valueof": {"parameter_initial": [init], "parameter_initial_enable": 1, "parameter_linknames": 1, "parameter_longname": name,
                                                     "parameter_mmax": hi, "parameter_mmin": lo, "parameter_modmode": 3, "parameter_shortname": name,

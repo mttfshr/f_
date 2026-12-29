@@ -187,6 +187,7 @@
     "hint": "Edge falloff",
     "id": "obj-906",
     "maxclass": "live.dial",
+    "activedialcolor": [0.8, 0.8, 0.8, 1.0],
     "numinlets": 1,
     "numoutlets": 2,
     "outlettype": [

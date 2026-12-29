@@ -310,6 +310,12 @@
 				"box": {
 					"id": "d_amount",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -411,6 +417,12 @@
 				"box": {
 					"id": "d_chance",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -512,6 +524,12 @@
 				"box": {
 					"id": "d_wobble",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -613,6 +631,12 @@
 				"box": {
 					"id": "d_slew",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -752,6 +776,12 @@
 				"box": {
 					"id": "d_g1",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -853,6 +883,12 @@
 				"box": {
 					"id": "d_g2",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -954,6 +990,12 @@
 				"box": {
 					"id": "d_g3",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1055,6 +1097,12 @@
 				"box": {
 					"id": "d_g4",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,

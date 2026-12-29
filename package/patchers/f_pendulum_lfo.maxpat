@@ -257,6 +257,12 @@
 				"box": {
 					"id": "c_speed",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -334,6 +340,12 @@
 				"box": {
 					"id": "c_energy",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -411,6 +423,12 @@
 				"box": {
 					"id": "c_depth",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -488,6 +506,12 @@
 				"box": {
 					"id": "c_offset",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,

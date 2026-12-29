@@ -484,6 +484,12 @@
 				"box": {
 					"id": "obj-20",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Saturation",
 					"numinlets": 1,
@@ -579,6 +585,12 @@
 				"box": {
 					"id": "obj-23",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Luminosity",
 					"numinlets": 1,
@@ -674,6 +686,12 @@
 				"box": {
 					"id": "obj-26",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Hue rotation",
 					"numinlets": 1,
@@ -986,6 +1004,12 @@
 					"hint": "Edge falloff",
 					"id": "obj-906",
 					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
