@@ -445,8 +445,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						191.0,
-						317.0
+						190.0,
+						270.0
 					],
 					"proportion": 0.5
 				}
@@ -939,9 +939,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.0,
-						21.0,
-						70.0,
+						6.0,
+						40.0,
+						56.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1005,13 +1005,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						19.0,
-						36.0,
+						9.0,
+						22.0,
+						50.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_split_mode"
 				}
 			},
@@ -1038,9 +1038,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.0,
-						41.0,
-						70.0,
+						67.0,
+						40.0,
+						56.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1102,13 +1102,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						39.0,
-						36.0,
+						70.0,
+						22.0,
+						50.0,
 						18.0
 					],
 					"text": "Split",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_split_axes"
 				}
 			},
@@ -1134,8 +1134,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.0,
-						115.0,
+						98.0,
+						96.0,
 						34.0,
 						15.0
 					],
@@ -1193,8 +1193,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.5,
-						87.0,
+						90.0,
+						78.0,
 						50.0,
 						18.0
 					],
@@ -1225,8 +1225,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
-						115.0,
+						138.0,
+						96.0,
 						34.0,
 						15.0
 					],
@@ -1284,8 +1284,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
-						87.0,
+						130.0,
+						78.0,
 						50.0,
 						18.0
 					],
@@ -1322,8 +1322,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						37.25,
-						164.0,
+						21.5,
+						148.0,
 						27.0,
 						43.0
 					],
@@ -1388,8 +1388,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						25.75,
-						146.0,
+						10.0,
+						130.0,
 						50.0,
 						18.0
 					],
@@ -1426,8 +1426,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						126.75,
-						164.0,
+						81.5,
+						148.0,
 						27.0,
 						43.0
 					],
@@ -1492,8 +1492,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.25,
-						146.0,
+						70.0,
+						130.0,
 						50.0,
 						18.0
 					],
@@ -1524,8 +1524,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						249.0,
+						10.0,
+						247.0,
 						34.0,
 						15.0
 					],
@@ -1583,8 +1583,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						221.0,
+						2.0,
+						214.0,
 						50.0,
 						18.0
 					],
@@ -1615,8 +1615,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.0,
-						249.0,
+						55.0,
+						247.0,
 						34.0,
 						15.0
 					],
@@ -1674,8 +1674,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.5,
-						221.0,
+						47.0,
+						214.0,
 						50.0,
 						18.0
 					],
@@ -1706,8 +1706,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
-						249.0,
+						133.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1765,8 +1765,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
-						221.0,
+						125.0,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1797,8 +1797,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						295.0,
+						133.0,
+						176.0,
 						34.0,
 						15.0
 					],
@@ -1837,8 +1837,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						267.0,
+						125.0,
+						158.0,
 						50.0,
 						18.0
 					],
@@ -1869,8 +1869,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.0,
-						295.0,
+						100.0,
+						247.0,
 						34.0,
 						15.0
 					],
@@ -1928,8 +1928,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.5,
-						267.0,
+						92.0,
+						214.0,
 						50.0,
 						18.0
 					],
@@ -1960,8 +1960,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
-						295.0,
+						145.0,
+						247.0,
 						34.0,
 						15.0
 					],
@@ -2019,8 +2019,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.5,
-						267.0,
+						137.0,
+						214.0,
 						50.0,
 						18.0
 					],
@@ -2112,9 +2112,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						42.0,
-						61.0,
-						70.0,
+						128.0,
+						40.0,
+						56.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2175,13 +2175,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						59.0,
-						36.0,
+						131.0,
+						22.0,
+						50.0,
 						18.0
 					],
 					"text": "Fit",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_fit_mode"
 				}
 			},
@@ -2204,7 +2204,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						169.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -2385,8 +2385,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						80.0,
+						17.0,
+						62.0,
 						60.0,
 						60.0
 					]
@@ -2915,17 +2915,17 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"split_x",
-						"pos_x",
+						"angle1",
+						"hatch_angle",
 						0.0,
-						1.0,
-						71.0,
+						360.0,
+						21.0,
 						0.0,
-						"split_y",
-						"pos_y",
+						"angle2",
+						"hatch_angle",
 						0.0,
-						1.0,
-						133.0,
+						360.0,
+						81.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2935,14 +2935,14 @@
 					"patching_rect": [
 						30.0,
 						1250.0,
-						191.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						102.0,
-						191.0,
+						194.0,
+						190.0,
 						12.0
 					]
 				}
@@ -2953,17 +2953,11 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"angle1",
-						"hatch_angle",
+						"ring_r",
+						"ring_radius",
 						0.0,
-						360.0,
-						36.75,
-						0.0,
-						"angle2",
-						"hatch_angle",
-						0.0,
-						360.0,
-						126.25,
+						1.0,
+						3.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2973,14 +2967,14 @@
 					"patching_rect": [
 						30.0,
 						1270.0,
-						191.0,
+						34.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						207.0,
-						191.0,
+						10.0,
+						232.0,
+						34.0,
 						12.0
 					]
 				}
@@ -2991,23 +2985,11 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"ring_r",
-						"ring_radius",
+						"feather_px",
+						"soft_edge",
 						0.0,
-						1.0,
-						9.0,
-						0.0,
-						"rings",
-						"rings",
-						1,
-						24,
-						71.0,
-						0.0,
-						"arms",
-						"arms",
-						-8,
-						8,
-						133.0,
+						100.0,
+						3.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3017,14 +2999,14 @@
 					"patching_rect": [
 						30.0,
 						1290.0,
-						191.0,
+						34.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						236.0,
-						191.0,
+						100.0,
+						232.0,
+						34.0,
 						12.0
 					]
 				}
@@ -3035,23 +3017,11 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"speed",
-						"signed_rate",
-						-2.0,
-						2.0,
-						9.0,
-						0.0,
-						"feather_px",
-						"soft_edge",
-						0.0,
-						100.0,
-						71.0,
-						0.0,
 						"gap_px",
 						"gap_split",
 						0.0,
 						100.0,
-						133.0,
+						3.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3061,14 +3031,14 @@
 					"patching_rect": [
 						30.0,
 						1310.0,
-						191.0,
+						34.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						282.0,
-						191.0,
+						145.0,
+						232.0,
+						34.0,
 						12.0
 					]
 				}

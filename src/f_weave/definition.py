@@ -18,7 +18,7 @@ patcher = {
     "pix_attrs":          "@adapt 0 @dim 256 256 @type char",
     "render_dim":         {"size_stages": ["primary"]},
 
-    "presentation_width":  232,
+    "presentation_width":  190,
     "presentation_height": 222,
 
     "outlets": [
@@ -256,13 +256,13 @@ _RIDDEN = [("density", "line_count"), ("offset", "row_offset"), ("nscale", "nois
 _BOXED = [("weight", "thickness"), ("marklen", "mark_length"), ("irreg", "wobble"),
           ("softness", "feather"), ("angle", "half_turn"), ("phase", "scroll")]
 
-_ov = {"bypass_jsui": {"presentation_rect": [208.0, 5.0, 18.0, 12.0]},
+_ov = {"bypass_jsui": {"presentation_rect": [168.0, 5.0, 18.0, 12.0]},
        "title":        {"presentation_rect": [10.5, 0.0, 44.0, 21.0]},
        # the two mode controls live in the title bar: [Variant menu] [Tex uni/bi toggle]; the menu has no label there
        "variant.label": {"hidden": 1},
        "variant.ctl":   {"presentation_rect": [58.0, 3.0, 44.0, 15.0]},
        "mmode.ctl":     {"presentation_rect": [106.0, 2.0, 54.0, 17.0]}}
-_W = 232.0
+_W = 190.0
 _C = [_W * (i + 0.5) / 3.0 for i in range(3)]      # every row shares three even columns (Matt, 2026-12-28)
 _ROW2 = _BOXED[:3]
 _ROW3 = _BOXED[3:]

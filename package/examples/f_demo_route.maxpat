@@ -1193,8 +1193,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						191.0,
-						317.0
+						190.0,
+						270.0
 					],
 					"name": "f_splitscreen.maxpat",
 					"varname": "splitscreen43",

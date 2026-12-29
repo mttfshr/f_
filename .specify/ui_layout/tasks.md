@@ -151,3 +151,6 @@ and above the dials; start with the builder, per-module moves wait.
       splitscreen is a three-column grid with the XY pad at left under the menus, X / Y beside it, menu left edges
       aligned and a glyph on every control of a row (arrange gained `pad` and `align_menus`)
       (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [x] T057 From Matt's look (live, 2026-12-28): weave narrowed to 190 wide, as tf_hatch. splitscreen reverted to its
+      layout before the layout pass (T054's and T056's changes to it are undone, with the `pad`, `align_menus` and
+      old-row code only it used) (offline by Claude, 2026-12-28: drift 92/106, both test files pass)

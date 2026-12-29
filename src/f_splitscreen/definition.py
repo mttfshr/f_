@@ -315,18 +315,3 @@ patcher["glyph_strips"] = [
     {"y": 232.0, "x": 100.0, "w": 34.0, "glyphs": [("feather_px", "soft_edge", 103.0)]},
     {"y": 232.0, "x": 145.0, "w": 34.0, "glyphs": [("gap_px", "gap_split", 148.0)]},
 ]
-
-# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here. Three even columns: the XY pad with
-# X / Y beside it, the two angles, then the ring / spiral settings and the edge settings.
-patcher["arrange"] = {
-    "cols": 3,
-    "pitch": 62,
-    "menus": ["split_mode", "split_axes", "fit_mode"],
-    "align_menus": True,
-    "pad": "center_pad",
-    "rows": [["center_pad", "split_x", "split_y"],
-             ["angle1", "angle2"],
-             ["ring_r", "rings", "arms"],
-             ["speed", "feather_px", "gap_px"]],
-    "glyphs": {"split_x": "pos_x", "split_y": "pos_y", "rings": "rings", "arms": "arms", "speed": "signed_rate"},
-}

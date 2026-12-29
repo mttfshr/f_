@@ -728,7 +728,7 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						232.0,
+						190.0,
 						242.0
 					],
 					"name": "f_weave.maxpat",

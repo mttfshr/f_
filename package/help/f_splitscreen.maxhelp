@@ -323,8 +323,8 @@
 					"patching_rect": [
 						438.0,
 						328.0,
-						191.0,
-						317.0
+						190.0,
+						270.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_splitscreen"
