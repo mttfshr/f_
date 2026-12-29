@@ -27,7 +27,7 @@ Read from the patch files and `docs/f-reference/`; not looked at in Max for this
 |---|---|---|---|
 | 1 | A push has two directions, and one picture can hold both | Two ways to push a picture (`two_cords`) | keep |
 | 2 | Reading a field: red is right, green is down, mid gray is no arrow | What is a vecfield? (`vec_what`) | keep |
-| 3 | Which way the picture goes: Warp looks along the arrow, so the picture shifts against it; Gain sets how far | Which way does it go? (`which_way`) | built 2026-12-28; Matt's look open |
+| 3 | Which way the picture goes: Warp looks along the arrow, so the picture shifts against it; Gain sets how far | Which way does it go? (`which_way`) | built 2026-12-28; Matt: passed |
 | 4 | Making a field: draw one, or get one from a picture's bright and dark | Fields from pictures (`fields`) | reworked 2026-12-28; Matt: tone is good, keep the slider |
 | 5 | One field, several uses: bend, smear, focus | What a vecfield can do (`one_field`) | keep, last; its smear leads into chapter 2 |
 
@@ -51,7 +51,7 @@ Read from the seven patch files, `docs/f-reference/` and the Advect and Warp cod
 | 2 | The push can last too: Fluid keeps a field moving after what stirred it stops | **Gap.** A push that lasts (`lasts`) | built 2026-12-28; Matt: yes, clear |
 | 3 | Movement in a picture can be the push | Stir with your hands (`stir`) | reworked 2026-12-28; Matt: yes, clear |
 | 4 | One shape can put in color and push together: ink to Advect, impulse to Fluid | Stamp and swirl (`stamp`) | reworked 2026-12-28; Matt: yes, clear |
-| 5 | A flow can go around a shape | Around an obstacle (`wake`) | reworked 2026-12-28; Matt's word open |
+| 5 | A flow can go around a shape | Around an obstacle (`wake`) | reworked 2026-12-28; Matt: passed |
 
 To Examples: Soap film (`soap`), Fluids that won't mix (`two_fluids`), Fingers and plumes (`plumes`), Wet ink (`ink`). Each runs
 its own solver and is worth opening; none teaches a step the chapter needs.
