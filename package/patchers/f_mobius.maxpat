@@ -579,7 +579,8 @@
 						18.0
 					],
 					"text": "Cx",
-					"varname": "lbl_cx"
+					"varname": "lbl_cx",
+					"textjustification": 1
 				}
 			},
 			{
@@ -682,7 +683,8 @@
 						18.0
 					],
 					"text": "Cy",
-					"varname": "lbl_cy"
+					"varname": "lbl_cy",
+					"textjustification": 1
 				}
 			},
 			{
@@ -785,7 +787,8 @@
 						18.0
 					],
 					"text": "Rot",
-					"varname": "lbl_rotate"
+					"varname": "lbl_rotate",
+					"textjustification": 1
 				}
 			},
 			{
@@ -888,7 +891,8 @@
 						18.0
 					],
 					"text": "Zoom",
-					"varname": "lbl_zoom"
+					"varname": "lbl_zoom",
+					"textjustification": 1
 				}
 			},
 			{
@@ -991,7 +995,8 @@
 						18.0
 					],
 					"text": "Inv",
-					"varname": "lbl_invert"
+					"varname": "lbl_invert",
+					"textjustification": 1
 				}
 			},
 			{

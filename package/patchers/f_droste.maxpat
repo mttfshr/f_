@@ -577,7 +577,8 @@
 						18.0
 					],
 					"text": "Zoom",
-					"varname": "lbl_zoom"
+					"varname": "lbl_zoom",
+					"textjustification": 1
 				}
 			},
 			{
@@ -680,7 +681,8 @@
 						18.0
 					],
 					"text": "Arms",
-					"varname": "lbl_n_arms"
+					"varname": "lbl_n_arms",
+					"textjustification": 1
 				}
 			},
 			{
@@ -783,7 +785,8 @@
 						18.0
 					],
 					"text": "Twist",
-					"varname": "lbl_twist"
+					"varname": "lbl_twist",
+					"textjustification": 1
 				}
 			},
 			{
@@ -886,7 +889,8 @@
 						18.0
 					],
 					"text": "Rot",
-					"varname": "lbl_rotation"
+					"varname": "lbl_rotation",
+					"textjustification": 1
 				}
 			},
 			{

@@ -168,6 +168,7 @@ def arrange(boxes, keys, spec, defn):
             c["presentation_rect"] = [cx, top, w, h]
             if lab:
                 lab["presentation_rect"] = [cx - 11.5, y, 50.0, 18.0]
+                lab["textjustification"] = 1         # every label over a control is centered on it
                 lab.pop("hidden", None)          # a title-bar menu's label was hidden there
             menu = by_id.get(keys.get(f"{n}.range_menu"))
             if menu:                                  # a range selector stays with its control
@@ -209,6 +210,7 @@ def arrange(boxes, keys, spec, defn):
         b["presentation_rect"] = new
         if near:
             near[-1]["presentation_rect"] = [new[0] + bw / 2 - 25.0, tops[-1], 50.0, 18.0]
+            near[-1]["textjustification"] = 1
         placed.add(f"{n}_button")
 
     info = [b for b in by_id.values() if b.get("presentation") and str(b.get("varname", "")).endswith("_info")]

@@ -62,3 +62,6 @@ and above the dials; start with the builder, per-module moves wait.
 - vf_stamp has no Gain / Mix: nothing blends its input into an output, and Amount (ink) and Force (impulse) already
   scale the two outputs.
 - Live by Matt, 2026-12-28: batch 3 panels "look right" after T025. Helpfiles and demos not reported as looked at.
+- [x] T026 Labels over controls are centered; `arrange` sets it (droste, mobius were left-aligned). Modules not yet moved
+      with left-aligned dial labels: channel_grader, grain, hue_processor, luma_processor, masonry, stereo, tone_curve;
+      number boxes: firefly, lfo, pendulum_lfo (offline by Claude, 2026-12-28)
