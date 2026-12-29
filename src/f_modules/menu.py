@@ -24,9 +24,10 @@ CATEGORIES  [(label, [(display, module, kinds), ...]), ...]
     the README table is alphabetical by patch name.  Regrouped 2026-10-22 (.specify/f_modules_menu/).
 
 SIZE_OVERRIDES  {module: ([w, h], reason)}
-    f_addmod.js inserts a module as a bpatcher of this size.  The size is the module's presentation
-    panel rect, rounded to whole pixels, unless listed here: these are modules whose content extends
-    past their panel.  An override equal to the panel size is a stale override and fails the check.
+    f_addmod.js inserts a module as a bpatcher of this size.  The size is how far the module's presentation
+    panel reaches from the patcher's corner, rounded up to whole pixels, unless listed here: these are modules
+    whose controls extend past their panel.  An override that equals the panel size, or is smaller in either
+    direction (the panel grew since), is stale and fails the check.
 
 NOT_IN_MENU  {module: reason}
     Every shipped patcher must be in a category or here, so a new module cannot be forgotten.
@@ -202,9 +203,7 @@ _RECIPES_PARKED = [
 ]
 
 SIZE_OVERRIDES = {
-    "chladni":         ([299, 234], "its dials and plate view extend past the 227 x 164 panel"),
-    "vf_vortex_multi": ([191, 284], "one pixel wider and taller than its 190 x 283 panel, as shipped"),
-    "vf_seeds":        ([190, 205], "its bottom dials sit below the 160 px panel (HANDOFF, small items)"),
+    "vf_vortex_multi": ([279, 247], "its center control and node pad reach x 279, past the 225 px wide panel"),
 }
 
 NOT_IN_MENU = {

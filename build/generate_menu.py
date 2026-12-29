@@ -21,7 +21,8 @@ Checks (any failure aborts, nothing is written):
     - a category whose label starts with a type mark (a nabla, or Tensor) holds only modules of that kind
     - the menu fits its panel: the categories, at the slot pitch, must end inside PANEL_H, because
       the example patches embed the menu at about that size and would clip the last category
-    - every size override differs from the module's panel size (else it is stale)
+    - every size override is larger than the module's panel: one that equals it, or is smaller in either
+      direction (the module would be clipped), is stale
     - every menu module has a presentation panel to take its size from
 """
 
@@ -107,7 +108,9 @@ def load_menu():
 
 
 def panel_size(module):
-    """The module's frame: its largest presentation panel, rounded half up to whole pixels."""
+    """How far the module's frame (its largest presentation panel) reaches from the patcher's corner, rounded up to
+    whole pixels.  The right and bottom edges, not the width and height: a bpatcher shows the patcher from (0, 0), so
+    a frame that starts at (2, 2) needs 2 px more than its size."""
     path = PATCHERS_DIR / f"f_{module}.maxpat"
     patcher = json.loads(path.read_text())["patcher"]
     panels = [b["box"] for b in patcher["boxes"]
@@ -115,7 +118,7 @@ def panel_size(module):
     if not panels:
         raise MenuError(f"{path.name} has no presentation panel to take a size from")
     rect = max(panels, key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])["presentation_rect"]
-    return [math.floor(rect[2] + 0.5), math.floor(rect[3] + 0.5)]
+    return [math.ceil(rect[0] + rect[2]), math.ceil(rect[1] + rect[3])]
 
 
 def validate(menu, groups):
@@ -226,6 +229,9 @@ def validate(menu, groups):
         panel = panel_size(m)
         if m in overrides and overrides[m][0] == panel:
             problems.append(f"SIZE_OVERRIDES[{m!r}] equals the panel size {panel}: stale override")
+        elif m in overrides and any(o < p for o, p in zip(overrides[m][0], panel)):
+            problems.append(f"SIZE_OVERRIDES[{m!r}] is {overrides[m][0]}, smaller than the panel {panel}: stale "
+                            f"override, the module would be clipped")
     if problems:
         raise MenuError("\n  ".join(["checks failed:"] + problems))
 

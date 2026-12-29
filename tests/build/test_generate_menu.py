@@ -72,8 +72,25 @@ def test_every_menu_module_has_a_size_and_none_is_left_over():
     for m in modules:
         want = menu.SIZE_OVERRIDES[m][0] if m in menu.SIZE_OVERRIDES else g.panel_size(m)
         _eq(f"{m}: the panel size, or its override", sizes[m], want)
-    _eq("the three modules whose content extends past the panel are overridden",
-        sorted(menu.SIZE_OVERRIDES), ["chladni", "vf_seeds", "vf_vortex_multi"])
+    _eq("the one module whose controls extend past the panel is overridden",
+        sorted(menu.SIZE_OVERRIDES), ["vf_vortex_multi"])
+
+
+def test_no_module_is_clipped_by_the_size_the_menu_gives_it():
+    """2026-12-28: 14 modules were added smaller than their panel (a stale f_addmod.js, outdated overrides, and frames
+    that start at 2, 2).  Reads the shipped table and patchers itself, not through g.panel_size.  Labels are left out:
+    their 50 px boxes are wider than their text.  f_panel_graph.js opens below the frame on purpose."""
+    block = g.OUT_JS.read_text().split(g.SIZES_BEGIN)[1].split(g.SIZES_END)[0]
+    sizes = re.findall(r'"(\w+)":\s*\[\s*(\d+),\s*(\d+)\s*\]', block)
+    _eq("the table was read", len(sizes) > 90, True)
+    for m, w, h in sizes:
+        boxes = [b["box"] for b in json.loads((g.PATCHERS_DIR / f"f_{m}.maxpat").read_text())["patcher"]["boxes"]]
+        past = [(b.get("varname") or b["maxclass"], b["presentation_rect"]) for b in boxes
+                if b.get("presentation") and b.get("presentation_rect") and b["maxclass"] != "comment"
+                and b.get("filename") != "f_panel_graph.js"
+                and (b["presentation_rect"][0] + b["presentation_rect"][2] > int(w)
+                     or b["presentation_rect"][1] + b["presentation_rect"][3] > int(h))]
+        _eq(f"{m}: the {w} x {h} box shows the whole panel and every control", past, [])
 
 
 def test_the_menu_patcher_is_wired_the_way_f_addmod_expects():
@@ -339,8 +356,14 @@ def test_validate_catches_each_kind_of_mistake():
     _eq("a README group the menu does not show whose module is not exempted",
         "f_chladni_audio" in t and "which the menu does not show" in t, True)
 
-    ov = dict(m.SIZE_OVERRIDES); ov["masonry"] = ([342, 241], "same as the panel")
+    ov = dict(m.SIZE_OVERRIDES); ov["masonry"] = (g.panel_size("masonry"), "same as the panel")
     _eq("a stale size override (equals the panel)", "stale override" in problem_text(fresh_menu(SIZE_OVERRIDES=ov)), True)
+
+    pw, ph = g.panel_size("masonry")
+    for bad in ([pw - 1, ph + 50], [pw + 50, ph - 1]):
+        ov = dict(m.SIZE_OVERRIDES); ov["masonry"] = (bad, "outgrown")
+        _eq("a size override smaller than the panel in one direction",
+            "would be clipped" in problem_text(fresh_menu(SIZE_OVERRIDES=ov)), True)
 
     ov = dict(m.SIZE_OVERRIDES); ov["lens"] = ([1, 2], " ")
     _eq("a size override without a reason", "must be ([w, h], reason)" in problem_text(fresh_menu(SIZE_OVERRIDES=ov)), True)
@@ -392,8 +415,8 @@ def test_check_reports_a_stale_file_and_write_fixes_it():
                 p.write_text(p.read_text() + " ")                       # any byte change
             else:                                                       # text outside the block is kept; edit INSIDE it
                 text = j.read_text()
-                assert "[299, 234]" in text
-                j.write_text(text.replace("[299, 234]", "[300, 234]"))
+                assert "[279, 247]" in text
+                j.write_text(text.replace("[279, 247]", "[280, 247]"))
             g.OUT_PATCHER, g.OUT_JS = p, j
             _eq(f"--check fails when the {which} file is stale", g.main(["--check"]), 1)
             _eq(f"a write repairs it", (g.main([]), g.main(["--check"])), (0, 0))
