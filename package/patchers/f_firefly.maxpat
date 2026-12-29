@@ -528,7 +528,31 @@
 					],
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
-					"hint": "throw every clock to a random place in its cycle"
+					"hint": "throw every clock to a random place in its cycle",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -579,7 +603,31 @@
 					],
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
-					"hint": "pull every clock closer to firing; use on a beat"
+					"hint": "pull every clock closer to firing; use on a beat",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

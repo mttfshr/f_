@@ -3431,25 +3431,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						111.0,
-						127.0,
+						127.5,
 						47.0,
-						17.0
+						16.0
 					],
 					"text": "Active",
 					"texton": "Kinem",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -3472,7 +3460,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "source"
+					"varname": "source",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -3707,7 +3719,25 @@
 						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Re-quench the field from fresh noise"
+					"hint": "Re-quench the field from fresh noise",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

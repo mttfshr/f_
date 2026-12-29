@@ -950,3 +950,15 @@ props 11 -> 9 and 4 -> 1; the rest is what capture refuses. Tests: `tests/build/
 `"panel_graph": {"kind": <DRAW key in package/javascript/f_panel_graph.js>, "height": <px added when open>}` draws a
 collapsible explanation of the controls under a panel. `presentation_height` (and a hand-sized `panel` override)
 include the 12 px bar. The script resizes the enclosing bpatcher; the drawing is clipped while closed.
+
+## One look, title-bar toggles, menu row, inline graph (2026-12-28, `.specify/ui_layout/`)
+
+- **Skin.** `build/skin.py` restyles every presented toggle and button after `overrides`, so an override cannot
+  recolor them. On/off `live.text`: fixed name, lit amber. Named choice: never lit. `button` and `ubutton` faces:
+  24 px. Bypass is left alone. Hand-written build scripts call `apply_skin(boxes)` themselves.
+- **`header_toggle`.** Any number per module; a named `live.text` (no separate label box, so no `<name>.label`
+  override key), placed right to left ending left of bypass, in definition order.
+- **`"menu_row": [param, ...]`.** Those menus or named-choice buttons go under the title, label over control,
+  wrapping at the panel width. Everything else below the title bar moves down 36 px per row and the panel grows.
+- **`panel_graph` `"rect": [x, y, w, h]`.** The graph sits in the panel: no bar, never closed; `height` is the
+  height it is drawn at before being scaled into the rect.

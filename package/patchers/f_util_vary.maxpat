@@ -201,7 +201,31 @@
 						22
 					],
 					"fontname": "Ableton Sans Light",
-					"fontsize": 18.0
+					"fontsize": 18.0,
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -1565,7 +1589,31 @@
 						16
 					],
 					"fontname": "Ableton Sans Light",
-					"fontsize": 11.0
+					"fontsize": 11.0,
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

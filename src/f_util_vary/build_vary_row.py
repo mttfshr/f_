@@ -6,7 +6,11 @@ Out: `cell <i> <field> <value>` when a control is touched, sent on `s #2_cell` (
     python3 src/f_util_vary/build_vary_row.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_util_vary_row.maxpat"
 boxes, lines = [], []
@@ -87,6 +91,7 @@ obj("tm", "sel 0 1", [20, 360, 60, 22], 1, 3); msg("tm0", "cell #1 mode u", [20,
 ln("c_mode", 0, "tm", 0); ln("tm", 0, "tm0", 0); ln("tm", 1, "tm1", 0); ln("tm0", 0, "outl", 0); ln("tm1", 0, "outl", 0)
 msg("dl", "cell #1 del 1", [240, 390, 100, 22]); ln("c_del", 0, "dl", 0); ln("dl", 0, "outl", 0)
 
+apply_skin(boxes)
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
            "rect": [100.0, 100.0, 700.0, 460.0], "openinpresentation": 1, "bgcolor": [0.0, 0.0, 0.0, 1.0], "boxes": boxes, "lines": lines, "autosave": 0}
 ids = [b["box"]["id"] for b in boxes]

@@ -2108,25 +2108,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						106.0,
-						2.0,
+						2.5,
 						54.0,
-						17.0
+						16.0
 					],
 					"text": "Tex uni",
 					"texton": "Tex bi",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -2149,7 +2137,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "mmode"
+					"varname": "mmode",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

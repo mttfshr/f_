@@ -16,6 +16,7 @@ import importlib.util
 from pathlib import Path
 
 import layout as edit_layout   # edit-view (patching_rect) layout pass -- .specify/build_layout/
+from skin import apply_skin    # one look for toggles and buttons -- .specify/ui_layout/
 
 # ---------------------------------------------------------------------------
 # Styling constants
@@ -78,10 +79,13 @@ OBJ_MODULESIZE  = "obj-16"
 # Dual-mode only:
 OBJ_INSTATE     = "obj-17"
 OBJ_SRCMODE_PRE = "obj-18"
-# Header toggle (proc_mode or similar binary param) — fixed IDs
-OBJ_HEADER_TOGGLE       = "obj-19a"
-OBJ_HEADER_TOGGLE_LABEL = "obj-19b"
-OBJ_HEADER_TOGGLE_PRE   = "obj-19c"
+# Header toggles (on/off params in the title bar) — fixed IDs; the first keeps the ids every module already has
+def header_toggle_id(k):
+    return "obj-19a" if k == 0 else f"obj-19a-{k}"
+
+def header_toggle_pre_id(k):
+    return "obj-19c" if k == 0 else f"obj-19c-{k}"
+
 # Panel toggle (front/back panel switch) — fixed IDs, added 2026-07-15
 OBJ_PANEL_TOGGLE    = "obj-19d"
 OBJ_PANEL_TOGGLE_JS = "obj-19e"
@@ -746,21 +750,38 @@ def attrui_box(obj_id, name, x, y):
         patching_rect=[x, y, max(100.0, len(name) * 7.0 + 80.0), 22.0],
         style="")
 
-def header_toggle_box(p, object_name, pw):
-    # 20×20 live.toggle, right-aligned in header, left of bypass
-    x = pw - 50.0
-    return box(OBJ_HEADER_TOGGLE,
-        maxclass="live.toggle",
+def header_toggle_label(p):
+    return p.get("header_label", p["name"].replace("_", " ").title())
+
+
+def header_toggle_rects(toggles, pw):
+    """Presentation rects of the title-bar toggles: definition order left to right, ending left of bypass."""
+    rects, right = [], pw - 26.0
+    for p in reversed(toggles):
+        w = max(34.0, round(len(header_toggle_label(p)) * 5.2 + 12.0))
+        rects.append([right - w, 3.0, w, 16.0])
+        right -= w + 3.0
+    return rects[::-1]
+
+
+def header_toggle_box(k, p, object_name, rect):
+    label = header_toggle_label(p)
+    return box(header_toggle_id(k),
+        maxclass="live.text",
         fontname=FONT,
+        fontsize=FONT_LABEL,
         **_hint_kw(p),
-        numinlets=1, numoutlets=1, outlettype=[""],
+        numinlets=1, numoutlets=2, outlettype=["", ""],
         param_connect=f"{object_name}::{p['name']}",
         parameter_enable=1,
-        patching_rect=[450.0, 60.0, 20.0, 20.0],
+        patching_rect=[450.0 + 60.0 * k, 60.0, rect[2], 16.0],
         presentation=1,
-        presentation_rect=[x, 1.0, 20.0, 20.0],
+        presentation_rect=rect,
+        text=label,
+        texton=label,
         saved_attribute_attributes={
             "valueof": {
+                "parameter_enum": ["off", "on"],
                 "parameter_initial": [float(p["default"])],
                 "parameter_initial_enable": 1,
                 "parameter_linknames": 1,
@@ -774,20 +795,6 @@ def header_toggle_box(p, object_name, pw):
             }
         },
         varname=p["name"])
-
-def header_toggle_label_box(p, pw):
-    # label left of the toggle
-    x = pw - 50.0 - 43.0
-    label = p.get("header_label", p["name"].replace("_", " ").title())
-    return box(OBJ_HEADER_TOGGLE_LABEL,
-        maxclass="comment",
-        fontname=FONT, fontsize=FONT_LABEL,
-        numinlets=1, numoutlets=0,
-        patching_rect=[450.0, 60.0, 43.0, 18.0],
-        presentation=1,
-        presentation_rect=[x, 3.0, 43.0, 18.0],
-        text=label,
-        textjustification=2)
 
 
 # ---------------------------------------------------------------------------
@@ -1445,11 +1452,9 @@ def assign_roles(ui_params, header_toggles, mod_inlets, outlets, pix_ids,
             r[range_sel_id(n)] = ("range_sel", n)
             for t in range(len(p["range_tiers"])):
                 r[range_msg_id(n, t)] = ("range_msg", (n, t))
-    if header_toggles:                       # header toggle takes the column after the params
-        k = len(ui_params)
-        r[OBJ_HEADER_TOGGLE] = ("ctl", k)
-        r[OBJ_HEADER_TOGGLE_LABEL] = ("label", k)
-        r[OBJ_HEADER_TOGGLE_PRE] = ("pre", k)
+    for k in range(len(header_toggles)):     # header toggles take the columns after the params
+        r[header_toggle_id(k)] = ("ctl", len(ui_params) + k)
+        r[header_toggle_pre_id(k)] = ("pre", len(ui_params) + k)
     seen = {}                                # extra attruis of pix_target lists: (param index, k-th extra)
     for aid, n, _ in extra_attruis:
         r[aid] = ("pre_extra", (n, seen.setdefault(n, 0)))
@@ -1471,7 +1476,7 @@ def element_keys(roles, ui_params, header_toggles):
     its position, so reordering params does not move an override.  Singletons keep their
     role name (`panel`, `title`, `signal_type`, `bypass_jsui`, `route`, ...); repeated ones
     take an index (`outlet.0`, `mod_inlet.1`, `pix.0`).  raw_boxes have no key."""
-    names = [p["name"] for p in ui_params] + [p["name"] for p in header_toggles[:1]]
+    names = [p["name"] for p in ui_params] + [p["name"] for p in header_toggles]
     keys, pix_n = {}, 0
     for box_id, (role, idx) in roles.items():
         if role in ("ctl", "label", "pre", "range_menu", "range_sel"):
@@ -1518,6 +1523,55 @@ def apply_overrides(boxes, keys, overrides):
                 box.pop(prop, None)
             else:
                 box[prop] = copy.deepcopy(value)
+
+
+MENU_ROW_Y     = 20.0      # top of the first row's labels, just under the title bar
+MENU_ROW_PITCH = 36.0      # label (16) + control (16) + gap
+
+
+def apply_menu_row(boxes, keys, names, ui_params, pw):
+    """"menu_row": [param, ...] -- those menus (or named-choice buttons) in a row below the title and above
+    everything else, label over control, wrapping when the panel is full.  Every other presented box below
+    the title bar moves down by the rows' height and the panel grows to match, so a hand-placed layout
+    keeps its shape."""
+    by_id = {b["box"]["id"]: b["box"] for b in boxes}
+    types = {p["name"]: p["type"] for p in ui_params}
+    bad = [n for n in names if types.get(n) not in ("menu", "text_button")]
+    if bad or len(set(names)) != len(names):
+        raise ValueError(f"menu_row: every entry must be a different menu or text_button param, not {bad or names}")
+    cells, x, row = [], 4.0, 0
+    for n in names:
+        ctl = by_id[keys[f"{n}.ctl"]]
+        lab = by_id.get(keys.get(f"{n}.label"))
+        _, _, w, h = ctl["presentation_rect"]
+        slot = max(w, len(lab["text"]) * 5.0 if lab else 0.0) + 6.0
+        if x + slot > pw - 2.0 and x > 4.0:
+            x, row = 4.0, row + 1
+        cells.append((ctl, lab, x, slot, w, h, row))
+        x += slot
+    shift = MENU_ROW_PITCH * (row + 1)
+
+    panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]
+    frame = max(panels, key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])
+    for b in by_id.values():
+        if b is frame or not b.get("presentation") or "presentation_rect" not in b:
+            continue
+        x_, y_, w_, h_ = b["presentation_rect"]
+        if b.get("varname") == "graph":
+            args = b["jsarguments"]                 # kind, closed height, open height, width[, "inline"]
+            if "inline" not in args:
+                b["jsarguments"] = [args[0], args[1] + shift, args[2] + shift] + args[3:]
+        if y_ >= MENU_ROW_Y - 1.0:
+            b["presentation_rect"] = [x_, y_ + shift, w_, h_]
+    fx, fy, fw, fh = frame["presentation_rect"]
+    frame["presentation_rect"] = [fx, fy, fw, fh + shift]
+
+    for ctl, lab, x, slot, w, h, row in cells:
+        top = MENU_ROW_Y + MENU_ROW_PITCH * row
+        ctl["presentation_rect"] = [x + (slot - w) / 2.0, top + 16.0, w, h]
+        if lab:
+            lab["presentation_rect"] = [x + slot / 2.0 - 25.0, top, 50.0, 18.0]
+            lab["textjustification"] = 1
 
 
 def check_port_order(boxes):
@@ -1783,16 +1837,24 @@ def panel_graph_box(defn):
         "panel_graph": {"kind": "dynamics", "height": 100}
 
     kind is a key of DRAW in package/javascript/f_panel_graph.js; height is what opening adds. presentation_height
-    (and a hand-sized `panel` frame) include the 12 px bar the module shows when closed."""
+    (and a hand-sized `panel` frame) include the 12 px bar the module shows when closed.
+
+    With "rect": [x, y, w, h] the drawing sits in the panel instead: no bar, never closed, and `height` is
+    the height it is drawn at before being scaled into the rect."""
     pg = defn["panel_graph"]
     panel = defn.get("overrides", {}).get("panel", {}).get("presentation_rect")
     width = float(panel[2] if panel else defn["presentation_width"])
     closed = float(panel[3] if panel else defn["presentation_height"])
-    h = 12.0 + pg["height"]
+    args = [pg["kind"], closed, closed + pg["height"], width]
+    if "rect" in pg:
+        args = [pg["kind"], 0.0, float(pg["height"]), width, "inline"]
+        x, y, w, h = (float(v) for v in pg["rect"])
+    else:
+        x, y, w, h = 0.0, closed - 12.0, width, 12.0 + pg["height"]
     return {"box": {"id": "obj-graph", "maxclass": "jsui", "filename": "f_panel_graph.js",
-                    "jsarguments": [pg["kind"], closed, closed + pg["height"], width], "numinlets": 1, "numoutlets": 0,
-                    "border": 0, "varname": "graph", "patching_rect": [400.0, 760.0, width, h],
-                    "presentation": 1, "presentation_rect": [0.0, closed - 12.0, width, h]}}
+                    "jsarguments": args, "numinlets": 1, "numoutlets": 0,
+                    "border": 0, "varname": "graph", "patching_rect": [400.0, 760.0, w, h],
+                    "presentation": 1, "presentation_rect": [x, y, w, h]}}
 
 
 def build(defn, debug=None, side_files=None):
@@ -1806,6 +1868,7 @@ def build(defn, debug=None, side_files=None):
         side_files = {}
     if str(defn.get("archetype", "")).startswith("audio_"):
         built = build_audio(defn, debug=debug, side_files=side_files)  # audio branch: build/spec.md "Audio archetypes"
+        apply_skin(built["patcher"]["boxes"])
         if "panel_graph" in defn:
             built["patcher"]["boxes"].append(panel_graph_box(defn))
         return built
@@ -2218,8 +2281,8 @@ def build(defn, debug=None, side_files=None):
     signal_type = defn.get("signal_type")
     if signal_type:
         button_x = defn.get("overrides", {}).get("bypass_jsui", {}).get("presentation_rect", [pw - 22.0])[0]
-        if header_toggles:                 # the header toggle + its label sit left of bypass: end the type label
-            button_x = min(button_x, pw - 50.0 - 43.0)   # left of them instead (2026-10-25, first header-toggle user)
+        if header_toggles:                 # the title-bar toggles sit left of bypass: end the type label left of them
+            button_x = min(button_x, header_toggle_rects(header_toggles, pw)[0][0])
         boxes.append(signal_type_box(signal_type, button_x))
     title_y = defn.get("overrides", {}).get("title", {}).get("presentation_rect", [0.0, 0.0])[1]
     boxes.extend(dot_boxes(defn, title_y))
@@ -2321,14 +2384,12 @@ def build(defn, debug=None, side_files=None):
 
     # Header toggle boxes (e.g. proc_mode) — rendered in header, wired via route. Like a dial, a header
     # toggle may name ONE pix_target stage (2026-10-25, f_wc' Freeze drives nl); default: primary.
-    if header_toggles:
-        p = header_toggles[0]   # currently only one supported
+    for k, (p, rect_) in enumerate(zip(header_toggles, header_toggle_rects(header_toggles, pw))):
         if isinstance(p.get("pix_target"), list):
             raise ValueError(f"header_toggle '{p['name']}': pix_target must be one stage, not a list")
         ht_name = chain_names.get(p.get("pix_target"), connect_name)     # the pix this toggle drives
-        boxes.append(header_toggle_box(p, ht_name, pw))
-        boxes.append(header_toggle_label_box(p, pw))
-        boxes.append(attrui_box(OBJ_HEADER_TOGGLE_PRE, p.get("pix_attr", p["name"]), 500.0, 230.0))
+        boxes.append(header_toggle_box(k, p, ht_name, rect_))
+        boxes.append(attrui_box(header_toggle_pre_id(k), p.get("pix_attr", p["name"]), 500.0 + 160.0 * k, 230.0))
 
     # bypass jsui and prepend LAST — must come after pix in boxes list
     boxes.append(bypass_jsui_box(bp_jsui_id, object_name, pw, legacy.get("bypass_jsui_saved")))
@@ -2501,19 +2562,18 @@ def build(defn, debug=None, side_files=None):
         lines.append(wire(aid_, 0, target_, 0))
 
     # route outlets → header toggles → prepends → primary pix
-    if header_toggles:
-        ht_outlet = len(ui_params) + rb   # header toggles come after ui_params in route
-        lines.append(wire(OBJ_ROUTE, ht_outlet, OBJ_HEADER_TOGGLE, 0))
-        lines.append(wire(OBJ_HEADER_TOGGLE, 0, OBJ_HEADER_TOGGLE_PRE, 0))
-        lines.append(wire(OBJ_HEADER_TOGGLE_PRE, 0, pix_targets_of(header_toggles[0])[0], 0))   # primary unless pix_target
+    for k, p in enumerate(header_toggles):     # header toggles come after ui_params in route
+        lines.append(wire(OBJ_ROUTE, len(ui_params) + k + rb, header_toggle_id(k), 0))
+        lines.append(wire(header_toggle_id(k), 0, header_toggle_pre_id(k), 0))
+        lines.append(wire(header_toggle_pre_id(k), 0, pix_targets_of(p)[0], 0))   # primary unless pix_target
 
     # parameters block — grid params + header toggles (not bypass jsui)
     params_block = {}
     for n, p in enumerate(ui_params):
         if p.get("ui") is not False:
             params_block[param_obj_id(n)] = [p["name"], p["name"], 0]
-    if header_toggles:
-        params_block[OBJ_HEADER_TOGGLE] = [header_toggles[0]["name"], header_toggles[0]["name"], 0]
+    for k, p in enumerate(header_toggles):
+        params_block[header_toggle_id(k)] = [p["name"], p["name"], 0]
     if panel_toggle:
         params_block[OBJ_PANEL_TOGGLE] = ["panel_toggle", "panel_toggle", 0]
     params_block["parameterbanks"] = {"0": {
@@ -2597,6 +2657,10 @@ def build(defn, debug=None, side_files=None):
                     vo.pop(k, None)
                 else:
                     vo[k] = copy.deepcopy(v)
+
+    apply_skin(boxes)
+    if defn.get("menu_row"):
+        apply_menu_row(boxes, keys, defn["menu_row"], ui_params, pw)
 
     # Edit-view layout pass (.specify/build_layout/spec.md): rewrites patching_rect ONLY.
     # Opt out per module with "edit_layout": False in definition.py. Self-verifying:

@@ -6,7 +6,11 @@ area, script), so this script is the source and build/drift.py checks it through
     build/py.sh src/f_brush/build_brush_patcher.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_brush.maxpat"
 FONT = "Ableton Sans Light"
@@ -91,6 +95,7 @@ def build():
     ln("mx", 0, "pix", 0); ln("inv", 0, "piv", 0); ln("piv", 0, "pix", 0)
     ln("pix", 0, "out0", 0)
 
+    apply_skin(boxes)
     ids = [b["box"]["id"] for b in boxes]
     assert len(ids) == len(set(ids)), "duplicate ids"
     for l in lines:

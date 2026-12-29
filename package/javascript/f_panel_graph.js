@@ -14,6 +14,9 @@ mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
 var KIND = String(jsarguments[1]), CLOSED = +jsarguments[2], OPEN = +jsarguments[3], WIDTH = +jsarguments[4];
+// A fifth argument "inline": the drawing sits in the panel, with no bar and nothing to open.  It is drawn at
+// WIDTH x OPEN and scaled into the box, keeping its shape.
+var INLINE = jsarguments.length > 5 && String(jsarguments[5]) === "inline";
 var BAR = 12, Y0 = BAR + 4, POLL_MS = 50, TAU = 2 * Math.PI, PI = Math.PI;
 var NAMES = {
     dynamics: ["mode", "attack", "release", "threshold", "ratio", "hold", "hysteresis", "floor_gain", "knee", "makeup"],
@@ -40,8 +43,14 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function mix(a, b, t) { return a + (b - a) * t; }
 function fract(x) { return x - Math.floor(x); }
 function smooth(a, b, x) { var t; if (b <= a) return x < a ? 0 : 1; t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function fit() {                          // inline: scale and offset from the drawing to the box
+    var bw = mgraphics.size[0], bh = mgraphics.size[1], s = Math.min(bw / WIDTH, bh / (OPEN - CLOSED));
+    return { s: s, x: (bw - WIDTH * s) / 2, y: (bh - (OPEN - CLOSED) * s) / 2 };
+}
+fit.local = 1;
 function isOpen() {                       // standalone (no bpatcher): the whole window shows it
     var b = this.patcher.box, r;
+    if (INLINE) return 1;
     if (!b) return 1;
     r = b.rect;
     return (r[3] - r[1]) > (CLOSED + OPEN) / 2 ? 1 : 0;
@@ -78,7 +87,8 @@ var dragging = false;
 function onclick(x, y) {
     var b = this.patcher.box, r, h, pr;
     dragging = false;
-    if (y <= BAR) {
+    if (INLINE) { var f = fit(); x = (x - f.x) / f.s; y = (y - f.y) / f.s + BAR; }
+    if (!INLINE && y <= BAR) {
         if (!b) return;
         h = isOpen.call(this) ? CLOSED : OPEN;
         r = b.rect;
@@ -97,6 +107,7 @@ function onclick(x, y) {
 }
 function ondrag(x, y, but) {
     if (!dragging) return;
+    if (INLINE) { var f = fit(); x = (x - f.x) / f.s; y = (y - f.y) / f.s + BAR; }
     point.call(this, x, y);
     poll.call(this);
     if (!but) dragging = false;
@@ -125,7 +136,8 @@ function path(pts, w) {
     g.stroke();
 }
 function frame(x, y, w, h) { gray(0.07); rect(x, y, w, h); gray(0.2); g.rectangle(x, y, w, h); g.set_line_width(1); g.stroke(); }
-function label(s, x, y, q, size) { gray(q === undefined ? 0.7 : q); g.select_font_face("Ableton Sans Light"); g.set_font_size(size || 9.5); g.move_to(x, y); g.show_text(s); g.new_path(); }
+var SCALE = 1;                            // inline drawings are scaled; text stays at least 7 px on screen
+function label(s, x, y, q, size) { gray(q === undefined ? 0.7 : q); g.select_font_face("Ableton Sans Light"); g.set_font_size(Math.max(size || 9.5, 7 / SCALE)); g.move_to(x, y); g.show_text(s); g.new_path(); }
 function arrow(x, y, a, len, w) {
     var ex = x + len * Math.cos(a), ey = y + len * Math.sin(a);
     seg(x, y, ex, ey, w);
@@ -544,9 +556,15 @@ DRAW.purr = function () {                 // loudness and click rate over two br
 };
 
 function paint() {
-    var open = isOpen.call(this);
-    gray(0); rect(0, 0, WIDTH, BAR);
-    label((open ? "▾" : "▸") + " graph", 6, 9);
+    var open = isOpen.call(this), f;
+    if (INLINE) {
+        f = fit(); SCALE = f.s;
+        g.translate(f.x, f.y - BAR * f.s);
+        g.scale(f.s, f.s);
+    } else {
+        gray(0); rect(0, 0, WIDTH, BAR);
+        label((open ? "▾" : "▸") + " graph", 6, 9);
+    }
     if (!ready) return;
     gray(0); rect(0, BAR, WIDTH, OPEN - CLOSED);
     rgb(0, 0.035, 0.227); g.rectangle(1, BAR, WIDTH - 2, OPEN - CLOSED - 1); g.set_line_width(2); g.stroke();

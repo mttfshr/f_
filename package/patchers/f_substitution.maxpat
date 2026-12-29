@@ -993,31 +993,39 @@
 			{
 				"box": {
 					"id": "obj-19a",
-					"maxclass": "live.toggle",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"hint": "Which symbol the expansion begins with",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"",
 						""
 					],
 					"param_connect": "#0_substitution_pix::start_sym",
 					"parameter_enable": 1,
 					"patching_rect": [
-						410.0,
+						396.0,
 						250.0,
-						20.0,
-						20.0
+						48.0,
+						16.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.0,
-						1.0,
-						20.0,
-						20.0
+						116.0,
+						3.0,
+						48,
+						16.0
 					],
+					"text": "Start B",
+					"texton": "Start B",
 					"saved_attribute_attributes": {
 						"valueof": {
+							"parameter_enum": [
+								"off",
+								"on"
+							],
 							"parameter_initial": [
 								0.0
 							],
@@ -1032,32 +1040,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "start_sym"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-19b",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						398.5,
-						180.0,
-						43.0,
-						18.0
+					"varname": "start_sym",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
 					],
-					"presentation": 1,
-					"presentation_rect": [
-						97.0,
-						3.0,
-						43.0,
-						18.0
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
 					],
-					"text": "Start B",
-					"textjustification": 2
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

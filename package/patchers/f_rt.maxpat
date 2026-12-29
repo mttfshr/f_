@@ -3555,13 +3555,31 @@
 					"parameter_enable": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						148.0,
-						88.0,
-						28.0,
-						28.0
+						150.0,
+						90.0,
+						24.0,
+						24.0
 					],
 					"varname": "drop_button",
-					"hint": "Drop: clear the flow and release a new starting boundary"
+					"hint": "Drop: clear the flow and release a new starting boundary",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -3634,7 +3652,13 @@
 								"on"
 							]
 						}
-					}
+					},
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

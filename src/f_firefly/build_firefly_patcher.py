@@ -10,7 +10,11 @@ Panel: Rate, Coupling, Balance dials (ridden), Spread number box (set), Scatter 
     python3 src/f_firefly/build_firefly_patcher.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_firefly.maxpat"
 boxes, lines = [], []
@@ -121,6 +125,7 @@ for i in range(1, 11):
          "comment": "bang: clock %d" % i if i < 9 else ("int: how many clocks fired on this frame" if i == 9 else "int: the number of each clock that fired")})
     ln("js", i, "out%d" % i, 0)
 
+apply_skin(boxes)
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
            "rect": [100.0, 100.0, 1100.0, 560.0], "openinpresentation": 1, "boxes": boxes, "lines": lines, "autosave": 0}
 ids = [b["box"]["id"] for b in boxes]

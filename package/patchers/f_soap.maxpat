@@ -4281,7 +4281,25 @@
 					],
 					"varname": "restart_button",
 					"hint": "Start over with a fresh film, thin at the top and thick at the bottom",
-					"annotation": "Start over with a fresh film, thin at the top and thick at the bottom"
+					"annotation": "Start over with a fresh film, thin at the top and thick at the bottom",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

@@ -2965,13 +2965,31 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						126.0,
-						28.0,
-						28.0
+						153.0,
+						128.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Reseed the pattern: mean mix = Fill, plus a little noise"
+					"hint": "Reseed the pattern: mean mix = Fill, plus a little noise",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

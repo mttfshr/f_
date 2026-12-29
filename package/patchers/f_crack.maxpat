@@ -1888,25 +1888,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						126.0,
-						146.0,
+						146.5,
 						60.0,
-						17.0
+						16.0
 					],
-					"text": "Heal off",
-					"texton": "Heal on",
+					"text": "Heal",
+					"texton": "Heal",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1929,7 +1917,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "heal"
+					"varname": "heal",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -1956,25 +1968,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						126.0,
-						167.0,
+						167.5,
 						60.0,
-						17.0
+						16.0
 					],
-					"text": "Steer off",
-					"texton": "Steer on",
+					"text": "Steer",
+					"texton": "Steer",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1997,7 +1997,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "steer"
+					"varname": "steer",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -2720,7 +2744,25 @@
 					],
 					"varname": "hit_button",
 					"hint": "Hit the film somewhere. Best just after Wet. As a message: hit, across and down, 0 to 1",
-					"annotation": "Hit the film somewhere. Best just after Wet. As a message: hit, across and down, 0 to 1"
+					"annotation": "Hit the film somewhere. Best just after Wet. As a message: hit, across and down, 0 to 1",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -2774,7 +2816,25 @@
 					],
 					"varname": "wet_button",
 					"hint": "Wet the whole film: every crack closes, and it dries again from there",
-					"annotation": "Wet the whole film: every crack closes, and it dries again from there"
+					"annotation": "Wet the whole film: every crack closes, and it dries again from there",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -2828,7 +2888,25 @@
 					],
 					"varname": "restart_button",
 					"hint": "Start over with a new film",
-					"annotation": "Start over with a new film"
+					"annotation": "Start over with a new film",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

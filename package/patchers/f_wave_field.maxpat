@@ -2596,25 +2596,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						111.0,
-						127.0,
+						127.5,
 						53.5,
-						17.0
+						16.0
 					],
 					"text": "LFO uni",
 					"texton": "LFO bi",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -2637,7 +2625,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "lmode"
+					"varname": "lmode",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -2858,13 +2870,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						212.0,
-						28.0,
-						28.0
+						80.0,
+						214.0,
+						24.0,
+						24.0
 					],
 					"varname": "strike_face"
 				}
@@ -2888,17 +2900,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						212.0,
-						28.0,
-						28.0
+						80.0,
+						214.0,
+						24.0,
+						24.0
 					],
 					"varname": "strike_button",
 					"hint": "Hold to strike: pins the outlines of the inlet texture (or the frame centre with nothing connected) while held; release lets the waves ring out"
@@ -2931,13 +2943,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						212.0,
-						28.0,
-						28.0
+						80.0,
+						214.0,
+						24.0,
+						24.0
 					],
 					"varname": "strike_outline"
 				}
@@ -3171,13 +3183,31 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						212.0,
-						28.0,
-						28.0
+						117.0,
+						214.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Clear the field"
+					"hint": "Clear the field",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

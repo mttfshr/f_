@@ -1654,25 +1654,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						62.0,
-						3.0,
+						2.5,
 						56.0,
-						15.0
+						16.0
 					],
 					"text": "Darker",
 					"texton": "Lighter",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1695,7 +1683,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "polar_sw"
+					"varname": "polar_sw",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -2884,13 +2896,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						38.0,
-						30.0,
-						30.0
+						9.0,
+						41.0,
+						24.0,
+						24.0
 					],
 					"varname": "wet_face"
 				}
@@ -2914,17 +2926,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						38.0,
-						30.0,
-						30.0
+						9.0,
+						41.0,
+						24.0,
+						24.0
 					],
 					"varname": "wet_button",
 					"hint": "Wet once: the picture on inlet 0 becomes the pigment on the paper and the frame is flooded. Holding does not wet again"
@@ -2957,13 +2969,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						38.0,
-						30.0,
-						30.0
+						9.0,
+						41.0,
+						24.0,
+						24.0
 					],
 					"varname": "wet_outline"
 				}

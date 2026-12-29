@@ -316,8 +316,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -348,8 +348,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -503,25 +503,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						62.0,
-						2.0,
+						2.5,
 						52.0,
-						17.0
+						16.0
 					],
 					"text": "Whole",
 					"texton": "Sliver",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -544,7 +532,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "fold_mode"
+					"varname": "fold_mode",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

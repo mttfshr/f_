@@ -2792,13 +2792,31 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.0,
-						45.0,
-						28.0,
-						28.0
+						120.0,
+						47.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Return every particle to its seed position"
+					"hint": "Return every particle to its seed position",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

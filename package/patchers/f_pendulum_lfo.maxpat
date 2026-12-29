@@ -812,10 +812,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158,
-						102,
+						158.0,
+						102.0,
 						40,
-						16
+						16.0
 					],
 					"text": "Uni",
 					"texton": "Bi",
@@ -840,7 +840,31 @@
 						}
 					},
 					"varname": "bipolar",
-					"hint": "Uni: the outputs run 0 to 1. Bi: they run -1 to 1, for modulation inlets that expect it"
+					"hint": "Uni: the outputs run 0 to 1. Bi: they run -1 to 1, for modulation inlets that expect it",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -894,7 +918,31 @@
 					],
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
-					"hint": "Back to the start angles, with both speeds at 0"
+					"hint": "Back to the start angles, with both speeds at 0",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

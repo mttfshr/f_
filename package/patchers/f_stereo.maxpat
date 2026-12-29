@@ -913,25 +913,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						102.5,
-						4.5,
+						3.5,
 						32.5,
-						14.0
+						16.0
 					],
 					"text": "full",
 					"texton": "mask",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bordercolor": {
 							"expression": ""
 						},
@@ -955,27 +943,27 @@
 					},
 					"varname": "circ",
 					"activebgcolor": [
-						0.06666666666666667,
-						0.06274509803921569,
-						0.06274509803921569,
+						0.2,
+						0.2,
+						0.2,
 						1.0
 					],
 					"activebgoncolor": [
-						0.06666666666666667,
-						0.06274509803921569,
-						0.06274509803921569,
+						0.2,
+						0.2,
+						0.2,
 						1.0
 					],
 					"activetextcolor": [
-						0.7568627450980392,
-						0.7568627450980392,
-						0.7568627450980392,
+						0.8,
+						0.8,
+						0.8,
 						1.0
 					],
 					"activetextoncolor": [
-						0.6588235294117647,
-						0.6588235294117647,
-						0.6588235294117647,
+						0.8,
+						0.8,
+						0.8,
 						1.0
 					],
 					"bordercolor": [

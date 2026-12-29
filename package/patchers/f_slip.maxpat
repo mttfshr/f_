@@ -1232,25 +1232,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						8.0,
-						119.0,
+						119.5,
 						82.0,
-						17.0
+						16.0
 					],
-					"text": "Feedback off",
-					"texton": "Feedback on",
+					"text": "Feedback",
+					"texton": "Feedback",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1273,7 +1261,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "feedback"
+					"varname": "feedback",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -1776,14 +1788,32 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						155.0,
-						114.0,
-						28.0,
-						28.0
+						157.0,
+						116.0,
+						24.0,
+						24.0
 					],
 					"varname": "hit_button",
 					"hint": "Knock the picture sideways and down. As a message: hit, a strength (1), a direction (1 or -1)",
-					"annotation": "Knock the picture sideways and down. As a message: hit, a strength (1), a direction (1 or -1)"
+					"annotation": "Knock the picture sideways and down. As a message: hit, a strength (1), a direction (1 or -1)",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

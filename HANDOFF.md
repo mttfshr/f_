@@ -4,6 +4,8 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
+**Panel layout pass** (`.specify/ui_layout/`): builder changes done offline 2026-12-28; next is Matt's look at `scratch/ui_layout/look_builder.maxpat` (T005), then per-module moves on his go.
+
 **No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) intro demo group's open questions (`demos/list.md`); (4) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).

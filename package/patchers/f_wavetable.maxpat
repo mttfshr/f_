@@ -2679,25 +2679,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						108.0,
-						2.0,
+						2.5,
 						78.0,
-						17.0
+						16.0
 					],
 					"text": "Stateless",
 					"texton": "Accumulate",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -2720,7 +2708,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "phase_mode"
+					"varname": "phase_mode",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -3233,13 +3245,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						250.0,
-						32.0,
-						32.0
+						12.0,
+						254.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_face"
 				}
@@ -3263,17 +3275,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						250.0,
-						32.0,
-						32.0
+						12.0,
+						254.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
 					"hint": "Accumulate only: put every pixel back on the starting phase. Holding does not reset again"
@@ -3306,13 +3318,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						250.0,
-						32.0,
-						32.0
+						12.0,
+						254.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_outline"
 				}

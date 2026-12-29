@@ -6548,13 +6548,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						96.0,
-						28.0,
-						28.0
+						118.0,
+						98.0,
+						24.0,
+						24.0
 					],
 					"varname": "drop_face"
 				}
@@ -6578,17 +6578,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						96.0,
-						28.0,
-						28.0
+						118.0,
+						98.0,
+						24.0,
+						24.0
 					],
 					"varname": "drop_button",
 					"hint": "Stamp new patches into the running field (keeps stamping while held)"
@@ -6621,13 +6621,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						116.0,
-						96.0,
-						28.0,
-						28.0
+						118.0,
+						98.0,
+						24.0,
+						24.0
 					],
 					"varname": "drop_outline"
 				}
@@ -6897,13 +6897,31 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						82.0,
-						96.0,
-						28.0,
-						28.0
+						84.0,
+						98.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Restart from new seed patches"
+					"hint": "Restart from new seed patches",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

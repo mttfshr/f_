@@ -3695,13 +3695,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						155.0,
-						122.0,
-						22.0,
-						22.0
+						154.0,
+						121.0,
+						24.0,
+						24.0
 					],
 					"varname": "regrow_face"
 				}
@@ -3725,17 +3725,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						155.0,
-						122.0,
-						22.0,
-						22.0
+						154.0,
+						121.0,
+						24.0,
+						24.0
 					],
 					"varname": "regrow_button",
 					"hint": "Lines: hold to fill the frame with noise; let go and the lines grow again."
@@ -3768,13 +3768,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						155.0,
-						122.0,
-						22.0,
-						22.0
+						154.0,
+						121.0,
+						24.0,
+						24.0
 					],
 					"varname": "regrow_outline"
 				}

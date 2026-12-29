@@ -542,25 +542,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						52.0,
+						52.5,
 						60.0,
-						17.0
+						16.0
 					],
 					"text": "Unipolar",
 					"texton": "Bipolar",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -583,7 +571,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "bipolar"
+					"varname": "bipolar",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

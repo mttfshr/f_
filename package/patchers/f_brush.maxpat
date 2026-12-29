@@ -289,9 +289,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						8.0,
-						84.0,
+						83.5,
 						46.0,
-						15.0
+						16.0
 					],
 					"parameter_enable": 1,
 					"varname": "invert",
@@ -314,7 +314,31 @@
 							"parameter_shortname": "invert",
 							"parameter_type": 2
 						}
-					}
+					},
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

@@ -1476,25 +1476,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						74.0,
-						114.0,
+						114.5,
 						35.0,
-						17.0
+						16.0
 					],
 					"text": "Norm",
 					"texton": "Inv",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1517,7 +1505,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "invert"
+					"varname": "invert",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -1563,25 +1575,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						111.0,
-						114.0,
+						114.5,
 						47.0,
-						17.0
+						16.0
 					],
 					"text": "Radial",
 					"texton": "Swirl",
 					"saved_attribute_attributes": {
-						"activebgcolor": {
-							"expression": ""
-						},
-						"activebgoncolor": {
-							"expression": ""
-						},
-						"activetextcolor": {
-							"expression": ""
-						},
-						"activetextoncolor": {
-							"expression": ""
-						},
 						"bgoncolor": {
 							"expression": ""
 						},
@@ -1604,7 +1604,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "impulse"
+					"varname": "impulse",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{
@@ -1825,13 +1849,13 @@
 						0.2,
 						1.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						186.0,
-						28.0,
-						28.0
+						80.0,
+						188.0,
+						24.0,
+						24.0
 					],
 					"varname": "stamp_face"
 				}
@@ -1855,17 +1879,17 @@
 						"int"
 					],
 					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
+						0.95,
+						0.65,
+						0.3,
+						0.6
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						186.0,
-						28.0,
-						28.0
+						80.0,
+						188.0,
+						24.0,
+						24.0
 					],
 					"varname": "stamp_button",
 					"hint": "Hold to stamp: the ink and the impulse flow while held. A tap is a kick, a hold is a pour"
@@ -1898,13 +1922,13 @@
 						0.0,
 						0.0
 					],
-					"rounded": 14,
+					"rounded": 24,
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						186.0,
-						28.0,
-						28.0
+						80.0,
+						188.0,
+						24.0,
+						24.0
 					],
 					"varname": "stamp_outline"
 				}

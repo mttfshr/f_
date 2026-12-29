@@ -24,7 +24,11 @@ Widget roles (vsynth-bpatcher parameters-and-ui.md "Widget roles and panel layou
     python3 src/f_pendulum_lfo/build_pendulum_lfo_patcher.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_pendulum_lfo.maxpat"
 boxes, lines = [], []
@@ -172,6 +176,7 @@ ln("tex", 0, "out0", 0); ln("texg", 0, "out1", 0); ln("tr", 1, "out2", 0)
 obj("rt", "route theta1 theta2 energy", [300, 70, 170, 22], 1, 4, ["", "", "", ""]); ln("js", 3, "rt", 0); ln("js", 2, "disp", 0)
 ln("rt", 0, "c_theta1", 0); ln("rt", 1, "c_theta2", 0); ln("rt", 2, "c_energy", 0)
 
+apply_skin(boxes)
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
            "rect": [100.0, 100.0, 1100.0, 560.0], "openinpresentation": 1, "boxes": boxes, "lines": lines, "autosave": 0}
 ids = [b["box"]["id"] for b in boxes]

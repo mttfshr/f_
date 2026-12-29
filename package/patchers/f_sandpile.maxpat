@@ -3762,7 +3762,25 @@
 					],
 					"varname": "reset_button",
 					"hint": "Clear the grid and its trail and start again from the seed",
-					"annotation": "Clear the grid and its trail and start again from the seed"
+					"annotation": "Clear the grid and its trail and start again from the seed",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

@@ -625,9 +625,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						169.0,
-						3.125,
+						3.0,
 						36.0,
-						15.75
+						16.0
 					],
 					"rounded": 4.0,
 					"saved_attribute_attributes": {
@@ -651,7 +651,31 @@
 					},
 					"text": "lens",
 					"texton": "field",
-					"varname": "panel_toggle"
+					"varname": "panel_toggle",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextoncolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					]
 				}
 			},
 			{

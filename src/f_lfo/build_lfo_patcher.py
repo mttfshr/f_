@@ -17,7 +17,11 @@ Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the
     python3 src/f_lfo/build_lfo_patcher.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxpat"
 boxes, lines = [], []
@@ -190,6 +194,7 @@ add({"id": "out0", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patch
 add({"id": "out1", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [100, 270, 30, 30], "comment": "float"})
 ln("tex", 0, "out0", 0); ln("tr", 2, "out1", 0)
 
+apply_skin(boxes)
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
            "rect": [100.0, 100.0, 1100.0, 560.0], "openinpresentation": 1, "boxes": boxes, "lines": lines, "autosave": 0}
 ids = [b["box"]["id"] for b in boxes]

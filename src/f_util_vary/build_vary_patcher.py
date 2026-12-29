@@ -9,7 +9,11 @@ the table is saved by the patch's pattrstorage (presets), not with the patch its
     python3 src/f_util_vary/build_vary_patcher.py
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
+from skin import apply_skin  # noqa: E402  (one look for toggles and buttons)
 
 OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_util_vary.maxpat"
 boxes, lines = [], []
@@ -118,6 +122,7 @@ ln("roll", 0, "rollm", 0); ln("rollm", 0, "js", 1)
 obj("pseed", "prepend seed", [70, 150, 80, 22], 1, 1); ln("pt_seed", 0, "pseed", 0); ln("pseed", 0, "js", 1)
 obj("draw", "r draw", [270, 120, 60, 22], 0, 1); msg("tick", "tick", [270, 150, 40, 22]); ln("draw", 0, "tick", 0); ln("tick", 0, "js", 1)
 
+apply_skin(boxes)
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
            "rect": [100.0, 100.0, 900.0, 760.0], "openinpresentation": 1, "boxes": boxes, "lines": lines, "autosave": 0}
 ids = [b["box"]["id"] for b in boxes]

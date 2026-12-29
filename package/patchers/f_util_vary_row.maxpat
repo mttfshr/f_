@@ -370,7 +370,31 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
 					"text": "-",
-					"mode": 0
+					"mode": 0,
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"bgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"textoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{

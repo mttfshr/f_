@@ -2272,31 +2272,39 @@
 			{
 				"box": {
 					"id": "obj-19a",
-					"maxclass": "live.toggle",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"hint": "Freeze: hold the field exactly where it is (the display keeps rendering); off resumes from that state",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"",
 						""
 					],
 					"param_connect": "#0_wc_nl::freeze_on",
 					"parameter_enable": 1,
 					"patching_rect": [
-						698.0,
+						686.5,
 						250.0,
-						20.0,
-						20.0
+						43.0,
+						16.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						222.0,
-						1.0,
-						20.0,
-						20.0
+						203.0,
+						3.0,
+						43,
+						16.0
 					],
+					"text": "Freeze",
+					"texton": "Freeze",
 					"saved_attribute_attributes": {
 						"valueof": {
+							"parameter_enum": [
+								"off",
+								"on"
+							],
 							"parameter_initial": [
 								0.0
 							],
@@ -2311,32 +2319,31 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "freeze_on"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-19b",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						686.5,
-						180.0,
-						43.0,
-						18.0
+					"varname": "freeze_on",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
 					],
-					"presentation": 1,
-					"presentation_rect": [
-						179.0,
-						3.0,
-						43.0,
-						18.0
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
 					],
-					"text": "Freeze",
-					"textjustification": 2
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
@@ -2421,13 +2428,31 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						196.0,
-						44.0,
-						28.0,
-						28.0
+						198.0,
+						46.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Reseed the fields from fresh noise"
+					"hint": "Reseed the fields from fresh noise",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{

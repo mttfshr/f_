@@ -268,7 +268,7 @@ def test_route_bypass_shifts_the_header_toggle_outlet_too():
         d.update(extra)
         f = _route_facts(d)
         tokens = f["text"].split()[1:]
-        return tokens, [i for i, dst in f["from_route"] if dst == bp.OBJ_HEADER_TOGGLE]
+        return tokens, [i for i, dst in f["from_route"] if dst == bp.header_toggle_id(0)]
     for rb in (False, True):
         tokens, outs = toggle_source(route_bypass=rb)
         _eq(f"route_bypass={rb}: the header toggle's outlet is the one named `tog`",

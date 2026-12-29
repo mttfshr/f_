@@ -2403,13 +2403,31 @@
 					"parameter_enable": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						44.0,
-						113.0,
-						28.0,
-						28.0
+						46.0,
+						115.0,
+						24.0,
+						24.0
 					],
 					"varname": "reset_button",
-					"hint": "Flatten the sheet and let the waves grow again"
+					"hint": "Flatten the sheet and let the waves grow again",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
