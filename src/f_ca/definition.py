@@ -306,3 +306,10 @@ patcher["overrides"] = {
     "density.label": _at(141, 150, 46, 18), "density.ctl": _at(144, 168, 40, 15),
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["rule_sel", "seed_sel", "edge_off"],
+    "rows": [["speed", "knob_a", "knob_b"], ["cells", "trail_keep", "decay_amt", "density"]],
+    "buttons": ["reset"],
+}

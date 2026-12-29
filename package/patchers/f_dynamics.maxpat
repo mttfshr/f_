@@ -584,7 +584,7 @@
 						0.0,
 						0.0,
 						190.0,
-						174.0
+						201.0
 					],
 					"proportion": 0.5
 				}
@@ -909,9 +909,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						2.0,
-						40.0,
-						40.0,
+						36.0,
+						21.0,
+						89.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -974,13 +974,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-3.0,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mode"
 				}
 			},
@@ -1012,8 +1012,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						15.25,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1078,8 +1078,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						3.75,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1116,8 +1116,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						60.75,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1182,8 +1182,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						49.25,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1220,8 +1220,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						106.25,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1286,8 +1286,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						94.75,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1324,8 +1324,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						151.75,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1390,8 +1390,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						140.25,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1422,8 +1422,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						6.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1481,8 +1481,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						-5.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1513,8 +1513,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						43.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1572,8 +1572,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						31.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1604,8 +1604,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						100.0,
+						80.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1663,8 +1663,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						82.0,
+						68.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1695,8 +1695,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						100.0,
+						117.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1754,8 +1754,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						82.0,
+						105.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1786,8 +1786,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						100.0,
+						154.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1845,8 +1845,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						82.0,
+						142.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1970,8 +1970,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						2.0,
-						135.0,
+						11.0,
+						157.0,
 						24.0,
 						24.0
 					],
@@ -2013,8 +2013,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						-11.0,
-						120.0,
+						-2.0,
+						139.0,
 						50.0,
 						18.0
 					],
@@ -2344,8 +2344,8 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"dynamics",
-						174.0,
-						274.0,
+						201.0,
+						301.0,
 						190.0
 					],
 					"numinlets": 1,
@@ -2361,7 +2361,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						162.0,
+						189.0,
 						190.0,
 						112.0
 					]

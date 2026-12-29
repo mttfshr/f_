@@ -228,3 +228,11 @@ patcher["overrides"] = {
     "charge.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 2,
+    "pitch": 56,
+    "menus": ["charge"],
+    "rows": [["size", "debounce"], ["soft", "full_scale"]],
+}

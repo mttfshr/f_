@@ -180,3 +180,11 @@ patcher["overrides"] = {
     "sharp.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "pitch": 52,
+    "rows": [["rate", "scale", "sharp"]],
+    "buttons": ["reset"],
+}

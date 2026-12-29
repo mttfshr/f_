@@ -205,8 +205,8 @@
 					"patching_rect": [
 						338,
 						24,
-						190,
-						88
+						176.5,
+						132.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_ks"
@@ -235,7 +235,7 @@
 					],
 					"patching_rect": [
 						338,
-						132,
+						160.0,
 						236,
 						249
 					],

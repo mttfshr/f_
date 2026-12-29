@@ -103,3 +103,12 @@ patcher["overrides"] = {
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "blend", "height": 96}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "pitch": 50,
+    "pair": [],
+    "menus": ["mode", "range_mode"],
+    "rows": [["lvl_a", "lvl_b", "mix_pct"], ["dissolve_seed"]],
+}

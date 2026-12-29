@@ -323,7 +323,12 @@
 					"outlettype": [
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 328.0, 190.0, 136.0 ],
+					"patching_rect": [
+						338.0,
+						328.0,
+						155.0,
+						175.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_blend"
 				}
@@ -351,7 +356,7 @@
 					],
 					"patching_rect": [
 						338,
-						472,
+						507.0,
 						236,
 						249
 					],

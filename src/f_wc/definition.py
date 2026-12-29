@@ -293,3 +293,11 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("pulse_depth", "pulse_height", 3.5), ("grain_scale", "grain_size", 40.5)]},
     {"y": 113.0, "glyphs": [("pulse_period", "pulse_spacing", 7.0), ("sim_rate", "speed_arrow", 44.0), ("pulse_mix", "a_to_b", 81.0), ("pulse_gain", "gain_bar", 118.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "spread": True,
+    "menus": ["out_mode", "pulse_space", "out_view"],
+    "rows": [["pulse_depth", "grain_scale"], ["pulse_period", "sim_rate", "pulse_mix", "pulse_gain"]],
+    "buttons": ["reset"],
+}

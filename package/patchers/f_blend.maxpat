@@ -299,8 +299,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						136.0
+						155.0,
+						175.0
 					],
 					"proportion": 0.5
 				}
@@ -612,8 +612,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -678,8 +678,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -716,8 +716,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						56.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -782,8 +782,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						44.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -820,8 +820,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
+						106.0,
 						78.0,
-						38.0,
 						27.0,
 						43.0
 					],
@@ -886,8 +886,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						94.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -919,8 +919,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						102.0,
+						36.0,
+						21.0,
 						110.0,
 						15.0
 					],
@@ -998,13 +998,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						84.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mode"
 				}
 			},
@@ -1031,9 +1031,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
-						38.0,
-						62.0,
+						42.0,
+						41.0,
+						82.5,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1094,13 +1094,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.5,
-						20.0,
-						50.0,
+						6.0,
+						39.0,
+						36.0,
 						18.0
 					],
 					"text": "Range",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_range_mode"
 				}
 			},
@@ -1126,8 +1126,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
-						76.0,
+						6.0,
+						140.0,
 						34.0,
 						15.0
 					],
@@ -1185,8 +1185,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						116.5,
-						58.0,
+						-5.5,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -1214,7 +1214,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						133.0,
 						5.0,
 						18.0,
 						12.0
@@ -1300,9 +1300,9 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"blend",
-						136.0,
-						232.0,
-						190.0
+						175.0,
+						271.0,
+						155.0
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1317,8 +1317,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						124.0,
-						190.0,
+						163.0,
+						155.0,
 						108.0
 					]
 				}

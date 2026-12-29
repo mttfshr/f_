@@ -431,8 +431,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						190.0,
-						162.0
+						164.0,
+						247.0
 					],
 					"name": "f_crossover.maxpat",
 					"varname": "crossover15",
@@ -521,7 +521,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						380.0,
-						336.0,
+						347.0,
 						340.0,
 						20.0
 					],

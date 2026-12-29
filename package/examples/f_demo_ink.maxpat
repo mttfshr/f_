@@ -793,8 +793,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						196.0,
-						200.0
+						190.0,
+						182.0
 					],
 					"name": "f_vf_erode.maxpat",
 					"varname": "erode25",
@@ -882,8 +882,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						196.0,
-						200.0
+						190.0,
+						182.0
 					],
 					"name": "f_vf_erode.maxpat",
 					"varname": "erode29",
@@ -1016,8 +1016,8 @@
 					"patching_rect": [
 						794.0,
 						360.0,
-						196.0,
-						200.0
+						190.0,
+						182.0
 					],
 					"name": "f_vf_erode.maxpat",
 					"varname": "erode35",

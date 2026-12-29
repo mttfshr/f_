@@ -205,3 +205,11 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 83.0, "glyphs": [("row_rule", "rule_bits", 20.5), ("speed", "speed_arrow", 80.5), ("cells", "cell_count", 140.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["seed_sel", "edge_off"],
+    "rows": [["row_rule", "speed", "cells"]],
+    "buttons": ["reset", "spark"],
+}

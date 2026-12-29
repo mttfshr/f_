@@ -1914,8 +1914,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						162.0
+						164.0,
+						247.0
 					],
 					"proportion": 0.5
 				}
@@ -2171,8 +2171,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -2237,8 +2237,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -2275,8 +2275,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						43.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -2341,8 +2341,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						31.5,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -2379,8 +2379,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						80.0,
+						162.0,
 						27.0,
 						43.0
 					],
@@ -2445,8 +2445,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						68.5,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -2478,9 +2478,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
-						45.0,
+						36.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2541,13 +2541,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						1.5,
-						82.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mode"
 				}
 			},
@@ -2573,8 +2573,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						100.0,
+						6.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -2632,8 +2632,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						48.0,
-						82.0,
+						-5.5,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -2664,8 +2664,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
-						100.0,
+						43.0,
+						224.0,
 						34.0,
 						15.0
 					],
@@ -2723,8 +2723,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						82.0,
+						31.5,
+						206.0,
 						50.0,
 						18.0
 					],
@@ -2735,37 +2735,39 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
-					"maxclass": "live.menu",
+					"id": "obj-19a",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"hint": "On: adds 0.5 to the two signed band outlets (mid and high) so their negative half survives a char module downstream: 0.5 is zero detail. The low band is never negative and is left alone. With Norm on the bands no longer sum to the input",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"",
-						"float"
+						""
 					],
 					"param_connect": "#0_crossover_split::norm_on",
 					"parameter_enable": 1,
 					"patching_rect": [
-						462.0,
+						475.0,
 						250.0,
-						60.0,
-						15.0
+						34.0,
+						16.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						136.0,
-						100.0,
-						45.0,
-						15.0
+						104.0,
+						3.0,
+						34.0,
+						16.0
 					],
+					"text": "Norm",
+					"texton": "Norm",
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"Off",
-								"On"
+								"off",
+								"on"
 							],
 							"parameter_initial": [
 								0.0
@@ -2777,16 +2779,40 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "norm_on",
-							"parameter_type": 2,
+							"parameter_type": 1,
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "norm_on"
+					"varname": "norm_on",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-19c",
 					"maxclass": "attrui",
 					"attr": "norm_on",
 					"numinlets": 1,
@@ -2805,33 +2831,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						467.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						133.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "Norm",
-					"textjustification": 1,
-					"varname": "lbl_norm_on"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-41",
+					"id": "obj-38",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2848,7 +2848,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						142.0,
 						5.0,
 						18.0,
 						12.0
@@ -2859,7 +2859,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-39",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3008,9 +3008,10 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"crossover",
-						162.0,
-						262.0,
-						190.0
+						0.0,
+						100.0,
+						152.0,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3024,10 +3025,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						150.0,
-						190.0,
-						112.0
+						6.0,
+						40.0,
+						152.0,
+						100.0
 					]
 				}
 			}
@@ -3144,11 +3145,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-41",
+						"obj-38",
 						0
 					],
 					"destination": [
-						"obj-42",
+						"obj-39",
 						0
 					]
 				}
@@ -3156,7 +3157,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3168,7 +3169,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3180,7 +3181,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3192,7 +3193,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3204,7 +3205,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3216,7 +3217,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3228,7 +3229,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3240,7 +3241,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3252,7 +3253,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3264,7 +3265,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3276,7 +3277,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3288,7 +3289,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3300,7 +3301,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -4012,7 +4013,7 @@
 						6
 					],
 					"destination": [
-						"obj-38",
+						"obj-19a",
 						0
 					]
 				}
@@ -4020,11 +4021,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-38",
+						"obj-19a",
 						0
 					],
 					"destination": [
-						"obj-39",
+						"obj-19c",
 						0
 					]
 				}
@@ -4032,7 +4033,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-19c",
 						0
 					],
 					"destination": [
@@ -4577,7 +4578,7 @@
 				"crossover_high",
 				0
 			],
-			"obj-38": [
+			"obj-19a": [
 				"norm_on",
 				"norm_on",
 				0

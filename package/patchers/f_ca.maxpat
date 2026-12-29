@@ -792,8 +792,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						188.0
+						153.0,
+						229.0
 					],
 					"proportion": 0.5
 				}
@@ -1048,8 +1048,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.0,
-						25.0,
+						36.0,
+						21.0,
 						98.0,
 						15.0
 					],
@@ -1116,13 +1116,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						24.0,
-						34.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Rule",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_rule_sel"
 				}
 			},
@@ -1154,8 +1154,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58.0,
-						104.0,
+						65.0,
+						98.0,
 						27.0,
 						43.0
 					],
@@ -1239,9 +1239,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						86.0,
-						46.0,
+						53.5,
+						80.0,
+						50.0,
 						18.0
 					],
 					"text": "Noise",
@@ -1277,8 +1277,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						104.0,
-						104.0,
+						113.33333333333333,
+						98.0,
 						27.0,
 						43.0
 					],
@@ -1362,9 +1362,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						86.0,
-						46.0,
+						101.83333333333333,
+						80.0,
+						50.0,
 						18.0
 					],
 					"text": "",
@@ -1400,8 +1400,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
-						104.0,
+						16.666666666666668,
+						98.0,
 						27.0,
 						43.0
 					],
@@ -1447,9 +1447,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						86.0,
-						46.0,
+						5.166666666666668,
+						80.0,
+						50.0,
 						18.0
 					],
 					"text": "Speed",
@@ -1480,8 +1480,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						168.0,
-						40.0,
+						160.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1576,9 +1576,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						150.0,
-						46.0,
+						-5.5,
+						142.0,
+						50.0,
 						18.0
 					],
 					"text": "Cells",
@@ -1608,9 +1608,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.0,
-						168.0,
-						40.0,
+						43.0,
+						160.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1667,9 +1667,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						150.0,
-						46.0,
+						31.5,
+						142.0,
+						50.0,
 						18.0
 					],
 					"text": "Trail",
@@ -1699,9 +1699,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						52.0,
-						168.0,
-						40.0,
+						80.0,
+						160.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1758,9 +1758,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						150.0,
-						46.0,
+						68.5,
+						142.0,
+						50.0,
 						18.0
 					],
 					"text": "Decay",
@@ -1790,9 +1790,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
-						168.0,
-						40.0,
+						117.0,
+						160.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1849,9 +1849,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
-						150.0,
-						46.0,
+						105.5,
+						142.0,
+						50.0,
 						18.0
 					],
 					"text": "Density",
@@ -1882,9 +1882,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						64.0,
-						62.0,
+						36.0,
+						41.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1945,13 +1945,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						44.0,
-						50.0,
+						6.0,
+						39.0,
+						30.0,
 						18.0
 					],
 					"text": "Seed",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_seed_sel"
 				}
 			},
@@ -1978,9 +1978,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						72.0,
-						64.0,
-						46.0,
+						36.0,
+						61.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2060,13 +2060,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.0,
-						44.0,
-						50.0,
+						6.0,
+						59.0,
+						30.0,
 						18.0
 					],
 					"text": "Edge",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_edge_off"
 				}
 			},
@@ -2089,7 +2089,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -2381,8 +2381,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						156.0,
-						24.0,
+						11.0,
+						197.0,
 						24.0,
 						24.0
 					],
@@ -2426,9 +2426,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						151.0,
-						49.0,
-						34.0,
+						-2.0,
+						179.0,
+						50.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",

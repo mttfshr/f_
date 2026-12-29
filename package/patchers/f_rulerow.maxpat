@@ -564,8 +564,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						144.0
+						122.5,
+						185.0
 					],
 					"proportion": 0.5
 				}
@@ -825,8 +825,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						21.0,
-						40.0,
+						6.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -891,8 +891,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						22.0,
+						-5.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -929,8 +929,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.0,
-						40.0,
+						43.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -976,8 +976,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						22.0,
+						31.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1014,8 +1014,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
-						40.0,
+						80.0,
+						78.0,
 						27.0,
 						43.0
 					],
@@ -1099,8 +1099,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
-						22.0,
+						68.5,
+						60.0,
 						50.0,
 						18.0
 					],
@@ -1132,9 +1132,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						116.0,
-						62.0,
+						36.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1196,13 +1196,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						96.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Seed",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_seed_sel"
 				}
 			},
@@ -1229,9 +1229,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						72.0,
-						116.0,
-						46.0,
+						36.0,
+						41.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1292,13 +1292,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.0,
-						96.0,
-						50.0,
+						6.0,
+						39.0,
+						30.0,
 						18.0
 					],
 					"text": "Edge",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_edge_off"
 				}
 			},
@@ -1321,7 +1321,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						100.5,
 						5.0,
 						18.0,
 						12.0
@@ -1613,8 +1613,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						127.0,
-						112.0,
+						11.0,
+						153.0,
 						24.0,
 						24.0
 					],
@@ -1625,7 +1625,25 @@
 					],
 					"varname": "reset_button",
 					"hint": "Clear the screen and start again from one cell",
-					"annotation": "Clear the screen and start again from one cell"
+					"annotation": "Clear the screen and start again from one cell",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -1640,9 +1658,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
-						96.0,
-						34.0,
+						-2.0,
+						135.0,
+						50.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",
@@ -1720,8 +1738,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						158.0,
-						112.0,
+						48.0,
+						153.0,
 						24.0,
 						24.0
 					],
@@ -1732,7 +1750,25 @@
 					],
 					"varname": "spark_button",
 					"hint": "Flip the middle cell of the newest row: restarts a solid row, keeps the history",
-					"annotation": "Flip the middle cell of the newest row: restarts a solid row, keeps the history"
+					"annotation": "Flip the middle cell of the newest row: restarts a solid row, keeps the history",
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"outlinecolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"blinkcolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					]
 				}
 			},
 			{
@@ -1747,9 +1783,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						153.0,
-						96.0,
-						34.0,
+						35.0,
+						135.0,
+						50.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",
@@ -1881,19 +1917,19 @@
 						"rule_bits",
 						0,
 						255,
-						20.5,
+						5.5,
 						0.0,
 						"speed",
 						"speed_arrow",
 						0,
 						60,
-						80.5,
+						42.5,
 						0.0,
 						"cells",
 						"cell_count",
 						1,
 						512,
-						140.5,
+						79.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1903,14 +1939,14 @@
 					"patching_rect": [
 						30.0,
 						1022.0,
-						190.0,
+						122.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						83.0,
-						190.0,
+						121.0,
+						122.5,
 						12.0
 					]
 				}

@@ -99,7 +99,7 @@
 						270.0,
 						210.0
 					],
-					"text": "External Control Messages\n\nrule [0 \u2013 255]\nspeed [0 \u2013 60]\ncells [1 \u2013 512]\nseed [0 / 1 / 2]\nedge [0 / 1]\nreset\nspark",
+					"text": "External Control Messages\n\nrule [0 – 255]\nspeed [0 – 60]\ncells [1 – 512]\nseed [0 / 1 / 2]\nedge [0 / 1]\nreset\nspark",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -256,8 +256,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						190.0,
-						144.0
+						122.5,
+						185.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_rulerow"
@@ -286,7 +286,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						192.0,
+						213.0,
 						236.0,
 						249.0
 					],

@@ -104,7 +104,11 @@ def arrange(boxes, keys, spec, defn):
         toggles.append(c)
     title = next((by_id[keys[k]] for k in ("title",) if k in keys and keys[k] in by_id), None)
     if title:                                     # the title clears bypass, and any toggles
-        tx, _, tw, _ = title["presentation_rect"]        # the title is centered in its box
+        tx, ty, tw, th = title["presentation_rect"]      # the title is centered in its box
+        half = len(title.get("text", "")) * 3.4 + 2.0    # a long one must not start left of the panel
+        if tx + tw / 2.0 < half:
+            tx = half - tw / 2.0
+            title["presentation_rect"] = [tx, ty, tw, th]
         need = (tx + tw / 2.0 + len(title.get("text", "")) * 4.5
                 + sum(t["presentation_rect"][2] + 3.0 for t in toggles) + 30.0)
         if not toggles:                               # a module built narrow stays narrow

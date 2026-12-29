@@ -165,3 +165,10 @@ for _y, _cells in _ROWS:
     _STRIPS.append({"y": _y + 17.0, "x": 40.0 if _cells[0] is None else 0.0, "glyphs": _glyphs})
 patcher["overrides"] = _ov
 patcher["glyph_strips"] = _STRIPS
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["polar_sw"],
+    "rows": [["flow", "push", "speed", "lift", "settle"], ["flood", "dry", "feed", "fade"]],
+    "buttons": ["wet"],
+}

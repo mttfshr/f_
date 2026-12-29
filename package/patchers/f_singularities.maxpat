@@ -1251,8 +1251,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						120.0
+						145.0,
+						143.0
 					],
 					"proportion": 0.5
 				}
@@ -1489,8 +1489,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1574,8 +1574,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1612,8 +1612,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						62.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1678,8 +1678,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						50.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1710,8 +1710,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						6.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1769,8 +1769,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						-5.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1801,8 +1801,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						62.0,
+						120.0,
 						34.0,
 						15.0
 					],
@@ -1860,8 +1860,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						50.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1893,9 +1893,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						100.0,
-						45.0,
+						48.0,
+						21.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1957,13 +1957,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						82.0,
-						50.0,
+						6.0,
+						19.0,
+						42.0,
 						18.0
 					],
 					"text": "Charge",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_charge"
 				}
 			},
@@ -1986,7 +1986,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						123.0,
 						5.0,
 						18.0,
 						12.0

@@ -1382,8 +1382,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						190.0,
-						136.0
+						155.0,
+						175.0
 					],
 					"name": "f_blend.maxpat",
 					"varname": "blend52",

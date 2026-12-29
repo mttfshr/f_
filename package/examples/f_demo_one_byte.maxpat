@@ -209,8 +209,8 @@
 					"patching_rect": [
 						20.0,
 						360.0,
-						190.0,
-						144.0
+						122.5,
+						185.0
 					],
 					"name": "f_rulerow.maxpat",
 					"varname": "rulerow8",

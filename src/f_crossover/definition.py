@@ -76,7 +76,7 @@ patcher = {
          "label": "High X", "widget": "numbox", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
          "hint": "Crossover between the mid and high bands, in cycles per frame width. Higher = finer detail counts "
                  "as high band. Equal crossovers leave the mid band empty"},
-        {"name": "norm_on", "type": "menu", "options": ["Off", "On"], "default": 0, "label": "Norm",
+        {"name": "norm_on", "type": "header_toggle", "min": 0.0, "max": 1.0, "default": 0.0, "header_label": "Norm",
          "hint": "On: adds 0.5 to the two signed band outlets (mid and high) so their negative half survives a char module "
                  "downstream: 0.5 is zero detail. The low band is never negative and is left alone. With Norm on the bands "
                  "no longer sum to the input"},
@@ -121,10 +121,16 @@ patcher["overrides"] = {
     "crossover_low.label": {"presentation_rect": [48.0, 82.0, 50.0, 18.0]},
     "crossover_high.ctl": {"presentation_rect": [96.0, 100.0, 34.0, 15.0]},
     "crossover_high.label": {"presentation_rect": [88.0, 82.0, 50.0, 18.0]},
-    "norm_on.ctl": {"presentation_rect": [136.0, 100.0, 45.0, 15.0]},
-    "norm_on.label": {"presentation_rect": [133.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "crossover", "height": 100}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "graph_top": True,
+    "menus": ["mode"],
+    "rows": [["gain_low", "gain_mid", "gain_high"], ["crossover_low", "crossover_high"]],
+}

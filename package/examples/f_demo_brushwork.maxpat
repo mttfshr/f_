@@ -353,8 +353,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						190.0,
-						120.0
+						145.0,
+						143.0
 					],
 					"name": "f_singularities.maxpat",
 					"varname": "singularities13",

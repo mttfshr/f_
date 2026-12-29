@@ -1586,7 +1586,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						17.0,
+						34.2,
 						0.0,
 						92.0,
 						21.0

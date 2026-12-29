@@ -991,8 +991,8 @@
 					"patching_rect": [
 						590.0,
 						300.0,
-						190.0,
-						136.0
+						155.0,
+						175.0
 					],
 					"name": "f_blend.maxpat",
 					"varname": "blend41",
@@ -1035,7 +1035,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						590.0,
-						460.0,
+						479.0,
 						400.0,
 						420.0
 					],

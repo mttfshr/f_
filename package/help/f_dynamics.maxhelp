@@ -100,7 +100,7 @@
 						270.0,
 						200.0
 					],
-					"text": "External Control Messages\n\nmode [0 \u2013 3] Slew, Gate, Peak hold, Compressor\nattack [0 \u2013 2000] ms\nrelease [0 \u2013 5000] ms\nhold [0 \u2013 2000] ms\nthreshold [0.0 \u2013 1.0]\nhysteresis [0.0 \u2013 0.5]\nratio [1.0 \u2013 100.0]\nknee [0.0 \u2013 0.5]\nmakeup [0.0 \u2013 4.0]\nfloor_gain [0.0 \u2013 1.0]\nreset [bang]",
+					"text": "External Control Messages\n\nmode [0 – 3] Slew, Gate, Peak hold, Compressor\nattack [0 – 2000] ms\nrelease [0 – 5000] ms\nhold [0 – 2000] ms\nthreshold [0.0 – 1.0]\nhysteresis [0.0 – 0.5]\nratio [1.0 – 100.0]\nknee [0.0 – 0.5]\nmakeup [0.0 – 4.0]\nfloor_gain [0.0 – 1.0]\nreset [bang]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -324,7 +324,12 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 360.0, 191.0, 174.0 ],
+					"patching_rect": [
+						338.0,
+						360.0,
+						190.0,
+						201.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_dynamics"
 				}

@@ -416,7 +416,7 @@
 						20.0,
 						360.0,
 						190.0,
-						174.0
+						201.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics14",
@@ -506,7 +506,7 @@
 						380.0,
 						360.0,
 						190.0,
-						174.0
+						201.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics18",
@@ -596,7 +596,7 @@
 						740.0,
 						360.0,
 						190.0,
-						174.0
+						201.0
 					],
 					"name": "f_dynamics.maxpat",
 					"varname": "dynamics22",

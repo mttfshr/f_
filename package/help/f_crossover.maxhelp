@@ -265,7 +265,12 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 200.0, 191.0, 162.0 ],
+					"patching_rect": [
+						338.0,
+						200.0,
+						164.0,
+						247.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_crossover"
 				}
