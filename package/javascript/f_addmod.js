@@ -33,7 +33,7 @@ var SIZES = {
     "substitution":   [190, 148],
     "chladni":        [299, 234],
     "quasi":          [227, 148],
-    "wavetable":      [153, 372],
+    "wavetable":      [227, 297],
     "grain":          [232, 176],
     "jam":            [196, 199],
     "masonry":        [342, 241],

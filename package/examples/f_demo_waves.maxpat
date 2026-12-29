@@ -591,8 +591,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						153.0,
-						372.0
+						227.0,
+						297.0
 					],
 					"name": "f_wavetable.maxpat",
 					"varname": "wavetable23",

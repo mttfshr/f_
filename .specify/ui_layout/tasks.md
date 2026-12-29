@@ -69,7 +69,7 @@ and above the dials; start with the builder, per-module moves wait.
       timemap, tf_blend, vf_chroma, vf_split; labels centered in hue_processor, luma_processor, tone_curve, firefly,
       lfo, pendulum_lfo, grain (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40).
       tf_blend Level is a title-bar toggle; timemap Freeze stays a menu (as a toggle it lost its cord to the script)
-- [ ] T028 Matt looks in Max: `scratch/ui_layout/look_moves4.maxpat`
+- [x] T028 Matt looks in Max: `scratch/ui_layout/look_moves4.maxpat`
 - Left as they are, to discuss: halftone, splitscreen, channel_grader (deliberate grids), tf_hatch (two pages of
   dials), weave (grid of amounts). masonry's labels wait for its definition to reproduce.
 - [x] T029 stereo's graph: one cell per point with 2 x 2 samples, was 73 x 73 cells (offline by Claude, 2026-12-28; redraw speed
@@ -78,6 +78,10 @@ and above the dials; start with the builder, per-module moves wait.
       row), which also re-laid wave_field, particles, vf_ch, cgl, crack, rivalry, fn, pendulum_field, branch, vf_stamp and
       nematic. wavetable 4 + 4 number boxes (speed moved down); tf_blend 3 over 4; ngon spread; timemap 2 over 3;
       vf_chroma 4 dials + 4 number boxes with glyphs (offline by Claude, 2026-12-28: drift 92/106, conventions 40/40)
-- [ ] T031 Matt looks in Max: `scratch/ui_layout/look_moves5.maxpat` (covers the rest of T028 too)
+- [x] T031 Matt looks in Max: `scratch/ui_layout/look_moves5.maxpat` (covers the rest of T028 too)
 - To discuss: `dispersion` is the hue sweep in vf_chroma and wave spreading in wave_field (different glyphs);
   `strength` differs across modules too. vf_chroma Falloff (range 0 to 0.01) reads 0.00.
+- Live by Matt, 2026-12-28: look_moves5 "everything but #1 seems fine" (#1 = wavetable). The other look_moves4 panels
+  got no notes. Stereo graph redraw speed not reported.
+- [ ] T032 wavetable in 6 columns, Blend a number box (Matt's note); built, not yet seen in Max (offline by Claude,
+      2026-12-28: drift 92/106, conventions 40/40)

@@ -178,8 +178,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						153.0,
-						372.0
+						227.0,
+						297.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_wavetable"

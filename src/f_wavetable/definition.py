@@ -79,7 +79,7 @@ patcher = {
          "hint": "Rotates the stripes (degrees)"},
         {"name": "frame_pos", "route_name": "position", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Pos",
          "hint": "Frame scan: 0 is the first row of the table, 1 the last, linear between. Clamps. The position inlet adds to it"},
-        {"name": "tbl_blend", "route_name": "blend", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Blend",
+        {"name": "tbl_blend", "route_name": "blend", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Blend",
          "hint": "0 is table A, 1 is table B. No effect without a table on the second inlet"},
         {"name": "harmonics", "type": "float", "widget": "numbox", "min": 1.0, "max": 64.0, "default": 16.0, "label": "Harm",
          "hint": "Additive: how many harmonics are summed (the sum is normalized, so the wave stays 0..1)"},
@@ -264,8 +264,8 @@ patcher["glyph_strips"] = [
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["wt_mode", "tbl_pol", "phase_mode"],
-    "rows": [["freq", "rotation", "frame_pos", "tbl_blend"], ["fm", "pm", "pwm"],
-             ["harmonics", "phase", "table_w", "table_h"], ["speed", "rate", "rate_gain", "leak"]],
+    "rows": [["freq", "rotation", "frame_pos", "fm", "pm", "pwm"],
+             ["tbl_blend", "harmonics", "phase", "speed", "table_w", "table_h"], ["rate", "rate_gain", "leak"]],
     "buttons": ["reset"],
     "glyphs": {"fm": "freq_mod", "pm": "wave_shift", "pwm": "pulse_width", "phase": "wave_shift", "speed": "speed_arrow",
                "table_w": "cell_count", "table_h": "cell_count", "rate": "speed_arrow", "rate_gain": "gain_bar",
