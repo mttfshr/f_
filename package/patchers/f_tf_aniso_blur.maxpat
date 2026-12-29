@@ -298,8 +298,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						148.0
+						155.0,
+						145.0
 					],
 					"proportion": 0.5
 				}
@@ -619,8 +619,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						126.0,
+						6.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -678,7 +678,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						95.0,
 						50.0,
 						18.0
@@ -716,7 +716,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						28.25,
 						38.0,
 						27.0,
 						43.0
@@ -783,7 +783,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						16.75,
 						20.0,
 						50.0,
 						18.0
@@ -821,7 +821,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						99.75,
 						38.0,
 						27.0,
 						43.0
@@ -887,7 +887,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						88.25,
 						20.0,
 						50.0,
 						18.0
@@ -919,8 +919,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						126.0,
+						56.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -978,7 +978,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						44.5,
 						95.0,
 						50.0,
 						18.0
@@ -1010,8 +1010,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						126.0,
+						106.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1069,7 +1069,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						94.5,
 						95.0,
 						50.0,
 						18.0
@@ -1098,7 +1098,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						133.0,
 						5.0,
 						18.0,
 						12.0
@@ -1261,13 +1261,13 @@
 						"dash_reach",
 						0.0,
 						48.0,
-						3.5,
+						27.75,
 						0.0,
 						"width_gate",
 						"threshold",
 						0.0,
 						1.0,
-						40.5,
+						99.25,
 						0.0
 					],
 					"numinlets": 1,
@@ -1277,14 +1277,14 @@
 					"patching_rect": [
 						30.0,
 						922.0,
-						190.0,
+						155.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						190.0,
+						155.0,
 						12.0
 					]
 				}
@@ -1299,13 +1299,19 @@
 						"gain_bar",
 						0.0,
 						2.0,
-						7.0,
+						9.0,
 						0.0,
 						"floor_pct",
 						"thickness",
 						0.0,
 						1.0,
-						44.0,
+						59.0,
+						0.0,
+						"strength",
+						"grip",
+						1.0,
+						1000.0,
+						109.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1315,14 +1321,14 @@
 					"patching_rect": [
 						30.0,
 						942.0,
-						190.0,
+						155.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						113.0,
-						190.0,
+						110.0,
+						155.0,
 						12.0
 					]
 				}

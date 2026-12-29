@@ -716,8 +716,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						150.0,
-						132.0
+						118.0,
+						168.0
 					],
 					"name": "f_timemap.maxpat",
 					"varname": "timemap29",

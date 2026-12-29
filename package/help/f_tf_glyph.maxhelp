@@ -74,7 +74,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "One oriented ellipse per grid cell from a Tensor Map \u2014 the debug tap for the whole tensor family",
+     "text": "One oriented ellipse per grid cell from a Tensor Map — the debug tap for the whole tensor family",
      "fontsize": 14.0,
      "linecount": 2,
      "varname": "autohelp_top_digest[3]"
@@ -105,7 +105,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\ngrid [2 \u2013 256]\nglyph_scale [0 \u2013 2]\nthickness [0 \u2013 1]\nsoftness [0 \u2013 1]\ngate [0 \u2013 1]\nmax_aspect [1 \u2013 32]",
+     "text": "External Control Messages\n\ngrid [2 – 256]\nglyph_scale [0 – 2]\nthickness [0 – 1]\nsoftness [0 – 1]\ngate [0 – 1]\nmax_aspect [1 – 32]",
      "fontsize": 12.0,
      "linecount": 10
     }
@@ -135,7 +135,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nTensor glyphs (ellipses/crosses at cell lattice)\nare standard scientific-viz practice (Kindlmann's\nsuperquadrics; Delmarcelle & Hesselink's\nhyperstreamlines for the lineage). No loops \u2014\nclosed-form ring.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_glyph.md",
+     "text": "References\n\nTensor glyphs (ellipses/crosses at cell lattice)\nare standard scientific-viz practice (Kindlmann's\nsuperquadrics; Delmarcelle & Hesselink's\nhyperstreamlines for the lineage). No loops —\nclosed-form ring.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_glyph.md",
      "fontsize": 12.0,
      "linecount": 9
     }
@@ -167,8 +167,8 @@
      "patching_rect": [
       338.0,
       24.0,
-      190.0,
-      150.0
+      189.0,
+      145.0
      ],
      "bgmode": 1,
      "border": 1,

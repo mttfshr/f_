@@ -850,8 +850,8 @@
 					"patching_rect": [
 						1100.0,
 						130.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"name": "f_tf_tensormap.maxpat",
 					"varname": "tensormap35",

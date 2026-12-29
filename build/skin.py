@@ -63,8 +63,14 @@ def apply_skin(boxes):
     shown = [w["box"] for w in boxes if w["box"].get("presentation") and "presentation_rect" in w["box"]]
     # a ubutton and the panels drawing its face share one rect; take them before anything moves
     faces = {tuple(b["presentation_rect"]) for b in shown if b["maxclass"] == "ubutton"}
+    controls = [b["presentation_rect"] for b in shown if b["maxclass"] in ("live.dial", "live.numbox")]
     for b in shown:
         kind = b["maxclass"]
+        if kind == "comment":                    # a label over a control is centered on it
+            x, y, w, h = b["presentation_rect"]
+            if h <= 18.0 and any(0 < c[1] - y <= 32 and abs(c[0] + c[2] / 2 - x - w / 2) <= 5 for c in controls):
+                b["textjustification"] = 1
+            continue
         if str(b.get("varname", "")) == "bypass":
             continue
         if tuple(b["presentation_rect"]) in faces and kind in ("panel", "ubutton"):

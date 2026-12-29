@@ -416,8 +416,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						133.0,
-						128.0
+						188.0,
+						106.0
 					],
 					"proportion": 0.5
 				}
@@ -817,8 +817,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -883,8 +883,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-3.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -921,8 +921,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						51.0,
-						38.0,
+						43.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -987,8 +987,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						39.5,
-						20.0,
+						31.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1025,8 +1025,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						94.0,
-						38.0,
+						80.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1091,8 +1091,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						82.5,
-						20.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1125,8 +1125,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						36.0,
-						86.0,
-						72.0,
+						21.0,
+						82.5,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1189,49 +1189,51 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-4.0,
-						84.0,
-						40.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Mode",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_mode"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-32",
-					"maxclass": "live.menu",
+					"id": "obj-19a",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"hint": "On: brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. The lines keep their angle. Off: strengths as they come",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"",
-						"float"
+						""
 					],
 					"param_connect": "#0_tfblend_pix::level",
 					"parameter_enable": 1,
 					"patching_rect": [
-						318.0,
+						329.0,
 						250.0,
-						60.0,
-						15.0
+						38.0,
+						16.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						36.0,
-						104.0,
-						44.0,
-						15.0
+						124.0,
+						3.0,
+						38,
+						16.0
 					],
+					"text": "Level",
+					"texton": "Level",
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"Off",
-								"On"
+								"off",
+								"on"
 							],
 							"parameter_initial": [
 								1.0
@@ -1243,16 +1245,40 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "level",
-							"parameter_type": 2,
+							"parameter_type": 1,
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "level"
+					"varname": "level",
+					"activebgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"activetextcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"activebgoncolor": [
+						0.95,
+						0.65,
+						0.3,
+						1.0
+					],
+					"activetextoncolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
 				}
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-19c",
 					"maxclass": "attrui",
 					"attr": "level",
 					"numinlets": 1,
@@ -1271,33 +1297,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						323.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						-4.0,
-						102.0,
-						40.0,
-						18.0
-					],
-					"text": "Level",
-					"textjustification": 1,
-					"varname": "lbl_level"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-35",
+					"id": "obj-32",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1314,7 +1314,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						109.0,
+						164.0,
 						5.0,
 						18.0,
 						12.0
@@ -1325,7 +1325,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-33",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1554,11 +1554,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-32",
 						0
 					],
 					"destination": [
-						"obj-36",
+						"obj-33",
 						0
 					]
 				}
@@ -1566,7 +1566,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-36",
+						"obj-33",
 						0
 					],
 					"destination": [
@@ -1786,7 +1786,7 @@
 						4
 					],
 					"destination": [
-						"obj-32",
+						"obj-19a",
 						0
 					]
 				}
@@ -1794,11 +1794,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-32",
+						"obj-19a",
 						0
 					],
 					"destination": [
-						"obj-33",
+						"obj-19c",
 						0
 					]
 				}
@@ -1806,7 +1806,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-33",
+						"obj-19c",
 						0
 					],
 					"destination": [
@@ -1861,7 +1861,7 @@
 				"mode",
 				0
 			],
-			"obj-32": [
+			"obj-19a": [
 				"level",
 				"level",
 				0

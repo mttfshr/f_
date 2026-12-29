@@ -735,7 +735,8 @@
 						18.0
 					],
 					"text": "Dens",
-					"varname": "lbl_density"
+					"varname": "lbl_density",
+					"textjustification": 1
 				}
 			},
 			{
@@ -838,7 +839,8 @@
 						18.0
 					],
 					"text": "Gain",
-					"varname": "lbl_gain"
+					"varname": "lbl_gain",
+					"textjustification": 1
 				}
 			},
 			{
@@ -923,7 +925,8 @@
 					],
 					"text": "Freeze",
 					"varname": "lbl_persistence",
-					"linecount": 2
+					"linecount": 2,
+					"textjustification": 1
 				}
 			},
 			{
@@ -1026,7 +1029,8 @@
 						18.0
 					],
 					"text": "Fade",
-					"varname": "lbl_fade"
+					"varname": "lbl_fade",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1129,7 +1133,8 @@
 						18.0
 					],
 					"text": "Size",
-					"varname": "lbl_size"
+					"varname": "lbl_size",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1232,7 +1237,8 @@
 						18.0
 					],
 					"text": "S.var",
-					"varname": "lbl_size_var"
+					"varname": "lbl_size_var",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1335,7 +1341,8 @@
 						18.0
 					],
 					"text": "Shape",
-					"varname": "lbl_shape"
+					"varname": "lbl_shape",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1438,7 +1445,8 @@
 						18.0
 					],
 					"text": "Soft",
-					"varname": "lbl_softness"
+					"varname": "lbl_softness",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1542,7 +1550,8 @@
 					],
 					"text": "Jitter",
 					"varname": "lbl_jitter",
-					"linecount": 2
+					"linecount": 2,
+					"textjustification": 1
 				}
 			},
 			{
@@ -1645,7 +1654,8 @@
 						18.0
 					],
 					"text": "Color",
-					"varname": "lbl_ch_diverge"
+					"varname": "lbl_ch_diverge",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1749,7 +1759,8 @@
 					],
 					"text": "L.gate",
 					"varname": "lbl_luma_gate",
-					"linecount": 2
+					"linecount": 2,
+					"textjustification": 1
 				}
 			},
 			{
@@ -1852,7 +1863,8 @@
 						18.0
 					],
 					"text": "Displ",
-					"varname": "lbl_displace"
+					"varname": "lbl_displace",
+					"textjustification": 1
 				}
 			},
 			{

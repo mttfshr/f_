@@ -308,8 +308,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						80.0,
-						80.0
+						116.0,
+						44.0
 					],
 					"proportion": 0.5
 				}
@@ -541,8 +541,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						52.5,
+						54.0,
+						21.0,
 						60.0,
 						16.0
 					],
@@ -636,7 +636,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						58.0,
+						94.0,
 						5.0,
 						18.0,
 						12.0
@@ -661,6 +661,32 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 10.0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"id": "obj-menulabel-bipolar",
+					"text": "Bipolar",
+					"varname": "lbl_bipolar",
+					"presentation_rect": [
+						6.0,
+						19.0,
+						48.0,
+						18.0
+					],
+					"textjustification": 0
 				}
 			}
 		],

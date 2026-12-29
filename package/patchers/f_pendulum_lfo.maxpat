@@ -558,7 +558,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -633,7 +634,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{

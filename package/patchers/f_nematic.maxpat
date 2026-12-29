@@ -2278,8 +2278,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						170.0
+						153.0,
+						240.0
 					],
 					"proportion": 0.5
 				}
@@ -2534,8 +2534,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						16.666666666666668,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -2638,8 +2638,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						5.166666666666668,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -2676,8 +2676,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						65.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -2761,8 +2761,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						53.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -2799,8 +2799,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						113.33333333333333,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -2865,8 +2865,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						101.83333333333333,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -2903,8 +2903,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						16.666666666666668,
+						133.0,
 						27.0,
 						43.0
 					],
@@ -3007,8 +3007,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						5.166666666666668,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -3045,8 +3045,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						65.0,
+						133.0,
 						27.0,
 						43.0
 					],
@@ -3130,8 +3130,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						53.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -3162,8 +3162,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						113.0,
+						43.0,
+						218.0,
 						34.0,
 						15.0
 					],
@@ -3221,8 +3221,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						95.0,
+						31.5,
+						190.0,
 						50.0,
 						18.0
 					],
@@ -3253,8 +3253,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						113.0,
+						80.0,
+						218.0,
 						34.0,
 						15.0
 					],
@@ -3293,8 +3293,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						95.0,
+						68.5,
+						190.0,
 						50.0,
 						18.0
 					],
@@ -3331,8 +3331,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						113.0,
+						113.33333333333333,
+						133.0,
 						27.0,
 						43.0
 					],
@@ -3397,8 +3397,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						95.0,
+						101.83333333333333,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -3430,9 +3430,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.0,
-						127.5,
-						47.0,
+						48.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "Active",
@@ -3525,7 +3525,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -3558,7 +3558,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1264.0,
+						1454.0,
 						40.0,
 						22.0
 					],
@@ -3576,7 +3576,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						1264.0,
+						1454.0,
 						60.0,
 						22.0
 					],
@@ -3594,7 +3594,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						1294.0,
+						1484.0,
 						70.0,
 						22.0
 					],
@@ -3610,7 +3610,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						1264.0,
+						1454.0,
 						60.0,
 						22.0
 					],
@@ -3629,7 +3629,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						1294.0,
+						1484.0,
 						60.0,
 						22.0
 					],
@@ -3648,7 +3648,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1324.0,
+						1514.0,
 						120.0,
 						22.0
 					],
@@ -3666,7 +3666,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						610.0,
-						1324.0,
+						1514.0,
 						120.0,
 						22.0
 					],
@@ -3684,7 +3684,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						330.0,
-						1264.0,
+						1454.0,
 						40.0,
 						22.0
 					],
@@ -3702,7 +3702,7 @@
 					"maxclass": "button",
 					"patching_rect": [
 						90.0,
-						1264.0,
+						1454.0,
 						24.0,
 						24.0
 					],
@@ -3713,8 +3713,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						160.0,
-						113.0,
+						11.0,
+						210.0,
 						24.0,
 						24.0
 					],
@@ -3746,7 +3746,7 @@
 					"maxclass": "comment",
 					"patching_rect": [
 						90.0,
-						1290.0,
+						1480.0,
 						50.0,
 						18.0
 					],
@@ -3756,9 +3756,9 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						95.0,
-						36.0,
+						-2.0,
+						190.0,
+						50.0,
 						18.0
 					],
 					"text": "Reset",
@@ -3772,7 +3772,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						1324.0,
+						1514.0,
 						52.0,
 						22.0
 					],
@@ -3792,7 +3792,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						200.0,
-						1274.0,
+						1464.0,
 						60.0,
 						22.0
 					],
@@ -3810,7 +3810,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						200.0,
-						1299.0,
+						1489.0,
 						60.0,
 						22.0
 					],
@@ -3828,7 +3828,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						150.0,
-						1364.0,
+						1554.0,
 						30.0,
 						22.0
 					],
@@ -3846,7 +3846,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						90.0,
-						1364.0,
+						1554.0,
 						80.0,
 						22.0
 					],
@@ -3864,7 +3864,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1364.0,
+						1554.0,
 						50.0,
 						22.0
 					],
@@ -3885,7 +3885,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1394.0,
+						1584.0,
 						110.0,
 						22.0
 					],
@@ -3903,7 +3903,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1364.0,
+						1554.0,
 						50.0,
 						22.0
 					],
@@ -3921,7 +3921,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1394.0,
+						1584.0,
 						30.0,
 						22.0
 					],
@@ -3939,7 +3939,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						1424.0,
+						1614.0,
 						30.0,
 						22.0
 					],
@@ -3957,7 +3957,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1424.0,
+						1614.0,
 						40.0,
 						22.0
 					],
@@ -3976,7 +3976,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						260.0,
-						1454.0,
+						1644.0,
 						85.0,
 						22.0
 					],
@@ -3994,7 +3994,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1264.0,
+						1454.0,
 						50.0,
 						22.0
 					],
@@ -4012,7 +4012,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1304.0,
+						1494.0,
 						30.0,
 						22.0
 					],
@@ -4030,7 +4030,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1344.0,
+						1534.0,
 						40.0,
 						22.0
 					],
@@ -4048,7 +4048,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1384.0,
+						1574.0,
 						120.0,
 						22.0
 					],
@@ -4066,7 +4066,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1424.0,
+						1614.0,
 						120.0,
 						22.0
 					],
@@ -4080,6 +4080,32 @@
 			},
 			{
 				"box": {
+					"id": "obj-menulabel-source",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						50.0,
+						1264.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						42.0,
+						18.0
+					],
+					"text": "Source",
+					"textjustification": 0,
+					"varname": "lbl_source"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -4088,31 +4114,19 @@
 						"stir",
 						0.0,
 						4.0,
-						3.5,
+						16.166666666666668,
 						0.0,
 						"align",
 						"defects_fewer",
 						-1.0,
 						1.0,
-						40.5,
+						64.5,
 						0.0,
 						"gamma",
 						"swirl_calm",
 						0.1,
 						1.0,
-						77.5,
-						0.0,
-						"scale",
-						"grain_count",
-						48.0,
-						192.0,
-						114.5,
-						0.0,
-						"rate",
-						"speed_arrow",
-						0.0,
-						0.2,
-						151.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -4121,15 +4135,15 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						400.0,
-						1644.0,
-						190.0,
+						1834.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						81.0,
-						190.0,
+						101.0,
+						153.0,
 						12.0
 					]
 				}
@@ -4140,11 +4154,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
+						"scale",
+						"grain_count",
+						48.0,
+						192.0,
+						16.166666666666668,
+						0.0,
+						"rate",
+						"speed_arrow",
+						0.0,
+						0.2,
+						64.5,
+						0.0,
 						"look",
 						"hatch_angle",
 						0.0,
 						180.0,
-						77.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -4153,15 +4179,53 @@
 					"varname": "glyphs_1",
 					"patching_rect": [
 						400.0,
-						1664.0,
-						190.0,
+						1854.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						156.0,
-						190.0,
+						176.0,
+						153.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-2",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"defects",
+						"two_marks",
+						1,
+						4,
+						46.0,
+						0.0,
+						"orbit",
+						"curl",
+						-0.02,
+						0.02,
+						83.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_2",
+					"patching_rect": [
+						400.0,
+						1874.0,
+						153.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						205.0,
+						153.0,
 						12.0
 					]
 				}

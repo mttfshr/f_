@@ -100,7 +100,7 @@
                         270.0,
                         122.0
                     ],
-                    "text": "External Control Messages\n\nlon [0.0 \u2013 1.0]\nlat [-1.0 \u2013 1.0]\nspin [0.0 \u2013 1.0]\nproj [-2.0 \u2013 2.0]\ncirc [circle / full]\nbypass [0 / 1]",
+                    "text": "External Control Messages\n\nlon [0.0 – 1.0]\nlat [-1.0 – 1.0]\nspin [0.0 – 1.0]\nproj [-2.0 – 2.0]\ncirc [circle / full]\nbypass [0 / 1]",
                     "linecount": 8,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -204,7 +204,12 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 190.0, 159.5, 102.0 ],
+                    "patching_rect": [
+                        338.0,
+                        190.0,
+                        159.5,
+                        230.0
+                    ],
                     "viewvisibility": 1,
                     "varname": "f_stereo"
                 }
@@ -232,7 +237,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        301.0,
+                        424.0,
                         236.0,
                         249.0
                     ],

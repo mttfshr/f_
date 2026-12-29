@@ -233,3 +233,11 @@ patcher["glyph_strips"] = [
          ("rate", "speed_arrow")])]},
     {"y": 156.0, "glyphs": [("look", "hatch_angle", 77.5)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["source"],
+    "rows": [["zeta", "align", "gamma"], ["scale", "rate", "look"], [None, "defects", "orbit"]],
+    "buttons": ["reset"],
+    "glyphs": {"defects": "two_marks", "orbit": "curl"},
+}

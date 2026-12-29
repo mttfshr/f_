@@ -452,7 +452,8 @@
 						85,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{

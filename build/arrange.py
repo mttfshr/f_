@@ -119,7 +119,9 @@ def arrange(boxes, keys, spec, defn):
     for n in menus:
         lab = by_id.get(keys.get(f"{n}.label"))
         if lab is None:                           # a menu that sat in the title bar had none
-            like = next(by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id)
+            like = next((by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id),
+                        {"maxclass": "comment", "fontname": "Ableton Sans Light", "fontsize": 10.0, "numinlets": 1,
+                         "numoutlets": 0, "patching_rect": [400.0, 660.0, 50.0, 18.0], "presentation": 1})
             lab = dict(like, id=f"obj-menulabel-{n}", text=params[n].get("label", n.title()), varname=f"lbl_{n}")
             lab.pop("hidden", None)
             boxes.append({"box": lab})

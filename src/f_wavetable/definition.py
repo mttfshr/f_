@@ -260,3 +260,14 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("freq", "line_count", 77.5), ("rotation", "hatch_angle", 114.5), ("frame_pos", "a_to_b", 151.5)]},
     {"y": 156.0, "glyphs": [("tbl_blend", "a_to_b", 3.5), ("harmonics", "octaves", 44.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "menus": ["wt_mode", "tbl_pol", "phase_mode"],
+    "rows": [["freq", "rotation", "frame_pos", "tbl_blend"], ["fm", "pm", "pwm"],
+             ["harmonics", "phase", "speed", "table_w", "table_h"], [None, "rate", "rate_gain", "leak"]],
+    "buttons": ["reset"],
+    "glyphs": {"fm": "freq_mod", "pm": "wave_shift", "pwm": "pulse_width", "phase": "wave_shift", "speed": "speed_arrow",
+               "table_w": "cell_count", "table_h": "cell_count", "rate": "speed_arrow", "rate_gain": "gain_bar",
+               "leak": "fade_tail"},
+}

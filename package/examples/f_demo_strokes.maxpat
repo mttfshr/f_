@@ -431,8 +431,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"name": "f_tf_tensormap.maxpat",
 					"varname": "tensormap15",
@@ -539,8 +539,8 @@
 					"patching_rect": [
 						830.0,
 						96.0,
-						133.0,
-						128.0
+						188.0,
+						106.0
 					],
 					"name": "f_tf_blend.maxpat",
 					"varname": "blend20",

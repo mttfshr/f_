@@ -299,8 +299,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"proportion": 0.5
 				}
@@ -626,7 +626,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -692,7 +692,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -705,7 +705,13 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Glyph radius relative to the cell: 1.0 = glyphs touch. PROVISIONAL (TG020).",
 					"numinlets": 1,
@@ -717,19 +723,22 @@
 					"param_connect": "#0_glyph_pix::glyph_scale",
 					"parameter_enable": 1,
 					"patching_rect": [
-						110.0,
+						118.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						126.0,
-						34.0,
-						15.0
+						52.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.8
@@ -745,6 +754,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "glyph_scale"
 				}
 			},
@@ -783,8 +796,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						95.0,
+						40.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -796,7 +809,13 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Stroke weight of the ellipse ring, as a fraction of the radius. PROVISIONAL (TG020).",
 					"numinlets": 1,
@@ -808,19 +827,22 @@
 					"param_connect": "#0_glyph_pix::thickness",
 					"parameter_enable": 1,
 					"patching_rect": [
-						182.0,
+						190.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						126.0,
-						34.0,
-						15.0
+						98.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.15
@@ -836,6 +858,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "thickness"
 				}
 			},
@@ -874,8 +900,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						95.0,
+						86.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -887,7 +913,13 @@
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Edge falloff, independent of thickness (f_weave convention). PROVISIONAL (TG020).",
 					"numinlets": 1,
@@ -899,19 +931,22 @@
 					"param_connect": "#0_glyph_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
-						254.0,
+						262.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						126.0,
-						34.0,
-						15.0
+						144.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.1
@@ -927,6 +962,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "softness"
 				}
 			},
@@ -965,8 +1004,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						95.0,
+						132.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -997,8 +1036,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						126.0,
+						6.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1056,7 +1095,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
+						-5.5,
 						95.0,
 						50.0,
 						18.0
@@ -1088,8 +1127,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						126.0,
+						52.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1147,7 +1186,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
+						40.5,
 						95.0,
 						50.0,
 						18.0
@@ -1176,7 +1215,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						167.0,
 						5.0,
 						18.0,
 						12.0
@@ -1339,7 +1378,25 @@
 						"grain_count",
 						2.0,
 						256.0,
-						3.5,
+						5.5,
+						0.0,
+						"glyph_scale",
+						"mark_radius",
+						0.0,
+						2.0,
+						51.5,
+						0.0,
+						"thickness",
+						"thickness",
+						0.0,
+						1.0,
+						97.5,
+						0.0,
+						"softness",
+						"soft_edge",
+						0.0,
+						1.0,
+						143.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1349,14 +1406,14 @@
 					"patching_rect": [
 						30.0,
 						922.0,
-						190.0,
+						189.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						190.0,
+						189.0,
 						12.0
 					]
 				}
@@ -1367,35 +1424,17 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"glyph_scale",
-						"mark_radius",
-						0.0,
-						2.0,
-						7.0,
-						0.0,
-						"thickness",
-						"thickness",
-						0.0,
-						1.0,
-						44.0,
-						0.0,
-						"softness",
-						"soft_edge",
-						0.0,
-						1.0,
-						81.0,
-						0.0,
 						"gate",
 						"threshold",
 						0.0,
 						1.0,
-						118.0,
+						9.0,
 						0.0,
 						"max_aspect",
 						"stretched",
 						1.0,
 						32.0,
-						155.0,
+						55.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1405,14 +1444,14 @@
 					"patching_rect": [
 						30.0,
 						942.0,
-						190.0,
+						189.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						113.0,
-						190.0,
+						110.0,
+						189.0,
 						12.0
 					]
 				}

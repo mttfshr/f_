@@ -775,7 +775,8 @@
 						17.0
 					],
 					"text": "Falloff",
-					"varname": "lbl_edge_falloff"
+					"varname": "lbl_edge_falloff",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1037,7 +1038,8 @@
 						30.0,
 						17.0
 					],
-					"text": "Highs"
+					"text": "Highs",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1061,7 +1063,8 @@
 						28.0,
 						17.0
 					],
-					"text": "Mids"
+					"text": "Mids",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1085,7 +1088,8 @@
 						35.0,
 						17.0
 					],
-					"text": "Shdws"
+					"text": "Shdws",
+					"textjustification": 1
 				}
 			},
 			{

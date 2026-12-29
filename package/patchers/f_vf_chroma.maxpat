@@ -412,8 +412,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						180.0
+						245.0,
+						168.0
 					],
 					"proportion": 0.5
 				}
@@ -850,8 +850,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
+						6.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -916,8 +916,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						20.0,
+						-5.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -954,8 +954,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						38.0,
+						54.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1020,8 +1020,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						20.0,
+						42.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1058,8 +1058,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						38.0,
+						102.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1124,8 +1124,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						90.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1162,8 +1162,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
+						150.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1228,8 +1228,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						138.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1266,8 +1266,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
+						198.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1332,8 +1332,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						186.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1370,8 +1370,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
+						6.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1436,8 +1436,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						-5.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1474,8 +1474,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
-						100.0,
+						54.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1540,8 +1540,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
-						82.0,
+						42.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1578,8 +1578,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						100.0,
+						102.0,
+						120.0,
 						27.0,
 						43.0
 					],
@@ -1644,8 +1644,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						82.0,
+						90.5,
+						102.0,
 						50.0,
 						18.0
 					],
@@ -1677,9 +1677,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						111.0,
-						114.5,
-						35.0,
+						66.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "Fwd",
@@ -1773,7 +1773,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						223.0,
 						5.0,
 						18.0,
 						12.0
@@ -1798,6 +1798,32 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-direction",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						60.0,
+						18.0
+					],
+					"text": "Direction",
+					"textjustification": 0,
+					"varname": "lbl_direction"
 				}
 			}
 		],

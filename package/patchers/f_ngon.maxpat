@@ -265,8 +265,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						154.0,
-						122.0
+						149.0,
+						86.0
 					],
 					"proportion": 0.5
 				}
@@ -503,7 +503,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						6.0,
 						38.0,
 						27.0,
 						43.0
@@ -569,7 +569,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-5.5,
 						20.0,
 						50.0,
 						18.0
@@ -607,7 +607,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						54.0,
 						38.0,
 						27.0,
 						43.0
@@ -673,7 +673,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						42.5,
 						20.0,
 						50.0,
 						18.0
@@ -686,7 +686,13 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Zoom -- confirmed stable near zero; 1.0=identity",
 					"numinlets": 1,
@@ -698,19 +704,22 @@
 					"param_connect": "#0_ngon_pix::scale",
 					"parameter_enable": 1,
 					"patching_rect": [
-						182.0,
+						190.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						100.0,
-						34.0,
-						15.0
+						102.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								1.0
@@ -726,6 +735,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "scale"
 				}
 			},
@@ -764,8 +777,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
-						82.0,
+						90.5,
+						20.0,
 						50.0,
 						18.0
 					],
@@ -793,7 +806,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						132.0,
+						127.0,
 						5.0,
 						18.0,
 						12.0

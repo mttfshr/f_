@@ -105,7 +105,7 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "External Control Messages\n\nstrength_scale [0 \u2013 2]\nlength [0 \u2013 48]\nwidth_gate [0 \u2013 1]\nfloor_pct [0 \u2013 1]\nstrength [1 \u2013 1000]",
+     "text": "External Control Messages\n\nstrength_scale [0 – 2]\nlength [0 – 48]\nwidth_gate [0 – 1]\nfloor_pct [0 – 1]\nstrength [1 – 1000]",
      "fontsize": 12.0,
      "linecount": 7
     }
@@ -167,8 +167,8 @@
      "patching_rect": [
       338.0,
       24.0,
-      190.0,
-      172.0
+      155.0,
+      145.0
      ],
      "bgmode": 1,
      "border": 1,

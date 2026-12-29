@@ -80,20 +80,20 @@ patcher = {
         {
             "name": "glyph_scale", "type": "float",
             "min": 0.0, "max": 2.0, "default": 0.8,
-            "widget": "numbox",
+            
             "label": "Scale",
             "hint": "Glyph radius relative to the cell: 1.0 = glyphs touch. "
                     "PROVISIONAL (TG020).",
         },
         {
-            "name": "thickness", "type": "float", "widget": "numbox",
+            "name": "thickness", "type": "float", 
             "min": 0.0, "max": 1.0, "default": 0.15,
             "label": "Thickness",
             "hint": "Stroke weight of the ellipse ring, as a fraction of the radius. "
                     "PROVISIONAL (TG020).",
         },
         {
-            "name": "softness", "type": "float", "widget": "numbox",
+            "name": "softness", "type": "float", 
             "min": 0.0, "max": 1.0, "default": 0.1,
             "label": "Softness",
             "hint": "Edge falloff, independent of thickness (f_weave convention). "
@@ -147,3 +147,9 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("grid", "grain_count", 3.5)]},
     {"y": 113.0, "glyphs": [("glyph_scale", "mark_radius", 7.0), ("thickness", "thickness", 44.0), ("softness", "soft_edge", 81.0), ("gate", "threshold", 118.0), ("max_aspect", "stretched", 155.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "pitch": 46,
+    "rows": [["grid", "glyph_scale", "thickness", "softness"], ["gate", "max_aspect"]],
+}

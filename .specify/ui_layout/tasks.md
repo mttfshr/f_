@@ -65,3 +65,10 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T026 Labels over controls are centered; `arrange` sets it (droste, mobius were left-aligned). Modules not yet moved
       with left-aligned dial labels: channel_grader, grain, hue_processor, luma_processor, masonry, stereo, tone_curve;
       number boxes: firefly, lfo, pendulum_lfo (offline by Claude, 2026-12-28)
+- [x] T027 Batch 4 moved: stereo (graph above dials), nematic, tf_aniso_blur, tf_tensormap, wavetable, tf_glyph, ngon,
+      timemap, tf_blend, vf_chroma, vf_split; labels centered in hue_processor, luma_processor, tone_curve, firefly,
+      lfo, pendulum_lfo, grain (offline by Claude, 2026-12-28: drift 92/106, test_build_conventions 40/40).
+      tf_blend Level is a title-bar toggle; timemap Freeze stays a menu (as a toggle it lost its cord to the script)
+- [ ] T028 Matt looks in Max: `scratch/ui_layout/look_moves4.maxpat`
+- Left as they are, to discuss: halftone, splitscreen, channel_grader (deliberate grids), tf_hatch (two pages of
+  dials), weave (grid of amounts). masonry's labels wait for its definition to reproduce.

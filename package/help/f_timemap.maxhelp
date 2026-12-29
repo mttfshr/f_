@@ -100,7 +100,7 @@
 						270.0,
 						125.0
 					],
-					"text": "External Control Messages\n\ndepth [0 \u2013 120]\noffset [0 \u2013 120]\ninterp [0 Step / 1 Blend]\nfreeze [0 / 1]\nreset",
+					"text": "External Control Messages\n\ndepth [0 – 120]\noffset [0 – 120]\ninterp [0 Step / 1 Blend]\nfreeze [0 / 1]\nreset",
 					"linecount": 7,
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -204,7 +204,12 @@
 					"outlettype": [
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 200.0, 150.0, 132.0 ],
+					"patching_rect": [
+						338.0,
+						200.0,
+						118.0,
+						168.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_timemap"
 				}
@@ -232,7 +237,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						345.0,
+						372.0,
 						236.0,
 						249.0
 					],

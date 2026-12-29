@@ -105,7 +105,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nn_mirrors [2 \u2013 18]\nrotation [0 \u2013 6.28319]\nscale [0 \u2013 2]",
+					"text": "External Control Messages\n\nn_mirrors [2 – 18]\nrotation [0 – 6.28319]\nscale [0 – 2]",
 					"fontsize": 12.0,
 					"linecount": 5
 				}
@@ -167,8 +167,8 @@
 					"patching_rect": [
 						338.0,
 						24.0,
-						171.5,
-						101.0
+						149.0,
+						86.0
 					],
 					"bgmode": 1,
 					"border": 1,

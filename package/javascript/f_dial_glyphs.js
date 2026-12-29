@@ -231,6 +231,9 @@ var GLYPHS = {
     rim_width: function (v, n) { ring(14, 6, 4, 0.8 + n * 3.5); },
     rise_time: function (v, n) { var t = 0.8 + n * 14; curve(function (x) { return x < 4 ? 11 : 11 - 10 * (1 - Math.exp(-(x - 3) / t)); }, 1.3); },
     decay_time: function (v, n) { var t = 0.8 + n * 14; curve(function (x) { return x < 4 ? 11 : 11 - 10 * Math.exp(-(x - 4) / t); }, 1.3); },
+    // f_wavetable
+    freq_mod: function (v, n) { curve(function (x) { return 6 - 4.5 * Math.sin(x * 0.7 + n * 3 * Math.sin(x * 0.3)); }); },
+    pulse_width: function (v, n) { var w = 2 + n * 22; seg(1, 10, 1, 2, 1.3); seg(1, 2, 1 + w, 2, 1.3); seg(1 + w, 2, 1 + w, 10, 1.3); seg(1 + w, 10, 27, 10, 1.3); },
     two_sizes: function (v) { dot(9, 6, 1.8); dot(19, 6, Math.min(5.4, 1.8 * v)); },
     fall: function (v, n) { var y = 2 + n * 9; dot(14, 2, 1.6); if (n > 0.02) { seg(14, 2, 14, y, 1.4); seg(14, y, 11, y - 3, 1.4); seg(14, y, 17, y - 3, 1.4); } },
     aim: function (v) { var a = v * Math.PI / 180, x = Math.sin(a), y = Math.cos(a), tx = 14 + 5 * x, ty = 6 + 5 * y; seg(14 - 5 * x, 6 - 5 * y, tx, ty, 1.4); seg(tx, ty, tx - 3 * (x + y) * 0.8, ty - 3 * (y - x) * 0.8, 1.4); seg(tx, ty, tx - 3 * (x - y) * 0.8, ty - 3 * (y + x) * 0.8, 1.4); },

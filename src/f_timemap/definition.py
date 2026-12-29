@@ -68,8 +68,17 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 # Dials and Reset on the top row, the two choices on the second
-patcher["overrides"] = {'interp.ctl': {'presentation_rect': [20.0, 102.0, 44.0, 15.0]}, 'interp.label': {'presentation_rect': [17.0, 84.0, 50.0, 18.0]}, 'freeze.ctl': {'presentation_rect': [86.0, 102.0, 44.0, 15.0]}, 'freeze.label': {'presentation_rect': [83.0, 84.0, 50.0, 18.0]}}
+patcher["overrides"] = {'interp.ctl': {'presentation_rect': [20.0, 102.0, 44.0, 15.0]}, 'interp.label': {'presentation_rect': [17.0, 84.0, 50.0, 18.0]},}
 # END overrides
 
 # Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
 patcher["panel_graph"] = {"kind": "timemap", "height": 38}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "graph_top": True,
+    "menus": ["interp", "freeze"],
+    "rows": [[None, "depth", "offset"]],
+    "buttons": ["reset"],
+}

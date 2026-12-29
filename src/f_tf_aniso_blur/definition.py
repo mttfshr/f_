@@ -180,3 +180,11 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("length", "dash_reach", 3.5), ("width_gate", "threshold", 40.5)]},
     {"y": 113.0, "glyphs": [("strength_scale", "gain_bar", 7.0), ("floor_pct", "thickness", 44.0)]},
 ]
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "pitch": 50,
+    "rows": [["length", "width_gate"], ["strength_scale", "floor_pct", "strength"]],
+    "glyphs": {"strength": "grip"},
+}

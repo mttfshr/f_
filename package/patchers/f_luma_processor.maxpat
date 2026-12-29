@@ -571,7 +571,8 @@
 						17.0
 					],
 					"text": "Sat",
-					"varname": "lbl_sat_amt"
+					"varname": "lbl_sat_amt",
+					"textjustification": 1
 				}
 			},
 			{
@@ -665,7 +666,8 @@
 						17.0
 					],
 					"text": "Lum",
-					"varname": "lbl_lum_shift"
+					"varname": "lbl_lum_shift",
+					"textjustification": 1
 				}
 			},
 			{
@@ -863,7 +865,8 @@
 						15.0,
 						16.0
 					],
-					"text": "hi"
+					"text": "hi",
+					"textjustification": 1
 				}
 			},
 			{
@@ -887,7 +890,8 @@
 						22.166666626930237,
 						16.0
 					],
-					"text": "low"
+					"text": "low",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1042,7 +1046,8 @@
 						17.0
 					],
 					"text": "Falloff",
-					"varname": "lbl_edge_falloff"
+					"varname": "lbl_edge_falloff",
+					"textjustification": 1
 				}
 			},
 			{
@@ -1066,7 +1071,8 @@
 						25.0,
 						17.0
 					],
-					"text": "Rot"
+					"text": "Rot",
+					"textjustification": 1
 				}
 			},
 			{

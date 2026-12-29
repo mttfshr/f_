@@ -86,7 +86,12 @@
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "patching_rect": [ 15.0, 150.0, 270.0, 290.0 ],
+     "patching_rect": [
+      15.0,
+      150.0,
+      270.0,
+      290.0
+     ],
      "fontface": 0,
      "fontname": "Ableton Sans Light",
      "bgcolor": [
@@ -111,7 +116,12 @@
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "patching_rect": [ 15.0, 455.0, 270.0, 290.0 ],
+     "patching_rect": [
+      15.0,
+      455.0,
+      270.0,
+      290.0
+     ],
      "fontface": 0,
      "fontname": "Ableton Sans Light",
      "bgcolor": [
@@ -188,8 +198,8 @@
      "patching_rect": [
       338.0,
       190.0,
-      154.0,
-      84.0
+      116.0,
+      99.0
      ],
      "bgmode": 1,
      "border": 1,

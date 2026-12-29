@@ -431,8 +431,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"name": "f_tf_tensormap.maxpat",
 					"varname": "tensormap15",
@@ -477,8 +477,8 @@
 					"patching_rect": [
 						20.0,
 						470.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"name": "f_tf_glyph.maxpat",
 					"varname": "glyph17",
@@ -610,8 +610,8 @@
 					"patching_rect": [
 						380.0,
 						470.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"name": "f_tf_glyph.maxpat",
 					"varname": "glyph23",
@@ -743,8 +743,8 @@
 					"patching_rect": [
 						740.0,
 						470.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"name": "f_tf_glyph.maxpat",
 					"varname": "glyph29",
@@ -831,8 +831,8 @@
 					"patching_rect": [
 						1100.0,
 						360.0,
-						190.0,
-						148.0
+						155.0,
+						145.0
 					],
 					"name": "f_tf_aniso_blur.maxpat",
 					"varname": "blur33",

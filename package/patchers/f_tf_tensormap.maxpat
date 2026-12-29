@@ -680,8 +680,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"proportion": 0.5
 				}
@@ -918,7 +918,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
+						19.5,
 						38.0,
 						27.0,
 						43.0
@@ -985,7 +985,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						8.0,
 						20.0,
 						50.0,
 						18.0
@@ -1023,7 +1023,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						73.5,
 						38.0,
 						27.0,
 						43.0
@@ -1108,7 +1108,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						62.0,
 						20.0,
 						50.0,
 						18.0
@@ -1137,7 +1137,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						129.0,
+						91.0,
 						5.0,
 						18.0,
 						12.0
@@ -1296,11 +1296,17 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
+						"strength",
+						"grip",
+						1.0,
+						1000.0,
+						19.0,
+						0.0,
 						"radius",
 						"feather",
 						0.0,
 						16.0,
-						40.5,
+						73.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1310,14 +1316,14 @@
 					"patching_rect": [
 						30.0,
 						1072.0,
-						154.0,
+						116.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						81.0,
-						154.0,
+						116.0,
 						12.0
 					]
 				}

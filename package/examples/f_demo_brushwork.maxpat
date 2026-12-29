@@ -174,8 +174,8 @@
 					"patching_rect": [
 						450.0,
 						96.0,
-						190.0,
-						170.0
+						153.0,
+						240.0
 					],
 					"name": "f_nematic.maxpat",
 					"varname": "nematic",

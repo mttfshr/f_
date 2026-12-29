@@ -269,7 +269,7 @@
 						0.0,
 						0.0,
 						159.5,
-						102.0
+						230.0
 					],
 					"proportion": 0.5
 				}
@@ -507,8 +507,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						40.0,
+						6.0,
+						182.0,
 						27.0,
 						43.0
 					],
@@ -573,13 +573,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						24.0,
-						36.0,
+						-5.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Lon",
-					"varname": "lbl_lon"
+					"varname": "lbl_lon",
+					"textjustification": 1
 				}
 			},
 			{
@@ -610,8 +611,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						45.333333333333336,
-						40.0,
+						43.0,
+						182.0,
 						27.0,
 						43.0
 					],
@@ -676,13 +677,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						49.0,
-						24.0,
-						36.0,
+						31.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Lat",
-					"varname": "lbl_lat"
+					"varname": "lbl_lat",
+					"textjustification": 1
 				}
 			},
 			{
@@ -713,8 +715,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						82.66666666666667,
-						40.0,
+						80.0,
+						182.0,
 						27.0,
 						43.0
 					],
@@ -779,13 +781,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						82.0,
-						24.0,
-						36.0,
+						68.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Spin",
-					"varname": "lbl_spin"
+					"varname": "lbl_spin",
+					"textjustification": 1
 				}
 			},
 			{
@@ -816,8 +819,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						120.0,
-						40.0,
+						117.0,
+						182.0,
 						27.0,
 						43.0
 					],
@@ -882,13 +885,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						120.0,
-						24.0,
-						36.0,
+						105.5,
+						164.0,
+						50.0,
 						18.0
 					],
 					"text": "Proj",
-					"varname": "lbl_proj"
+					"varname": "lbl_proj",
+					"textjustification": 1
 				}
 			},
 			{
@@ -912,9 +916,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						102.5,
-						3.5,
-						32.5,
+						36.0,
+						21.0,
+						70.0,
 						16.0
 					],
 					"text": "full",
@@ -1058,27 +1062,54 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"stereo",
-						102.0,
-						222.0,
-						159.5
+						0.0,
+						120.0,
+						147.5,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
 					"border": 0,
 					"varname": "graph",
 					"patching_rect": [
-						30.0,
-						542.0,
+						380.0,
+						1172.0,
 						159.5,
 						132.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						90.0,
-						159.5,
-						132.0
+						6.0,
+						40.0,
+						147.5,
+						120.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-menulabel-circ",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						542.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Circ",
+					"varname": "lbl_circ",
+					"textjustification": 0
 				}
 			}
 		],

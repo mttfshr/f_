@@ -745,8 +745,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						80.0,
-						80.0
+						116.0,
+						44.0
 					],
 					"name": "f_vf_split.maxpat",
 					"varname": "split29",

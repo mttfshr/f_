@@ -501,7 +501,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -531,7 +532,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -561,7 +563,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -723,7 +726,8 @@
 						88,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -981,7 +985,8 @@
 						120,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -1055,7 +1060,8 @@
 						120,
 						48,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -1129,7 +1135,8 @@
 						120,
 						44,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{
@@ -1203,7 +1210,8 @@
 						120,
 						54,
 						14
-					]
+					],
+					"textjustification": 1
 				}
 			},
 			{

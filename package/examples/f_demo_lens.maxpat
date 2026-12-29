@@ -326,8 +326,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						154.0,
-						122.0
+						149.0,
+						86.0
 					],
 					"name": "f_ngon.maxpat",
 					"varname": "ngon18",
@@ -502,8 +502,8 @@
 					"patching_rect": [
 						1100.0,
 						360.0,
-						160.0,
-						102.0
+						159.5,
+						230.0
 					],
 					"name": "f_stereo.maxpat",
 					"varname": "stereo26",

@@ -600,8 +600,8 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						154.0,
-						97.0
+						116.0,
+						99.0
 					],
 					"name": "f_tf_tensormap.maxpat",
 					"varname": "tensormap19",
@@ -646,8 +646,8 @@
 					"patching_rect": [
 						2700.0,
 						1000.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"name": "f_tf_glyph.maxpat",
 					"varname": "glyph21",

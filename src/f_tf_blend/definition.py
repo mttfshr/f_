@@ -50,7 +50,7 @@ patcher = {
          "hint": "Fill: B shows where A is weak or has no direction. Add: both pull on the lines. "
                  "Direction: A's strength with B's direction; raise Floor in Hatch to about 0.5 to see A's shapes. "
                  "Turn: A's lines are turned by the angle of B's; horizontal B lines turn nothing"},
-        {"name": "level", "type": "menu", "options": ["Off", "On"], "default": 1, "label": "Level",
+        {"name": "level", "type": "header_toggle", "min": 0.0, "max": 1.0, "default": 1.0, "header_label": "Level",
          "hint": "On: brings both sides to a strength between 0 and 1 first, so strong picture edges don't drown B. "
                  "The lines keep their angle. Off: strengths as they come"},
         {"name": "src_pic", "type": "internal"},
@@ -69,6 +69,13 @@ patcher["overrides"] = {
     "lvl_out.ctl":   {"presentation_rect": [94.0, 38.0, 27.0, 43.0]},
     "mode.label":    {"presentation_rect": [-4.0, 84.0, 40.0, 18.0]},
     "mode.ctl":      {"presentation_rect": [36.0, 86.0, 72.0, 15.0]},
-    "level.label":   {"presentation_rect": [-4.0, 102.0, 40.0, 18.0]},
-    "level.ctl":     {"presentation_rect": [36.0, 104.0, 44.0, 15.0]},
+
+
+}
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "cols": 3,
+    "menus": ["mode"],
+    "rows": [["lvl_a", "lvl_b", "lvl_out"]],
 }

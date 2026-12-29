@@ -50,3 +50,10 @@ patcher = {
 
     "codebox": (_HERE / "codebox_v10.gen").open().read(),
 }
+
+# Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
+patcher["arrange"] = {
+    "pitch": 48,
+    "menus": ["direction"],
+    "rows": [["radius", "hue", "dispersion", "saturation", "falloff"], ["threshold", "threshold_width", "strength"]],
+}

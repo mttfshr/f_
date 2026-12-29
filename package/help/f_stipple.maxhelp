@@ -99,7 +99,7 @@
                         270.0,
                         215.0
                     ],
-                    "text": "External Control Messages\n\nfreq [0.0 \u2013 20.0]\ncoarseness [1.0 \u2013 100.0]\nanisotropy [0.0 \u2013 4.0]\nangle [-360.0 \u2013 360.0]\nzoom [0.1 \u2013 4.0]\nthreshold [0.0 \u2013 2.0]\ncolorize [0.0 \u2013 1.0]\nalong_phase [-1.0 \u2013 1.0]\nacross_phase [-1.0 \u2013 1.0]\nsoftness [0.0 \u2013 2.0]\nfollow [0.0 \u2013 1.0]",
+                    "text": "External Control Messages\n\nfreq [0.0 – 20.0]\ncoarseness [1.0 – 100.0]\nanisotropy [0.0 – 4.0]\nangle [-360.0 – 360.0]\nzoom [0.1 – 4.0]\nthreshold [0.0 – 2.0]\ncolorize [0.0 – 1.0]\nalong_phase [-1.0 – 1.0]\nacross_phase [-1.0 – 1.0]\nsoftness [0.0 – 2.0]\nfollow [0.0 – 1.0]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -282,8 +282,8 @@
                     "patching_rect": [
                         338.0,
                         190.0,
-                        154.0,
-                        84.0
+                        116.0,
+                        99.0
                     ],
                     "bgmode": 1,
                     "border": 1,

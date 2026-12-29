@@ -536,8 +536,8 @@
 					"patching_rect": [
 						380.0,
 						360.0,
-						190.0,
-						148.0
+						189.0,
+						145.0
 					],
 					"name": "f_tf_glyph.maxpat",
 					"varname": "glyph24",
