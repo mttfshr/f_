@@ -315,3 +315,6 @@ patcher["glyph_strips"] = [
     {"y": 232.0, "x": 100.0, "w": 34.0, "glyphs": [("feather_px", "soft_edge", 103.0)]},
     {"y": 232.0, "x": 145.0, "w": 34.0, "glyphs": [("gap_px", "gap_split", 148.0)]},
 ]
+
+# Menus in their own row under the title, label left (.specify/ui_layout/, 2026-12-28)
+patcher["menu_row"] = ["split_mode", "split_axes", "fit_mode"]

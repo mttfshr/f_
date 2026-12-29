@@ -316,3 +316,6 @@ patcher["raw_lines"] = (
     + [_cord("obj-st-4", 1, _LOOP[n], 0) for n in ("blur_h", "along", "across")]
     + [_cord("obj-st-4", 2, o, 0) for o in _LOOP.values()]
 )
+
+# Menus in their own row under the title, label left (.specify/ui_layout/, 2026-12-28)
+patcher["menu_row"] = ["lines_on"]

@@ -1540,8 +1540,14 @@ def apply_menu_row(boxes, keys, names, ui_params, pw):
     if bad or len(set(names)) != len(names):
         raise ValueError(f"menu_row: every entry must be a different menu or text_button param, not {bad or names}")
     cells = [(by_id[keys[f"{n}.ctl"]], by_id.get(keys.get(f"{n}.label"))) for n in names]
-    shift = place_menus(cells, pw, MENU_ROW_Y, 4.0)
     menus = {id(b) for cell in cells for b in cell if b}
+    # menus that already had a row of their own under the title give that height back
+    own_row = any(c["presentation_rect"][1] >= MENU_ROW_Y for c, _ in cells)
+    below = [b["presentation_rect"][1] for b in by_id.values() if b.get("presentation") and "presentation_rect" in b
+             and b.get("maxclass") != "panel" and id(b) not in menus and b["presentation_rect"][1] >= MENU_ROW_Y - 1.0
+             and not b.get("hidden")]
+    vacated = min(below) - MENU_ROW_Y if own_row and below else 0.0
+    shift = place_menus(cells, pw, MENU_ROW_Y, 4.0) - vacated
 
     panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]
     frame = max(panels, key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])

@@ -757,7 +757,7 @@
 						380.0,
 						495.0,
 						290.0,
-						177.0
+						197.0
 					],
 					"name": "f_halftone.maxpat",
 					"varname": "halftone22",

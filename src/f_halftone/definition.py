@@ -206,3 +206,7 @@ patcher["overrides"] = _ov
 # Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): one strip below the global dials.
 patcher["glyph_strips"] = [{"y": _DIAL_TOP + 43.0, "w": 194.0, "glyphs": [(n, g, _GLOBAL_X[n] - 14.0) for n, g in (
     ("pitch", "line_pitch"), ("softness", "soft_edge"), ("dot_shape", "dot_square"), ("jitter", "scatter"), ("level", "threshold"))]}]
+
+# Menus in their own row under the title, label left (.specify/ui_layout/, 2026-12-28)
+patcher["menu_row"] = ["screen", "plate_mode"]
+patcher["overrides"]["bayer_cell.ctl"] = dict(patcher["overrides"].get("bayer_cell.ctl", {}), presentation_rect=[142.0, 2.0, 40.0, 16.0])      # a toggle: title bar

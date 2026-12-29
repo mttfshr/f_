@@ -99,7 +99,7 @@
 						270.0,
 						280.0
 					],
-					"text": "External Control Messages\n\nsplit_mode [0 \u2013 4]  Rect, Angle, Ring, Spiral, Stripes\nsplit_axes [0 \u2013 2]  X, Y, XY\nfit_mode [0 / 1]\nsplit_x [0.0 \u2013 1.0]\nsplit_y [0.0 \u2013 1.0]\nangle1 [0 \u2013 360]\nangle2 [0 \u2013 360]\nring_r [0.0 \u2013 1.0]\nrings [1 \u2013 24]\narms [-8 \u2013 8]\nspeed [-2.0 \u2013 2.0]\nfeather_px [0 \u2013 100]\ngap_px [0 \u2013 100]\ngap_r gap_g gap_b [0.0 \u2013 1.0]",
+					"text": "External Control Messages\n\nsplit_mode [0 – 4]  Rect, Angle, Ring, Spiral, Stripes\nsplit_axes [0 – 2]  X, Y, XY\nfit_mode [0 / 1]\nsplit_x [0.0 – 1.0]\nsplit_y [0.0 – 1.0]\nangle1 [0 – 360]\nangle2 [0 – 360]\nring_r [0.0 – 1.0]\nrings [1 – 24]\narms [-8 – 8]\nspeed [-2.0 – 2.0]\nfeather_px [0 – 100]\ngap_px [0 – 100]\ngap_r gap_g gap_b [0.0 – 1.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -324,7 +324,7 @@
 						438.0,
 						328.0,
 						190.0,
-						270.0
+						288.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_splitscreen"

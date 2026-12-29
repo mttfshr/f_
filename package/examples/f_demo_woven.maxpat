@@ -729,7 +729,7 @@
 						380.0,
 						360.0,
 						232.0,
-						170.0
+						190.0
 					],
 					"name": "f_weave.maxpat",
 					"varname": "weave28",

@@ -278,3 +278,6 @@ patcher["glyph_strips"] = [
     {"y": 83.0,  "glyphs": [(n, g, 6.0 + i * _PITCH - 0.5) for i, (n, g) in enumerate(_RIDDEN)]},
     {"y": 116.0, "glyphs": [(n, g, 4.0 + i * _PITCH + 3.0) for i, (n, g) in enumerate(_BOXED)]},
 ]
+
+# Menus in their own row under the title, label left (.specify/ui_layout/, 2026-12-28)
+patcher["menu_row"] = ["variant"]

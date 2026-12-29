@@ -586,7 +586,7 @@
 						20.0,
 						360.0,
 						190.0,
-						148.0
+						168.0
 					],
 					"name": "f_tf_hatch.maxpat",
 					"varname": "hatch22",
@@ -675,7 +675,7 @@
 						380.0,
 						360.0,
 						190.0,
-						148.0
+						168.0
 					],
 					"name": "f_tf_hatch.maxpat",
 					"varname": "hatch26",
@@ -764,7 +764,7 @@
 						740.0,
 						360.0,
 						190.0,
-						148.0
+						168.0
 					],
 					"name": "f_tf_hatch.maxpat",
 					"varname": "hatch30",

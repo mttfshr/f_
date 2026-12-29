@@ -142,3 +142,8 @@ and above the dials; start with the builder, per-module moves wait.
 - [ ] T050/T052 Matt looks in Max: `scratch/ui_layout/look_moves11.maxpat` (attractor, grain, sirds)
 - [x] T053 hue_processor, luma_processor, tone_curve: no change. Range handles on top, then the dials, labels
       centered; drawn offline by Claude, 2026-12-28
+- [x] T054 Grids: halftone, splitscreen, tf_hatch and weave have their menus in a row under the title (the builder's
+      `menu_row`, which now gives back an old row's height); halftone Pixel moved to the title bar. channel_grader and
+      lens unchanged (a deliberate grid; lens keeps its range selectors and pages)
+      (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
+- [ ] T055 Matt looks in Max: `scratch/ui_layout/look_moves12.maxpat`

@@ -1194,7 +1194,7 @@
 						380.0,
 						360.0,
 						190.0,
-						270.0
+						288.0
 					],
 					"name": "f_splitscreen.maxpat",
 					"varname": "splitscreen43",

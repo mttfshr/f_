@@ -101,7 +101,7 @@
 						270.0,
 						250.0
 					],
-					"text": "External Control Messages\n\nscreen [0 Dot / 1 Line / 2 Threshold / 3 Bayer / 4 Blue / 5 Random]\nplate_mode [0 Channels / 1 Single / 2 Plates]\nplate_out [0 Gray / 1 Color]\npitch [0.009 \u2013 0.2]\nscale_r scale_g scale_b [0.25 \u2013 4.0]\nangle_r angle_g angle_b [0.0 \u2013 180.0]\nphase_r_x phase_r_y phase_g_x\nphase_g_y phase_b_x phase_b_y [-1.0 \u2013 1.0]\nsoftness dot_shape jitter level [0.0 \u2013 1.0]\nseed [1 \u2013 256]\nlevels [2 \u2013 16]\nbayer_cell [0 Pixel / 1 Cell]",
+					"text": "External Control Messages\n\nscreen [0 Dot / 1 Line / 2 Threshold / 3 Bayer / 4 Blue / 5 Random]\nplate_mode [0 Channels / 1 Single / 2 Plates]\nplate_out [0 Gray / 1 Color]\npitch [0.009 – 0.2]\nscale_r scale_g scale_b [0.25 – 4.0]\nangle_r angle_g angle_b [0.0 – 180.0]\nphase_r_x phase_r_y phase_g_x\nphase_g_y phase_b_x phase_b_y [-1.0 – 1.0]\nsoftness dot_shape jitter level [0.0 – 1.0]\nseed [1 – 256]\nlevels [2 – 16]\nbayer_cell [0 Pixel / 1 Cell]",
 					"linecount": 14,
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -237,7 +237,12 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 338.0, 175.0, 290.0, 177.0 ],
+					"patching_rect": [
+						338.0,
+						175.0,
+						290.0,
+						197.0
+					],
 					"viewvisibility": 1,
 					"varname": "f_halftone"
 				}
@@ -265,7 +270,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						365.0,
+						376.0,
 						236.0,
 						249.0
 					],
@@ -295,7 +300,7 @@
 					],
 					"patching_rect": [
 						584.0,
-						365.0,
+						376.0,
 						236.0,
 						249.0
 					],
@@ -378,7 +383,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						338.0,
-						617.0,
+						629.0,
 						236.0,
 						22.0
 					],
@@ -407,7 +412,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						584.0,
-						617.0,
+						629.0,
 						236.0,
 						22.0
 					],
