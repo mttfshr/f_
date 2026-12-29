@@ -8,6 +8,7 @@ for position.
         "buttons": ["reset"],                         # bottom left (the button's varname without "_button")
         "glyphs":  {"gain": "gain_bar"},              # added to, or replacing, the module's glyph_strips
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
+        "graph_top": True,                            # or: the panel_graph above the dials, full width
     }
 
 Three dials over four columns, or two over
@@ -124,6 +125,14 @@ def arrange(boxes, keys, spec, defn):
     if cells:
         y += place_menus(cells, width, y, LEFT)
 
+    # ---- a graph above the dials, the panel's width, drawn at its own height (no scaling)
+    if spec.get("graph_top"):
+        g = named["graph"]
+        gh, gw = float(defn["panel_graph"]["height"]), width - 2 * LEFT
+        g["jsarguments"] = [g["jsarguments"][0], 0.0, gh, gw, "inline"]
+        g["presentation_rect"] = [LEFT, y, gw, gh]
+        y += gh + 4.0
+
     # ---- control rows
     tops, heights, strips, placed = [], [], [], set(menus)
     moved = set()                                 # range selectors, moved with their control
@@ -148,7 +157,7 @@ def arrange(boxes, keys, spec, defn):
             if n in pair:                             # the pair sits against the right edge
                 cx += width - (ncols * PITCH + 5.0)
             if spread:
-                cx = LEFT + ((ncols - 1) * PITCH + 34.0) * (col + 0.5) / len(names) - 13.5
+                cx = LEFT + max((ncols - 1) * PITCH + 34.0, width - 2 * LEFT) * (col + 0.5) / len(names) - 13.5
             top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0
@@ -206,7 +215,7 @@ def arrange(boxes, keys, spec, defn):
         y += 18.0
     height = y + 4.0
     g = named.get("graph")
-    if g is not None and "graph" not in spec:         # a collapsible graph hangs under the panel
+    if g is not None and "graph" not in spec and not spec.get("graph_top"):         # a collapsible graph hangs under the panel
         gh = float(defn["panel_graph"]["height"])
         height = y + 4.0 + 12.0                       # its closed bar
         g["jsarguments"] = [g["jsarguments"][0], height, height + gh, width]

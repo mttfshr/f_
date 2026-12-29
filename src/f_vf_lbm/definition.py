@@ -190,7 +190,7 @@ patcher["panel_graph"] = {"kind": "lbm", "height": 96}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
-    "cols": 3,
+    "graph_top": True,
     "menus": ["speed"],
     "rows": [["omega", "inflow", "tilt"]],
     "glyphs": {"gain": "gain_bar"},

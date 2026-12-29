@@ -89,6 +89,7 @@ patcher["panel_graph"] = {"kind": "axisflow", "height": 112}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
+    "graph_top": True,
     "cols": 3,
     "menus": ["mode"],
     "rows": [["angle", "gate"]],

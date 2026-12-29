@@ -493,7 +493,7 @@ DRAW.lbm = function () {                  // a schematic: the wind meeting an ob
     ink();
     for (i = 0; i < 5; i++) arrow(12, Y0 + 10 + i * 11, a, len, 1);
     gray(0.87); dot(4 + W * 0.45, Y0 + 32, 9);
-    label("obstacle (inlet 0)", 4 + W * 0.45 - 36, Y0 + 57, 0.5);
+    label("obstacle (inlet 0)", clamp(16 + len, 4 + W * 0.45 - 36, Math.max(W - 72, 8)), Y0 + 57, 0.5);   // clear of the arrows
     frame(50, Y0 + 72, W - 80, 8);
     ink(); rect(51, Y0 + 73, (W - 82) * clamp(nu / 0.167, 0.005, 1), 6);
     label("viscosity", 5, Y0 + 79, 0.6);

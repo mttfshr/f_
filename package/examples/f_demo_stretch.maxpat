@@ -897,7 +897,7 @@
 						1270.0,
 						130.0,
 						133.5,
-						164.0
+						268.0
 					],
 					"name": "f_tf_axisflow.maxpat",
 					"varname": "axisflow37",
@@ -940,7 +940,7 @@
 					"numoutlets": 3,
 					"patching_rect": [
 						1100.0,
-						360.0,
+						426.0,
 						153.0,
 						165.0
 					],
@@ -987,7 +987,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						1100.0,
-						336.0,
+						402.0,
 						340.0,
 						20.0
 					],

@@ -298,7 +298,7 @@
 						0.0,
 						0.0,
 						133.5,
-						164.0
+						268.0
 					],
 					"proportion": 0.5
 				}
@@ -682,8 +682,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						19.5,
-						58.0,
+						22.875,
+						174.0,
 						27.0,
 						43.0
 					],
@@ -748,8 +748,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8.0,
-						40.0,
+						11.375,
+						156.0,
 						50.0,
 						18.0
 					],
@@ -781,7 +781,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						97.5,
-						130.0,
+						246.0,
 						34.0,
 						15.0
 					],
@@ -840,7 +840,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						86.0,
-						102.0,
+						218.0,
 						50.0,
 						18.0
 					],
@@ -877,8 +877,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						73.5,
-						58.0,
+						83.625,
+						174.0,
 						27.0,
 						43.0
 					],
@@ -943,8 +943,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						62.0,
-						40.0,
+						72.125,
+						156.0,
 						50.0,
 						18.0
 					],
@@ -1132,9 +1132,10 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"axisflow",
-						164.0,
-						276.0,
-						133.5
+						0.0,
+						112.0,
+						121.5,
+						"inline"
 					],
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1148,10 +1149,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						152.0,
-						133.5,
-						124.0
+						6.0,
+						40.0,
+						121.5,
+						112.0
 					]
 				}
 			},
@@ -1181,7 +1182,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						117.0,
+						233.0,
 						133.5,
 						12.0
 					]

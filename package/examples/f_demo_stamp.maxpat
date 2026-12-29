@@ -910,7 +910,7 @@
 						1100.0,
 						360.0,
 						190.0,
-						212.0
+						294.0
 					],
 					"name": "f_vf_resonate.maxpat",
 					"varname": "resonate38",
@@ -970,7 +970,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						1100.0,
-						640.0,
+						658.0,
 						340.0,
 						265.0
 					],

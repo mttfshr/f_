@@ -1013,7 +1013,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						19.5,
+						20.625,
 						58.0,
 						27.0,
 						43.0
@@ -1060,7 +1060,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
+						4.125,
 						40.0,
 						50.0,
 						18.0
@@ -1092,7 +1092,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						40.5,
+						41.625,
 						40.0,
 						15.0,
 						15.0
@@ -1223,7 +1223,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						73.5,
+						76.875,
 						58.0,
 						27.0,
 						43.0
@@ -1289,7 +1289,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						62.0,
+						65.375,
 						40.0,
 						50.0,
 						18.0
@@ -1862,13 +1862,13 @@
 						"offset_copy",
 						0.0,
 						1.0,
-						19.0,
+						20.125,
 						0.0,
 						"expo",
 						"curve_expo",
 						0.3,
 						1.5,
-						73.0,
+						76.375,
 						0.0
 					],
 					"numinlets": 1,

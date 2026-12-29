@@ -48,3 +48,6 @@ and above the dials; start with the builder, per-module moves wait.
       vf_lbm; resonate Angle is a dial and Kernel / Walk are in the menu row
 - [ ] T021 Matt looks in Max: `scratch/ui_layout/look_moves2.maxpat`
 - grain is not moved: hand-built controls with no labels need their own look.
+- [x] T022 vf_resonate, tf_axisflow, vf_lbm: graph inline above the dials (`graph_top`), no longer collapsible; vf_lbm
+      three dials over four columns. Dials also center on panels widened for their title (caustic, phasemag move a few
+      pixels). Lattice graph's caption clear of its arrows (offline by Claude, 2026-12-28)
