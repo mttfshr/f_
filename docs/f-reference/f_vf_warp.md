@@ -11,7 +11,7 @@ Warps a source texture's UV coordinates using an f_vecfield texture. At each pix
 
 It is one offset read per pixel: nothing follows a streamline and nothing accumulates between frames. For those, use `f_vf_streak` and `f_vf_advect`. It is the plainest way to see what a field does.
 
-**Direction:** the pixel reads the source at its own position plus the offset, so content appears to move against the field vector, not along it. A sink field (vectors pointing at a center) swells the center outward; a repulsion field closes the surroundings in on what repels (worked from the codebox, not run).
+**Direction:** the pixel reads the source at its own position plus the offset, so content appears to move against the field vector, not along it. A sink field (vectors pointing at a center) swells the center outward; a repulsion field closes the surroundings in on what repels (worked from the codebox, not run). Seen live with a uniform field: arrows right, down, left and up move the picture left, up, right and down (Claude, in Max, 2026-12-28, `f_demo_which_way`).
 
 Takes any f_vecfield on inlet 1: `f_vf_vortex`, `f_vf_vortex_multi`, `f_vf_fieldmap`, `f_vf_flow`, `f_vf_fluid`, `f_tf_axisflow` and the rest. `f_tf_tensormap` outlet 1 is not one (see `f_tensor_type.md`).
 

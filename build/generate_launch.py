@@ -4,7 +4,7 @@ generate_launch.py -- generate package/extras/f_Launch.maxpat from the README Pa
 
 f_Launch is the package homepatcher (package-info.json "homepatcher"): the Package Manager
 "Launch" button and the Extras menu open it. One tab per menu of the bar (src/f_menubar/bar.py), with its
-sections as headings, one row per module. Before them, a "Demos" tab (src/f_demos/demos.py): the
+sections as headings, one row per module. Before them, a "Lessons" tab (src/f_demos/demos.py): the
 name and description of each built demo patch in package/examples/, in two columns, under headings that each
 carry a line saying what they are about.
 Each module is a card: its picture and its name in the bar. A module with package/help/<name>.maxhelp
@@ -49,13 +49,13 @@ OUT = REPO_ROOT / "package" / "extras" / "f_Launch.maxpat"
 MAX_DESC = 110
 DEMOS = REPO_ROOT / "src" / "f_demos" / "demos.py"
 EXAMPLES_DIR = REPO_ROOT / "package" / "examples"
-DEMO_TAB = "Demos"
+DEMO_TAB = "Lessons"
 MAX_DEMO_NAME, MAX_DEMO_DESC, MAX_DEMO_INTRO = 28, 60, 90
 DEMO_COL_W, DEMO_NAME_W, DEMO_ROW_H, DEMO_HEAD_H = 556, 170, 24, 54   # DEMO_HEAD_H: heading and intro line
-LINK = [0.0, 0.35, 0.7, 1.0]
+# Lesson names: light blue on their own dark strip, because the window behind follows the reader's Max theme.
+LINK, LINK_BG = [0.58, 0.82, 1.0, 1.0], [0.11, 0.13, 0.16, 1.0]
 APP = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}
 GRAY = [0.55, 0.55, 0.55, 1.0]
-INTRO = [0.35, 0.35, 0.35, 1.0]
 
 # Layout (pixels). One row of cards per section: the section name, then a picture with the module's name under it.
 # The description is the hover text ("hint"). A section longer than COLS wraps onto a second row.
@@ -226,12 +226,12 @@ def build_demo_tab(columns):
         x, y = float(LABEL_X + DEMO_COL_W * c), float(TOP + HEAD_H)
         for head, intro, demos in col:
             comment(head, [x, y + 8, 300.0, 22.0], py, fontface=1, fontsize=13.0)
-            comment(intro, [x, y + 29, float(DEMO_COL_W - 10), 20.0], py + 30, textcolor=INTRO)
+            comment(intro, [x, y + 29, float(DEMO_COL_W - 10), 20.0], py + 30, fontface=2)
             y += DEMO_HEAD_H
             py += 60
             for file, name, desc, mods in demos:
                 tip = f"f_demo_{file}\n" + ", ".join("f_" + m for m in mods.split())
-                comment(name, [x, y, float(DEMO_NAME_W), 20.0], py, textcolor=LINK, hint=tip,
+                comment(name, [x, y, float(DEMO_NAME_W - 8), 21.0], py, textcolor=LINK, bgcolor=LINK_BG, hint=tip,
                         varname=f"demo_{file}")
                 comment(desc, [x + DEMO_NAME_W, y, float(DEMO_COL_W - DEMO_NAME_W - 10), 20.0], py, hint=tip)
                 btn = add({"maxclass": "ubutton", "numinlets": 1, "numoutlets": 4,

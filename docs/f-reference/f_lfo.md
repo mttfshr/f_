@@ -76,6 +76,7 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 - **No S&H.** `vs_lfo`'s S&H is gone (Matt, 2026-11-23); Wobble and Drunk are the random shapes, full floats.
 - **Pulse edge.** `vs_lfo`'s pulse has a smoothstep edge about 0.001 of a cycle wide; this one is a hard step.
 - **Freq dial.** The dial shows 0-10; with the range menu on 0-1 Hz the engine clamps to 1 Hz.
+- **Messages do not move the dials.** Inlet 0 goes straight to the engine, so after `depth 0.3` the LFO runs at 0.3 while the dial keeps its old value (seen live, Claude, 2026-12-28). To set both from a patch, give the bpatcher a varname and use `pattr @bindto <varname>::depth` (worked live in an earlier `f_demo_which_way`, which now uses `vs_lfo`).
 - For Wobble and Drunk the display draws the current glide across the whole width (not the period), and the marker is the position in the segment; `cycles` and `phase` do not change that picture.
 - `trig_res` (the family's global reset) is ignored; only `restart` restarts it.
 - Removed on request (Matt, 2026-11-23): rise / fall smoothing, jitter and seed. The Wobble and Drunk stream is seeded from the clock when the module loads, so each instance wanders differently and nothing repeats.

@@ -1,0 +1,92 @@
+# Lesson curriculum
+
+What each chapter of the launcher's Lessons tab teaches. Goals agreed by Matt, 2026-12-28 (Claude's draft); chapter 1 below
+is a draft for Matt. Order of work: what a lesson teaches, then its wording, then its cords. The tab itself
+(`src/f_demos/demos.py`) follows chapter 1 below; chapters 2 to 5 still show the earlier arrangement.
+
+Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
+
+## Goals
+
+| Chapter | By the end, you can... | Needs |
+|---|---|---|
+| 1. Pushing with vecfields | read a picture as an arrow at every pixel, and use it to push another picture | Vsynth |
+| 2. Flow that keeps going | make a push build up over time, so a picture is carried and stirred like a fluid | 1 |
+| 3. Lines without heads | find which way the edges in a picture run, and draw marks along them | 1 |
+| 4. Pictures that make themselves | start a system from a simple rule, and steer it while it runs | Vsynth |
+| 5. Letting it play | have one moving thing drive several controls, so a patch performs without you | any of 1 to 4 |
+
+Side trips: **Bend space** (a warp is a rule for where each pixel looks) and **Sound** (a picture or a simulated circuit as a
+sound source). **Examples**: no goal; patches to open and explore. A lesson that teaches no step moves there; none is lost.
+
+## Chapter 1, draft (Claude, offline, 2026-12-28)
+
+Read from the patch files and `docs/f-reference/`; not looked at in Max for this draft.
+
+| Step | The idea | Lesson | Verdict |
+|---|---|---|---|
+| 1 | A push has two directions, and one picture can hold both | Two ways to push a picture (`two_cords`) | keep |
+| 2 | Reading a field: red is right, green is down, mid gray is no arrow | What is a vecfield? (`vec_what`) | keep |
+| 3 | Which way the picture goes: Warp looks along the arrow, so the picture shifts against it; Gain sets how far | Which way does it go? (`which_way`) | built 2026-12-28; Matt's look open |
+| 4 | Making a field: draw one, or get one from a picture's bright and dark | Fields from pictures (`fields`) | reworked 2026-12-28; Matt: tone is good, keep the slider |
+| 5 | One field, several uses: bend, smear, focus | What a vecfield can do (`one_field`) | keep, last; its smear leads into chapter 2 |
+
+To Examples: Rain on glass (`rain`), Laid and woven (`woven`), Crowded marks (`crowd`). Each uses a field; none teaches a step.
+
+Step 3 is its own lesson (Matt, 2026-12-28). Its claim was checked in Max the same day (Claude): arrows right move the picture
+left, down moves it up, left moves it right, up moves it down. The arrow color is made in view by an RGB mixer (Matt asked
+where the color change comes from). Builder: `scratch/demos/which_way.py` (local).
+Closing exercise, proposed: swap your own picture into step 4 and push something with it.
+
+`f_vf_split` and `f_vf_prism` have no lesson now that step 4 dropped them; Examples is the likely home.
+Done in the launcher, 2026-12-28 (Matt): an Examples group at the end holds those three, and chapter 1 runs in the order above.
+
+## Chapter 2 (drafted by Claude, agreed by Matt 2026-12-28; step 1 built the same day)
+
+Read from the seven patch files, `docs/f-reference/` and the Advect and Warp codeboxes; not looked at in Max for this draft.
+
+| Step | The idea | Lesson | Verdict |
+|---|---|---|---|
+| 1 | A small push, repeated on its own result, carries a picture. Advect moves it with the arrows; Warp shifts it against them. Injection feeds the picture in, Decay fades it | **Gap.** A push that builds up (`carry`) | built 2026-12-28; Matt's look open |
+| 2 | The push can last too: Fluid keeps a field moving after what stirred it stops | **Gap.** Proposed: A push that lasts (`lasts`) | new |
+| 3 | Movement in a picture can be the push | Stir with your hands (`stir`) | keep, small rework |
+| 4 | One shape can put in color and push together: ink to Advect, impulse to Fluid | Stamp and swirl (`stamp`) | rework, cut to this |
+| 5 | A flow can go around a shape | Around an obstacle (`wake`) | rework, last |
+
+To Examples: Soap film (`soap`), Fluids that won't mix (`two_fluids`), Fingers and plumes (`plumes`), Wet ink (`ink`). Each runs
+its own solver and is worth opening; none teaches a step the chapter needs.
+
+The launcher follows this from 2026-12-28: step 1 is in and the four are under Examples. `lasts` is not built.
+
+Core Vsynth modules, per lesson (the rule is in [list.md](list.md), "Core Vsynth modules"; render and preview are in all of them):
+
+| Step | Core Vsynth modules | Doing what |
+|---|---|---|
+| 1 `carry` | `vs_rgb_mixer` | makes the field, as in `which_way`. The picture is that lesson's disc: a puff of it shows which way it travels, which bars do not |
+| 2 `lasts` | to settle | the same picture as step 1, so only the push is new |
+| 3 `stir` | `vs_camera_s`, `vs_wfg_3` | the movement; the bars it stirs (both already there) |
+| 4 `stamp` | `vs_colorizer` | the ink's color; the dots stay hand-written |
+| 5 `wake` | `vs_wfg_3` | the bars, brought into view; the disc stays hand-written |
+
+The four that move keep the oscillators they have. `ink`'s pens and sheet are hand-written; not looked at for replacement.
+**Tested in Max (Claude, 2026-12-28):** `vs_wfg_shapes` gave no single small disc at low Freq; its patcher repeats the
+wave outward from the center, so a higher Freq adds rings (read, not tried)
+(Square, Rounded square and Circle, with Triangle and Pulse, Freq 1 and 3).
+
+Why, per lesson:
+
+- **Step 1.** `one_field` shows a smear but not how it builds. The direction change is in the code: Advect reads at
+  `uv - field * dt`, Warp at `uv + offset`. After `which_way`, a reader expects the opposite. Same picture and same field into Warp and
+  Advect, side by side.
+- **Step 2.** `stir` is the only place this is said now, and it brings in three new modules at once (`f_vf_lk`, `f_vf_fluid`,
+  `f_vf_advect`) and needs a camera. Proposed: one swirl switched on and off on screen, sent to Advect directly and through Fluid.
+- **Step 3.** With steps 1 and 2 before it, only `f_vf_lk` is new. The camera loads switched off. Claude has not seen it run with a camera.
+- **Step 4.** Now six modules and four ideas. The ink goes only to a preview, not to Advect, so nothing carries it; the fluid is
+  only shown as a field. Three Whirls, Streak and Resonate are a separate chain. Cut to dots, Stamp, Fluid, Advect.
+- **Step 5.** The bars' oscillator sits outside the opening window. The wake takes about half a minute to start (per the patch's own
+  text). Warp and Advect repeat step 1's contrast; Advect alone may be enough.
+- **The four that move** open with some causes out of view: `soap`'s LFO, `two_fluids`' two oscillators, `ink`'s pens. Worth fixing
+  later, not needed for the move.
+
+Left without a lesson if `stamp` is cut: `f_vf_streak`, `f_vf_resonate`, `f_vf_vorticity` (this demo is their only one). Every module should be in at
+least one demo, so they need an Examples patch: the cut half of `stamp`, saved as its own.

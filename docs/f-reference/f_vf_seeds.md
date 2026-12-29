@@ -210,6 +210,8 @@ message chain at all. Simpler and more reliable than the `route`/
 
 ## Open Questions
 
+- **Bug: a zero field at Strength 1 fills whole cells.** Direction normalizes to (0, 0), so every pixel of the cell samples the center of the shape and passes the gate: white cells with a white shape. Strength 0.99 avoids it (seen live, Claude, 2026-12-28, `f_demo_fields`; cause read from `codebox_seeds_render.gen`, inferred). Not fixed.
+
 - **fps at higher bombing depth or 4K** — confirmed 60+fps at the current
   K=2/N=2 configuration; not tested beyond that.
 - **Mark shape/edge AA quality** — smoothstep-only antialiasing is rough;

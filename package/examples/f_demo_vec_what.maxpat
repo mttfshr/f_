@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1100.0,
-			990.0
+			1110.0,
+			930.0
 		],
 		"gridsize": [
 			15.0,
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "A picture holds a brightness at each pixel. A vecfield holds an arrow: red is how far right it points, green how far down, mid gray is no arrow."
+					"text": "A picture with an arrow at every pixel. Red is the arrow's x, green is its y, and 0.5 is zero."
 				}
 			},
 			{
@@ -156,63 +156,13 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						58.0,
-						700.0,
-						20.0
-					],
-					"text": "Play: turn Convergence and Curl on the Vortex panel, or tick the box to move its center."
-				}
-			},
-			{
-				"box": {
-					"id": "t6",
-					"maxclass": "toggle",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						40.0,
-						100.0,
-						24.0,
-						24.0
-					],
-					"parameter_enable": 0,
-					"outlettype": [
-						"int"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c7",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
 						68.0,
-						102.0,
-						130.0,
+						84.0,
+						160.0,
 						20.0
 					],
-					"text": "move the center"
-				}
-			},
-			{
-				"box": {
-					"id": "m8",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						212.0,
-						320.0,
-						22.0
-					],
-					"text": "1",
-					"outlettype": [
-						""
-					]
+					"text": "LFOs on Cx and Cy",
+					"fontface": 1
 				}
 			},
 			{
@@ -223,7 +173,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						360.0,
+						206.0,
 						210.0,
 						182.0
 					],
@@ -244,7 +194,53 @@
 			},
 			{
 				"box": {
-					"id": "m9",
+					"id": "m6",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						212.0,
+						320.0,
+						22.0
+					],
+					"text": "cx 0.5, cy 0.5, convergence 0., curl 1., falloff 1.2, cx_amt 0.2, cy_amt 0.2",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "lfo_cx",
+					"maxclass": "bpatcher",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						67.75,
+						106.0,
+						75.0,
+						72.0
+					],
+					"name": "vs_lfo.maxpat",
+					"varname": "lfo_cx",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m7",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -254,7 +250,7 @@
 						320.0,
 						22.0
 					],
-					"text": "cx 0.5, cy 0.5, convergence 0., curl 1., falloff 1.2",
+					"text": "waveform 0, freq_range 0, freq 0.11",
 					"outlettype": [
 						""
 					]
@@ -262,18 +258,18 @@
 			},
 			{
 				"box": {
-					"id": "lfo10",
+					"id": "lfo_cy",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						2460.0,
-						192.0,
-						200,
-						300
+						155.0,
+						106.0,
+						75.0,
+						72.0
 					],
-					"name": "f_lfo.maxpat",
-					"varname": "lfo10",
+					"name": "vs_lfo.maxpat",
+					"varname": "lfo_cy",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -290,61 +286,7 @@
 			},
 			{
 				"box": {
-					"id": "o11",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						192.0,
-						60.0,
-						22.0
-					],
-					"text": "gate 1 0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o12",
-					"maxclass": "newobj",
-					"numinlets": 6,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						220.0,
-						160.0,
-						22.0
-					],
-					"text": "scale 0. 1. 0.3 0.7",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o13",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						248.0,
-						130.0,
-						22.0
-					],
-					"text": "prepend cx",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m14",
+					"id": "m8",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -354,7 +296,7 @@
 						320.0,
 						22.0
 					],
-					"text": "waveform 0, freq 0.11, curve 0.",
+					"text": "waveform 0, freq_range 0, freq 0.17",
 					"outlettype": [
 						""
 					]
@@ -362,18 +304,78 @@
 			},
 			{
 				"box": {
-					"id": "lfo15",
-					"maxclass": "bpatcher",
+					"id": "c9",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 0,
 					"patching_rect": [
-						2460.0,
-						496.0,
-						200,
-						300
+						260.0,
+						208.0,
+						400.0,
+						20.0
 					],
-					"name": "f_lfo.maxpat",
-					"varname": "lfo15",
+					"text": "Vortex makes one: arrows circling a center."
+				}
+			},
+			{
+				"box": {
+					"id": "c10",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						260.0,
+						226.0,
+						400.0,
+						20.0
+					],
+					"text": "Curl sets which way they turn, and how strongly."
+				}
+			},
+			{
+				"box": {
+					"id": "c11",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						260.0,
+						244.0,
+						400.0,
+						20.0
+					],
+					"text": "Convergence aims them in at the center, or away from it."
+				}
+			},
+			{
+				"box": {
+					"id": "c13",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						260.0,
+						280.0,
+						400.0,
+						20.0
+					],
+					"text": "Below, the same field three ways."
+				}
+			},
+			{
+				"box": {
+					"id": "seeds14",
+					"maxclass": "bpatcher",
+					"numinlets": 5,
+					"numoutlets": 3,
+					"patching_rect": [
+						400.0,
+						418.0,
+						235.0,
+						191.0
+					],
+					"name": "f_vf_seeds.maxpat",
+					"varname": "seeds14",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -384,85 +386,14 @@
 					"viewvisibility": 1,
 					"outlettype": [
 						"jit_gl_texture",
+						"jit_gl_texture",
 						"jit_gl_texture"
 					]
 				}
 			},
 			{
 				"box": {
-					"id": "o16",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						392.0,
-						60.0,
-						22.0
-					],
-					"text": "gate 1 0",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o17",
-					"maxclass": "newobj",
-					"numinlets": 6,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						420.0,
-						160.0,
-						22.0
-					],
-					"text": "scale 0. 1. 0.3 0.7",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o18",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2810.0,
-						448.0,
-						130.0,
-						22.0
-					],
-					"text": "prepend cy",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m19",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						296.0,
-						320.0,
-						22.0
-					],
-					"text": "waveform 0, freq 0.17, curve 0.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "pix20",
+					"id": "pix15",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -565,7 +496,7 @@
 			},
 			{
 				"box": {
-					"id": "o21",
+					"id": "o16",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -583,18 +514,36 @@
 			},
 			{
 				"box": {
-					"id": "seeds22",
-					"maxclass": "bpatcher",
-					"numinlets": 5,
-					"numoutlets": 3,
+					"id": "m17",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						360.0,
-						235.0,
-						191.0
+						2100.0,
+						296.0,
+						320.0,
+						22.0
 					],
-					"name": "f_vf_seeds.maxpat",
-					"varname": "seeds22",
+					"text": "density 0.3, jitter 0., size 0.07, strength 0.99, mag_weight 0.",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "bars",
+					"maxclass": "bpatcher",
+					"numinlets": 3,
+					"numoutlets": 2,
+					"patching_rect": [
+						660.0,
+						418.0,
+						178.0,
+						132.0
+					],
+					"name": "vs_wfg_3.maxpat",
+					"varname": "bars",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -605,14 +554,13 @@
 					"viewvisibility": 1,
 					"outlettype": [
 						"jit_gl_texture",
-						"jit_gl_texture",
 						"jit_gl_texture"
 					]
 				}
 			},
 			{
 				"box": {
-					"id": "m23",
+					"id": "m18",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -622,7 +570,7 @@
 						320.0,
 						22.0
 					],
-					"text": "density 0.3, jitter 0., size 0.07, strength 1., mag_weight 0.",
+					"text": "freq 420, angle 0, speed 0., shape 1., bias 20.",
 					"outlettype": [
 						""
 					]
@@ -630,139 +578,18 @@
 			},
 			{
 				"box": {
-					"id": "pix24",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						2700.0,
-						638.0,
-						220.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name demo_intro_grid @adapt 0 @dim 640 640 @type char",
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							600.0,
-							450.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "g0",
-									"maxclass": "newobj",
-									"text": "in 1",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										540.0,
-										20.0,
-										40.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g1",
-									"maxclass": "codebox",
-									"code": "g = abs(fract(norm * 10) - vec(0.5, 0.5));\nline = step(0.44, max(g.x, g.y));\nbase = mix(vec(0.10, 0.20, 0.42, 1.), vec(0.92, 0.55, 0.22, 1.), norm.x);\ncol = mix(base, vec(1., 1., 1., 1.), line);\nout1 = vec(col.x, col.y, col.z, 1.);",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										20.0,
-										500.0,
-										300.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "g2",
-									"maxclass": "newobj",
-									"text": "out 1",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										20.0,
-										340.0,
-										40.0,
-										22.0
-									]
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"source": [
-										"g1",
-										0
-									],
-									"destination": [
-										"g2",
-										0
-									]
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "o25",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2700.0,
-						532.0,
-						50.0,
-						22.0
-					],
-					"text": "r draw",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "warp26",
+					"id": "warp19",
 					"maxclass": "bpatcher",
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						740.0,
-						360.0,
+						760.0,
+						570.0,
 						116.0,
 						70.0
 					],
 					"name": "f_vf_warp.maxpat",
-					"varname": "warp26",
+					"varname": "warp19",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -779,7 +606,7 @@
 			},
 			{
 				"box": {
-					"id": "m27",
+					"id": "m20",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -797,34 +624,34 @@
 			},
 			{
 				"box": {
-					"id": "c28",
+					"id": "c21",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
-						340.0,
+						40.0,
+						646.0,
+						300.0,
 						20.0
 					],
-					"text": "1. The field itself, as color",
+					"text": "As color",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview29",
+					"id": "preview22",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						600.0,
+						668.0,
 						340.0,
-						300.0
+						250.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview29",
+					"varname": "preview22",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -840,34 +667,34 @@
 			},
 			{
 				"box": {
-					"id": "c30",
+					"id": "c23",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						420.0,
+						646.0,
+						300.0,
 						20.0
 					],
-					"text": "2. The same field, drawn as arrows",
+					"text": "As arrows",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview31",
+					"id": "preview24",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						600.0,
+						400.0,
+						668.0,
 						340.0,
-						300.0
+						250.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview31",
+					"varname": "preview24",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -883,34 +710,34 @@
 			},
 			{
 				"box": {
-					"id": "c32",
+					"id": "c25",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						780.0,
+						646.0,
+						300.0,
 						20.0
 					],
-					"text": "3. What it does: push a grid",
+					"text": "Pushing bars, through Warp",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview33",
+					"id": "preview26",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						600.0,
+						760.0,
+						668.0,
 						340.0,
-						300.0
+						250.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview33",
+					"varname": "preview26",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -972,6 +799,70 @@
 						0
 					],
 					"destination": [
+						"m6",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m6",
+						0
+					],
+					"destination": [
+						"vortex",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m7",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m7",
+						0
+					],
+					"destination": [
+						"lfo_cx",
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"lfo_cx",
+						0
+					],
+					"destination": [
+						"vortex",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
 						"m8",
 						0
 					],
@@ -985,7 +876,7 @@
 						0
 					],
 					"destination": [
-						"t6",
+						"lfo_cy",
 						0
 					],
 					"hidden": 1
@@ -994,170 +885,19 @@
 			{
 				"patchline": {
 					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m9",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m9",
+						"lfo_cy",
 						0
 					],
 					"destination": [
 						"vortex",
-						0
+						2
 					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m14",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m14",
-						0
-					],
-					"destination": [
-						"lfo10",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"t6",
-						0
-					],
-					"destination": [
-						"o11",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lfo10",
-						1
-					],
-					"destination": [
-						"o11",
-						1
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o11",
-						0
-					],
-					"destination": [
-						"o12",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o12",
-						0
-					],
-					"destination": [
-						"o13",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o13",
-						0
-					],
-					"destination": [
-						"vortex",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m19",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m19",
-						0
-					],
-					"destination": [
-						"lfo15",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"t6",
-						0
-					],
-					"destination": [
-						"o16",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"lfo15",
-						1
-					],
-					"destination": [
-						"o16",
-						1
-					],
-					"hidden": 1
+					"midpoints": [
+						164.5,
+						191.0,
+						125.0,
+						191.0
+					]
 				}
 			},
 			{
@@ -1167,7 +907,7 @@
 						0
 					],
 					"destination": [
-						"o17",
+						"pix15",
 						0
 					],
 					"hidden": 1
@@ -1176,50 +916,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o17",
+						"pix15",
 						0
 					],
 					"destination": [
-						"o18",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o18",
-						0
-					],
-					"destination": [
-						"vortex",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o21",
-						0
-					],
-					"destination": [
-						"pix20",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix20",
-						0
-					],
-					"destination": [
-						"seeds22",
+						"seeds14",
 						0
 					],
 					"hidden": 1
@@ -1232,8 +933,14 @@
 						0
 					],
 					"destination": [
-						"seeds22",
+						"seeds14",
 						1
+					],
+					"midpoints": [
+						29.5,
+						403.0,
+						463.5,
+						403.0
 					]
 				}
 			},
@@ -1244,7 +951,7 @@
 						0
 					],
 					"destination": [
-						"m23",
+						"m17",
 						0
 					],
 					"hidden": 1
@@ -1253,11 +960,11 @@
 			{
 				"patchline": {
 					"source": [
-						"m23",
+						"m17",
 						0
 					],
 					"destination": [
-						"seeds22",
+						"seeds14",
 						0
 					],
 					"hidden": 1
@@ -1266,11 +973,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o25",
+						"del",
 						0
 					],
 					"destination": [
-						"pix24",
+						"m18",
 						0
 					],
 					"hidden": 1
@@ -1279,14 +986,32 @@
 			{
 				"patchline": {
 					"source": [
-						"pix24",
+						"m18",
 						0
 					],
 					"destination": [
-						"warp26",
+						"bars",
 						0
 					],
 					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"bars",
+						0
+					],
+					"destination": [
+						"warp19",
+						0
+					],
+					"midpoints": [
+						669.5,
+						560.0,
+						769.5,
+						560.0
+					]
 				}
 			},
 			{
@@ -1296,8 +1021,14 @@
 						0
 					],
 					"destination": [
-						"warp26",
+						"warp19",
 						1
+					],
+					"midpoints": [
+						29.5,
+						403.0,
+						866.5,
+						403.0
 					]
 				}
 			},
@@ -1308,7 +1039,7 @@
 						0
 					],
 					"destination": [
-						"m27",
+						"m20",
 						0
 					],
 					"hidden": 1
@@ -1317,11 +1048,11 @@
 			{
 				"patchline": {
 					"source": [
-						"m27",
+						"m20",
 						0
 					],
 					"destination": [
-						"warp26",
+						"warp19",
 						0
 					],
 					"hidden": 1
@@ -1334,7 +1065,7 @@
 						0
 					],
 					"destination": [
-						"preview29",
+						"preview22",
 						0
 					]
 				}
@@ -1342,11 +1073,11 @@
 			{
 				"patchline": {
 					"source": [
-						"seeds22",
+						"seeds14",
 						0
 					],
 					"destination": [
-						"preview31",
+						"preview24",
 						0
 					]
 				}
@@ -1354,11 +1085,11 @@
 			{
 				"patchline": {
 					"source": [
-						"warp26",
+						"warp19",
 						0
 					],
 					"destination": [
-						"preview33",
+						"preview26",
 						0
 					]
 				}

@@ -334,7 +334,7 @@ def build():
 
 
 def demo_list(entries):
-    """The Max demo patches for the site's /f/demos page: the headings and rows of f_Launch's Demos tab
+    """The Max demo patches for the site's /f/demos page: the headings and rows of f_Launch's Lessons tab
     (src/f_demos/demos.py), only those whose patch exists. A module links its reference note if published."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("f_demos", REPO_ROOT / "src" / "f_demos" / "demos.py")

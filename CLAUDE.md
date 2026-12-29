@@ -91,6 +91,8 @@ The `f_modules` menu (`package/patchers/f_modules.maxpat`) and the size table in
 
 Added 2026-11-21; the table moved out of `README.md` 2026-12-24 (Matt). `.specify/demos/status.md` is the one table of demo state (stage, last look, note). **A new patcher in `package/patchers/` gets an `unbuilt` stub row there in the same change**, named `demo_<module>`, with the module in the Modules column, so every patcher has at least one demo row. Internal inners and `f_modules` are the exceptions; paused modules are left out. Coverage means a row other than `demo_sampleplatter` or the `f_example_*` patchers lists the module.
 
+**Tidy the cords before showing a lesson to Matt (2026-12-28).** After a demo patch is built or its layout changes, and once its wording has settled, run `build/py.sh build/check_cords.py package/examples/f_demo_<file>.maxpat`, fix what it lists, then look at the patch running in Max. Say the counts when handing it over, and why any crossing stays. How: `.specify/demos/list.md`, "Tidy the cords". Settle what a lesson teaches first: don't tidy one whose content is still open.
+
 ## Helpfiles
 
 `build/generate_helpfiles.py` only builds the prompt; the helpfile itself is written in a Claude session, never by an API call from a script.

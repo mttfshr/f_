@@ -2,10 +2,13 @@
 
 ## The learning path (2026-12-28, Matt's go; replaces the headings and order below)
 
+**Still being rethought (Matt, 2026-12-28):** the curriculum and its contents are open, and no lesson counts as passed. The
+order below is the launcher as it stands. The agreed goals and the chapter drafts are in [curriculum.md](curriculum.md). Settle what each lesson teaches first; wording, then cords, come after.
+
 Reader: someone who knows Vsynth and has done some of the lessons in the Vsynth Launcher (Matt, 2026-12-28). So the
 path leaves out what those lessons teach and starts from what they do not: fields, fluids, edge lines, growth.
 The data is `src/f_demos/demos.py`. Five numbered chapters, read in order: vecfields, flow, tensors, growth, waves.
-Three side trips, in any order: Bend space, Picture tools, Sound. Each heading has a line saying what it is about; lines
+Three side trips, in any order: Bend space, Picture tools, Sound; then Examples, which teach no step (2026-12-28). Each heading has a line saying what it is about; lines
 naming the related Vsynth lesson were tried and dropped (Matt, 2026-12-28). What the lessons cover was read offline by
 Claude, 2026-12-28, in the installed package's `patchers/launcher_help/`. Order within chapters is Claude's proposal. The tab has not been looked at in Max.
 
@@ -14,6 +17,10 @@ Claude, 2026-12-28, in the installed package's `patchers/launcher_help/`. Order 
 `f_vf_warp`; then an `f_vf_vortex` swirl. Seen: at equal amounts (XM, YM and Gain 0.06) the first two match except at
 the edges (Displacement wraps, Warp stretches). Displacement must be on **Bipolar** for mid gray to mean no push; it
 loads on Polar, where black is no push. Builder: `scratch/demos/two_cords.py` (local).
+
+**Name (Matt, 2026-12-28):** the launcher tab is called **Lessons**; they are lessons, not demos. Files, folders and the
+`f_demo_` patch names keep "demo". The site's page is titled Lessons too (changed locally in
+mattfisher.io, not published) and keeps the address `/f/demos`.
 
 **Wording (Matt, 2026-12-28):** no line in a demo or the launcher suggests that `f_` compares with, improves on or
 replaces core Vsynth. Say what each tool is for; they are different tools for different purposes.
@@ -83,6 +90,42 @@ Numbers are those of the first draft. Patcher: `package/examples/f_demo_<file>.m
 | 18 | Avalanches and fire | Small local rules, large events | sandpile, vf_vortex, ca | avalanche |
 | 25 | Order into chaos | Thousands of pendulums drift into chaos | pendulum_field, timemap | pendulums |
 | 23 | One pendulum, many knobs | A chaotic pendulum plays several controls | pendulum_lfo, quasi, vf_warp, hue_processor | modulate |
+
+## Voice (Matt, 2026-12-28)
+
+Adults to adults: one Vsynth user showing another something useful. Not a classroom.
+
+- Say what happens and why. Don't tell people to watch, notice or try, and don't build up to a reveal.
+- Use the terms they already have (Gain, x and y, input, output, LFO) rather than a simplified stand-in.
+- Labels name the thing: "Arrow direction", not "Point the arrows (play this)".
+- Before: "The arrows all point one way. Watch the disc: it slides the other way."
+  After: "Warp moves the picture against the arrows. Here's why."
+
+Also show what causes a change: a control or LFO that moves something in the lesson is on screen, with its cord.
+
+## Core Vsynth modules (Matt, 2026-12-28)
+
+Use core Vsynth modules in the lessons wherever it seems natural: sources, LFOs, mixers, color, feedback, the things a
+Vsynth user would reach for anyway. Prefer one to a hand-written `jit.gl.pix` when it does the job. Don't add one just to
+have it there, and don't compare it with an `f_` module. What exists: `docs/vsynth-reference/module-inventory.md`.
+
+Tried in chapter 1 (Claude, in Max, 2026-12-28). Kept: `vs_lfo` on Gain in `which_way`; `vs_wfg_3` bars in `vec_what`.
+`vs_lfo` straight into the Vortex mod inlets in `vec_what`, `one_field` and `two_cords` (one cord, set by its Amt; the Vortex
+pad shows only the dials, so keep the dial itself off 0).
+Not kept, in `fields`: `vs_wfg_rad` and `vs_wfg_shapes` fill the frame, so Fieldmap and Repulse look alike; bars show only
+sideways pushes, the grid both. Not tried: `sources_color` for the white in `which_way` (its cords would run back up).
+
+## Tidy the cords (Matt, 2026-12-28)
+
+A step in every demo, after the wording settles and before Matt sees it. `build/check_cords.py` lists cords that cross
+or run behind text or a panel, and `f_` modules cut off by their box (show every panel in full; Matt, 2026-12-28); it is a report, so judge each one. The model is `f_demo_two_cords`.
+
+- Put each source above the inlet it feeds, so the cord drops straight. Order sources left to right as the inlets are.
+- Send a cord on from the source's preview, so it does not run behind that preview.
+- Repeat a small source picture in each column (fed by a hidden cord) rather than run long diagonals.
+- Where one source feeds two modules, use level runs (`midpoints`) at separate heights in an open band above the panels.
+- Keep headings and notes out of that band, and indent a heading that a cord drops past.
+- Two sources that each feed the same two modules must cross once. Make it a right angle in open space.
 
 ## Patch rules
 

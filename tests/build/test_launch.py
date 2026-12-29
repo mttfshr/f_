@@ -73,7 +73,7 @@ def test_structure():
     d = _committed()
     tabs = gl.launcher_tabs(_groups())
     check("root patcher hidden from tabs (showrootpatcherontab)", d.get("showrootpatcherontab"), 0)
-    check("tab count: Demos plus the bar's menus", len(_tabs(d)), len(tabs) + 1)
+    check("tab count: Lessons plus the bar's menus", len(_tabs(d)), len(tabs) + 1)
     check("every tab patcher has showontab 1", sum(t["patcher"].get("showontab") != 1 for t in _tabs(d)), 0)
     check("root scope: duplicate ids + dangling lines", _scope_problems(d), 0)
     check("tab scopes: duplicate ids + dangling lines", sum(_scope_problems(t["patcher"]) for t in _tabs(d)), 0)

@@ -1,12 +1,12 @@
 """
-src/f_demos/demos.py -- the data behind the Demos tab of package/extras/f_Launch.maxpat and the site's /f/demos page.
+src/f_demos/demos.py -- the data behind the Lessons tab of package/extras/f_Launch.maxpat and the site's /f/demos page.
 Read by build/generate_launch.py and build/export_notebook.py; edit this and regenerate:
 
     build/py.sh build/generate_launch.py
 
 COLUMNS  [column, ...]; a column is [(heading, intro, [(file, name, description, "module ..."), ...]), ...].
          The numbered headings are a path, read down the left column and then the right: each chapter uses the
-         ones before it. The side trips can be opened in any order. The reader is assumed to know Vsynth; the
+         ones before it. The side trips and Examples can be opened in any order. The reader is assumed to know Vsynth; the
          intro says what the heading is about.
          A demo is package/examples/f_demo_<file>.maxpat and is listed only once that patch exists.
 Plan and order of work: .specify/demos/list.md.
@@ -20,28 +20,22 @@ COLUMNS = [
              "vf_warp vf_vortex"),
             ("vec_what", "What is a vecfield?", "An arrow at every pixel, seen three ways",
              "vf_vortex vf_seeds vf_warp"),
+            ("which_way", "Which way does it go?", "The picture shifts against the arrows, and why", "vf_warp vf_seeds"),
+            ("fields", "Fields from pictures", "Two ways to get arrows from brightness",
+             "vf_fieldmap vf_repulse vf_warp vf_seeds"),
             ("one_field", "What a vecfield can do", "One swirl bends, smears and focuses a picture",
              "vf_vortex vf_warp vf_advect caustic"),
-            ("fields", "Fields from pictures", "One picture becomes pushes that bend and split",
-             "vf_fieldmap vf_repulse vf_split vf_prism vf_warp"),
-            ("rain", "Rain on glass", "Drops run and bend the picture behind", "rain vf_warp"),
-            ("woven", "Laid and woven", "Bricks, threads, grain and dots",
-             "masonry vf_flow vf_warp weave vf_potential vf_vortex_multi grain stipple"),
-            ("crowd", "Crowded marks", "Discs jam and slip, each carrying a mark", "vf_vortex jam vf_seeds"),
         ]),
         ("2. Flow that keeps going",
          "Fluids you can stir, that carry a picture along.", [
+            ("carry", "A push that builds up", "Small pushes add up and carry the picture away",
+             "vf_advect vf_warp vf_seeds lfo"),
             ("stir", "Stir with your hands", "Camera movement leaves swirls that keep going",
              "vf_lk vf_fluid vf_advect"),
             ("stamp", "Stamp and swirl", "Moving dots stamp ink, stir fluid and leave echoes",
              "vf_stamp vf_fluid vf_vorticity vf_vortex_multi vf_streak vf_resonate"),
             ("wake", "Around an obstacle", "Swirls peel off behind a disc in a steady wind",
              "vf_lbm vf_advect vf_warp"),
-            ("soap", "Soap film", "A draining film to pop and shove", "soap vf_warp vf_advect"),
-            ("two_fluids", "Fluids that won't mix", "Two fluids curl together and never blend",
-             "vf_vortex vf_fluid vf_ch vf_advect"),
-            ("plumes", "Fingers and plumes", "Heavy sinks through light, carrying color", "rt"),
-            ("ink", "Wet ink", "Three pens paint on wet paper and the ink bleeds", "vf_erode vf_vortex"),
         ]),
         ("3. Lines without heads",
          "Every pixel holds a line, for strokes that follow edges.", [
@@ -114,6 +108,18 @@ COLUMNS = [
             ("attractor", "Hear and see chaos", "One dial from a steady tone to chaos", "attractor lfo"),
             ("hear", "Hear it", "A purr and test tones; starts silent",
              "a_purr a_ripple a_decorrelate chladni_audio"),
+        ]),
+        ("Examples",
+         "Patches to open and take apart, in any order.", [
+            ("rain", "Rain on glass", "Drops run and bend the picture behind", "rain vf_warp"),
+            ("woven", "Laid and woven", "Bricks, threads, grain and dots",
+             "masonry vf_flow vf_warp weave vf_potential vf_vortex_multi grain stipple"),
+            ("crowd", "Crowded marks", "Discs jam and slip, each carrying a mark", "vf_vortex jam vf_seeds"),
+            ("soap", "Soap film", "A draining film to pop and shove", "soap vf_warp vf_advect"),
+            ("two_fluids", "Fluids that won't mix", "Two fluids curl together and never blend",
+             "vf_vortex vf_fluid vf_ch vf_advect"),
+            ("plumes", "Fingers and plumes", "Heavy sinks through light, carrying color", "rt"),
+            ("ink", "Wet ink", "Three pens paint on wet paper and the ink bleeds", "vf_erode vf_vortex"),
         ]),
     ],
 ]
