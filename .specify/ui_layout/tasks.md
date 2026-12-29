@@ -157,4 +157,4 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T058 Matt (live, 2026-12-28): weave and the grids "great". splitscreen has a glyph on every control: X / Y
       (those boxes 12 px lower), Rings, Arms, Speed, each moving with its control per Mode
       (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
-- [ ] T059 Matt looks at splitscreen's glyphs in each Mode
+- [x] T059 Matt looks at splitscreen's glyphs in each Mode: they sit right (live, 2026-12-28)
