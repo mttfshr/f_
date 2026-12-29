@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1460.0,
-			990.0
+			1110.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: little ellipses show which way the picture's edges run. Smoothing calms them, sharpening commits them."
+					"text": "A picture's own edges give the lines: Tensormap finds them, and Glyph draws one mark per cell."
 				}
 			},
 			{
@@ -59,8 +59,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						960.0,
-						96.0,
+						1000.0,
+						8.0,
 						97.0,
 						147.0
 					],
@@ -157,27 +157,201 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						72.0,
-						200.0,
+						68.0,
+						90.0,
 						20.0
 					],
-					"text": "A grainy picture",
+					"text": "The picture",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "pix6",
+					"id": "m6",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						110.0,
+						68.0,
+						60.0,
+						22.0
+					],
+					"text": "shape 0",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c7",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						174.0,
+						68.0,
+						56.0,
+						20.0
+					],
+					"text": "rings"
+				}
+			},
+			{
+				"box": {
+					"id": "m8",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						240.0,
+						68.0,
+						60.0,
+						22.0
+					],
+					"text": "shape 1",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c9",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						304.0,
+						68.0,
+						56.0,
+						20.0
+					],
+					"text": "spokes"
+				}
+			},
+			{
+				"box": {
+					"id": "rings",
+					"maxclass": "bpatcher",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"patching_rect": [
+						20.0,
+						110.0,
+						220.0,
+						132.0
+					],
+					"name": "vs_wfg_rad.maxpat",
+					"varname": "rings",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m10",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						212.0,
+						320.0,
+						22.0
+					],
+					"text": "shape 0, freq 450",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c11",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						270.0,
+						98.0,
+						110.0,
+						20.0
+					],
+					"text": "Grain added",
+					"fontface": 1
+				}
+			},
+			{
+				"box": {
+					"id": "mix",
+					"maxclass": "bpatcher",
+					"numinlets": 3,
+					"numoutlets": 2,
+					"patching_rect": [
+						270.0,
+						120.0,
+						120.0,
+						90.0
+					],
+					"name": "vs_crssfade.maxpat",
+					"varname": "mix",
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "m12",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2100.0,
+						240.0,
+						320.0,
+						22.0
+					],
+					"text": "crossfade 0.025",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "pix13",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						20.0,
-						140.0,
+						2700.0,
+						420.0,
 						220.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name demo_read_scene @adapt 0 @dim 640 640 @type char",
+					"text": "jit.gl.pix vsynth @name demo_read_grain @adapt 0 @dim 640 640 @type char",
 					"outlettype": [
 						"jit_gl_texture",
 						""
@@ -221,7 +395,7 @@
 								"box": {
 									"id": "g1",
 									"maxclass": "codebox",
-									"code": "Param drift_t(0);\np = norm - vec(0.5, 0.5);\nbg = mix(vec(0.08, 0.10, 0.28, 1.), vec(0.95, 0.80, 0.55, 1.), norm.y);\nc1 = vec(0.5 + 0.22 * cos(drift_t), 0.42 + 0.18 * sin(drift_t * 1.3));\nc2 = vec(0.5 + 0.25 * cos(drift_t * 0.7 + 2.5), 0.55 + 0.22 * sin(drift_t * 0.9 + 1.));\nc3 = vec(0.5 + 0.2 * cos(drift_t * 1.1 + 4.), 0.5 + 0.25 * sin(drift_t * 0.6 + 3.));\nd1 = length(norm - c1);\nd2 = length(norm - c2);\nd3 = length(norm - c3);\nball = clamp(1.25 - d1 / 0.2, 0, 1);\ncol = mix(bg, vec(0.9, 0.16, 0.12, 1.) * (0.55 + 0.75 * ball), 1 - smoothstep(0.195, 0.2, d1));\nring = 0.5 + 0.5 * sin(d2 * 120);\ncol = mix(col, mix(vec(0.02, 0.35, 0.45, 1.), vec(0.3, 0.9, 0.75, 1.), step(0.5, ring)), 1 - smoothstep(0.165, 0.17, d2));\ncol = mix(col, vec(0.98, 0.83, 0.1, 1.) * (1.2 - d3 * 3), 1 - smoothstep(0.125, 0.13, d3));\nq = floor(norm * 220);\nn = fract(sin(dot(q, vec(12.9898, 78.233)) + floor(drift_t * 300.)) * 43758.5453) - 0.5;\nout1 = vec(col.x + n * 0.6, col.y + n * 0.6, col.z + n * 0.6, 1.);",
+									"code": "v = fract(sin(dot(floor(norm * 160), vec(12.9898, 78.233))) * 43758.5453);\nout1 = vec(v, v, v, 1);",
 									"numinlets": 0,
 									"numoutlets": 1,
 									"outlettype": [
@@ -270,13 +444,13 @@
 			},
 			{
 				"box": {
-					"id": "o7",
+					"id": "o14",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						112.0,
+						2700.0,
+						392.0,
 						50.0,
 						22.0
 					],
@@ -288,149 +462,13 @@
 			},
 			{
 				"box": {
-					"id": "o8",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						200.0,
-						70.0,
-						22.0
-					],
-					"text": "loadmess 1",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o9",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						230.0,
-						70.0,
-						22.0
-					],
-					"text": "metro 33",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o10",
-					"maxclass": "newobj",
-					"numinlets": 5,
-					"numoutlets": 4,
-					"patching_rect": [
-						2900.0,
-						260.0,
-						70.0,
-						22.0
-					],
-					"text": "counter",
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o11",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						290.0,
-						60.0,
-						22.0
-					],
-					"text": "* 0.03",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "o12",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						2900.0,
-						320.0,
-						70.0,
-						22.0
-					],
-					"text": "prepend param drift_t",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "preview13",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
-					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview13",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c14",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						450.0,
-						72.0,
-						340.0,
-						20.0
-					],
-					"text": "Which way the edges run",
-					"fontface": 1
-				}
-			},
-			{
-				"box": {
 					"id": "tensormap15",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						450.0,
-						96.0,
+						476.0,
+						330.0,
 						116.0,
 						99.0
 					],
@@ -458,11 +496,11 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						2100.0,
-						212.0,
+						268.0,
 						320.0,
 						22.0
 					],
-					"text": "strength 200., radius 3.",
+					"text": "strength 600., radius 8.",
 					"outlettype": [
 						""
 					]
@@ -475,7 +513,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
+						440.0,
 						470.0,
 						189.0,
 						145.0
@@ -503,11 +541,11 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						2100.0,
-						240.0,
+						296.0,
 						320.0,
 						22.0
 					],
-					"text": "grid 24., glyph_scale 1., thickness 0.3, gate 0.02",
+					"text": "grid 20., glyph_scale 0.85, thickness 0.25, gate 0.02",
 					"outlettype": [
 						""
 					]
@@ -520,130 +558,87 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
-						340.0,
+						440.0,
+						70.0,
+						400.0,
 						20.0
 					],
-					"text": "As measured",
-					"fontface": 1
+					"text": "Tensormap's Radius sets how wide an area decides each line."
 				}
 			},
 			{
 				"box": {
-					"id": "preview20",
-					"maxclass": "bpatcher",
+					"id": "c20",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						626.0,
-						340.0,
-						279.0
+						440.0,
+						88.0,
+						400.0,
+						20.0
 					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview20",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "At 0 every pixel answers alone, and the grain wins."
 				}
 			},
 			{
 				"box": {
-					"id": "smooth21",
-					"maxclass": "bpatcher",
+					"id": "c21",
+					"maxclass": "comment",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						360.0,
-						116.0,
-						99.0
+						440.0,
+						106.0,
+						400.0,
+						20.0
 					],
-					"name": "f_tf_smooth.maxpat",
-					"varname": "smooth21",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "Wider, and the shape under the grain wins."
 				}
 			},
 			{
 				"box": {
-					"id": "m22",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"id": "c22",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
-						268.0,
-						320.0,
-						22.0
+						440.0,
+						150.0,
+						330.0,
+						20.0
 					],
-					"text": "release 0.95",
-					"outlettype": [
-						""
-					]
+					"text": "A mark lies along the edge. The thinner it is,"
 				}
 			},
 			{
 				"box": {
-					"id": "glyph23",
-					"maxclass": "bpatcher",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"id": "c23",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						470.0,
-						189.0,
-						145.0
+						440.0,
+						168.0,
+						330.0,
+						20.0
 					],
-					"name": "f_tf_glyph.maxpat",
-					"varname": "glyph23",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
+					"text": "the surer Glyph is of the direction."
 				}
 			},
 			{
 				"box": {
-					"id": "m24",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"id": "c24",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
-						296.0,
-						320.0,
-						22.0
+						440.0,
+						186.0,
+						330.0,
+						20.0
 					],
-					"text": "grid 24., glyph_scale 1., thickness 0.3, gate 0.02",
-					"outlettype": [
-						""
-					]
+					"text": "A round one has none."
 				}
 			},
 			{
@@ -653,12 +648,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						40.0,
+						278.0,
+						120.0,
 						20.0
 					],
-					"text": "Smoothed over time (release)",
+					"text": "What goes in",
 					"fontface": 1
 				}
 			},
@@ -669,10 +664,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						626.0,
-						340.0,
-						279.0
+						20.0,
+						300.0,
+						400.0,
+						412.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview26",
@@ -691,212 +686,34 @@
 			},
 			{
 				"box": {
-					"id": "sharpen27",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						740.0,
-						360.0,
-						118.0,
-						99.0
-					],
-					"name": "f_tf_sharpen.maxpat",
-					"varname": "sharpen27",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m28",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						324.0,
-						320.0,
-						22.0
-					],
-					"text": "sharpen 4.",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "glyph29",
-					"maxclass": "bpatcher",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						740.0,
-						470.0,
-						189.0,
-						145.0
-					],
-					"name": "f_tf_glyph.maxpat",
-					"varname": "glyph29",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m30",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						352.0,
-						320.0,
-						22.0
-					],
-					"text": "grid 24., glyph_scale 1., thickness 0.3, gate 0.02",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c31",
+					"id": "c27",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						710.0,
+						278.0,
+						160.0,
 						20.0
 					],
-					"text": "Sharpened (sharpen)",
+					"text": "The lines it finds",
 					"fontface": 1
 				}
 			},
 			{
 				"box": {
-					"id": "preview32",
+					"id": "preview28",
 					"maxclass": "bpatcher",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						626.0,
-						340.0,
-						279.0
+						690.0,
+						300.0,
+						400.0,
+						412.0
 					],
 					"name": "vs_preview.maxpat",
-					"varname": "preview32",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "blur33",
-					"maxclass": "bpatcher",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						1100.0,
-						360.0,
-						155.0,
-						145.0
-					],
-					"name": "f_tf_aniso_blur.maxpat",
-					"varname": "blur33",
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "m34",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"patching_rect": [
-						2100.0,
-						380.0,
-						320.0,
-						22.0
-					],
-					"text": "strength_scale 1., length 30., width_gate 0.8, floor_pct 0.1",
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c35",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						1100.0,
-						336.0,
-						340.0,
-						20.0
-					],
-					"text": "Blurred along the edges (length)",
-					"fontface": 1
-				}
-			},
-			{
-				"box": {
-					"id": "preview36",
-					"maxclass": "bpatcher",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1100.0,
-						600.0,
-						340.0,
-						300.0
-					],
-					"name": "vs_preview.maxpat",
-					"varname": "preview36",
+					"varname": "preview28",
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,
@@ -954,11 +771,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o7",
+						"del",
 						0
 					],
 					"destination": [
-						"pix6",
+						"m10",
 						0
 					],
 					"hidden": 1
@@ -967,11 +784,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o8",
+						"m10",
 						0
 					],
 					"destination": [
-						"o9",
+						"rings",
 						0
 					],
 					"hidden": 1
@@ -980,11 +797,47 @@
 			{
 				"patchline": {
 					"source": [
-						"o9",
+						"m6",
 						0
 					],
 					"destination": [
-						"o10",
+						"rings",
+						0
+					],
+					"midpoints": [
+						119.5,
+						100.0,
+						29.5,
+						100.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"m8",
+						0
+					],
+					"destination": [
+						"rings",
+						0
+					],
+					"midpoints": [
+						249.5,
+						100.0,
+						29.5,
+						100.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"del",
+						0
+					],
+					"destination": [
+						"m12",
 						0
 					],
 					"hidden": 1
@@ -993,11 +846,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o10",
+						"m12",
 						0
 					],
 					"destination": [
-						"o11",
+						"mix",
 						0
 					],
 					"hidden": 1
@@ -1006,37 +859,11 @@
 			{
 				"patchline": {
 					"source": [
-						"o11",
+						"rings",
 						0
 					],
 					"destination": [
-						"o12",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"o12",
-						0
-					],
-					"destination": [
-						"pix6",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"preview13",
+						"mix",
 						0
 					]
 				}
@@ -1044,13 +871,27 @@
 			{
 				"patchline": {
 					"source": [
-						"pix6",
+						"o14",
 						0
 					],
 					"destination": [
-						"tensormap15",
+						"pix13",
 						0
-					]
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pix13",
+						0
+					],
+					"destination": [
+						"mix",
+						1
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1082,18 +923,6 @@
 			{
 				"patchline": {
 					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"glyph17",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"del",
 						0
 					],
@@ -1120,286 +949,76 @@
 			{
 				"patchline": {
 					"source": [
+						"mix",
+						0
+					],
+					"destination": [
+						"tensormap15",
+						0
+					],
+					"midpoints": [
+						279.5,
+						270.0,
+						485.5,
+						270.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"tensormap15",
 						0
 					],
 					"destination": [
 						"glyph17",
 						0
+					],
+					"midpoints": [
+						485.5,
+						450.0,
+						449.5,
+						450.0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"glyph17",
-						0
-					],
-					"destination": [
-						"preview20",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"tensormap15",
-						0
-					],
-					"destination": [
-						"smooth21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m22",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m22",
-						0
-					],
-					"destination": [
-						"smooth21",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"glyph23",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m24",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m24",
-						0
-					],
-					"destination": [
-						"glyph23",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"smooth21",
-						0
-					],
-					"destination": [
-						"glyph23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"glyph23",
+						"mix",
 						0
 					],
 					"destination": [
 						"preview26",
 						0
+					],
+					"midpoints": [
+						279.5,
+						256.0,
+						29.5,
+						256.0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"tensormap15",
+						"glyph17",
 						0
 					],
 					"destination": [
-						"sharpen27",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
+						"preview28",
 						0
 					],
-					"destination": [
-						"m28",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m28",
-						0
-					],
-					"destination": [
-						"sharpen27",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"glyph29",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m30",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m30",
-						0
-					],
-					"destination": [
-						"glyph29",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"sharpen27",
-						0
-					],
-					"destination": [
-						"glyph29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"glyph29",
-						0
-					],
-					"destination": [
-						"preview32",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"tensormap15",
-						0
-					],
-					"destination": [
-						"blur33",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pix6",
-						0
-					],
-					"destination": [
-						"blur33",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"del",
-						0
-					],
-					"destination": [
-						"m34",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"m34",
-						0
-					],
-					"destination": [
-						"blur33",
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"blur33",
-						0
-					],
-					"destination": [
-						"preview36",
-						0
+					"midpoints": [
+						449.5,
+						630.0,
+						660.0,
+						630.0,
+						660.0,
+						286.0,
+						699.5,
+						286.0
 					]
 				}
 			}

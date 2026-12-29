@@ -1428,7 +1428,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What is a tensor field?",
+									"text": "Reading the grain",
 									"patching_rect": [
 										12.0,
 										630.0,
@@ -1454,8 +1454,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
-									"varname": "demo_tensor_what",
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"varname": "demo_grain_read",
 									"id": "obj-52"
 								}
 							},
@@ -1465,7 +1465,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A line with no head at every pixel",
+									"text": "Little ellipses show which way edges run",
 									"patching_rect": [
 										182.0,
 										630.0,
@@ -1479,7 +1479,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
 									"id": "obj-53"
 								}
 							},
@@ -1495,8 +1495,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
-									"varname": "rundemo_tensor_what",
+									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph",
+									"varname": "rundemo_grain_read",
 									"patching_rect": [
 										700.0,
 										630.0,
@@ -1527,7 +1527,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_tensor_what.maxpat",
+									"text": "loadunique f_demo_grain_read.maxpat",
 									"id": "obj-55"
 								}
 							},
@@ -1537,7 +1537,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What a tensor field can do",
+									"text": "What is a tensor field?",
 									"patching_rect": [
 										12.0,
 										660.0,
@@ -1563,8 +1563,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "demo_strokes",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"varname": "demo_tensor_what",
 									"id": "obj-56"
 								}
 							},
@@ -1574,7 +1574,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Brush lines follow edges in a moving picture",
+									"text": "A line with no head at every pixel",
 									"patching_rect": [
 										182.0,
 										660.0,
@@ -1588,7 +1588,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
 									"id": "obj-57"
 								}
 							},
@@ -1604,8 +1604,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
-									"varname": "rundemo_strokes",
+									"hint": "f_demo_tensor_what\nf_tf_author, f_tf_glyph, f_tf_hatch",
+									"varname": "rundemo_tensor_what",
 									"patching_rect": [
 										700.0,
 										660.0,
@@ -1636,7 +1636,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_strokes.maxpat",
+									"text": "loadunique f_demo_tensor_what.maxpat",
 									"id": "obj-59"
 								}
 							},
@@ -1646,7 +1646,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Crossed wires",
+									"text": "What a tensor field can do",
 									"patching_rect": [
 										12.0,
 										690.0,
@@ -1672,8 +1672,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
-									"varname": "demo_crossed",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"varname": "demo_strokes",
 									"id": "obj-60"
 								}
 							},
@@ -1683,7 +1683,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What a field does in the wrong inlet",
+									"text": "Brush lines follow edges in a moving picture",
 									"patching_rect": [
 										182.0,
 										690.0,
@@ -1697,7 +1697,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
 									"id": "obj-61"
 								}
 							},
@@ -1713,8 +1713,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
-									"varname": "rundemo_crossed",
+									"hint": "f_demo_strokes\nf_tf_tensormap, f_tf_author, f_tf_blend, f_tf_hatch",
+									"varname": "rundemo_strokes",
 									"patching_rect": [
 										700.0,
 										690.0,
@@ -1745,7 +1745,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_crossed.maxpat",
+									"text": "loadunique f_demo_strokes.maxpat",
 									"id": "obj-63"
 								}
 							},
@@ -1755,7 +1755,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Reading the grain",
+									"text": "Crossed wires",
 									"patching_rect": [
 										12.0,
 										720.0,
@@ -1781,8 +1781,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
-									"varname": "demo_grain_read",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
+									"varname": "demo_crossed",
 									"id": "obj-64"
 								}
 							},
@@ -1792,7 +1792,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Little ellipses show which way edges run",
+									"text": "What a field does in the wrong inlet",
 									"patching_rect": [
 										182.0,
 										720.0,
@@ -1806,7 +1806,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
 									"id": "obj-65"
 								}
 							},
@@ -1822,8 +1822,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_grain_read\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
-									"varname": "rundemo_grain_read",
+									"hint": "f_demo_crossed\nf_vf_vortex, f_vf_warp, f_halftone, f_tf_glyph, f_tf_tensormap",
+									"varname": "rundemo_crossed",
 									"patching_rect": [
 										700.0,
 										720.0,
@@ -1854,7 +1854,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_grain_read.maxpat",
+									"text": "loadunique f_demo_crossed.maxpat",
 									"id": "obj-67"
 								}
 							},
@@ -5858,7 +5858,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Soap film",
+									"text": "Settling the grain",
 									"patching_rect": [
 										568.0,
 										2130.0,
@@ -5884,8 +5884,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
-									"varname": "demo_soap",
+									"hint": "f_demo_settle\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
+									"varname": "demo_settle",
 									"id": "obj-216"
 								}
 							},
@@ -5895,7 +5895,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A draining film to pop and shove",
+									"text": "Smooth, sharpen or blur along a picture's lines",
 									"patching_rect": [
 										738.0,
 										2130.0,
@@ -5909,7 +5909,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
+									"hint": "f_demo_settle\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
 									"id": "obj-217"
 								}
 							},
@@ -5925,8 +5925,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
-									"varname": "rundemo_soap",
+									"hint": "f_demo_settle\nf_tf_tensormap, f_tf_glyph, f_tf_smooth, f_tf_sharpen, f_tf_aniso_blur",
+									"varname": "rundemo_settle",
 									"patching_rect": [
 										700.0,
 										2130.0,
@@ -5957,7 +5957,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_soap.maxpat",
+									"text": "loadunique f_demo_settle.maxpat",
 									"id": "obj-219"
 								}
 							},
@@ -5967,7 +5967,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fluids that won't mix",
+									"text": "Soap film",
 									"patching_rect": [
 										568.0,
 										2160.0,
@@ -5993,8 +5993,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
-									"varname": "demo_two_fluids",
+									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
+									"varname": "demo_soap",
 									"id": "obj-220"
 								}
 							},
@@ -6004,7 +6004,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Two fluids curl together and never blend",
+									"text": "A draining film to pop and shove",
 									"patching_rect": [
 										738.0,
 										2160.0,
@@ -6018,7 +6018,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
+									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
 									"id": "obj-221"
 								}
 							},
@@ -6034,8 +6034,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
-									"varname": "rundemo_two_fluids",
+									"hint": "f_demo_soap\nf_soap, f_vf_warp, f_vf_advect",
+									"varname": "rundemo_soap",
 									"patching_rect": [
 										700.0,
 										2160.0,
@@ -6066,7 +6066,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_two_fluids.maxpat",
+									"text": "loadunique f_demo_soap.maxpat",
 									"id": "obj-223"
 								}
 							},
@@ -6076,7 +6076,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fingers and plumes",
+									"text": "Fluids that won't mix",
 									"patching_rect": [
 										568.0,
 										2190.0,
@@ -6102,8 +6102,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_plumes\nf_rt",
-									"varname": "demo_plumes",
+									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
+									"varname": "demo_two_fluids",
 									"id": "obj-224"
 								}
 							},
@@ -6113,7 +6113,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Heavy sinks through light, carrying color",
+									"text": "Two fluids curl together and never blend",
 									"patching_rect": [
 										738.0,
 										2190.0,
@@ -6127,7 +6127,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_plumes\nf_rt",
+									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
 									"id": "obj-225"
 								}
 							},
@@ -6143,8 +6143,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_plumes\nf_rt",
-									"varname": "rundemo_plumes",
+									"hint": "f_demo_two_fluids\nf_vf_vortex, f_vf_fluid, f_vf_ch, f_vf_advect",
+									"varname": "rundemo_two_fluids",
 									"patching_rect": [
 										700.0,
 										2190.0,
@@ -6175,7 +6175,7 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_plumes.maxpat",
+									"text": "loadunique f_demo_two_fluids.maxpat",
 									"id": "obj-227"
 								}
 							},
@@ -6185,7 +6185,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Wet ink",
+									"text": "Fingers and plumes",
 									"patching_rect": [
 										568.0,
 										2220.0,
@@ -6211,8 +6211,8 @@
 										0.16,
 										1.0
 									],
-									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
-									"varname": "demo_ink",
+									"hint": "f_demo_plumes\nf_rt",
+									"varname": "demo_plumes",
 									"id": "obj-228"
 								}
 							},
@@ -6222,7 +6222,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Three pens paint on wet paper and the ink bleeds",
+									"text": "Heavy sinks through light, carrying color",
 									"patching_rect": [
 										738.0,
 										2220.0,
@@ -6236,7 +6236,7 @@
 										376.0,
 										20.0
 									],
-									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
+									"hint": "f_demo_plumes\nf_rt",
 									"id": "obj-229"
 								}
 							},
@@ -6252,8 +6252,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
-									"varname": "rundemo_ink",
+									"hint": "f_demo_plumes\nf_rt",
+									"varname": "rundemo_plumes",
 									"patching_rect": [
 										700.0,
 										2220.0,
@@ -6284,13 +6284,122 @@
 										200.0,
 										22.0
 									],
-									"text": "loadunique f_demo_ink.maxpat",
+									"text": "loadunique f_demo_plumes.maxpat",
 									"id": "obj-231"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-232",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Wet ink",
+									"patching_rect": [
+										568.0,
+										2250.0,
+										162.0,
+										21.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										1010.0,
+										162.0,
+										21.0
+									],
+									"textcolor": [
+										0.58,
+										0.82,
+										1.0,
+										1.0
+									],
+									"bgcolor": [
+										0.11,
+										0.13,
+										0.16,
+										1.0
+									],
+									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
+									"varname": "demo_ink",
+									"id": "obj-232"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 12.0,
+									"text": "Three pens paint on wet paper and the ink bleeds",
+									"patching_rect": [
+										738.0,
+										2250.0,
+										376.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										738.0,
+										1010.0,
+										376.0,
+										20.0
+									],
+									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
+									"id": "obj-233"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_demo_ink\nf_vf_erode, f_vf_vortex",
+									"varname": "rundemo_ink",
+									"patching_rect": [
+										700.0,
+										2250.0,
+										40.0,
+										22.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										568.0,
+										1010.0,
+										546.0,
+										22.0
+									],
+									"id": "obj-234"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										760.0,
+										2250.0,
+										200.0,
+										22.0
+									],
+									"text": "loadunique f_demo_ink.maxpat",
+									"id": "obj-235"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-236",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -6319,7 +6428,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-233",
+									"id": "obj-237",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -6337,7 +6446,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-234",
+									"id": "obj-238",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7630,11 +7739,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-232",
+										"obj-234",
 										0
 									],
 									"destination": [
-										"obj-233",
+										"obj-235",
 										0
 									]
 								}
@@ -7642,11 +7751,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-233",
+										"obj-235",
 										0
 									],
 									"destination": [
-										"obj-234",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-236",
+										0
+									],
+									"destination": [
+										"obj-237",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-237",
+										0
+									],
+									"destination": [
+										"obj-238",
 										0
 									]
 								}
