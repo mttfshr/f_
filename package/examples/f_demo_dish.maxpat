@@ -480,7 +480,7 @@
 						380.0,
 						360.0,
 						153.0,
-						181.0
+						165.0
 					],
 					"name": "f_caustic.maxpat",
 					"varname": "caustic19",

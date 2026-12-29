@@ -1488,8 +1488,8 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						158.5,
-						106.0
+						184.5,
+						90.0
 					],
 					"proportion": 0.5
 				}
@@ -1814,7 +1814,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80.0,
-						84.0,
+						68.0,
 						34.0,
 						15.0
 					],
@@ -1873,7 +1873,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						68.5,
-						56.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1905,7 +1905,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						117.0,
-						84.0,
+						68.0,
 						34.0,
 						15.0
 					],
@@ -1964,7 +1964,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						105.5,
-						56.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1996,8 +1996,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
 						36.0,
+						21.0,
 						45.0,
 						15.0
 					],
@@ -2059,13 +2059,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.5,
-						20.0,
-						50.0,
+						6.0,
+						19.0,
+						30.0,
 						18.0
 					],
 					"text": "Edge",
-					"textjustification": 1,
+					"textjustification": 0,
 					"varname": "lbl_edge_mode"
 				}
 			},
@@ -2092,7 +2092,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						73.5,
+						99.5,
 						3.0,
 						59,
 						16.0
@@ -2184,7 +2184,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						136.5,
+						162.5,
 						5.0,
 						18.0,
 						12.0
@@ -2289,14 +2289,14 @@
 					"patching_rect": [
 						30.0,
 						1222.0,
-						158.5,
+						184.5,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						71.0,
-						158.5,
+						55.0,
+						184.5,
 						12.0
 					]
 				}

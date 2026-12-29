@@ -17,7 +17,7 @@ from pathlib import Path
 
 import layout as edit_layout   # edit-view (patching_rect) layout pass -- .specify/build_layout/
 from skin import apply_skin    # one look for toggles and buttons -- .specify/ui_layout/
-from arrange import arrange    # "arrange": a panel laid out by rows -- .specify/ui_layout/
+from arrange import arrange, place_menus    # "arrange": a panel laid out by rows -- .specify/ui_layout/
 
 # ---------------------------------------------------------------------------
 # Styling constants
@@ -1527,12 +1527,11 @@ def apply_overrides(boxes, keys, overrides):
 
 
 MENU_ROW_Y     = 20.0      # top of the first row's labels, just under the title bar
-MENU_ROW_PITCH = 36.0      # label (16) + control (16) + gap
 
 
 def apply_menu_row(boxes, keys, names, ui_params, pw):
     """"menu_row": [param, ...] -- those menus (or named-choice buttons) in a row below the title and above
-    everything else, label over control, wrapping when the panel is full.  Every other presented box below
+    everything else, label left of control, wrapping when the panel is full.  Every other presented box below
     the title bar moves down by the rows' height and the panel grows to match, so a hand-placed layout
     keeps its shape."""
     by_id = {b["box"]["id"]: b["box"] for b in boxes}
@@ -1540,22 +1539,14 @@ def apply_menu_row(boxes, keys, names, ui_params, pw):
     bad = [n for n in names if types.get(n) not in ("menu", "text_button")]
     if bad or len(set(names)) != len(names):
         raise ValueError(f"menu_row: every entry must be a different menu or text_button param, not {bad or names}")
-    cells, x, row = [], 4.0, 0
-    for n in names:
-        ctl = by_id[keys[f"{n}.ctl"]]
-        lab = by_id.get(keys.get(f"{n}.label"))
-        _, _, w, h = ctl["presentation_rect"]
-        slot = max(w, len(lab["text"]) * 5.0 if lab else 0.0) + 6.0
-        if x + slot > pw - 2.0 and x > 4.0:
-            x, row = 4.0, row + 1
-        cells.append((ctl, lab, x, slot, w, h, row))
-        x += slot
-    shift = MENU_ROW_PITCH * (row + 1)
+    cells = [(by_id[keys[f"{n}.ctl"]], by_id.get(keys.get(f"{n}.label"))) for n in names]
+    shift = place_menus(cells, pw, MENU_ROW_Y, 4.0)
+    menus = {id(b) for cell in cells for b in cell if b}
 
     panels = [b for b in by_id.values() if b.get("maxclass") == "panel" and b.get("presentation")]
     frame = max(panels, key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])
     for b in by_id.values():
-        if b is frame or not b.get("presentation") or "presentation_rect" not in b:
+        if b is frame or id(b) in menus or not b.get("presentation") or "presentation_rect" not in b:
             continue
         x_, y_, w_, h_ = b["presentation_rect"]
         if b.get("varname") == "graph":
@@ -1566,13 +1557,6 @@ def apply_menu_row(boxes, keys, names, ui_params, pw):
             b["presentation_rect"] = [x_, y_ + shift, w_, h_]
     fx, fy, fw, fh = frame["presentation_rect"]
     frame["presentation_rect"] = [fx, fy, fw, fh + shift]
-
-    for ctl, lab, x, slot, w, h, row in cells:
-        top = MENU_ROW_Y + MENU_ROW_PITCH * row
-        ctl["presentation_rect"] = [x + (slot - w) / 2.0, top + 16.0, w, h]
-        if lab:
-            lab["presentation_rect"] = [x + slot / 2.0 - 25.0, top, 50.0, 18.0]
-            lab["textjustification"] = 1
 
 
 def check_port_order(boxes):

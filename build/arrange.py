@@ -17,8 +17,26 @@ must give all of them one.  Anything presented below the title bar and not named
 PITCH = 37.0
 LEFT = 6.0              # first column: room for a label wider than its control
 TOP = 20.0
-MENU_H = 36.0
+MENU_H = 20.0           # one line of menus: label to the left of each
 PAIR = ("gain", "mix_pct")
+
+
+def place_menus(cells, width, top, left):
+    """[(control, label or None), ...] in a line, each label left of its control, wrapping.  Returns the height."""
+    x, y = left, top
+    for c, lab in cells:
+        _, _, w, h = c["presentation_rect"]
+        lw = len(lab["text"]) * 6.0 + 6.0 if lab else 0.0
+        if x + lw + w > width - 2.0 and x > left:
+            x, y = left, y + MENU_H
+        if lab:
+            lab.pop("hidden", None)                   # a title-bar menu's label was not shown there
+            lab["presentation"] = 1
+            lab["presentation_rect"] = [x, y - 1.0, lw, 18.0]
+            lab["textjustification"] = 0
+        c["presentation_rect"] = [x + lw, y + 1.0, w, h]
+        x += lw + w + 8.0
+    return y - top + MENU_H
 
 
 def arrange(boxes, keys, spec, defn):
@@ -71,27 +89,24 @@ def arrange(boxes, keys, spec, defn):
                      key=lambda b: b["presentation_rect"][0])
     title = next((by_id[keys[k]] for k in ("title",) if k in keys and keys[k] in by_id), None)
     if toggles and title:
-        need = (title["presentation_rect"][0] + len(title.get("text", "")) * 7.0
+        tx, _, tw, _ = title["presentation_rect"]        # the title is centered in its box
+        need = (tx + tw / 2.0 + len(title.get("text", "")) * 4.5
                 + sum(t["presentation_rect"][2] + 3.0 for t in toggles) + 30.0)
         width = max(width, need)
 
     y = TOP
     # ---- menu row
-    x = LEFT
+    cells = []
     for n in menus:
-        c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
-        _, _, w, h = c["presentation_rect"]
-        slot = max(w, len(lab["text"]) * 5.0 if lab else 0.0) + 6.0
-        if x + slot > width - 2.0 and x > LEFT:
-            x, y = LEFT, y + MENU_H
-        c["presentation_rect"] = [x + (slot - w) / 2.0, y + 16.0, w, h]
-        if lab:
-            lab["presentation_rect"] = [x + slot / 2.0 - 25.0, y, 50.0, 18.0]
-            lab["textjustification"] = 1
-            lab.pop("hidden", None)          # a title-bar menu's label was hidden there
-        x += slot
-    if menus:
-        y += MENU_H
+        lab = by_id.get(keys.get(f"{n}.label"))
+        if lab is None:                           # a menu that sat in the title bar had none
+            like = next(by_id[v] for k, v in keys.items() if k.endswith(".label") and v in by_id)
+            lab = dict(like, id=f"obj-menulabel-{n}", text=params[n]["label"], varname=f"lbl_{n}")
+            lab.pop("hidden", None)
+            boxes.append({"box": lab})
+        cells.append((ctl(n), lab))
+    if cells:
+        y += place_menus(cells, width, y, LEFT)
 
     # ---- control rows
     tops, heights, strips, placed = [], [], [], set(menus)

@@ -317,7 +317,7 @@
 						380.0,
 						334.0,
 						190.0,
-						181.0
+						165.0
 					],
 					"name": "f_vf_advect.maxpat",
 					"varname": "advect",
@@ -389,7 +389,7 @@
 						740.0,
 						334.0,
 						153.0,
-						181.0
+						165.0
 					],
 					"name": "f_caustic.maxpat",
 					"varname": "caustic",

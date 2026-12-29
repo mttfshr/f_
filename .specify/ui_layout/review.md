@@ -190,6 +190,8 @@ counted (Claude's reading). Rows that break it today, from the built patchers:
 Modules with no glyphs at all pass as they are. Check again after any move: putting Gain / Mix or a promoted control
 into a row can mix it (G1 and G2 give Gain and Mix their glyphs).
 
+**Menu labels** (Matt, 2026-12-28): a menu's label sits to its left, not above it.
+
 ## Suggested order
 
 1. Builder: toggle and button skin (D), several title-bar toggles (C3), a menu row (M), inline graph (E).

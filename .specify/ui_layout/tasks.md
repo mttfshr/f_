@@ -25,3 +25,4 @@ and above the dials; start with the builder, per-module moves wait.
 - [ ] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
       (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
 - [ ] T014 Move the other modules (after T013)
+- [x] T015 Menu labels left of their menus, not above (Matt, 2026-12-28)
