@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Fields from pictures",
+					"text": "Vecfields from luminance",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -146,7 +146,7 @@
 						290.0,
 						20.0
 					],
-					"text": "Two modules that turn a picture's brightness"
+					"text": "Two modules that derive a vecfield from picture"
 				}
 			},
 			{
@@ -161,7 +161,7 @@
 						290.0,
 						20.0
 					],
-					"text": "into a vecfield."
+					"text": "brightness."
 				}
 			},
 			{
@@ -176,7 +176,7 @@
 						290.0,
 						20.0
 					],
-					"text": "One soft glow and one disc with a flat top."
+					"text": "Sources: a soft radial gradient and a flat"
 				}
 			},
 			{
@@ -191,7 +191,7 @@
 						290.0,
 						20.0
 					],
-					"text": "The fields are remade every frame, so they"
+					"text": "disc. The fields update every frame as the"
 				}
 			},
 			{
@@ -206,7 +206,7 @@
 						290.0,
 						20.0
 					],
-					"text": "follow the shapes when you move them."
+					"text": "shapes move."
 				}
 			},
 			{
@@ -442,7 +442,7 @@
 						90.0,
 						20.0
 					],
-					"text": "The picture"
+					"text": "Source"
 				}
 			},
 			{
@@ -864,7 +864,7 @@
 						240.0,
 						20.0
 					],
-					"text": "Fieldmap: slope",
+					"text": "Fieldmap: gradient",
 					"fontface": 1
 				}
 			},
@@ -880,7 +880,7 @@
 						262.0,
 						20.0
 					],
-					"text": "Arrows point uphill, toward brighter. Flat"
+					"text": "Vectors point toward increasing"
 				}
 			},
 			{
@@ -895,7 +895,7 @@
 						262.0,
 						20.0
 					],
-					"text": "areas have no slope, so the disc only gets"
+					"text": "brightness. Flat areas have zero gradient,"
 				}
 			},
 			{
@@ -910,7 +910,7 @@
 						262.0,
 						20.0
 					],
-					"text": "arrows around its rim. Scale is the distance"
+					"text": "so the disc has vectors only at its rim."
 				}
 			},
 			{
@@ -925,7 +925,7 @@
 						262.0,
 						20.0
 					],
-					"text": "it measures over."
+					"text": "Scale sets the sampling distance."
 				}
 			},
 			{
@@ -983,7 +983,7 @@
 						200.0,
 						20.0
 					],
-					"text": "The field, as arrows",
+					"text": "Field as arrows",
 					"fontface": 1
 				}
 			},
@@ -1207,7 +1207,7 @@
 						262.0,
 						20.0
 					],
-					"text": "Arrows point away from anything brighter"
+					"text": "Vectors point away from areas above"
 				}
 			},
 			{
@@ -1222,7 +1222,7 @@
 						262.0,
 						20.0
 					],
-					"text": "than Threshold, and carry on past the"
+					"text": "Threshold and extend past the edge. Reach"
 				}
 			},
 			{
@@ -1237,7 +1237,7 @@
 						262.0,
 						20.0
 					],
-					"text": "shape's edge. Reach is how far out they go."
+					"text": "sets the distance."
 				}
 			},
 			{
@@ -1295,7 +1295,7 @@
 						200.0,
 						20.0
 					],
-					"text": "The field, as arrows",
+					"text": "Field as arrows",
 					"fontface": 1
 				}
 			},

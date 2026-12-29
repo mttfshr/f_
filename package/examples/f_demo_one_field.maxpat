@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "What a vecfield can do",
+					"text": "Three uses of one vecfield",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "One field and one set of bars, sent to three modules."
+					"text": "One vortex field and one bar pattern, fed to three modules."
 				}
 			},
 			{
@@ -314,7 +314,7 @@
 						330.0,
 						20.0
 					],
-					"text": "The swirl slows, stops and turns the other way."
+					"text": "Rotation slows, stops and reverses."
 				}
 			},
 			{
@@ -329,7 +329,7 @@
 						330.0,
 						20.0
 					],
-					"text": "Convergence keeps a steady pull to the center."
+					"text": "Convergence keeps a constant inward pull."
 				}
 			},
 			{
@@ -460,7 +460,7 @@
 						195.0,
 						20.0
 					],
-					"text": "Reads each pixel from along its"
+					"text": "Samples the input offset by the"
 				}
 			},
 			{
@@ -475,7 +475,7 @@
 						195.0,
 						20.0
 					],
-					"text": "arrow. Nothing carries over"
+					"text": "vector. No state between"
 				}
 			},
 			{
@@ -490,7 +490,7 @@
 						195.0,
 						20.0
 					],
-					"text": "from one frame to the next."
+					"text": "frames."
 				}
 			},
 			{
@@ -505,7 +505,7 @@
 						200.0,
 						20.0
 					],
-					"text": "Warp: bend",
+					"text": "Warp: displacement",
 					"fontface": 1
 				}
 			},
@@ -622,7 +622,7 @@
 						195.0,
 						20.0
 					],
-					"text": "Moves its own last frame"
+					"text": "Feedback: moves its previous"
 				}
 			},
 			{
@@ -637,7 +637,7 @@
 						195.0,
 						20.0
 					],
-					"text": "along the arrows and adds"
+					"text": "frame along the field and mixes"
 				}
 			},
 			{
@@ -652,7 +652,7 @@
 						195.0,
 						20.0
 					],
-					"text": "a little of the bars."
+					"text": "in the bars. Decay sets trail"
 				}
 			},
 			{
@@ -667,7 +667,7 @@
 						195.0,
 						20.0
 					],
-					"text": "Decay sets how long"
+					"text": "length."
 				}
 			},
 			{
@@ -682,7 +682,7 @@
 						195.0,
 						20.0
 					],
-					"text": "the trails last."
+					"text": " "
 				}
 			},
 			{
@@ -697,7 +697,7 @@
 						200.0,
 						20.0
 					],
-					"text": "Advect: smear",
+					"text": "Advect: feedback",
 					"fontface": 1
 				}
 			},
@@ -828,7 +828,7 @@
 						195.0,
 						20.0
 					],
-					"text": "throws each point along its"
+					"text": "deflects it along the field."
 				}
 			},
 			{
@@ -843,7 +843,7 @@
 						195.0,
 						20.0
 					],
-					"text": "arrow. Where many land"
+					"text": "Where rays converge, brighter."
 				}
 			},
 			{
@@ -858,7 +858,7 @@
 						195.0,
 						20.0
 					],
-					"text": "together, it gets bright."
+					"text": " "
 				}
 			},
 			{
@@ -873,7 +873,7 @@
 						200.0,
 						20.0
 					],
-					"text": "Caustic: focus",
+					"text": "Caustic: focusing",
 					"fontface": 1
 				}
 			},

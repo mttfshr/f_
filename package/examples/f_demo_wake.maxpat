@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Around an obstacle",
+					"text": "Flow past an obstacle",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "A flow can go around a shape."
+					"text": "A flow solver with a solid obstacle."
 				}
 			},
 			{
@@ -446,7 +446,7 @@
 						130.0,
 						20.0
 					],
-					"text": "The picture to carry",
+					"text": "Picture to advect",
 					"fontface": 1
 				}
 			},
@@ -536,7 +536,7 @@
 						310.0,
 						20.0
 					],
-					"text": "Lattice Boltzmann is a steady wind from left to"
+					"text": "Lattice Boltzmann simulates a uniform wind from"
 				}
 			},
 			{
@@ -551,7 +551,7 @@
 						310.0,
 						20.0
 					],
-					"text": "right. White in its input is solid, so the wind has"
+					"text": "left to right. White input pixels are solid."
 				}
 			},
 			{
@@ -566,7 +566,7 @@
 						310.0,
 						20.0
 					],
-					"text": "to go around."
+					"text": " "
 				}
 			},
 			{
@@ -581,7 +581,7 @@
 						310.0,
 						20.0
 					],
-					"text": "Behind the shape the flow breaks into swirls, first"
+					"text": "Vortices shed behind the shape, alternating sides."
 				}
 			},
 			{
@@ -596,7 +596,7 @@
 						310.0,
 						20.0
 					],
-					"text": "on one side and then on the other. They take"
+					"text": "Onset takes about half a minute."
 				}
 			},
 			{
@@ -611,7 +611,7 @@
 						310.0,
 						20.0
 					],
-					"text": "about half a minute to start."
+					"text": " "
 				}
 			},
 			{
@@ -626,7 +626,7 @@
 						310.0,
 						20.0
 					],
-					"text": "Wind sets the speed. Omega sets how thin the fluid"
+					"text": "Wind sets inflow speed. Omega sets viscosity:"
 				}
 			},
 			{
@@ -641,7 +641,7 @@
 						310.0,
 						20.0
 					],
-					"text": "is: lower it and the wake smooths out."
+					"text": "lower it to damp the wake."
 				}
 			},
 			{
@@ -656,7 +656,7 @@
 						310.0,
 						20.0
 					],
-					"text": "Any picture with white in it can be the shape."
+					"text": "Any white shape can be the obstacle."
 				}
 			},
 			{
@@ -671,7 +671,7 @@
 						250.0,
 						20.0
 					],
-					"text": "The shape",
+					"text": "Obstacle",
 					"fontface": 1
 				}
 			},
@@ -714,7 +714,7 @@
 						250.0,
 						20.0
 					],
-					"text": "The wind",
+					"text": "Velocity field",
 					"fontface": 1
 				}
 			},
@@ -757,7 +757,7 @@
 						250.0,
 						20.0
 					],
-					"text": "Stripes, carried by the wind",
+					"text": "Stripes advected by the flow",
 					"fontface": 1
 				}
 			},

@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Two ways to push a picture",
+					"text": "Displacement and vecfields",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -146,7 +146,7 @@
 						275.0,
 						20.0
 					],
-					"text": "Displacement takes a separate picture for each"
+					"text": "Displacement takes separate x and y maps, so"
 				}
 			},
 			{
@@ -161,7 +161,7 @@
 						275.0,
 						20.0
 					],
-					"text": "direction, so you can pair any two. A vecfield"
+					"text": "any two can be paired. A vecfield holds"
 				}
 			},
 			{
@@ -176,7 +176,7 @@
 						275.0,
 						20.0
 					],
-					"text": "holds both directions together, for shapes"
+					"text": "both, e.g. a vortex."
 				}
 			},
 			{
@@ -191,7 +191,7 @@
 						275.0,
 						20.0
 					],
-					"text": "like a swirl."
+					"text": " "
 				}
 			},
 			{
@@ -327,7 +327,7 @@
 						140.0,
 						20.0
 					],
-					"text": "The picture to push",
+					"text": "Source picture",
 					"fontface": 1
 				}
 			},
@@ -370,7 +370,7 @@
 						220.0,
 						20.0
 					],
-					"text": "Sideways push",
+					"text": "X displacement map",
 					"fontface": 1
 				}
 			},
@@ -459,7 +459,7 @@
 						220.0,
 						20.0
 					],
-					"text": "Up and down push",
+					"text": "Y displacement map",
 					"fontface": 1
 				}
 			},
@@ -593,7 +593,7 @@
 						178.0,
 						20.0
 					],
-					"text": "On Bipolar, so mid gray"
+					"text": "Bipolar mode: mid gray is"
 				}
 			},
 			{
@@ -608,7 +608,7 @@
 						178.0,
 						20.0
 					],
-					"text": "means no push."
+					"text": "zero offset."
 				}
 			},
 			{
@@ -623,7 +623,7 @@
 						178.0,
 						20.0
 					],
-					"text": "XM and YM match Warp's Gain."
+					"text": "XM, YM match Warp's Gain."
 				}
 			},
 			{
@@ -638,7 +638,7 @@
 						178.0,
 						20.0
 					],
-					"text": "At the edges this one wraps"
+					"text": "Edges: this one wraps, Warp"
 				}
 			},
 			{
@@ -653,7 +653,7 @@
 						178.0,
 						20.0
 					],
-					"text": "and Warp stretches."
+					"text": "clamps and stretches."
 				}
 			},
 			{
@@ -740,7 +740,7 @@
 						120.0,
 						20.0
 					],
-					"text": "Red is x,"
+					"text": "Red is x, green is"
 				}
 			},
 			{
@@ -755,7 +755,7 @@
 						120.0,
 						20.0
 					],
-					"text": "green is y."
+					"text": "y."
 				}
 			},
 			{
@@ -961,7 +961,7 @@
 						150.0,
 						20.0
 					],
-					"text": "An LFO on Curl swings"
+					"text": "An LFO on Curl modulates"
 				}
 			},
 			{
@@ -976,7 +976,7 @@
 						150.0,
 						20.0
 					],
-					"text": "both directions at once."
+					"text": "both axes."
 				}
 			},
 			{
@@ -1064,7 +1064,7 @@
 						310.0,
 						20.0
 					],
-					"text": "1. Displacement: a picture per direction",
+					"text": "1. Displacement: one map per axis",
 					"fontface": 1
 				}
 			},
@@ -1107,7 +1107,7 @@
 						310.0,
 						20.0
 					],
-					"text": "2. The same two pictures as a vecfield",
+					"text": "2. The same maps as a vecfield",
 					"fontface": 1
 				}
 			},
@@ -1150,7 +1150,7 @@
 						310.0,
 						20.0
 					],
-					"text": "3. A vecfield drawn as a swirl",
+					"text": "3. A vortex vecfield",
 					"fontface": 1
 				}
 			},

@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Reading the grain",
+					"text": "Edge orientation analysis",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "A picture's own edges give the lines: Tensormap finds them, and Glyph draws one mark per cell."
+					"text": "Tensormap estimates edge orientation from a picture; Glyph draws one mark per cell."
 				}
 			},
 			{
@@ -563,7 +563,7 @@
 						400.0,
 						20.0
 					],
-					"text": "Tensormap's Radius sets how wide an area decides each line."
+					"text": "Tensormap's Radius sets the averaging area."
 				}
 			},
 			{
@@ -578,7 +578,7 @@
 						400.0,
 						20.0
 					],
-					"text": "At 0 every pixel answers alone, and the grain wins."
+					"text": "At 0 each pixel is independent; noise dominates."
 				}
 			},
 			{
@@ -593,7 +593,7 @@
 						400.0,
 						20.0
 					],
-					"text": "Wider, and the shape under the grain wins."
+					"text": "Larger values recover the underlying shape."
 				}
 			},
 			{
@@ -608,7 +608,7 @@
 						330.0,
 						20.0
 					],
-					"text": "A mark lies along the edge. The thinner it is,"
+					"text": "Each mark follows the edge. Thinner marks"
 				}
 			},
 			{
@@ -623,7 +623,7 @@
 						330.0,
 						20.0
 					],
-					"text": "the surer Glyph is of the direction."
+					"text": "mean higher confidence in the orientation."
 				}
 			},
 			{
@@ -638,7 +638,7 @@
 						330.0,
 						20.0
 					],
-					"text": "A round one has none."
+					"text": "A circle means none."
 				}
 			},
 			{
@@ -653,7 +653,7 @@
 						120.0,
 						20.0
 					],
-					"text": "What goes in",
+					"text": "Input",
 					"fontface": 1
 				}
 			},
@@ -696,7 +696,7 @@
 						160.0,
 						20.0
 					],
-					"text": "The lines it finds",
+					"text": "Orientation glyphs",
 					"fontface": 1
 				}
 			},

@@ -85,7 +85,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 13.0,
-									"text": "1. Pushing with vecfields",
+									"text": "1. Vecfields and displacement",
 									"patching_rect": [
 										12.0,
 										120.0,
@@ -109,7 +109,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Every pixel holds an arrow that can push a picture.",
+									"text": "A vecfield stores a 2D vector per pixel, used to displace a picture.",
 									"patching_rect": [
 										12.0,
 										150.0,
@@ -133,7 +133,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Two ways to push a picture",
+									"text": "Displacement and vecfields",
 									"patching_rect": [
 										12.0,
 										180.0,
@@ -170,7 +170,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A picture for each direction, or one vecfield",
+									"text": "Separate x and y maps, or one vecfield",
 									"patching_rect": [
 										182.0,
 										180.0,
@@ -242,7 +242,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What is a vecfield?",
+									"text": "Vecfield basics",
 									"patching_rect": [
 										12.0,
 										210.0,
@@ -279,7 +279,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "An arrow at every pixel, seen three ways",
+									"text": "One field shown as color, arrows and warp",
 									"patching_rect": [
 										182.0,
 										210.0,
@@ -351,7 +351,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Which way does it go?",
+									"text": "Warp displacement direction",
 									"patching_rect": [
 										12.0,
 										240.0,
@@ -388,7 +388,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "The picture shifts against the arrows, and why",
+									"text": "Why the image moves opposite to the vectors",
 									"patching_rect": [
 										182.0,
 										240.0,
@@ -460,7 +460,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fields from pictures",
+									"text": "Vecfields from luminance",
 									"patching_rect": [
 										12.0,
 										270.0,
@@ -497,7 +497,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Two ways to get arrows from brightness",
+									"text": "Gradient and repulsion fields from a picture",
 									"patching_rect": [
 										182.0,
 										270.0,
@@ -569,7 +569,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "What a vecfield can do",
+									"text": "Three uses of one vecfield",
 									"patching_rect": [
 										12.0,
 										300.0,
@@ -606,7 +606,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One swirl bends, smears and focuses a picture",
+									"text": "Warp, advection and caustics from one vortex",
 									"patching_rect": [
 										182.0,
 										300.0,
@@ -678,7 +678,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 13.0,
-									"text": "2. Flow that keeps going",
+									"text": "2. Advection and fluids",
 									"patching_rect": [
 										12.0,
 										330.0,
@@ -702,7 +702,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fluids you can stir, that carry a picture along.",
+									"text": "Feedback advection and fluid solvers that transport a picture.",
 									"patching_rect": [
 										12.0,
 										360.0,
@@ -726,7 +726,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A push that builds up",
+									"text": "Advection by feedback",
 									"patching_rect": [
 										12.0,
 										390.0,
@@ -763,7 +763,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Small pushes add up and carry the picture away",
+									"text": "Small offsets accumulate over frames",
 									"patching_rect": [
 										182.0,
 										390.0,
@@ -835,7 +835,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A push that lasts",
+									"text": "Persistent flow with Fluid",
 									"patching_rect": [
 										12.0,
 										420.0,
@@ -872,7 +872,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fluid keeps turning after the swirl stops",
+									"text": "Velocity persists after forcing stops",
 									"patching_rect": [
 										182.0,
 										420.0,
@@ -944,7 +944,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Stir with your hands",
+									"text": "Camera motion as fluid force",
 									"patching_rect": [
 										12.0,
 										450.0,
@@ -981,7 +981,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Movement in front of the camera pushes a fluid",
+									"text": "Optical flow from a camera drives a fluid",
 									"patching_rect": [
 										182.0,
 										450.0,
@@ -1053,7 +1053,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Stamp and swirl",
+									"text": "Stamped dye and force",
 									"patching_rect": [
 										12.0,
 										480.0,
@@ -1090,7 +1090,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "One shape puts in color and push together",
+									"text": "One shape injects color and force",
 									"patching_rect": [
 										182.0,
 										480.0,
@@ -1162,7 +1162,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Around an obstacle",
+									"text": "Flow past an obstacle",
 									"patching_rect": [
 										12.0,
 										510.0,
@@ -1199,7 +1199,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Swirls peel off behind a disc in a steady wind",
+									"text": "Vortex shedding behind a solid shape",
 									"patching_rect": [
 										182.0,
 										510.0,
@@ -1271,7 +1271,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 13.0,
-									"text": "3. Lines without heads",
+									"text": "3. Tensor fields",
 									"patching_rect": [
 										12.0,
 										540.0,
@@ -1295,7 +1295,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Every pixel holds a line, for strokes that follow edges.",
+									"text": "An orientation per pixel, for strokes that follow edges.",
 									"patching_rect": [
 										12.0,
 										570.0,
@@ -1319,7 +1319,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Arrows disagree, lines agree",
+									"text": "Vectors vs. orientations",
 									"patching_rect": [
 										12.0,
 										600.0,
@@ -1356,7 +1356,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "The two sides of a bar: opposite arrows, the same line",
+									"text": "Why opposite edge gradients share one orientation",
 									"patching_rect": [
 										182.0,
 										600.0,
@@ -1428,7 +1428,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Reading the grain",
+									"text": "Edge orientation analysis",
 									"patching_rect": [
 										12.0,
 										630.0,
@@ -1465,7 +1465,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Little ellipses show which way edges run",
+									"text": "Glyphs show local orientation and confidence",
 									"patching_rect": [
 										182.0,
 										630.0,
@@ -1537,7 +1537,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Strokes along the edges",
+									"text": "Hatching along edges",
 									"patching_rect": [
 										12.0,
 										660.0,
@@ -1574,7 +1574,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Brush strokes follow the edges in a moving picture",
+									"text": "Strokes follow edge orientation",
 									"patching_rect": [
 										182.0,
 										660.0,
@@ -1646,7 +1646,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Lines set by hand",
+									"text": "Authored tensor fields",
 									"patching_rect": [
 										12.0,
 										690.0,
@@ -1683,7 +1683,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Lines you set, laid over the lines a picture has",
+									"text": "Blending an authored field with a measured one",
 									"patching_rect": [
 										182.0,
 										690.0,
@@ -1755,7 +1755,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Carried along the lines",
+									"text": "Advection along orientations",
 									"patching_rect": [
 										12.0,
 										720.0,
@@ -1792,7 +1792,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Axisflow picks a way along each line for Advect",
+									"text": "Axisflow converts orientations to vectors",
 									"patching_rect": [
 										182.0,
 										720.0,

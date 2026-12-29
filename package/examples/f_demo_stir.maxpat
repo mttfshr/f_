@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Stir with your hands",
+					"text": "Camera motion as fluid force",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Movement in a picture can be the push."
+					"text": "Optical flow turns picture motion into a force."
 				}
 			},
 			{
@@ -356,7 +356,7 @@
 						200.0,
 						20.0
 					],
-					"text": "The picture to carry",
+					"text": "Picture to advect",
 					"fontface": 1
 				}
 			},
@@ -445,7 +445,7 @@
 						240.0,
 						20.0
 					],
-					"text": "Lucas Kanade compares each frame"
+					"text": "Lucas Kanade compares successive frames"
 				}
 			},
 			{
@@ -460,7 +460,7 @@
 						240.0,
 						20.0
 					],
-					"text": "with the one before it, and points"
+					"text": "and outputs a motion vector per pixel."
 				}
 			},
 			{
@@ -475,7 +475,7 @@
 						240.0,
 						20.0
 					],
-					"text": "an arrow the way each part moved."
+					"text": " "
 				}
 			},
 			{
@@ -490,7 +490,7 @@
 						240.0,
 						20.0
 					],
-					"text": "Gain sets how strongly movement"
+					"text": "Gain scales the motion force. If motion"
 				}
 			},
 			{
@@ -505,7 +505,7 @@
 						240.0,
 						20.0
 					],
-					"text": "pushes. If yours hardly shows, lower"
+					"text": "barely registers, lower Mask Hi; if a"
 				}
 			},
 			{
@@ -520,7 +520,7 @@
 						240.0,
 						20.0
 					],
-					"text": "Mask Hi. If a still picture stirs the"
+					"text": "still image moves the fluid, raise it."
 				}
 			},
 			{
@@ -535,7 +535,7 @@
 						240.0,
 						20.0
 					],
-					"text": "fluid, raise it."
+					"text": " "
 				}
 			},
 			{
@@ -550,7 +550,7 @@
 						240.0,
 						20.0
 					],
-					"text": "The arrows are there only while"
+					"text": "Vectors exist only while something"
 				}
 			},
 			{
@@ -565,7 +565,7 @@
 						240.0,
 						20.0
 					],
-					"text": "something moves. Fluid takes them"
+					"text": "moves. Fluid accumulates them as force,"
 				}
 			},
 			{
@@ -580,7 +580,7 @@
 						240.0,
 						20.0
 					],
-					"text": "as the push and keeps the flow"
+					"text": "so the flow continues after motion"
 				}
 			},
 			{
@@ -595,7 +595,7 @@
 						240.0,
 						20.0
 					],
-					"text": "going, so what you stirred is still"
+					"text": "stops."
 				}
 			},
 			{
@@ -610,7 +610,7 @@
 						240.0,
 						20.0
 					],
-					"text": "turning after your hand has stopped."
+					"text": " "
 				}
 			},
 			{
@@ -754,7 +754,7 @@
 						220.0,
 						20.0
 					],
-					"text": "Bars, carried by Fluid",
+					"text": "Bars advected by Fluid",
 					"fontface": 1
 				}
 			},

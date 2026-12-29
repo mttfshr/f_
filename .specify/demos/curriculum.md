@@ -1,12 +1,77 @@
 # Lesson curriculum
 
-What each chapter of the launcher's Lessons tab teaches. Goals agreed by Matt, 2026-12-28 (Claude's draft); chapters
-1 and 2 below are built and passed by Matt. Order of work: what a lesson teaches, then its wording, then its cords. The tab itself
-(`src/f_demos/demos.py`) follows chapters 1 to 3 below; chapters 4 and 5 still show the earlier arrangement.
+What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
+into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
+**Everything from chapter 4 on is a proposal: nothing built, none of the new patch ideas tried in Max.** The launcher
+(`src/f_demos/demos.py`) still shows the earlier grouping from chapter 4 on.
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 
-## Goals
+Rules (Matt, 2026-12-29): text is in a plain technical register; a lesson teaches a technique that connects modules,
+not one module's controls (that is a helpfile). There are no "side trips": every group is a numbered chapter.
+
+## Chart
+
+| Chapter | Goal | Lessons |
+|---|---|---|
+| 0. Orientation | know what `f_` adds inside Vsynth, and read its notation before patching | below |
+| 1. Vecfields and displacement | read a picture as a vector at every pixel, and displace another picture with it | Displacement and vecfields · Vecfield basics · Warp displacement direction · Vecfields from luminance · Three uses of one vecfield |
+| 2. Advection and fluids | make a push build up over time, so a picture is carried like a fluid | Advection by feedback · Persistent flow with Fluid · Camera motion as fluid force · Stamped dye and force · Flow past an obstacle |
+| 3. Tensor fields | find which way edges run, and draw marks along them | Vectors vs. orientations · Edge orientation analysis · Hatching along edges · Authored tensor fields · Advection along orientations |
+| 4. Rule-based systems | start a system from a rule, steer it with a signal or picture, and use its output | below |
+| 5. Modulation | one moving source drives several things, so the patch performs on its own | below |
+| 6. Coordinate transforms | change where each pixel samples, to fold, repeat and project a picture | UV coordinates and polar · Recursive and conformal maps · Lens and dome projection |
+| 7. Image processing | separate, delay, mix and print a picture's color and detail | Selective color and tone · Frequency-band processing · Per-pixel time delay · Scanline displacement · Routing and compositing · Convolution and phase swap · Color separation and print |
+| 8. Sound | turn pictures and circuits into audio, and show sound as a picture | Image as waveform · Chaotic circuits as audio · Chladni figures |
+
+Chapters 6 to 8 use the existing patches (the former side trips). Chladni figures (`sand`) is in chapter 8 as a
+scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to nothing: `f_chladni` takes `note` /
+`amp` messages, and an audio front end is not built (gate `P-chladni-audio`). Autostereograms (`hidden`), Per-pixel dynamics
+(`dynamics`) and Audio test modules (`hear`) are mostly single-module demos; Claude proposes moving them to Examples.
+
+## Chapter 0: Orientation (proposed, on Matt's ask, 2026-12-29)
+
+| Lesson | Contents | Source |
+|---|---|---|
+| f_ and Vsynth | `f_` runs inside Vsynth, on the same cords and render. What each is for: Vsynth's oscillators, mixers and effects work on pictures; `f_` adds modules that also pass vecfields and tensor fields, and simulations with memory. No claim of one improving on the other | new |
+| Signal types and notation | The panel dots: top row is inlet types, bottom row outlet types; gray texture, cyan vecfield, orange tensor (audio modules have none). The `vf_`, `tf_` and `a_` name prefixes and the menus' type symbols. Inlets and outlets are counted from 0. One live example of each type | new |
+| Mismatched inlet types | What each type does in the wrong inlet: no error, the channels are just read differently | `crossed`, moved from Examples |
+
+## Chapter 4: Rule-based systems (proposed)
+
+| Lesson | Contents | Source |
+|---|---|---|
+| Automata as modulation | An oscillator seeds Rule Row; its history displaces and masks a second picture | new, replaces `one_rule` |
+| Grid automata and fields | CA in Ising mode, a picture as its field, an LFO on temperature; the cells switch between two pictures | new |
+| Reaction-diffusion maps | A picture sets Gray-Scott's feed and kill per point; its slope output warps another picture | new |
+| Growth guided by light | A moving light steers Branch; its flow output advects color along the branches | rework of `tree` |
+| Cracks as a force field | Crack's push and flow outputs move a picture; its flash output adds light where cracks open | rework of `cracks` |
+
+## Chapter 5: Modulation (proposed)
+
+| Lesson | Contents | Source |
+|---|---|---|
+| Shared modulation sources | One Vsynth LFO, scaled differently into several parameters | new |
+| Chaotic modulation | Pendulum LFO through the matrix into zoom, warp and hue | rework of `modulate` |
+| Coupled-oscillator triggers | Firefly's eight bangs strike a wave field and reset growth systems | rework of `firefly` |
+| Simulations as sources | A wave field's luminance and vecfield modulate other pictures | rework of `waves` |
+| Autonomous patches | A chain from chapters 1 to 4 driven by the sources above | new |
+
+## Examples (patches to open, not lessons; proposed titles)
+
+- Already there: Rain refraction · Pattern and texture modules · Jammed particle marks · Streamline dot styles ·
+  Tensor field basics · Custom brush strokes · Strain visualization · Nematic-driven strokes · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
+- From chapter 4: Four pattern generators (`patterns`) · Three rule-number generators (`one_byte`) · Sandpile and
+  cellular automata (`avalanche`) · Constrained line growth (`meander`)
+- From chapter 5: Faraday waves (`dish`) · Pendulum field (`pendulums`)
+
+---
+
+# Build records, chapters 1 to 3 (and the superseded chapter 4 table)
+
+Titles below are the ones in use when each was built.
+
+## Earlier goals table (2026-12-28, superseded from chapter 4 on)
 
 | Chapter | By the end, you can... | Needs |
 |---|---|---|
@@ -131,7 +196,7 @@ Why, per lesson:
 
 Coverage if this is agreed: every module in the eight patches is still in a lesson or an Examples patch.
 
-## Chapter 4 (drafted by Claude, agreed by Matt 2026-12-28; nothing built)
+## Chapter 4, earlier table (agreed by Matt 2026-12-28; superseded 2026-12-29)
 
 Read from the six patch files and the What it does and Controls parts of the module notes; not looked at in Max for
 this draft. The chapter's words: a rule is applied again and again to its own result; you steer it while it runs.

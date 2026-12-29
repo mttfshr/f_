@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Arrows disagree, lines agree",
+					"text": "Vectors vs. orientations",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Two ways to record which way an edge runs: an arrow at each pixel, or a line with no head."
+					"text": "Two encodings of edge direction: a vector per pixel, or an unsigned orientation."
 				}
 			},
 			{
@@ -609,7 +609,7 @@
 						190.0,
 						20.0
 					],
-					"text": "A soft bright bar. It gets brighter"
+					"text": "A soft bar, brightest along"
 				}
 			},
 			{
@@ -624,7 +624,7 @@
 						190.0,
 						20.0
 					],
-					"text": "toward the middle from both sides."
+					"text": "its center."
 				}
 			},
 			{
@@ -639,7 +639,7 @@
 						345.0,
 						20.0
 					],
-					"text": "Fieldmap makes a vecfield. Its arrows point toward brighter,"
+					"text": "Fieldmap outputs gradient vectors, so the two sides of"
 				}
 			},
 			{
@@ -654,7 +654,7 @@
 						345.0,
 						20.0
 					],
-					"text": "so the two sides of the bar get opposite arrows."
+					"text": "the bar get opposite ones."
 				}
 			},
 			{
@@ -669,7 +669,7 @@
 						245.0,
 						20.0
 					],
-					"text": "Tensormap makes a tensor field."
+					"text": "Tensormap outputs a tensor field. Both"
 				}
 			},
 			{
@@ -684,7 +684,7 @@
 						245.0,
 						20.0
 					],
-					"text": "Both sides of the bar get the same line."
+					"text": "sides get the same orientation. Flat"
 				}
 			},
 			{
@@ -699,7 +699,7 @@
 						245.0,
 						20.0
 					],
-					"text": "Flat places get no mark."
+					"text": "areas none."
 				}
 			},
 			{
@@ -741,7 +741,7 @@
 						250.0,
 						20.0
 					],
-					"text": "Texture: how bright",
+					"text": "Texture: brightness",
 					"fontface": 1
 				}
 			},
@@ -757,7 +757,7 @@
 						250.0,
 						20.0
 					],
-					"text": "Vecfield: which way",
+					"text": "Vecfield: direction",
 					"fontface": 1
 				}
 			},
@@ -800,7 +800,7 @@
 						250.0,
 						20.0
 					],
-					"text": "Tensor: along which line",
+					"text": "Tensor: orientation",
 					"fontface": 1
 				}
 			},

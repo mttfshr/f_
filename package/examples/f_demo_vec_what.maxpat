@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "What is a vecfield?",
+					"text": "Vecfield basics",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "A picture with an arrow at every pixel. Red is the arrow's x, green is its y, and 0.5 is zero."
+					"text": "A vecfield stores a vector per pixel. Red is the x component, green is y, and 0.5 is zero."
 				}
 			},
 			{
@@ -314,7 +314,7 @@
 						345.0,
 						20.0
 					],
-					"text": "Vortex makes one: arrows circling a center."
+					"text": "Vortex generates a rotational field."
 				}
 			},
 			{
@@ -329,7 +329,7 @@
 						345.0,
 						20.0
 					],
-					"text": "Curl sets which way they turn, and how strongly."
+					"text": "Curl sets rotation direction and strength."
 				}
 			},
 			{
@@ -344,7 +344,7 @@
 						345.0,
 						20.0
 					],
-					"text": "Convergence aims them in at the center, or away from it."
+					"text": "Convergence adds a radial component, in or out."
 				}
 			},
 			{
@@ -359,7 +359,7 @@
 						345.0,
 						20.0
 					],
-					"text": "Below, the same field three ways."
+					"text": "Below: three views of the same field."
 				}
 			},
 			{
@@ -634,7 +634,7 @@
 						300.0,
 						20.0
 					],
-					"text": "As color",
+					"text": "Color encoding",
 					"fontface": 1
 				}
 			},
@@ -677,7 +677,7 @@
 						300.0,
 						20.0
 					],
-					"text": "As arrows",
+					"text": "Arrow glyphs",
 					"fontface": 1
 				}
 			},
@@ -720,7 +720,7 @@
 						300.0,
 						20.0
 					],
-					"text": "Pushing bars, through Warp",
+					"text": "Bars displaced by Warp",
 					"fontface": 1
 				}
 			},

@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Which way does it go?",
+					"text": "Warp displacement direction",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Warp moves the picture against the arrows. Here's why."
+					"text": "Warp shifts the image against the vectors."
 				}
 			},
 			{
@@ -161,7 +161,7 @@
 						360.0,
 						20.0
 					],
-					"text": "Each output pixel is read from another spot in the input:"
+					"text": "Each output pixel samples the input at its own position"
 				}
 			},
 			{
@@ -176,7 +176,7 @@
 						360.0,
 						20.0
 					],
-					"text": "its own position plus its arrow, scaled by Gain."
+					"text": "plus the vector times Gain."
 				}
 			},
 			{
@@ -191,7 +191,7 @@
 						360.0,
 						20.0
 					],
-					"text": "With the arrows pointing right, every pixel reads from"
+					"text": "With vectors pointing right, each pixel samples from its"
 				}
 			},
 			{
@@ -206,7 +206,7 @@
 						360.0,
 						20.0
 					],
-					"text": "its right, so the image lands to the left."
+					"text": "right, so the image shifts left."
 				}
 			},
 			{
@@ -490,7 +490,7 @@
 						84.0,
 						20.0
 					],
-					"text": "The picture",
+					"text": "Source",
 					"fontface": 1
 				}
 			},
@@ -683,7 +683,7 @@
 						120.0,
 						20.0
 					],
-					"text": "Arrow direction",
+					"text": "Vector direction",
 					"fontface": 1
 				}
 			},
@@ -744,7 +744,7 @@
 						345.0,
 						20.0
 					],
-					"text": "White goes in, so the slider values are the color."
+					"text": "White input: slider values set the color."
 				}
 			},
 			{
@@ -786,7 +786,7 @@
 						300.0,
 						20.0
 					],
-					"text": "One flat color, so every arrow is the same."
+					"text": "A uniform field: one vector everywhere."
 				}
 			},
 			{
@@ -927,7 +927,7 @@
 						225.0,
 						20.0
 					],
-					"text": "Gain sets the distance."
+					"text": "Gain scales the offset. At 0 there"
 				}
 			},
 			{
@@ -942,7 +942,7 @@
 						225.0,
 						20.0
 					],
-					"text": "At 0 the picture stays put."
+					"text": "is none."
 				}
 			},
 			{
@@ -957,7 +957,7 @@
 						225.0,
 						20.0
 					],
-					"text": "LFO Freq at 0 holds it still."
+					"text": "LFO Freq 0 holds it."
 				}
 			},
 			{
@@ -1226,7 +1226,7 @@
 						300.0,
 						20.0
 					],
-					"text": "The field, as arrows",
+					"text": "Field as arrows",
 					"fontface": 1
 				}
 			},

@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Strokes along the edges",
+					"text": "Hatching along edges",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Hatch paints a tensor field: brush strokes that run along the edges of a moving picture."
+					"text": "Hatch renders a tensor field as strokes that follow the edges of a moving picture."
 				}
 			},
 			{
@@ -458,7 +458,7 @@
 						330.0,
 						20.0
 					],
-					"text": "Tensormap finds the line at each pixel."
+					"text": "Tensormap estimates orientation per pixel. Hatch"
 				}
 			},
 			{
@@ -473,7 +473,7 @@
 						330.0,
 						20.0
 					],
-					"text": "Hatch starts a stroke and follows the lines,"
+					"text": "traces strokes along it, curving with the edges."
 				}
 			},
 			{
@@ -488,7 +488,7 @@
 						330.0,
 						20.0
 					],
-					"text": "so the stroke bends where the edge bends."
+					"text": " "
 				}
 			},
 			{
@@ -503,7 +503,7 @@
 						330.0,
 						20.0
 					],
-					"text": "Length is how long a stroke is, Density how many."
+					"text": "Length sets stroke length; Density, count."
 				}
 			},
 			{
@@ -518,7 +518,7 @@
 						120.0,
 						20.0
 					],
-					"text": "The picture",
+					"text": "Source",
 					"fontface": 1
 				}
 			},
@@ -561,7 +561,7 @@
 						200.0,
 						20.0
 					],
-					"text": "Painted along its edges",
+					"text": "Hatch output",
 					"fontface": 1
 				}
 			},

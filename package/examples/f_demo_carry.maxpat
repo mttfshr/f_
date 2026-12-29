@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "A push that builds up",
+					"text": "Advection by feedback",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Advect moves its own last frame, so small pushes add up."
+					"text": "Advect displaces its own previous frame, so small offsets accumulate."
 				}
 			},
 			{
@@ -530,7 +530,7 @@
 						95.0,
 						20.0
 					],
-					"text": "The picture",
+					"text": "Source",
 					"fontface": 1
 				}
 			},
@@ -618,7 +618,7 @@
 						84.0,
 						20.0
 					],
-					"text": "Same picture"
+					"text": "Same source"
 				}
 			},
 			{
@@ -810,7 +810,7 @@
 						150.0,
 						20.0
 					],
-					"text": "Arrow direction",
+					"text": "Vector direction",
 					"fontface": 1
 				}
 			},
@@ -853,7 +853,7 @@
 						230.0,
 						20.0
 					],
-					"text": "The field: every arrow is the same."
+					"text": "A uniform field."
 				}
 			},
 			{
@@ -914,7 +914,7 @@
 						215.0,
 						20.0
 					],
-					"text": "Each frame, Advect takes its last"
+					"text": "Each frame, Advect offsets its"
 				}
 			},
 			{
@@ -929,7 +929,7 @@
 						215.0,
 						20.0
 					],
-					"text": "output, moves it by dt along the"
+					"text": "previous output by dt along the"
 				}
 			},
 			{
@@ -944,7 +944,7 @@
 						215.0,
 						20.0
 					],
-					"text": "arrows, fades it by Decay, and"
+					"text": "field, scales it by Decay and adds"
 				}
 			},
 			{
@@ -959,7 +959,7 @@
 						215.0,
 						20.0
 					],
-					"text": "adds the input, scaled by Inject."
+					"text": "input times Inject."
 				}
 			},
 			{
@@ -974,7 +974,7 @@
 						215.0,
 						20.0
 					],
-					"text": "Lower Decay and it fades sooner."
+					"text": "Lower Decay fades sooner; at 1,"
 				}
 			},
 			{
@@ -989,7 +989,7 @@
 						215.0,
 						20.0
 					],
-					"text": "At 1 it never fades."
+					"text": "never."
 				}
 			},
 			{
@@ -1004,7 +1004,7 @@
 						225.0,
 						20.0
 					],
-					"text": "Warp starts from the input"
+					"text": "Warp samples the input every frame,"
 				}
 			},
 			{
@@ -1019,7 +1019,7 @@
 						225.0,
 						20.0
 					],
-					"text": "every frame, so its shift stays"
+					"text": "so its offset stays constant and"
 				}
 			},
 			{
@@ -1034,7 +1034,7 @@
 						225.0,
 						20.0
 					],
-					"text": "the same size. It goes against"
+					"text": "opposes the vectors. Advect follows"
 				}
 			},
 			{
@@ -1049,7 +1049,7 @@
 						225.0,
 						20.0
 					],
-					"text": "the arrows; Advect goes with"
+					"text": "them."
 				}
 			},
 			{
@@ -1064,7 +1064,7 @@
 						225.0,
 						20.0
 					],
-					"text": "them."
+					"text": " "
 				}
 			},
 			{
@@ -1333,7 +1333,7 @@
 						300.0,
 						20.0
 					],
-					"text": "The field, as arrows",
+					"text": "Field as arrows",
 					"fontface": 1
 				}
 			},

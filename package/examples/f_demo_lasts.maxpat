@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "A push that lasts",
+					"text": "Persistent flow with Fluid",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Fluid keeps a flow moving after the push stops."
+					"text": "Fluid retains velocity after the forcing stops."
 				}
 			},
 			{
@@ -523,7 +523,7 @@
 						230.0,
 						20.0
 					],
-					"text": "The swirl",
+					"text": "Vortex field",
 					"fontface": 1
 				}
 			},
@@ -609,7 +609,7 @@
 						230.0,
 						20.0
 					],
-					"text": "Bars, carried by the swirl",
+					"text": "Bars advected by the vortex",
 					"fontface": 1
 				}
 			},
@@ -652,7 +652,7 @@
 						230.0,
 						20.0
 					],
-					"text": "Bars, carried by Fluid",
+					"text": "Bars advected by Fluid",
 					"fontface": 1
 				}
 			},
@@ -695,7 +695,7 @@
 						290.0,
 						20.0
 					],
-					"text": "The LFO's pulse switches the swirl on and off."
+					"text": "An LFO pulse gates the vortex."
 				}
 			},
 			{
@@ -710,7 +710,7 @@
 						290.0,
 						20.0
 					],
-					"text": "On the left, Advect gets the swirl itself."
+					"text": "Left: Advect takes the vortex field directly."
 				}
 			},
 			{
@@ -725,7 +725,7 @@
 						290.0,
 						20.0
 					],
-					"text": "When it stops, nothing is moving, and the"
+					"text": "When it is zero, motion stops and the bars"
 				}
 			},
 			{
@@ -740,7 +740,7 @@
 						290.0,
 						20.0
 					],
-					"text": "bars settle back."
+					"text": "return."
 				}
 			},
 			{
@@ -755,7 +755,7 @@
 						275.0,
 						20.0
 					],
-					"text": "On the right, the swirl goes through Fluid."
+					"text": "Right: Fluid takes the vortex as a force and"
 				}
 			},
 			{
@@ -770,7 +770,7 @@
 						275.0,
 						20.0
 					],
-					"text": "Fluid adds each push to a flow it keeps from"
+					"text": "accumulates it into its velocity field,"
 				}
 			},
 			{
@@ -785,7 +785,7 @@
 						275.0,
 						20.0
 					],
-					"text": "frame to frame, so the flow is still turning"
+					"text": "which keeps moving after the force stops."
 				}
 			},
 			{
@@ -800,7 +800,7 @@
 						275.0,
 						20.0
 					],
-					"text": "when the swirl is off."
+					"text": " "
 				}
 			},
 			{
@@ -815,7 +815,7 @@
 						275.0,
 						20.0
 					],
-					"text": "Force sets how hard each push is. Drag"
+					"text": "Force scales the input. Drag damps velocity;"
 				}
 			},
 			{
@@ -830,7 +830,7 @@
 						275.0,
 						20.0
 					],
-					"text": "slows the flow; at 0 it runs on much longer."
+					"text": "at 0 it lasts much longer."
 				}
 			}
 		],

@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Stamp and swirl",
+					"text": "Stamped dye and force",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "One shape puts in color and push together."
+					"text": "One shape injects both color and force."
 				}
 			},
 			{
@@ -207,7 +207,7 @@
 						160.0,
 						20.0
 					],
-					"text": "LFO: where the dot is",
+					"text": "LFO: dot position",
 					"fontface": 1
 				}
 			},
@@ -513,7 +513,7 @@
 						100.0,
 						20.0
 					],
-					"text": "The dot",
+					"text": "Source shape",
 					"fontface": 1
 				}
 			},
@@ -691,7 +691,7 @@
 						250.0,
 						20.0
 					],
-					"text": "Ink, carried by Fluid",
+					"text": "Dye advected by Fluid",
 					"fontface": 1
 				}
 			},
@@ -734,7 +734,7 @@
 						230.0,
 						20.0
 					],
-					"text": "Stamp turns a shape into two things."
+					"text": "Stamp has two outputs."
 				}
 			},
 			{
@@ -749,7 +749,7 @@
 						230.0,
 						20.0
 					],
-					"text": "Output 0 is ink: the shape's own"
+					"text": "Out 0, dye: the shape's color, sent"
 				}
 			},
 			{
@@ -764,7 +764,7 @@
 						230.0,
 						20.0
 					],
-					"text": "color. It goes to Advect, as the"
+					"text": "to Advect as the picture to carry."
 				}
 			},
 			{
@@ -779,7 +779,7 @@
 						230.0,
 						20.0
 					],
-					"text": "picture to carry."
+					"text": " "
 				}
 			},
 			{
@@ -794,7 +794,7 @@
 						235.0,
 						20.0
 					],
-					"text": "Output 1 is push: arrows around the"
+					"text": "Out 1, force: vectors around the edge"
 				}
 			},
 			{
@@ -809,7 +809,7 @@
 						235.0,
 						20.0
 					],
-					"text": "shape's edge. On Swirl they turn"
+					"text": "(tangential on Swirl), sent to Fluid,"
 				}
 			},
 			{
@@ -824,7 +824,7 @@
 						235.0,
 						20.0
 					],
-					"text": "around it. They go to Fluid, which"
+					"text": "which moves the dye."
 				}
 			},
 			{
@@ -839,7 +839,7 @@
 						235.0,
 						20.0
 					],
-					"text": "moves the ink."
+					"text": " "
 				}
 			},
 			{
@@ -854,7 +854,7 @@
 						235.0,
 						20.0
 					],
-					"text": "Both stop when Stamp is let go."
+					"text": "Releasing Stamp stops both."
 				}
 			}
 		],

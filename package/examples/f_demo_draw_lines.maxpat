@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Lines set by hand",
+					"text": "Authored tensor fields",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "A tensor field doesn't have to come from a picture. You can set one yourself and combine the two."
+					"text": "A tensor field can also be authored directly and combined with one measured from a picture."
 				}
 			},
 			{
@@ -161,7 +161,7 @@
 						220.0,
 						20.0
 					],
-					"text": "A picture",
+					"text": "Source picture",
 					"fontface": 1
 				}
 			},
@@ -269,7 +269,7 @@
 						110.0,
 						20.0
 					],
-					"text": "LFO turns Angle",
+					"text": "LFO on Angle",
 					"fontface": 1
 				}
 			},
@@ -505,7 +505,7 @@
 						320.0,
 						20.0
 					],
-					"text": "Author needs no picture. Its two points"
+					"text": "Author needs no input. Two points on its pad shape"
 				}
 			},
 			{
@@ -520,7 +520,7 @@
 						320.0,
 						20.0
 					],
-					"text": "bend the lines around them, and you can"
+					"text": "the field. Angle rotates all orientations; 180"
 				}
 			},
 			{
@@ -535,7 +535,7 @@
 						320.0,
 						20.0
 					],
-					"text": "drag them on its pad. Angle turns every"
+					"text": "degrees matches 0."
 				}
 			},
 			{
@@ -550,7 +550,7 @@
 						320.0,
 						20.0
 					],
-					"text": "line; after 180 degrees it's back where it began."
+					"text": " "
 				}
 			},
 			{
@@ -565,7 +565,7 @@
 						320.0,
 						20.0
 					],
-					"text": "A picture only has clear lines at its edges."
+					"text": "A picture defines orientation only near edges. Blend"
 				}
 			},
 			{
@@ -580,7 +580,7 @@
 						320.0,
 						20.0
 					],
-					"text": "Blend, on Fill, keeps those and fills the"
+					"text": "in Fill mode keeps those and fills flat areas from"
 				}
 			},
 			{
@@ -595,7 +595,7 @@
 						320.0,
 						20.0
 					],
-					"text": "flat parts with Author's."
+					"text": "Author."
 				}
 			},
 			{
@@ -610,7 +610,7 @@
 						100.0,
 						20.0
 					],
-					"text": "What goes in",
+					"text": "Input",
 					"fontface": 1
 				}
 			},
@@ -653,7 +653,7 @@
 						180.0,
 						20.0
 					],
-					"text": "Both, painted by Hatch",
+					"text": "Blended field in Hatch",
 					"fontface": 1
 				}
 			},
