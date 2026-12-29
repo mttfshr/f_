@@ -15,7 +15,7 @@ and above the dials; start with the builder, per-module moves wait.
 
 - [x] T006 Audio modules' Bypass is still a text button, not the round toggle (D5): the change also touches its wiring
 - [ ] T007 `f_masonry` and `f_texrouter` did not get the skin: they do not reproduce from their definitions
-- [ ] T008 Per-module moves (B, C, M, E), when Matt says
+- [x] T008 Per-module moves (B, C, M, E), when Matt says (done in batches; masonry and texrouter parked)
 - [ ] T009 Open for Matt: range selectors stay by their dials (M5), `blend` Mix stays a dial (B7), renames (F)
 - [ ] T010 Glyph rows: a row with one glyph has them all (Matt, 2026-12-28; `review.md` R, 15 modules)
 - [x] T011 `build/arrange.py`: the `"arrange"` key lays a panel out by rows (offline by Claude, 2026-12-28)
@@ -24,7 +24,7 @@ and above the dials; start with the builder, per-module moves wait.
       (offline by Claude: drift unchanged at 92/106, test_build_conventions 40/40; not looked at in Max)
 - [x] T013 Matt looks in Max: `scratch/ui_layout/look_moves1.maxpat`, and the helpfiles where boxes were pushed
       (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
-- [ ] T014 Move the other modules (after T013): batch 2 is T020; more batches follow
+- [x] T014 Move the other modules (after T013): batch 2 is T020; more batches follow (done in batches; masonry and texrouter parked)
 - [x] T015 Menu labels left of their menus, not above (Matt, 2026-12-28)
 - [x] T016 Batch 1 changes from Matt's notes (2026-12-28): advect inject / separate dials, narrower; lk scale and step
       up a row; caustic expo dial beside scale; vortex graph square (falloff under converge, cx / cy number boxes);
@@ -127,7 +127,7 @@ and above the dials; start with the builder, per-module moves wait.
 - [x] T045 Script-built modules moved (their own build scripts): lfo, pendulum_lfo, firefly now 200 wide, menus on top,
       display above the dials, restart / scatter / nudge in a button row; firefly Spread is a fourth dial; brush Invert
       in the title bar (offline by Claude, 2026-12-28: test_build_conventions and test_module_contracts pass)
-- [ ] T046 Matt looks in Max: `scratch/ui_layout/look_moves10.maxpat` (the three displays are not drawn offline)
+- [x] T046 Matt looks in Max: `scratch/ui_layout/look_moves10.maxpat` (the three displays are not drawn offline) (live, 2026-12-28: fine apart from the button style, fixed in T047)
 - [x] T047 restart, scatter and nudge are the library's round button with the label above (live by Matt, 2026-12-28:
       the four panels of T046 look fine apart from the button style; Matt likes the blue default dials those scripts have)
 - [x] T048 31 dials that showed Max's default color are light grey like the rest (Matt, 2026-12-28: no blue dials beside
@@ -146,7 +146,7 @@ and above the dials; start with the builder, per-module moves wait.
       `menu_row`, which now gives back an old row's height); halftone Pixel moved to the title bar. channel_grader and
       lens unchanged (a deliberate grid; lens keeps its range selectors and pages)
       (offline by Claude, 2026-12-28: drift 92/106, both test files pass)
-- [ ] T055 Matt looks in Max: `scratch/ui_layout/look_moves12.maxpat`
+- [x] T055 Matt looks in Max: `scratch/ui_layout/look_moves12.maxpat` (live, 2026-12-28: followed by T056-T059)
 - [x] T056 From Matt's look (live, 2026-12-28): weave has three even columns with Soft / Angle / Phase on a third row;
       splitscreen is a three-column grid with the XY pad at left under the menus, X / Y beside it, menu left edges
       aligned and a glyph on every control of a row (arrange gained `pad` and `align_menus`)
