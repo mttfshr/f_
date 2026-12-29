@@ -268,6 +268,17 @@ bench-verified facts: `cell` is `norm * (dim - 1)`, not an integer — use
 `floor(norm.x * dim.x)` (see the `jit-gen-codebox` skill's Bench-Verified
 Facts section).
 
+## Console lines (Max.log)
+
+Max writes every console line, warnings included, to `~/Library/Application Support/Cycling '74/Max 9/Logs/Max.log`
+(observed 2026-12-29, undocumented). `lib/maxlog.py` reads it; lines carry no patcher name.
+
+- The module bench records each module's warnings and errors in `records/console.json`, from a marker it posts
+  just before the load. `build/preflight.py` reports `console` RED on any line not in `records/console_known.json`
+  (each entry needs a reason and a gate), and `owed` on a record without warnings.
+- After a look at a helpfile, lesson or demo: `build/py.sh build/check_console.py` (`--mark` first, or
+  `--since 10m`; `--all` shows the known lines). It blocks nothing.
+
 ## Files
 
 Entry scripts stay at the top of `tests/`; everything else lives in a directory named for what it is. Imports

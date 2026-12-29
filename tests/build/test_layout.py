@@ -191,9 +191,9 @@ def test_the_service_area_clears_a_route_box_that_is_wider_than_the_lane():
     lane_right = layout.LANE_X0 + 5 * layout.PITCH + layout.PITCH
     check("the scenario is real: the route box runs past where the lane columns end",
           0 if right > lane_right + layout.SERV_GAP else 1, 0)
-    ms = [b for b in top.values() if b.get("text") == "js moduleSize.js"][0]
-    check("the moduleSize script starts clear of the route box's right edge",
-          0 if ms["patching_rect"][0] >= right else 1, 0)
+    bg = top[bp.OBJ_PANEL]
+    check("the service column starts clear of the route box's right edge",
+          0 if bg["patching_rect"][0] >= right else 1, 0)
     a = layout.audit(p["boxes"], p["lines"], dbg["roles"])
     check("no overlaps", len(a["overlaps"]), 0)
     check("no upward wires", len(a["upward"]), 0)

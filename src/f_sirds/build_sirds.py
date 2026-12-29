@@ -65,12 +65,6 @@ PRIMARY   = STAGE_IDS[-1]
 OBJ_AUTOPATTR     = "obj-200"
 OBJ_PANEL         = "obj-201"
 OBJ_TITLE_BOX     = "obj-202"
-OBJ_LOADBANG      = "obj-203"
-OBJ_GETATTR       = "obj-204"
-OBJ_THISPATCHER   = "obj-205"
-OBJ_ZLSLICE       = "obj-206"
-OBJ_PRETAM        = "obj-207"
-OBJ_MODULESIZE    = "obj-208"
 
 OBJ_RDIM          = "obj-240"
 OBJ_RDIM_LOADBANG = "obj-241"
@@ -208,24 +202,6 @@ def attrui_box(obj_id, name, x, y):
         patching_rect=[x, y, max(100.0, len(name)*7.0 + 80.0), 22.0],
         style="")
 
-def modulesize_boxes():
-    return [
-        box(OBJ_LOADBANG,    maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[700.0, 50.0,  60.0, 22.0], text="loadbang"),
-        box(OBJ_GETATTR,     maxclass="message", numinlets=2, numoutlets=1, outlettype=[""],
-            patching_rect=[700.0, 80.0,  180.0, 22.0], text="getattr presentation_rect"),
-        box(OBJ_THISPATCHER, maxclass="newobj", numinlets=1, numoutlets=4, outlettype=["","","",""],
-            patching_rect=[700.0, 110.0, 80.0, 22.0], text="thispatcher"),
-        box(OBJ_ZLSLICE,     maxclass="newobj", numinlets=2, numoutlets=2, outlettype=["",""],
-            patching_rect=[700.0, 140.0, 60.0, 22.0], text="zl slice 2"),
-        box(OBJ_PRETAM,      maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[700.0, 170.0, 80.0, 22.0], text="prepend tam"),
-        box(OBJ_MODULESIZE,  maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[700.0, 200.0, 100.0, 22.0],
-            saved_object_attributes={"filename": "moduleSize.js", "parameter_enable": 0},
-            text="js moduleSize.js"),
-    ]
-
 # ---------------------------------------------------------------------------
 # Main builder
 # ---------------------------------------------------------------------------
@@ -288,7 +264,7 @@ def build():
             outlettype=[""], patching_rect=[540.0, 120.0, 135.0, 22.0]),
     ]
 
-    # Infra: autopattr, panel, title, moduleSize
+    # Infra: autopattr, panel, title
     boxes += [
         box(OBJ_AUTOPATTR, maxclass="newobj",
             numinlets=1, numoutlets=4, outlettype=["","","",""],
@@ -317,7 +293,6 @@ def build():
             patching_rect=[1000.0, 232.0, 5.0, 5.0],
             presentation=1, presentation_rect=[4.0, 12.0, 5.0, 5.0], rounded=6),
     ]
-    boxes += modulesize_boxes()
 
     # depth_factor UI
     boxes.append(dial_box(PARAMS[0]))
@@ -378,15 +353,6 @@ def build():
     lines += [wire(OBJ_RDIM, 0, sid, 0) for sid in STAGE_IDS]   # render size -> every stage
     lines += [wire(OBJ_RDIM, 0, OBJ_RDIM_ROUTE, 0), wire(OBJ_RDIM_ROUTE, 0, OBJ_RDIM_W, 0), wire(OBJ_RDIM_W, 0, OBJ_RDIM_PARAM, 0)]
     lines += [wire(OBJ_RDIM_PARAM, 0, sid, 0) for sid in STAGE_IDS[1:]]   # and its width, as a Param
-
-    # moduleSize chain
-    lines += [
-        wire(OBJ_LOADBANG,    0, OBJ_GETATTR,     0),
-        wire(OBJ_GETATTR,     0, OBJ_THISPATCHER, 0),
-        wire(OBJ_THISPATCHER, 0, OBJ_ZLSLICE,     0),
-        wire(OBJ_ZLSLICE,     1, OBJ_PRETAM,      0),
-        wire(OBJ_PRETAM,      0, OBJ_MODULESIZE,  0),
-    ]
 
     # parameters block
     params_block = {OBJ_DF_DIAL: ["depth_factor", "depth_factor", 0]}

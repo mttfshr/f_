@@ -20,13 +20,19 @@ Run:  tests/bench.sh tests/contracts/bench_modules.py   (~3 s per module)
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
 ORDER = 70
 
+import datetime
+import hashlib
+import json
 import re
 import os
 import sys
+import time
+from pathlib import Path
 
 import numpy as np
 
 import benchclient as bc
+import maxlog
 import modulebench as mb
 from harness import check, run
 from module_contract import shipped_modules
@@ -35,11 +41,6 @@ from test_module_contracts import NOT_APPLICABLE
 # BENCH_MODULES=f_a,f_b limits the run to those modules (tests/bench.sh --changed
 # sets it when only some patchers changed). Empty means all.
 ONLY = {m for m in os.environ.get("BENCH_MODULES", "").split(",") if m}
-
-# Errors posted by the module's own size handling in this nesting
-# ("getattr presentation_rect" to thispatcher); whether Vsynth shows it too is
-# unverified.
-ENV_NOISE = ("jpatcher: doesn't understand getattr",)
 
 # Known live issues, XFAIL with a pointer: {(module, kind, detail): why}. An entry that no longer occurs is reported as XPASS and
 # must be removed (test_known_live_issues_still_present).
@@ -397,8 +398,7 @@ def module_issues(name):
         if k not in base:
             issues.append(("outlet", str(k), "no frame"))
     for e in r["errors"]:
-        if not e.startswith(ENV_NOISE):
-            issues.append(("error", re.sub(r"index \d+", "index N", e), ""))
+        issues.append(("error", re.sub(r"index \d+", "index N", e), ""))
     for p in plan:
         for a in p["attrs"]:
             vals = (r.get("params_readback") or {}).get(a) or {}
@@ -414,8 +414,34 @@ def module_issues(name):
     return issues, r, info
 
 
+# What each module printed on its last run here, read by build/preflight.py (check `console`).  `errors` is what
+# reached Max's [error] object; `lines` is every warning and error in Max.log since the job's marker (maxlog.py),
+# stored unfiltered so a change to console_known.json applies without a re-run.
+CONSOLE_RECORD = Path(__file__).resolve().parents[1] / "records" / "console.json"
+
+
+def console_lines(job_id, since):
+    """({(level, text): count}, marker found) from Max.log for one job; (None, False) if there is no log."""
+    time.sleep(0.3)                                    # in case the log trails the job's reply
+    lines = maxlog.read(since)
+    if lines is None:
+        return None, False
+    lines, marked = maxlog.after_marker(lines, f"f_bench load {job_id}")
+    return maxlog.problems(lines), marked
+
+
+def record_console(path, errors, lines):
+    record = json.loads(CONSOLE_RECORD.read_text()) if CONSOLE_RECORD.exists() else {}
+    record[path.stem] = {"patcher_sha": hashlib.sha1(path.read_bytes()).hexdigest(),
+                         "date": datetime.date.today().isoformat(), "errors": [maxlog.clean(str(e)) for e in errors]}
+    if lines is not None:
+        record[path.stem]["lines"] = [{"level": lv, "text": t, "count": n} for (lv, t), n in lines.items()]
+    CONSOLE_RECORD.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+
+
 def test_live_module_contracts():
-    unexpected, n = [], 0
+    unexpected, n, unmarked = [], 0, 0
+    known_lines = maxlog.load_known()
     for path in shipped_modules():
         name = path.stem
         if name in NOT_APPLICABLE or name.endswith("_version"):
@@ -423,7 +449,11 @@ def test_live_module_contracts():
         if ONLY and name not in ONLY:
             continue
         n += 1
+        since = time.time()
         issues, r, info = module_issues(name)
+        lines, marked = console_lines(r.get("id"), since)
+        unmarked += not marked
+        record_console(path, r.get("errors", []), lines)
         by = r.get("bypass_jsui_readback") or {}
         idle = [k for k, v in by.items() if v != 1]
         line = f"    {name:22s} outs={(r.get('outputs') or {}).get('base')} pix={len(r.get('pix') or [])}"
@@ -432,6 +462,9 @@ def test_live_module_contracts():
             if name in PARTIAL_BYPASS_BY_DESIGN:
                 line += " (by design)"
         print(line)
+        for (level, text), count in (lines or {}).items():
+            if not maxlog.known_entry(known_lines, level, text, name):
+                print(f"      note  console {level} x{count}: {text}")
         for kind, detail, why in issues:
             key = (name, kind, detail)
             if key in KNOWN:
@@ -440,6 +473,8 @@ def test_live_module_contracts():
             else:
                 unexpected.append(f"{name}: {kind} {detail} {why}")
                 print(f"      BAD   {kind} {detail} {why}")
+    if unmarked:
+        print(f"    note  console marker not found in Max.log for {unmarked} of {n} modules: their lines are by time only")
     print(f"    ({n} modules{', limited by BENCH_MODULES' if ONLY else ''})")
     print(f"    documented `bypass 1` control message works in {len(_bypass_msg['works'])}, "
           f"not in {len(_bypass_msg['no'])}: {_bypass_msg['no']}")

@@ -7,8 +7,10 @@ remove it).  A list that only shrinks.
 
     tests/run.sh -q tests/build/test_preflight.py
 """
+import hashlib
 import paths as _paths
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -20,7 +22,8 @@ from harness import run     # noqa: E402
 FUNC = {"patcher": pf.check_patcher, "drift": pf.check_drift, "contracts": pf.check_contracts,
         "registration": pf.check_registration, "readme": pf.check_readme, "doc": pf.check_doc,
         "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass,
-        "provenance": pf.check_provenance, "carryover": pf.check_carryover, "demo": pf.check_demo}
+        "provenance": pf.check_provenance, "carryover": pf.check_carryover, "demo": pf.check_demo,
+        "console": pf.check_console}
 
 
 def problems(exemptions, gates, shipped, still_red):
@@ -86,6 +89,44 @@ def test_demo_is_owed_until_a_built_demo_lists_the_module():
     assert status("f_a") == status("f_b") == "ok"
     assert status("f_c") == status("f_d") == status("f_e") == "owed"
     assert status("f_modules") == "exempt"
+
+
+def test_console_is_owed_until_the_record_matches_the_patcher():
+    d = Path(tempfile.mkdtemp())
+    (d / "f_x.maxpat").write_text("{}")
+    record, known = d / "console.json", d / "console_known.json"
+    known.write_text(json.dumps({"lines": [{"pattern": "^meh$", "level": "warning", "modules": "*",
+                                            "reason": "r", "gate": "P-console"}]}))
+    ctx = {**pf.default_ctx(), "patchers_dir": d, "console_record": record, "console_known": known}
+    status = lambda: pf.check_console("f_x", ctx)[0].status       # noqa: E731
+    assert status() == "owed"
+    sha = hashlib.sha1(b"{}").hexdigest()
+    entry = {"patcher_sha": sha, "date": "2026-01-01", "errors": []}
+    put = lambda **kw: record.write_text(json.dumps({"f_x": {**entry, **kw}}))   # noqa: E731
+    put()
+    assert status() == "owed"                       # no warnings captured
+    put(errors=["boom"])
+    assert status() == "RED"
+    put(lines=[])
+    assert status() == "ok"
+    put(lines=[{"level": "warning", "text": "meh", "count": 2}])
+    assert status() == "ok"
+    put(lines=[{"level": "warning", "text": "new thing", "count": 1}])
+    assert status() == "RED"
+    put(lines=[{"level": "error", "text": "meh", "count": 1}])   # known as a warning only
+    assert status() == "RED"
+    (d / "f_x.maxpat").write_text("{ }")
+    assert status() == "owed"
+
+
+def test_every_known_console_line_has_a_reason_and_a_gate():
+    entries = json.loads(pf.CONSOLE_KNOWN.read_text())["lines"]
+    gates = pf.gate_ids()
+    for e in entries:
+        re.compile(e["pattern"])
+        assert e["level"] in ("warning", "error"), e
+        assert e["modules"] == "*" or isinstance(e["modules"], list), e
+        assert e["reason"].strip() and e["gate"] in gates, e
 
 
 def test_gate_ids_reads_the_table_first_column():

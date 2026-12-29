@@ -73,7 +73,7 @@ patcher = {
         {"name": "fade",        "type": "float", "min": 0.0,  "max": 4.0, "default": 0.0, "label": "Fade",   "hint": "Temporal persistence (0=boil 1=frozen)"},
         {"name": "size",        "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0, "label": "Size",   "hint": "Grain size"},
         {"name": "size_var",    "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0, "label": "S.var",  "hint": "Grain size variation"},
-        {"name": "shape",       "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5, "label": "Shape",  "hint": "Grain shape: 0=Voronoi cell outline 1=circle"},
+        {"name": "shape",       "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5, "label": "Shape",  "hint": "Grain shape: 0=Voronoi cell outline 1=circle", "pix_wire": False},   # prepend param shape in raw_ui.json: an attrui reads jit's old `shape`
         {"name": "softness",    "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0, "label": "Soft",   "hint": "Grain edge softness"},
         {"name": "jitter",      "type": "float", "min": 0.0,  "max": 2.0, "default": 0.0, "label": "Jitter", "hint": "Grain position jitter (0=grid 1=scattered)"},
         {"name": "ch_diverge",  "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0, "label": "Color",  "hint": "Temporal persistence (0=boil 1=frozen)"},

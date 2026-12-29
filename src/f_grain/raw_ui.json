@@ -367,6 +367,25 @@
     ],
     "text": "r draw"
    }
+  },
+  {
+   "box": {
+    "fontname": "Ableton Sans Light",
+    "id": "obj-915",
+    "maxclass": "newobj",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     640.0,
+     646.0,
+     120.0,
+     22.0
+    ],
+    "text": "prepend param shape"
+   }
   }
  ],
  "raw_lines": [
@@ -618,6 +637,30 @@
     ],
     "source": [
      "obj-914",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-38",
+     0
+    ],
+    "destination": [
+     "obj-915",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-915",
+     0
+    ],
+    "destination": [
+     "obj-5",
      0
     ]
    }

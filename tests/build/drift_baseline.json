@@ -13,13 +13,13 @@
   },
   "f_masonry": {
    "counts": {
-    "boxes_def_only": 24,
-    "boxes_patch_only": 61,
+    "boxes_def_only": 23,
+    "boxes_patch_only": 60,
     "boxes_renamed": 1,
     "code": 1,
     "layout": 16,
-    "lines_def_only": 3,
-    "lines_patch_only": 3,
+    "lines_def_only": 2,
+    "lines_patch_only": 2,
     "props": 22
    },
    "status": "drift"

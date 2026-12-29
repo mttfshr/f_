@@ -71,12 +71,7 @@ OBJ_PIX         = "obj-5"
 OBJ_AUTOPATTR   = "obj-6"
 OBJ_PANEL       = "obj-9"
 OBJ_TITLE       = "obj-10"
-OBJ_LOADBANG    = "obj-11"
-OBJ_GETATTR     = "obj-12"
 OBJ_THISPATCHER = "obj-13"
-OBJ_ZLSLICE     = "obj-14"
-OBJ_PRETAM      = "obj-15"
-OBJ_MODULESIZE  = "obj-16"
 # Dual-mode only:
 OBJ_INSTATE     = "obj-17"
 OBJ_SRCMODE_PRE = "obj-18"
@@ -423,29 +418,12 @@ function setpanel(show_back) {{
 }}
 """
 
-def modulesize_boxes():
-    return [
-        box(OBJ_LOADBANG,
-            maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[600.0, 50.0, 60.0, 22.0], text="loadbang"),
-        box(OBJ_GETATTR,
-            maxclass="message", numinlets=2, numoutlets=1, outlettype=[""],
-            patching_rect=[600.0, 80.0, 180.0, 22.0], text="getattr presentation_rect"),
-        box(OBJ_THISPATCHER,
-            maxclass="newobj", numinlets=1, numoutlets=4, outlettype=["","","",""],
-            patching_rect=[600.0, 110.0, 80.0, 22.0], text="thispatcher"),
-        box(OBJ_ZLSLICE,
-            maxclass="newobj", numinlets=2, numoutlets=2, outlettype=["",""],
-            patching_rect=[600.0, 140.0, 60.0, 22.0], text="zl slice 2"),
-        box(OBJ_PRETAM,
-            maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[600.0, 170.0, 80.0, 22.0], text="prepend tam"),
-        box(OBJ_MODULESIZE,
-            maxclass="newobj", numinlets=1, numoutlets=1, outlettype=[""],
-            patching_rect=[600.0, 200.0, 100.0, 22.0],
-            saved_object_attributes={"filename": "moduleSize.js", "parameter_enable": 0},
-            text="js moduleSize.js"),
-    ]
+def thispatcher_box():
+    """Receiver for the panel_toggle script's `script sendbox` messages."""
+    return box(OBJ_THISPATCHER,
+        maxclass="newobj", numinlets=1, numoutlets=4, outlettype=["","","",""],
+        patching_rect=[600.0, 110.0, 80.0, 22.0], text="thispatcher")
+
 
 def instate_boxes(state_param="src_mode", with_pre=True):
     out = [
@@ -1432,9 +1410,7 @@ def assign_roles(ui_params, header_toggles, mod_inlets, outlets, pix_ids,
          OBJ_PANEL: ("panel", None), OBJ_TITLE: ("title", None),
          OBJ_SIGNAL_TYPE: ("signal_type", None),
          **{oid: ("dot_%s_%d" % (sd, k), None) for (sd, k), oid in OBJ_DOT.items()},
-         OBJ_LOADBANG: ("loadbang", None), OBJ_GETATTR: ("getattr", None),
-         OBJ_THISPATCHER: ("thispatcher", None), OBJ_ZLSLICE: ("zlslice", None),
-         OBJ_PRETAM: ("pretam", None), OBJ_MODULESIZE: ("modulesize", None),
+         OBJ_THISPATCHER: ("thispatcher", None),
          OBJ_INSTATE: ("instate", None), OBJ_SRCMODE_PRE: ("srcmode_pre", None),
          OBJ_PANEL_TOGGLE: ("panel_toggle", None),
          OBJ_PANEL_TOGGLE_JS: ("panel_toggle_js", None),
@@ -1501,6 +1477,41 @@ def element_keys(roles, ui_params, header_toggles):
 # Properties an override may not set: identity, structure, and the edit-view layout
 # (patching_rect is regenerated every build, never hand-kept).
 OVERRIDE_DENY = {"id", "maxclass", "patching_rect", "patcher"}
+
+
+def drop_dead_bindings(boxes, params):
+    """Remove `param_connect` from a control whose pix has no Param of that name: an unwired (pix_wire False)
+    control, or one whose attrui writes another name (pix_attr).  The control reaches its target by cords; the
+    binding does nothing, and Max prints `get_filterset` / `gettype called on invalid object` for it on load, or
+    `depth is obsolete` when the name is an old jit attribute (.specify/gates.md P-console, 2026-12-29).  Kept:
+    a param whose pix_attr is its own name (a jit attribute on purpose), and any pix with no embedded patcher,
+    whose Params cannot be read here."""
+    names = {p["name"] for p in params if p.get("pix_attr") != p["name"] and p["name"] != "bypass"}
+
+    def params_of(patcher):
+        found = set()
+        for b in patcher.get("boxes", []):
+            x = b["box"]
+            found.update(re.findall(r"\bParam\s+(\w+)", x.get("code") or ""))
+            m = re.match(r"param (\w+)", x.get("text") or "")
+            if m:
+                found.add(m[1])
+            found |= params_of(x.get("patcher", {}))
+        return found
+
+    pixes = {}
+    for b in boxes:
+        x = b["box"]
+        if (x.get("text") or "").startswith("jit.gl.pix") and "patcher" in x:
+            named = re.search(r"@name (\S+)", x["text"])
+            for key in (x.get("varname"), named and named[1]):
+                if key:
+                    pixes[key] = params_of(x.get("patcher", {}))
+    for b in boxes:
+        x = b["box"]
+        target, _, name = (x.get("param_connect") or "").partition("::")
+        if name in names and target in pixes and name not in pixes[target]:
+            del x["param_connect"]
 
 
 def apply_overrides(boxes, keys, overrides):
@@ -2279,9 +2290,10 @@ def build(defn, debug=None, side_files=None):
         boxes.append(signal_type_box(signal_type, button_x))
     title_y = defn.get("overrides", {}).get("title", {}).get("presentation_rect", [0.0, 0.0])[1]
     boxes.extend(dot_boxes(defn, title_y))
-    boxes.extend(modulesize_boxes())
 
     panel_toggle = defn.get("panel_toggle")
+    if panel_toggle or any(l["patchline"]["destination"][0] == OBJ_THISPATCHER for l in defn.get("raw_lines", [])):
+        boxes.append(thispatcher_box())
     if panel_toggle:
         pt = dict(panel_toggle)
         pt.setdefault("js_filename", f"{prefix}_toggle.js")
@@ -2496,23 +2508,13 @@ def build(defn, debug=None, side_files=None):
     if route_bypass:                 # route's `bypass` outlet → the jsui, so the message flips the toggle
         lines.append(wire(OBJ_ROUTE, 0, bp_jsui_id, 0))
 
-    # panel_toggle → js → thispatcher (reuses the same thispatcher object
-    # modulesize already wires up for its own getattr flow — a thispatcher
-    # object just executes whatever properly-formed message it receives,
-    # regardless of source, so sharing it is safe)
+    # panel_toggle → js → thispatcher
     if panel_toggle:
         lines.append(wire(OBJ_PANEL_TOGGLE, 0, OBJ_PANEL_TOGGLE_JS, 0))
         lines.append(wire(OBJ_PANEL_TOGGLE_JS, 0, OBJ_THISPATCHER, 0))
 
     # cross-pix wires (pix_chain only)
     lines.extend(extra_pix_lines)
-
-    # moduleSize chain
-    lines.append(wire(OBJ_LOADBANG, 0, OBJ_GETATTR, 0))
-    lines.append(wire(OBJ_GETATTR, 0, OBJ_THISPATCHER, 0))
-    lines.append(wire(OBJ_THISPATCHER, 0, OBJ_ZLSLICE, 0))
-    lines.append(wire(OBJ_ZLSLICE, 1, OBJ_PRETAM, 0))
-    lines.append(wire(OBJ_PRETAM, 0, OBJ_MODULESIZE, 0))
 
     # route outlets → grid controls → prepends → primary pix (or a support
     # pix node, if the param declares "pix_target": "<chain node id>" —
@@ -2665,6 +2667,7 @@ def build(defn, debug=None, side_files=None):
         edit_layout.layout_edit_view(boxes, lines, roles)
         edit_layout.assert_unchanged(snap, boxes, lines)
 
+    drop_dead_bindings(boxes, defn["params"])
     check_port_order(boxes)
 
     # Two boxes with one id garble every cord that names it, and nothing downstream says so
@@ -2697,7 +2700,7 @@ def build(defn, debug=None, side_files=None):
 # Audio archetypes (build/spec.md "Audio archetypes", signed off 2026-11-16)
 # ---------------------------------------------------------------------------
 # A separate branch from build(): none of the texture machinery (routepass, route, vs_inState,
-# jit.gl.pix, moduleSize chain) applies.  Phase A: `audio_gen` only.
+# jit.gl.pix) applies.  Phase A: `audio_gen` only.
 
 AUDIO_ARCHETYPES = ("audio_gen", "audio_pfft")
 AUDIO_CORE = {"audio_gen": "gen", "audio_pfft": "pfft"}

@@ -467,7 +467,11 @@ def test_param_connect_names_the_pix_a_control_drives():
     adv = copy.deepcopy(bp.load_definition(ROOT / "src" / "f_vf_advect" / "definition.py"))
     adv["params"].insert(-1, {"name": "tog", "type": "header_toggle", "label": "T", "hint": "t", "default": 0,
                               "min": 0, "max": 1})
-    tog = [b["box"] for b in bp.build(adv)["patcher"]["boxes"] if b["box"].get("varname") == "tog"][0]
+    drop, bp.drop_dead_bindings = bp.drop_dead_bindings, lambda boxes, params: None   # `tog` is no Param of that pix
+    try:
+        tog = [b["box"] for b in bp.build(adv)["patcher"]["boxes"] if b["box"].get("varname") == "tog"][0]
+    finally:
+        bp.drop_dead_bindings = drop
     _eq("on a pix_chain too: a control after the pass-pix ones names the primary pix",
         tog["param_connect"], "#0_advect_pix::tog")
 
@@ -587,7 +591,7 @@ def test_f_grain_builds_from_its_definition_as_it_ships():
         sorted(top[d[0]].get("text", top[d[0]]["maxclass"]) for (s, d) in cords if s[0] == pers),
         ["expr pow(1.0 - $f1\\, 2.0)"])
     raw = sorted(i for i in top if i.startswith("obj-9") and len(i) == 7 and i[5:].isdigit() and int(i[4:]) >= 901)
-    _eq("14 raw boxes, obj-901..obj-914", raw, [f"obj-{n}" for n in range(901, 915)])
+    _eq("15 raw boxes, obj-901..obj-915", raw, [f"obj-{n}" for n in range(901, 916)])
     _eq("the raw numboxes and the umenu are in the parameters block",
         sorted(k for k in p["parameters"] if k in raw), ["obj-901", "obj-906", "obj-912"])
     outs = {b["comment"]: b for b in top.values() if b["maxclass"] == "outlet"}
@@ -920,6 +924,21 @@ def test_f_lens_builds_from_its_definition_as_it_ships():
     _eq("the range menus carry Max's auto names and item-count mmax",
         menus, {"range_aberration": ("live.menu", 2), "range_distortion": ("live.menu[1]", 1),
                 "range_transmission": ("live.menu[2]", 1), "range_ghost_spacing": ("live.menu[3]", 1)})
+
+
+def test_a_binding_to_a_param_the_pix_does_not_have_is_dropped():
+    code = {"boxes": [{"box": {"code": "Param a(0.);\nout1 = in1 * a;"}}]}
+
+    def ctl(name):
+        return {"box": {"param_connect": f"#0_p::{name}"}}
+    boxes = [{"box": {"text": "jit.gl.pix x @name #0_p", "patcher": code}},
+             ctl("a"), ctl("depth"), ctl("flow"), ctl("type"), ctl("bypass"), ctl("other")]
+    bp.drop_dead_bindings(boxes, [{"name": "a"}, {"name": "depth", "pix_wire": False},
+                                  {"name": "flow", "pix_attr": "flow_gain"}, {"name": "type", "pix_attr": "type"},
+                                  {"name": "bypass"}])
+    _eq("kept: a Param, a jit attribute on purpose, bypass, and a box that is no defined param",
+        [b["box"]["param_connect"].split("::")[1] for b in boxes if "param_connect" in b["box"]],
+        ["a", "type", "bypass", "other"])
 
 
 if __name__ == "__main__":

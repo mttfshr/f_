@@ -124,7 +124,11 @@ function buildTimeline() {
     timeline = [];
     function at(frame, fn) { timeline.push([frame, fn]); }
     var pat = this.patcher;
-    at(1, function () { pat.message("script", "sendbox", "bench_mslot", "replace", job.wrapper); });
+    // The marker lets tests/lib/maxlog.py tell this module's console lines from the last one's unload.
+    at(1, function () {
+        post("f_bench load " + job.id + "\n");
+        pat.message("script", "sendbox", "bench_mslot", "replace", job.wrapper);
+    });
     at(2, function () {
         extra.pix = pixList().map(function (p) { return String(p.getattr("name")); });
         extra.jsui_found = !!bypassJsui();

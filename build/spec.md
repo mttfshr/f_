@@ -125,6 +125,7 @@ patcher = {
 # pix_target keeps naming the primary pix. Fixed 2026-10-05: the builder used to name the primary pix
 # for every control, so f_vf_lk's support-stage dials were bound to a pix without the Param.
 #
+# A generated control whose pix has no Param of the control's name gets no `param_connect` (drop_dead_bindings, 2026-12-29).
 # Optional "pix_wire": False on a control param: it keeps its route outlet and its widget but gets no
 # attrui and no cord to a pix; the module wires it itself via raw_boxes / raw_lines (f_grain's
 # `persistence` dial feeds an era-clock chain, not a Param). Loud on a non-boolean. Added 2026-10-05.
@@ -525,7 +526,6 @@ among ui_params, t = tier index).
 | label comment per param | 9.5pt Ableton Sans Light, above dial |
 | title comment | 12pt Ableton Sans Light, top-left of presentation panel |
 | background panel | black bg, blue border, presentation only |
-| moduleSize.js chain | loadbang → getattr presentation_rect → thispatcher → zl slice 2 → prepend tam → js moduleSize.js |
 | `parameters` block | registers all param objects by obj-id |
 
 **Archetype-specific additions:**
@@ -552,12 +552,7 @@ obj-6   autopattr
 obj-8   signal type label (when the definition has one)
 obj-9   panel (background)
 obj-10  title comment
-obj-11  loadbang (moduleSize chain)
-obj-12  message (getattr presentation_rect)
-obj-13  thispatcher
-obj-14  zl slice 2
-obj-15  prepend tam
-obj-16  js moduleSize.js
+obj-13  thispatcher (panel_toggle, or raw_lines that target it)
 
 # Dual-mode only:
 obj-17  vs_inState
@@ -666,7 +661,7 @@ param lane   : column k center x = 60 + 72*k   (label y=180 / route y=204 / cont
                route width = n_route*72 + 7 so outlet k sits over column k; attrui fixed 68 px wide
 pix stack    : y=380, layered +50 per level by cross-pix wires; outlets 50 below the deepest
 range tiers  : one block per range_tiers param below the outlets (msg -> dial wires go upward by design)
-service      : x >= max(lane, mod band, 700) + 60: moduleSize chain, autopattr, bypass, panel toggle, title, panel
+service      : x >= max(lane, mod band, 700) + 60: thispatcher, autopattr, bypass, panel toggle, title, panel
 overflow     : raw_boxes (ids not in roles) moved as one block below everything
 ```
 

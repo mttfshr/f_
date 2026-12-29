@@ -62,6 +62,8 @@ The official Package Manager is curated by Cycling '74; the documented route in 
 
 **Removed 2026-10-01.** A first deletion attempt gave `js: can't find file moduleSize.js` even though Vsynth's copy is on the search path (cause not confirmed; most likely a stale file cache). After a restart test, Matt reports the deletion is safe. That result is as reported by Matt; it was not observed by Claude, and the exact test conditions were not recorded. The patchers and `build_patcher.py` are unchanged, so every module now depends on Vsynth providing this file, which it already must. If a Vsynth version ever lacks `moduleSize.js`, restore the file from git history (it was last present in commit `5b863d5`).
 
+**Chain removed 2026-12-29.** Each f_ module sent `getattr presentation_rect` to `thispatcher`, which printed `patcher: doesn't understand "getattr"` once per module per load (observed live by Claude), so nothing reached `js moduleSize.js`. `f_addmod.js` places modules from its own generated size table. The chain is gone from the builder and the patchers, and `f_` no longer references `moduleSize.js`; the paragraphs above are history.
+
 ## Demo presets (autorestore)
 
 Each demo's `pattrstorage` box names its preset in a box-level `autorestore` key. Three demos named files that were not shipped (`chladni-scratch.json`, `repulse-scratch.json`, `glow-scratch.json`), while `chladni.json` and `repulse.json` shipped unreferenced, and `weave-advect` loaded `seeds2.json` (which holds `f_vf_seeds` data) instead of its own `weave-advect.json` (which holds `f_weave`/`f_vf_advect` data). Repointed during the `examples/` rename; `general` has no preset yet so its `autorestore` was removed. **Unverified:** how Max reacts to a missing `autorestore` file, and that the renamed demos open cleanly. `prism-masonry` (preset exists, no `autorestore`) and `streak` (no `pattrstorage`) were left unchanged on purpose; `help/streak-demo.json` was left in `help/`.
@@ -85,4 +87,4 @@ Tracked as tasks in `.specify/packaging/tasks.md`.
 - License: decided 2026-10-04, committed, and the wording confirmed by Matt 2026-12-11. What is left of the third-party-text check is in packaging/T012 and T012a.
 - Confirm how it was installed, the Max and Vsynth versions, and the first console error line when a patch fails.
 - First tag and GitHub release; read the submission form before building the release process around the registry.
-- Separate, parked: the console error `patcher: doesn't understand "getattr"` appears with or without `moduleSize.js`; Vsynth's `vs_displacement` contains the same `getattr presentation_rect` message; cause unknown (see HANDOFF).
+- The console error `patcher: doesn't understand "getattr"` came from the `getattr presentation_rect` box each module sent to `thispatcher`; the chain was removed 2026-12-29 (see below).

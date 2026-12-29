@@ -18,7 +18,7 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover, demo, livelook.  Each reuses the
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover, demo, console, livelook.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
@@ -26,6 +26,7 @@ NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and 
 """
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -44,6 +45,8 @@ PROVENANCE = REPO_ROOT / "docs" / "provenance.md"
 DOC_URL = "https://github.com/mttfshr/f_/blob/main/docs/f-reference/"
 GATES = REPO_ROOT / ".specify" / "gates.md"
 DEMOS = REPO_ROOT / ".specify" / "demos" / "status.md"
+CONSOLE_RECORD = REPO_ROOT / "tests" / "records" / "console.json"
+CONSOLE_KNOWN = REPO_ROOT / "tests" / "records" / "console_known.json"
 
 for _d in ("build", "tests/lib", "tests/build", "tests/contracts"):   # appended: never shadow a build/ module
     if str(REPO_ROOT / _d) not in sys.path:
@@ -87,7 +90,8 @@ def check_patcher(module, ctx):
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
             "exemptions": EXEMPTIONS, "package_dir": PACKAGE_DIR, "provenance": PROVENANCE,
-            "demos": DEMOS, "src_dir": REPO_ROOT / "src", "repo_root": REPO_ROOT, "checks": None, "run_tests": None}
+            "demos": DEMOS, "console_record": CONSOLE_RECORD, "console_known": CONSOLE_KNOWN,
+            "src_dir": REPO_ROOT / "src", "repo_root": REPO_ROOT, "checks": None, "run_tests": None}
 
 
 def names_module(line, module):
@@ -427,6 +431,31 @@ def check_demo(module, ctx):
     return [Result("demo", "owed", detail, src)]
 
 
+def check_console(module, ctx):
+    """Warnings and errors Max printed when the contract bench last loaded it, against the known lines.  Nothing
+    here runs Max, so a missing record, one made from a different patcher, or one without warnings is `owed`."""
+    import maxlog
+    record = ctx["console_record"]
+    src = f"{rel(record)} (written by {LIBRARY_BENCH_PATH}); known lines: {rel(ctx['console_known'])}"
+    entry = (json.loads(record.read_text()) if record.exists() else {}).get(module)
+    path = ctx["patchers_dir"] / f"{module}.maxpat"
+    if entry is None:
+        return [Result("console", "owed", "no record: run the module contract bench", src)]
+    if entry["patcher_sha"] != hashlib.sha1(path.read_bytes()).hexdigest():
+        return [Result("console", "owed", f"record of {entry['date']} is for an older patcher: rerun the bench", src)]
+    known = maxlog.load_known(ctx["console_known"])
+    seen = [(line["level"], line["text"]) for line in entry.get("lines", [])]
+    seen += [("error", e) for e in entry["errors"]]
+    unknown = sorted({f"{lv}: {t}" for lv, t in seen if not maxlog.known_entry(known, lv, t, module)})
+    if unknown:
+        return [Result("console", "RED", f"{len(unknown)} unknown line(s) on load: {'; '.join(unknown)[:200]}", src)]
+    if "lines" not in entry:
+        return [Result("console", "owed", f"record of {entry['date']} has no warnings: rerun the bench", src)]
+    gates = sorted({maxlog.known_entry(known, lv, t, module)["gate"] for lv, t in seen})
+    tail = f"; {len(set(seen))} known (gate {', '.join(gates)})" if seen else ""
+    return [Result("console", "ok", f"no unknown warnings or errors on load ({entry['date']}){tail}", src)]
+
+
 def check_livelook(module, ctx):
     """Part 2b (T022): the looks only Matt can take, in Max. Always `owed`: nothing here can see whether he has.
     The lines are for pasting into plan.md "Owed to Matt"; this tool never edits plan.md."""
@@ -434,16 +463,18 @@ def check_livelook(module, ctx):
     out = [Result("livelook", "owed", f"open {module} in Max: defaults give something sensible", src)]
     if (ctx["help_dir"] / f"{module}.maxhelp").exists():
         out.append(Result("livelook", "owed",
-                          f"open the {module} helpfile in Max: nothing clipped, no new console lines beyond P-console", src))
+                          f"open the {module} helpfile in Max: nothing clipped, no console lines (warnings included) beyond the known ones (build/check_console.py)", src))
     return out
 
 
+LIBRARY_BENCH_PATH = "tests/contracts/bench_modules.py"
+
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
 CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
-          check_helpfile, check_bypass, check_provenance, check_carryover, check_demo, check_livelook]
+          check_helpfile, check_bypass, check_provenance, check_carryover, check_demo, check_console, check_livelook]
 
 
-CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover", "demo", "livelook")
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover", "demo", "console", "livelook")
 
 
 def load_exemptions(path):
@@ -481,7 +512,7 @@ def run_checks(module, ctx=None, exempt=True):
 
 
 LIBRARY_TESTS = ("tests/build/test_launch.py", "tests/build/test_generate_menu.py")
-LIBRARY_BENCH = "tests/contracts/bench_modules.py"
+LIBRARY_BENCH = LIBRARY_BENCH_PATH
 
 
 def module_test_dir(module, tests_root=None):

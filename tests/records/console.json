@@ -1,0 +1,582 @@
+{
+ "f_a_decorrelate_inner": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "56912db91cf8e8e07bf02fadb38b3d5934194715"
+ },
+ "f_attractor": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "178b7e5d21622e252879060443f1d3ac920cd60a"
+ },
+ "f_bitfield": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "d20f2d47432465bb7bc92f2f44fdb8040069f7a9"
+ },
+ "f_blend": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "5b2903a327f7181d1618e0ac9490b10359786fad"
+ },
+ "f_branch": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "75ef638edc2310a80b61279e4a24fad8fadb2b2a"
+ },
+ "f_ca": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "7be2c2a697f917a4c5db91b364d760f64bf0af88"
+ },
+ "f_caustic": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "c3019843f3f2d819e7d0d9c13f04bb2660f2adef"
+ },
+ "f_cgl": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "244151f7ec281fee6f0409c9ebf0d8fe9a1cda2e"
+ },
+ "f_channel_grader": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "e083f2105c9564981530e3989997652b6f31a02d"
+ },
+ "f_chladni": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "a973c74c8e73e0c3e31210bdb889af62476f8e7b"
+ },
+ "f_cmap": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "63e76983839a95c8beb8bc7a79e3af812a971e78"
+ },
+ "f_convolve": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "4cd58f2eb9d926b170a49f1bb3bb1b80ac673b30"
+ },
+ "f_crack": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "b081ad184b8cda5d186bc52c19762aca56288688"
+ },
+ "f_crossover": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "5e7558402bc18f8f9beb4a4f5852425b7c8693a4"
+ },
+ "f_droste": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "2703134f60d88fb1a5f3bcfd9ba5195e3ce991cb"
+ },
+ "f_dynamics": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "2854627c03eeb036982804267cc82a6556d09107"
+ },
+ "f_engrave": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "8e118de43f46aceb718f4bdc2e4064dd14121f9e"
+ },
+ "f_faraday": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "1cbf9070e8075b07ba65919fb4172e36d3082468"
+ },
+ "f_firefly": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "2142287229204c4e6d97dc1986e5e6065ae018a8"
+ },
+ "f_fn": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "33f5de645890902c005588ae205b0693ffbcd5dd"
+ },
+ "f_grain": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "274c4adbd2b7f7c4b2898a1f69356428e818e1a7"
+ },
+ "f_gs": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "6488912a4e4c60230a893829ecdc92dca8c34b24"
+ },
+ "f_halftone": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "6363b65ab7e5c40f8fa61f3a8f1a61105c8e8ee7"
+ },
+ "f_hue_processor": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "eed6bb95ddf18d1dae8300b2aff0fe972ff45c4a"
+ },
+ "f_jam": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "f60edbbfa7e8353950d4a0eed77bd493c4407a6d"
+ },
+ "f_ks": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "e7f6ac556f65821474b935fb47d862431fcfad47"
+ },
+ "f_lens": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "5e2b4f0cc513556e3ddc686bb8bc5923ab145f87"
+ },
+ "f_luma_processor": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "4fa4776127721925f311880c97ead73f1e23a09d"
+ },
+ "f_masonry": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "8907c00d0c7c78f22b3c8e5d51db9e6c02eb0935"
+ },
+ "f_meander": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "eb47c08d76ddd86845af52f472d3a37a1958e51c"
+ },
+ "f_menubar": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "243e1b6ac8e4f1252e53d6bb2b7822db161d9bcd"
+ },
+ "f_mobius": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "3344923311460a06b0bf0f5b1f1beb6ed306ceab"
+ },
+ "f_nematic": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "63134a6ee353809ed7c27f929f8697ece0245373"
+ },
+ "f_ngon": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "c14dd2e7f3cee660af9b5f6755f391458510817f"
+ },
+ "f_particles": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "204e752d70ebc5ca9a1235a286764b6094cb2154"
+ },
+ "f_pendulum_field": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "7b72f69567025ccb1ef8440d6a23d606255d3649"
+ },
+ "f_phasemag": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "89ea20cc23efca6e8822811d4775f8b5388d0dc0"
+ },
+ "f_poincare": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "bc7804a5c1b7c4b5a42b8510e4f279667a119c05"
+ },
+ "f_quasi": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "6b41fd4556d699cff9ef3c73198ead89267c1160"
+ },
+ "f_rain": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "8e1f9205820937fc38d4a66dd39d836d3c5e42d0"
+ },
+ "f_rivalry": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "890a2ab8fd55b708c18f9910b32224c98bf061f3"
+ },
+ "f_rt": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "67b636e3c14410b1e5b9f068a4480b2680d436a6"
+ },
+ "f_rulerow": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "07c57edb53b174c5abf9d933e18b18183d88eb82"
+ },
+ "f_sandpile": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "fa89f982b76037a2a46c85a540803e963c7000db"
+ },
+ "f_search": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "e386a17771c968e8f97369589d3233460cde34a7"
+ },
+ "f_separate": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "1d3c13cd64aaf532d5e33a2b3a950aca7bb6f305"
+ },
+ "f_singularities": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "fe020b59401a4d58b6a797662d06ead5ae758659"
+ },
+ "f_sirds": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "69275a6175d6819d47f7682a5c75ee4462a02145"
+ },
+ "f_slip": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "70d6cae5cc005f1599af9104a94d821c38167ab2"
+ },
+ "f_soap": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "b6fefd0e477e4e891c43c93756374680e3dffe89"
+ },
+ "f_splitscreen": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "7dc647f888a0854d62bbdc1e7ae4160ddef69315"
+ },
+ "f_stereo": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "490c44604a78a4604c5e24abeda28ba242ef4de7"
+ },
+ "f_stipple": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "26995db8586e6ccb255b4d13ee834e4c33ad0cee"
+ },
+ "f_stylus": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "32f25235414372d37d63bdc58bbebd356f0ac65b"
+ },
+ "f_substitution": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "eb55acaae393f91013359bae4b5ca6ccb4ef31f0"
+ },
+ "f_tf_aniso_blur": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "b6def64305dc75e23cfd98b4b93abf111dc305fb"
+ },
+ "f_tf_author": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "efbf2ce54e36419e3b3ffe227fa199f3b9d0de9b"
+ },
+ "f_tf_axisflow": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "1b2c963b5358922f680f6c79181e885b8a7369d1"
+ },
+ "f_tf_blend": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "4dd454c60c8995b923e893214d051e852599594c"
+ },
+ "f_tf_glyph": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "87ea1a2ce7ef8ff163ab4879db3e4017f6ac89ce"
+ },
+ "f_tf_hatch": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "04a19ad43e0fb04bd7a10d86d65dd758322b4a66"
+ },
+ "f_tf_sharpen": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "c8fe227b8204c05fdcb2c885ed338e14571641fa"
+ },
+ "f_tf_smooth": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "0175e79cf7a53aa764a4c6efb576afc493dbb5f9"
+ },
+ "f_tf_strain": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "6e2187337b32e939167212f3f10046051c7e6ab6"
+ },
+ "f_tf_tensormap": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "db3072cc142d11e4da9c38eae1f0ac778ffd0a74"
+ },
+ "f_timemap": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [
+   {
+    "count": 3,
+    "level": "warning",
+    "text": "method get_filterset called on invalid object"
+   },
+   {
+    "count": 3,
+    "level": "warning",
+    "text": "method gettype called on invalid object"
+   },
+   {
+    "count": 1,
+    "level": "warning",
+    "text": "depth is obsolete when using the glcore engine"
+   }
+  ],
+  "patcher_sha": "3cf53a3c48376c04961930c765db09df3dc90a38"
+ },
+ "f_tone_curve": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "af439e3c1169c7d61763238cf71955771c3ac797"
+ },
+ "f_util_vary": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "c1b40e4eb1ca600adf91bdb674afd4f74be8849b"
+ },
+ "f_vf_advect": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "76788d5dd4a5378aaca9d4b23665d6cc625cdbce"
+ },
+ "f_vf_ch": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "508f6f02c455d9dac9d818eb26d363c8ef333565"
+ },
+ "f_vf_chroma": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "ba57463ec74eab1e6e2ed5eb71d1e5b4b41e9a19"
+ },
+ "f_vf_erode": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "fe4f239837e0629b730fb421f1414634bbc79fdb"
+ },
+ "f_vf_fieldmap": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "01b381365e6890e282901604c27bc50b7f221afa"
+ },
+ "f_vf_flow": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "3f150c057ab42de0b3cdf531257bbc752d548b4c"
+ },
+ "f_vf_fluid": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "8870099d9b67fcd68eaa8001e7000c952c2f0474"
+ },
+ "f_vf_glow": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "13fb8801cee346080b0112f7a582d55fbfd3d7a2"
+ },
+ "f_vf_lbm": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "588713743bfd33e2403901aa55696998ed1f9a0e"
+ },
+ "f_vf_lk": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "300ba6ed76dce434527980b0ca772091cf83a9fd"
+ },
+ "f_vf_potential": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "cf5df6079a807f932b9fe96913bf6b09b43d9fd5"
+ },
+ "f_vf_prism": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "3bbfb9a3678a8905ac28137b57dd2140c575b543"
+ },
+ "f_vf_repulse": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "7fe5ad14675d11e2447c7cdf67711556748879e6"
+ },
+ "f_vf_resonate": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "1c5495b8189ec446a1728d2b74921cc9fea36438"
+ },
+ "f_vf_seeds": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "088ace9bf94dc3b5d16c32691454be9dfe931258"
+ },
+ "f_vf_split": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "77833ab7f376a599798c0d83fcda7427656a6d01"
+ },
+ "f_vf_stamp": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "0f73d151481f939df0f5f2fb61662f884696f8ad"
+ },
+ "f_vf_streak": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "4ac62637833f06349e39fdbf0566e1e3205c8535"
+ },
+ "f_vf_vortex": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "ee9d2624ec41bb3b750334c714a7733ba48b0f4a"
+ },
+ "f_vf_vortex_multi": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "934caa6f5e44f76eb1949884b0949f5ab06734c8"
+ },
+ "f_vf_vorticity": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "3ae05d9c8d639ce961826dff2f21d46af35c63c5"
+ },
+ "f_vf_warp": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "229305730d197562a7699d388920f31b73d20f57"
+ },
+ "f_wave_field": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "0ea8a838f1fc07245b95c446c624360b758b4aec"
+ },
+ "f_wavetable": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "b0d80a90ae6036dc409281627be4c176c2b52d24"
+ },
+ "f_wc": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "c1205a9a6f43badac1cbf2ae7922133ec1ae6f5c"
+ },
+ "f_weave": {
+  "date": "2026-12-29",
+  "errors": [],
+  "lines": [],
+  "patcher_sha": "6ecf00614ee71adae47f906e586554ca289643f8"
+ }
+}

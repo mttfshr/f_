@@ -1,0 +1,11 @@
+{
+ "about": "Console lines accepted for now. Each needs a pattern, level, modules (\"*\" or a list), reason and a gate in .specify/gates.md. Read by tests/lib/maxlog.py.",
+ "lines": [
+  {"pattern": "^MaxTopLevelWindow::recreateDesktopWindow: already recreating, early exit$", "level": "warning", "modules": "*",
+   "reason": "printed as windows open, bench runs included; cause inferred to be Max's own window handling", "gate": "P-console"},
+  {"pattern": "^object with name (vsynth|vs_preview) already exists, generating a unique name$", "level": "error", "modules": "*",
+   "reason": "a second vs_render open; Vsynth's names, not f_'s", "gate": "P-console"},
+  {"pattern": "^name (vs_gray|vs_black) already in use\\. ob3d does not allow multiple bindings$", "level": "error", "modules": "*",
+   "reason": "a second vs_render open; Vsynth's names, not f_'s", "gate": "P-console"}
+ ]
+}

@@ -870,122 +870,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-11",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						20.0,
-						60.0,
-						22.0
-					],
-					"text": "loadbang"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-12",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						50.0,
-						180.0,
-						22.0
-					],
-					"text": "getattr presentation_rect"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-13",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 4,
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						110.0,
-						80.0,
-						22.0
-					],
-					"text": "thispatcher"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-14",
-					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						140.0,
-						60.0,
-						22.0
-					],
-					"text": "zl slice 2"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-15",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						170.0,
-						80.0,
-						22.0
-					],
-					"text": "prepend tam"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-16",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1275.5,
-						200.0,
-						100.0,
-						22.0
-					],
-					"saved_object_attributes": {
-						"filename": "moduleSize.js",
-						"parameter_enable": 0
-					},
-					"text": "js moduleSize.js"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
 					"comment": "picture: its light heals the film",
@@ -1040,7 +924,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::shrink",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -1125,7 +1008,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::bond",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -1210,7 +1092,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::dry",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1295,7 +1176,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::run",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1380,7 +1260,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::level",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1459,7 +1338,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::spacing",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1531,7 +1409,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::width",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1804,7 +1681,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_crack_line::fade",
 					"parameter_enable": 1,
 					"patching_rect": [
 						686.0,
@@ -1877,7 +1753,6 @@
 						"",
 						""
 					],
-					"param_connect": "#0_crack_line::heal",
 					"parameter_enable": 1,
 					"patching_rect": [
 						750.0,
@@ -1957,7 +1832,6 @@
 						"",
 						""
 					],
-					"param_connect": "#0_crack_line::steer",
 					"parameter_enable": 1,
 					"patching_rect": [
 						819.0,
@@ -3190,66 +3064,6 @@
 					],
 					"destination": [
 						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-11",
-						0
-					],
-					"destination": [
-						"obj-12",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-12",
-						0
-					],
-					"destination": [
-						"obj-13",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-13",
-						0
-					],
-					"destination": [
-						"obj-14",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-14",
-						1
-					],
-					"destination": [
-						"obj-15",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-15",
-						0
-					],
-					"destination": [
-						"obj-16",
 						0
 					]
 				}

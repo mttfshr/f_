@@ -200,11 +200,6 @@ def build():
     ln("rd", 0, "pp")
     ln("pp", 0, "js")
 
-    boxes.extend(bp.modulesize_boxes())
-    for a, ao, b in ((bp.OBJ_LOADBANG, 0, bp.OBJ_GETATTR), (bp.OBJ_GETATTR, 0, bp.OBJ_THISPATCHER), (bp.OBJ_THISPATCHER, 0, bp.OBJ_ZLSLICE),
-                     (bp.OBJ_ZLSLICE, 1, bp.OBJ_PRETAM), (bp.OBJ_PRETAM, 0, bp.OBJ_MODULESIZE)):
-        ln(a, ao, b)
-
     ids = {b["box"]["id"]: b["box"] for b in boxes}
     assert len(ids) == len(boxes), "duplicate ids"
     for l in lines:

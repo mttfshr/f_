@@ -36,8 +36,7 @@ def ramp():
 
 
 def real_errors(res):
-    # `getattr` on load is the library-wide moduleSize message (gates row P-console)
-    return [e for e in res.get("errors", []) if e != "jpatcher: doesn't understand getattr"]
+    return list(res.get("errors", []))
 
 
 def job_run(segments, inputs, wrapper, restore=(), timeout_ms=60000):

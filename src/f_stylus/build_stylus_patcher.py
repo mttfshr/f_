@@ -152,11 +152,7 @@ def build():
     obj("p_gate2", "prepend bypass_gate", 510, 270, 130, 1, 1); ln(bid, 0, "p_gate2"); ln("p_gate2", 0, "play")
     obj("p_byp", "prepend bypass", 650, 270, 100, 1, 1); ln(bid, 0, "p_byp"); ln("p_byp", 0, "js"); ln("p_byp", 0, "disp")
 
-    boxes.extend([bp.autopattr_box("stylus"), *bp.modulesize_boxes()])
-    chain = (bp.OBJ_LOADBANG, bp.OBJ_GETATTR, bp.OBJ_THISPATCHER, bp.OBJ_ZLSLICE)
-    for a, b in zip(chain, chain[1:]):
-        ln(a, 0, b)
-    ln(bp.OBJ_ZLSLICE, 1, bp.OBJ_PRETAM); ln(bp.OBJ_PRETAM, 0, bp.OBJ_MODULESIZE)
+    boxes.append(bp.autopattr_box("stylus"))
 
     have = {b["box"]["id"]: b["box"] for b in boxes}
     assert len(have) == len(boxes), "duplicate ids"

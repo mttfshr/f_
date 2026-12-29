@@ -21,7 +21,7 @@ Geometry (all constants below):
                  cord runs downward
   pix stack    : jit.gl.pix nodes layered by their cross-pix wires, then the outlets
   range tiers  : one block per range_tiers param, below the outlets
-  service      : moduleSize chain, autopattr, bypass, panel toggle, title, panel --
+  service      : thispatcher, autopattr, bypass, panel toggle, title, panel --
                  to the right of everything else
   route_first  : when the route's reject outlet feeds routepass (build_patcher `route_first`), the
                  routepass / vs_inState strip sits BELOW the param lane and the pix stack moves down
@@ -255,9 +255,7 @@ def layout_edit_view(boxes, lines, roles):
               tag_right,
               700.0) + SERV_GAP
     x_b = x_a + SERV_COL_B
-    for role, x, y in (("loadbang", x_a, 20.0), ("getattr", x_a, 50.0),
-                       ("thispatcher", x_a, 110.0), ("zlslice", x_a, 140.0),
-                       ("pretam", x_a, 170.0), ("modulesize", x_a, 200.0),
+    for role, x, y in (("thispatcher", x_a, 110.0),
                        ("panel_toggle", x_b, 20.0), ("panel_toggle_js", x_b, 60.0),
                        ("autopattr", x_b, 100.0), ("bypass_jsui", x_b, 130.0),
                        ("bypass_pre", x_b, 160.0), ("title", x_b, 200.0),
