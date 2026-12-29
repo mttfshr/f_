@@ -1046,7 +1046,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						16.666666666666668,
 						58.0,
 						27.0,
 						43.0
@@ -1112,7 +1112,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						5.166666666666668,
 						40.0,
 						50.0,
 						18.0
@@ -1150,7 +1150,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						65.0,
 						58.0,
 						27.0,
 						43.0
@@ -1216,7 +1216,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						53.5,
 						40.0,
 						50.0,
 						18.0
@@ -1254,7 +1254,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						113.33333333333333,
 						58.0,
 						27.0,
 						43.0
@@ -1320,7 +1320,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						101.83333333333333,
 						40.0,
 						50.0,
 						18.0
@@ -1992,7 +1992,7 @@
 					"presentation_rect": [
 						36.0,
 						21.0,
-						58.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3148,19 +3148,19 @@
 						"speed_arrow",
 						0.0,
 						2.0,
-						5.5,
+						16.166666666666668,
 						0.0,
 						"respawn_pct",
 						"rebirth",
 						0.0,
 						20.0,
-						42.5,
+						64.5,
 						0.0,
 						"inertia",
 						"trail",
 						0.0,
 						0.99,
-						79.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,

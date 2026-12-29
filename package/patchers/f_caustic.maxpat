@@ -862,9 +862,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						62.0,
+						50.0,
 						143.0,
-						16.0,
+						28.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1062,9 +1062,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						28.5,
-						41.5,
-						16.0,
+						38.0,
+						41.0,
+						28.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1138,7 +1138,13 @@
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "Tone-curve exponent for the caustic layer's exposure curve, (v/(1+v))^expo -- lower compresses highlights harder, higher keeps more contrast. Was a fixed internal constant (0.7, the look-patch default) until 2026-10-10, now exposed.",
 					"numinlets": 1,
@@ -1150,19 +1156,22 @@
 					"param_connect": "#0_caustic_sheets::expo",
 					"parameter_enable": 1,
 					"patching_rect": [
-						254.0,
+						262.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						143.0,
-						34.0,
-						15.0
+						80.0,
+						58.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.7
@@ -1178,6 +1187,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "expo"
 				}
 			},
@@ -1216,8 +1229,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						115.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1251,7 +1264,7 @@
 					"presentation_rect": [
 						36.0,
 						21.0,
-						45.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1790,6 +1803,12 @@
 						0.0,
 						1.0,
 						5.5,
+						0.0,
+						"expo",
+						"curve_expo",
+						0.3,
+						1.5,
+						79.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1817,12 +1836,6 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"expo",
-						"curve_expo",
-						0.3,
-						1.5,
-						9.0,
-						0.0,
 						"gain",
 						"gain_bar",
 						0.0,

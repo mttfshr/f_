@@ -107,7 +107,7 @@ patcher = {
         {"name": "decay",     "type": "float", "min": 0.8, "max": 1.5,  "default": 0.97, "label": "Decay", "hint": "How much of the last frame survives each frame. Above 1.0 it amplifies (excitable). Trail stretches how long this takes"},
         # Inject: the exponent only changes the dial's feel (more travel for the small values that matter);
         # values, range and behavior are unchanged.  With Trail on it is the settled ink level: Inject / 0.03.
-        {"name": "injection", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.2,  "default": 0.02, "label": "Inject",
+        {"name": "injection", "type": "float",  "min": 0.0, "max": 0.2,  "default": 0.02, "label": "Inject",
          "exponent": 3.0,
          "hint": "How much of the source is added each frame. A still source settles at Inject / (1 - Decay), whatever Trail is set to"},
         {"name": "gain",      "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0,  "default": 1.0,  "label": "Gain", "hint": None},
@@ -117,7 +117,7 @@ patcher = {
             "hint": "Wet/dry crossfade -- 0=source only, 100=fully advected",
         },
         # separate and mode live in the pass pix's codebox, not the primary's
-        {"name": "separate",  "type": "float", "widget": "numbox", "min": -2.0, "max": 2.0, "default": 0.0, "label": "Separate",
+        {"name": "separate",  "type": "float",  "min": -2.0, "max": 2.0, "default": 0.0, "label": "Separate",
          "hint": None, "pix_target": "pass"},
         {"name": "mode",      "type": "menu", "options": ["Ride", "Hold", "Snap"], "default": 0,
          "label": "Mode", "hint": None, "pix_target": "pass"},
@@ -163,5 +163,5 @@ patcher["glyph_strips"] = [
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["mode"],
-    "rows": [["dt", "decay"], ["injection", "separate", "trail"]],
+    "rows": [["dt", "decay", "injection", "separate"], ["trail"]],
 }

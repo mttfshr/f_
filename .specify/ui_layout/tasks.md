@@ -26,3 +26,7 @@ and above the dials; start with the builder, per-module moves wait.
       (f_vf_vortex's users, f_caustic, f_phasemag, f_particles)
 - [ ] T014 Move the other modules (after T013)
 - [x] T015 Menu labels left of their menus, not above (Matt, 2026-12-28)
+- [x] T016 Batch 1 changes from Matt's notes (2026-12-28): advect inject / separate dials, narrower; lk scale and step
+      up a row; caustic expo dial beside scale; vortex graph square (falloff under converge, cx / cy number boxes);
+      phasemag narrower; convolve Gain / Mix right; wider menus; three dials spread evenly (offline by Claude)
+- vf_repulse has no Mix because its output is a vecfield made from brightness: there is no dry signal to blend.

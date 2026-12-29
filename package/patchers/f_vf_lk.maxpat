@@ -1673,8 +1673,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						169.0,
+						80.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -1732,8 +1732,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						141.0,
+						68.5,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2043,7 +2043,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						16.666666666666668,
 						38.0,
 						27.0,
 						43.0
@@ -2109,7 +2109,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						5.166666666666668,
 						20.0,
 						50.0,
 						18.0
@@ -2147,7 +2147,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						65.0,
 						38.0,
 						27.0,
 						43.0
@@ -2213,7 +2213,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						53.5,
 						20.0,
 						50.0,
 						18.0
@@ -2245,8 +2245,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						169.0,
+						117.0,
+						123.0,
 						34.0,
 						15.0
 					],
@@ -2304,8 +2304,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
-						141.0,
+						105.5,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2342,7 +2342,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						113.33333333333333,
 						38.0,
 						27.0,
 						43.0
@@ -2408,7 +2408,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						101.83333333333333,
 						20.0,
 						50.0,
 						18.0
@@ -2565,19 +2565,19 @@
 						"persist",
 						0.0,
 						1.5,
-						5.5,
+						16.166666666666668,
 						0.0,
 						"injection",
 						"deposit",
 						0.0,
 						2.0,
-						42.5,
+						64.5,
 						0.0,
 						"reach",
 						"reach_span",
 						0.0,
 						0.1,
-						79.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -2616,6 +2616,18 @@
 						0.0,
 						20.0,
 						46.0,
+						0.0,
+						"scale",
+						"window",
+						-0.05,
+						0.05,
+						83.0,
+						0.0,
+						"step",
+						"speed_arrow",
+						-0.1,
+						0.1,
+						120.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2643,18 +2655,6 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"scale",
-						"window",
-						-0.05,
-						0.05,
-						9.0,
-						0.0,
-						"step",
-						"speed_arrow",
-						-0.1,
-						0.1,
-						46.0,
-						0.0,
 						"gain",
 						"gain_bar",
 						-10.0,

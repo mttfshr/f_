@@ -350,7 +350,7 @@
 						610.0,
 						24.0,
 						190.0,
-						211.0
+						257.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_vf_vortex"

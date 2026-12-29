@@ -225,7 +225,7 @@
 						20.0,
 						360.0,
 						190.0,
-						211.0
+						257.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex",
@@ -819,7 +819,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						600.0,
+						621.0,
 						340.0,
 						300.0
 					],

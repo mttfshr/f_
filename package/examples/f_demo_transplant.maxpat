@@ -831,7 +831,7 @@
 					"patching_rect": [
 						740.0,
 						360.0,
-						153.0,
+						127.0,
 						185.0
 					],
 					"name": "f_phasemag.maxpat",

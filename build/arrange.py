@@ -10,7 +10,8 @@ for position.
         "graph":   [2, 0, 3, 1],                      # col, row, columns, rows: the panel_graph, inline
     }
 
-A row with a dial is a dial row; numbers never share the first dial row.  A row where one control has a glyph
+Three dials in a four-column panel are spread
+evenly over its width.  A row with a dial is a dial row; numbers never share the first dial row.  A row where one control has a glyph
 must give all of them one.  Anything presented below the title bar and not named here is an error.
 """
 
@@ -27,6 +28,9 @@ def place_menus(cells, width, top, left):
     for c, lab in cells:
         _, _, w, h = c["presentation_rect"]
         lw = len(lab["text"]) * 6.0 + 6.0 if lab else 0.0
+        opts = c.get("saved_attribute_attributes", {}).get("valueof", {}).get("parameter_enum", [])
+        want = max([70.0] + [len(str(o)) * 6.5 + 24.0 for o in opts])
+        w = max(w, min(want, width - left - lw - 4.0))
         if x + lw + w > width - 2.0 and x > left:
             x, y = left, y + MENU_H
         if lab:
@@ -66,7 +70,7 @@ def arrange(boxes, keys, spec, defn):
     menus = spec.get("menus", [])
     is_dial = lambda n: ctl(n)["maxclass"] == "live.dial"
 
-    ncols = max([4] + [len(r) for r in rows])
+    ncols = max([spec.get("cols", 4)] + [len(r) for r in rows])
     if pair or buttons:                       # they share the last row when it is a number row with room
         last = rows[-1] if rows else []
         room = bool(last) and not any(n and is_dial(n) for n in last)
@@ -88,7 +92,7 @@ def arrange(boxes, keys, spec, defn):
                       and b["presentation_rect"][1] < TOP - 1.0 and b.get("varname") in params),
                      key=lambda b: b["presentation_rect"][0])
     title = next((by_id[keys[k]] for k in ("title",) if k in keys and keys[k] in by_id), None)
-    if toggles and title:
+    if title:                                     # the title clears bypass, and any toggles
         tx, _, tw, _ = title["presentation_rect"]        # the title is centered in its box
         need = (tx + tw / 2.0 + len(title.get("text", "")) * 4.5
                 + sum(t["presentation_rect"][2] + 3.0 for t in toggles) + 30.0)
@@ -119,6 +123,7 @@ def arrange(boxes, keys, spec, defn):
         if glyphed and missing:
             raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
         cells = []
+        spread = dial and ncols == 4 and len(names) == 3 and all(row[:3])     # three dials share four columns' width
         for col, n in enumerate(row):
             if not n:
                 continue
@@ -126,6 +131,10 @@ def arrange(boxes, keys, spec, defn):
             c, lab = ctl(n), by_id.get(keys.get(f"{n}.label"))
             ox, oy, w, h = c["presentation_rect"]
             cx = LEFT + col * PITCH
+            if n in pair:                             # the pair sits against the right edge
+                cx += width - (ncols * PITCH + 5.0)
+            if spread:
+                cx = LEFT + (3 * PITCH + 34.0) * (col + 0.5) / 3.0 - 13.5
             top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0
@@ -139,11 +148,12 @@ def arrange(boxes, keys, spec, defn):
             if menu:                                  # a range selector stays with its control
                 moved.add(menu["id"])
                 mx, my, mw, mh = menu["presentation_rect"]
+                mw = 28.0                             # wide enough to read
+                crowded = col + 1 < len(row) and row[col + 1]
                 if dial:
-                    menu["presentation_rect"] = [cx + mx - ox, top + my - oy, mw, mh]
+                    menu["presentation_rect"] = [cx + 32.0, y + 1.0, mw, mh]
                 else:
-                    crowded = col + 1 < len(row) and row[col + 1]
-                    menu["presentation_rect"] = [cx - 18.0 if crowded else cx + 36.0, top, mw, mh]
+                    menu["presentation_rect"] = [cx - mw - 2.0 if crowded else cx + 36.0, top, mw, mh]
             if glyphed:
                 p = params[n]
                 cells += [n, glyphs[n], p["min"], p["max"], cx + (-0.5 if dial else 3.0), 0.0]
@@ -182,7 +192,8 @@ def arrange(boxes, keys, spec, defn):
         col, row, nc, nr = spec["graph"]
         g = named["graph"]
         a = g["jsarguments"]                          # kind, closed, open, width[, "inline"]
-        g["jsarguments"] = [a[0], 0.0, float(defn["panel_graph"]["height"]), a[3], "inline"]
+        gw = float(spec.get("graph_width", a[3]))      # the drawing's own width, which sets its shape
+        g["jsarguments"] = [a[0], 0.0, float(defn["panel_graph"]["height"]), gw, "inline"]
         g["presentation_rect"] = [LEFT + col * PITCH, tops[row] + 2.0, nc * PITCH - 3.0,
                                   sum(heights[row:row + nr]) - 6.0]
 

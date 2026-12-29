@@ -425,8 +425,9 @@ DRAW.vortex = function () {               // the field from the dials (modulatio
     var X = 4, Y = Y0, W = WIDTH - 8, H = 106, i, j, u, v, dx, dy, r, rs, rx, ry, s, fx, fy, m;
     frame(X, Y, W, H);
     ink();
-    for (j = 0; j < 7; j++) for (i = 0; i < 12; i++) {
-        u = (i + 0.5) / 12; v = (j + 0.5) / 7;
+    var nx = W > H * 1.3 ? 12 : 9, ny = W > H * 1.3 ? 7 : 9;
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+        u = (i + 0.5) / nx; v = (j + 0.5) / ny;
         dx = u - p.cx; dy = v - p.cy; r = Math.sqrt(dx * dx + dy * dy); rs = Math.max(r, 1e-4);
         rx = dx / rs; ry = dy / rs; s = Math.exp(-r * Math.max(p.falloff, 0));
         fx = (-p.convergence * rx - p.curl * ry) * s; fy = (-p.convergence * ry + p.curl * rx) * s;

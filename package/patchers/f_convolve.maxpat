@@ -1813,7 +1813,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						111.5,
 						68.0,
 						34.0,
 						15.0
@@ -1872,7 +1872,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						100.0,
 						40.0,
 						50.0,
 						18.0
@@ -1904,7 +1904,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						148.5,
 						68.0,
 						34.0,
 						15.0
@@ -1963,7 +1963,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						137.0,
 						40.0,
 						50.0,
 						18.0
@@ -1998,7 +1998,7 @@
 					"presentation_rect": [
 						36.0,
 						21.0,
-						45.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2273,13 +2273,13 @@
 						"gain_bar",
 						0.0,
 						32.0,
-						83.0,
+						114.5,
 						0.0,
 						"mix_pct",
 						"a_to_b",
 						0.0,
 						100.0,
-						120.0,
+						151.5,
 						0.0
 					],
 					"numinlets": 1,

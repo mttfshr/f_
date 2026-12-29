@@ -26,8 +26,8 @@ patcher = {
 
     "params": [
         # Row 1: core field params
-        {"name": "cx",          "type": "float",  "min": 0.0,  "max": 1.0,  "default": 0.5,  "label": "Cx",       "hint": "Fixed point X position"},
-        {"name": "cy",          "type": "float",  "min": 0.0,  "max": 1.0,  "default": 0.5,  "label": "Cy",       "hint": "Fixed point Y position"},
+        {"name": "cx",          "type": "float", "widget": "numbox",  "min": 0.0,  "max": 1.0,  "default": 0.5,  "label": "Cx",       "hint": "Fixed point X position"},
+        {"name": "cy",          "type": "float", "widget": "numbox",  "min": 0.0,  "max": 1.0,  "default": 0.5,  "label": "Cy",       "hint": "Fixed point Y position"},
         {"name": "convergence", "type": "float", "min": -1.0, "max": 1.0,  "default": 0.5,  "label": "Converge", "hint": "Inward pull. 0=none, >0=sink, <0=source"},
         {"name": "curl",        "type": "float", "min": -1.0, "max": 1.0,  "default": 0.0,  "label": "Curl",     "hint": "Rotation. 0=none, >0=CCW, <0=CW"},
         # Row 2: falloff + modulation amounts
@@ -127,8 +127,9 @@ patcher["panel_graph"] = {"kind": "vortex", "height": 124}
 
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
-    "rows": [["convergence", "curl"], ["cx", "cy", "falloff"],
+    "rows": [["convergence", "curl"], ["falloff"], ["cx", "cy"],
              ["convergence_amt", "cx_amt", "curl_amt", "cy_amt", None]],
     "glyphs": {"cx": "pos_x", "cy": "pos_y"},
-    "graph": [2, 0, 3, 1],
+    "graph": [2, 0, 3, 2],
+    "graph_width": 114,               # a square field: width - 8 = the 106 it is tall
 }

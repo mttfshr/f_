@@ -192,6 +192,9 @@ into a row can mix it (G1 and G2 give Gain and Mix their glyphs).
 
 **Menu labels** (Matt, 2026-12-28): a menu's label sits to its left, not above it.
 
+**Widths** (Matt, 2026-12-28): three dials over four columns of number boxes are spread evenly. Menus and range
+selectors are widened when there is room.
+
 ## Suggested order
 
 1. Builder: toggle and button skin (D), several title-bar toggles (C3), a menu row (M), inline graph (E).

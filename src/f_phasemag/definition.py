@@ -105,6 +105,7 @@ patcher["overrides"] = {}
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "menus": ["window", "out_range"],
+    "cols": 3,
     "rows": [["hybrid_pct"]],
     "glyphs": {"hybrid_pct": "a_to_b", "gain": "gain_bar", "mix_pct": "a_to_b"},
 }

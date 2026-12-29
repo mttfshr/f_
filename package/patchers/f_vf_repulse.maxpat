@@ -800,7 +800,7 @@
 					"presentation_rect": [
 						36.0,
 						21.0,
-						45.0,
+						82.5,
 						15.0
 					],
 					"saved_attribute_attributes": {

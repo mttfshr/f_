@@ -539,7 +539,7 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
+						153.0,
 						165.0
 					],
 					"proportion": 0.5
@@ -1079,7 +1079,13 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"hint": "How much of the source is added each frame. A still source settles at Inject / (1 - Decay), whatever Trail is set to",
 					"numinlets": 1,
@@ -1091,19 +1097,22 @@
 					"param_connect": "#0_advect_pix::injection",
 					"parameter_enable": 1,
 					"patching_rect": [
-						182.0,
+						190.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						143.0,
-						34.0,
-						15.0
+						80.0,
+						58.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.02
@@ -1114,11 +1123,16 @@
 							"parameter_mmax": 0.2,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
+							"parameter_exponent": 3.0,
 							"parameter_shortname": "injection",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "injection"
 				}
 			},
@@ -1157,8 +1171,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						115.0,
+						68.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1188,7 +1202,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						80.0,
 						143.0,
 						34.0,
 						15.0
@@ -1247,7 +1261,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						68.5,
 						115.0,
 						50.0,
 						18.0
@@ -1279,7 +1293,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
+						117.0,
 						143.0,
 						34.0,
 						15.0
@@ -1338,7 +1352,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
+						105.5,
 						115.0,
 						50.0,
 						18.0
@@ -1351,7 +1365,13 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1362,19 +1382,22 @@
 					"param_connect": "#0_advect_pass::separate",
 					"parameter_enable": 1,
 					"patching_rect": [
-						398.0,
+						406.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						143.0,
-						34.0,
-						15.0
+						117.0,
+						58.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -1390,6 +1413,10 @@
 							"parameter_unitstyle": 1
 						}
 					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
 					"varname": "separate"
 				}
 			},
@@ -1428,8 +1455,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
-						115.0,
+						105.5,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1462,7 +1489,7 @@
 					"presentation_rect": [
 						36.0,
 						21.0,
-						45.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1556,7 +1583,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						6.0,
 						143.0,
 						34.0,
 						15.0
@@ -1615,7 +1642,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						-5.5,
 						115.0,
 						50.0,
 						18.0
@@ -1644,7 +1671,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -1814,6 +1841,18 @@
 						0.8,
 						1.5,
 						42.5,
+						0.0,
+						"injection",
+						"deposit",
+						0.0,
+						0.2,
+						79.5,
+						0.0,
+						"separate",
+						"split",
+						-2.0,
+						2.0,
+						116.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1823,14 +1862,14 @@
 					"patching_rect": [
 						30.0,
 						972.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						101.0,
-						190.0,
+						153.0,
 						12.0
 					]
 				}
@@ -1841,35 +1880,23 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"injection",
-						"deposit",
-						0.0,
-						0.2,
-						9.0,
-						0.0,
-						"separate",
-						"split",
-						-2.0,
-						2.0,
-						46.0,
-						0.0,
 						"trail",
 						"trail",
 						0.0,
 						120.0,
-						83.0,
+						9.0,
 						0.0,
 						"gain",
 						"gain_bar",
 						0.0,
 						4.0,
-						120.0,
+						83.0,
 						0.0,
 						"mix_pct",
 						"a_to_b",
 						0.0,
 						100.0,
-						157.0,
+						120.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1879,14 +1906,14 @@
 					"patching_rect": [
 						30.0,
 						992.0,
-						190.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						130.0,
-						190.0,
+						153.0,
 						12.0
 					]
 				}

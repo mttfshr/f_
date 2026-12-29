@@ -1102,7 +1102,7 @@
 					"presentation_rect": [
 						0.0,
 						0.0,
-						153.0,
+						127.0,
 						185.0
 					],
 					"proportion": 0.5
@@ -1534,7 +1534,7 @@
 					"presentation_rect": [
 						48.0,
 						21.0,
-						45.0,
+						70.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1630,7 +1630,7 @@
 					"presentation_rect": [
 						42.0,
 						41.0,
-						45.0,
+						81.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1723,7 +1723,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						54.0,
 						163.0,
 						34.0,
 						15.0
@@ -1782,7 +1782,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						42.5,
 						135.0,
 						50.0,
 						18.0
@@ -1814,7 +1814,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
+						91.0,
 						163.0,
 						34.0,
 						15.0
@@ -1873,7 +1873,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
+						79.5,
 						135.0,
 						50.0,
 						18.0
@@ -1902,7 +1902,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						131.0,
+						105.0,
 						5.0,
 						18.0,
 						12.0
@@ -2001,14 +2001,14 @@
 					"patching_rect": [
 						30.0,
 						1222.0,
-						153.0,
+						127.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						121.0,
-						153.0,
+						127.0,
 						12.0
 					]
 				}
@@ -2023,13 +2023,13 @@
 						"gain_bar",
 						0.0,
 						32.0,
-						83.0,
+						57.0,
 						0.0,
 						"mix_pct",
 						"a_to_b",
 						0.0,
 						100.0,
-						120.0,
+						94.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2039,14 +2039,14 @@
 					"patching_rect": [
 						30.0,
 						1242.0,
-						153.0,
+						127.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						150.0,
-						153.0,
+						127.0,
 						12.0
 					]
 				}

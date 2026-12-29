@@ -175,7 +175,7 @@
 						20.0,
 						96.0,
 						190.0,
-						211.0
+						257.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex6",
@@ -220,7 +220,7 @@
 						230.0,
 						96.0,
 						190.0,
-						211.0
+						257.0
 					],
 					"name": "f_vf_vortex.maxpat",
 					"varname": "vortex8",
@@ -369,7 +369,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						360.0,
+						381.0,
 						190.0,
 						199.0
 					],
@@ -461,7 +461,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
+						357.0,
 						340.0,
 						20.0
 					],
@@ -477,7 +477,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
+						584.0,
 						340.0,
 						330.0
 					],
@@ -550,8 +550,8 @@
 					"numoutlets": 3,
 					"patching_rect": [
 						380.0,
-						360.0,
-						190.0,
+						381.0,
+						153.0,
 						165.0
 					],
 					"name": "f_vf_advect.maxpat",
@@ -597,7 +597,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						380.0,
-						336.0,
+						357.0,
 						340.0,
 						20.0
 					],
@@ -613,7 +613,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						380.0,
-						572.0,
+						584.0,
 						340.0,
 						330.0
 					],
