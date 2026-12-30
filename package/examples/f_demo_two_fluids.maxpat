@@ -12,8 +12,8 @@
 		"rect": [
 			60.0,
 			40.0,
-			1100.0,
-			930.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Fluids that won't mix",
+					"text": "Phase separation in flow",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: a thin fluid and a thick one are stirred differently. Their edge curls and folds, but they never blend."
+					"text": "Cahn-Hilliard keeps two fluids apart while two vortices stir them."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						160.0,
 						200.0,
 						20.0
@@ -112,8 +112,8 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						72.0,
-						340.0,
+						70.0,
+						200.0,
 						20.0
 					],
 					"text": "Two stirrers",
@@ -154,7 +154,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						212.0,
 						320.0,
 						22.0
@@ -172,8 +172,8 @@
 					"numinlets": 5,
 					"numoutlets": 1,
 					"patching_rect": [
-						230.0,
-						96.0,
+						20.0,
+						286.0,
 						210.0,
 						182.0
 					],
@@ -199,7 +199,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						240.0,
 						320.0,
 						22.0
@@ -217,7 +217,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						450.0,
+						260.0,
 						96.0,
 						153.0,
 						145.0
@@ -244,7 +244,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						268.0,
 						320.0,
 						22.0
@@ -262,8 +262,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						660.0,
-						96.0,
+						260.0,
+						286.0,
 						153.0,
 						145.0
 					],
@@ -289,7 +289,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						296.0,
 						320.0,
 						22.0
@@ -307,9 +307,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
-						72.0,
-						300.0,
+						260.0,
+						70.0,
+						200.0,
 						20.0
 					],
 					"text": "Thin (left), thick (right)",
@@ -323,8 +323,8 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						20.0,
-						360.0,
+						470.0,
+						150.0,
 						190.0,
 						191.0
 					],
@@ -351,7 +351,7 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1100.0,
+						1900.0,
 						300.0,
 						220.0,
 						132.0
@@ -379,7 +379,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						324.0,
 						320.0,
 						22.0
@@ -397,7 +397,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						352.0,
 						320.0,
 						22.0
@@ -415,9 +415,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
-						340.0,
+						440.0,
+						694.0,
+						220.0,
 						20.0
 					],
 					"text": "Where each fluid is",
@@ -431,10 +431,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						572.0,
-						340.0,
-						330.0
+						440.0,
+						464.0,
+						220.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview19",
@@ -458,7 +458,7 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1100.0,
+						1900.0,
 						450.0,
 						220.0,
 						132.0
@@ -486,7 +486,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						380.0,
 						320.0,
 						22.0
@@ -504,8 +504,8 @@
 					"numinlets": 2,
 					"numoutlets": 3,
 					"patching_rect": [
-						380.0,
-						360.0,
+						730.0,
+						150.0,
 						153.0,
 						165.0
 					],
@@ -533,7 +533,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						408.0,
 						320.0,
 						22.0
@@ -551,9 +551,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						920.0,
+						694.0,
+						200.0,
 						20.0
 					],
 					"text": "Bars carried by both",
@@ -567,10 +567,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						572.0,
-						340.0,
-						330.0
+						920.0,
+						464.0,
+						200.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview25",
@@ -594,9 +594,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						680.0,
+						694.0,
+						220.0,
 						20.0
 					],
 					"text": "The combined flow",
@@ -610,10 +610,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
-						340.0,
-						330.0
+						680.0,
+						464.0,
+						220.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview27",
@@ -636,7 +636,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -656,7 +656,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -675,7 +675,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -694,7 +694,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -713,7 +713,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -732,7 +732,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -821,6 +821,16 @@
 					"destination": [
 						"fluid10",
 						0
+					],
+					"midpoints": [
+						29.5,
+						282.0,
+						232.0,
+						282.0,
+						232.0,
+						90.0,
+						269.5,
+						90.0
 					]
 				}
 			},
@@ -859,6 +869,16 @@
 					"destination": [
 						"fluid12",
 						0
+					],
+					"midpoints": [
+						29.5,
+						470.0,
+						240.0,
+						470.0,
+						240.0,
+						278.0,
+						269.5,
+						278.0
 					]
 				}
 			},
@@ -897,6 +917,16 @@
 					"destination": [
 						"ch",
 						1
+					],
+					"midpoints": [
+						269.5,
+						252.0,
+						434.0,
+						252.0,
+						434.0,
+						130.0,
+						565.0,
+						130.0
 					]
 				}
 			},
@@ -909,6 +939,16 @@
 					"destination": [
 						"ch",
 						2
+					],
+					"midpoints": [
+						269.5,
+						438.0,
+						446.0,
+						438.0,
+						446.0,
+						138.0,
+						650.5,
+						138.0
 					]
 				}
 			},
@@ -947,7 +987,8 @@
 					"destination": [
 						"ch",
 						0
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1023,7 +1064,8 @@
 					"destination": [
 						"advect22",
 						0
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1035,6 +1077,16 @@
 					"destination": [
 						"advect22",
 						1
+					],
+					"midpoints": [
+						650.5,
+						356.0,
+						700.0,
+						356.0,
+						700.0,
+						130.0,
+						873.5,
+						130.0
 					]
 				}
 			},

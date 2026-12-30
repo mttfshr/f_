@@ -12,8 +12,8 @@
 		"rect": [
 			60.0,
 			40.0,
-			1100.0,
-			930.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Living brushwork",
+					"text": "Nematic-driven strokes",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: comet-shaped defects swim through the strokes and drag them along. The dots mark where they are."
+					"text": "A simulated nematic field steers Hatch. Singularities marks its moving defects."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						160.0,
 						200.0,
 						20.0
@@ -111,12 +111,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
+						800.0,
 						72.0,
-						340.0,
+						320.0,
 						20.0
 					],
-					"text": "The living field (play this)",
+					"text": "The living field (adjust)",
 					"fontface": 1
 				}
 			},
@@ -127,8 +127,8 @@
 					"numinlets": 1,
 					"numoutlets": 3,
 					"patching_rect": [
-						450.0,
-						96.0,
+						870.0,
+						108.0,
 						153.0,
 						286.0
 					],
@@ -156,7 +156,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						212.0,
 						320.0,
 						22.0
@@ -174,8 +174,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						336.0,
+						780.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -190,10 +190,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						572.0,
+						780.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview8",
@@ -217,8 +217,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						380.0,
-						386.0,
+						110.0,
+						108.0,
 						190.0,
 						168.0
 					],
@@ -245,7 +245,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						240.0,
 						320.0,
 						22.0
@@ -263,8 +263,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						558.0,
+						20.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -279,10 +279,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						582.0,
+						20.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview12",
@@ -306,8 +306,8 @@
 					"numinlets": 1,
 					"numoutlets": 6,
 					"patching_rect": [
-						740.0,
-						360.0,
+						490.0,
+						108.0,
 						145.0,
 						143.0
 					],
@@ -338,7 +338,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						268.0,
 						320.0,
 						22.0
@@ -356,8 +356,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
+						400.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -372,10 +372,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
+						400.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview16",
@@ -398,7 +398,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -418,7 +418,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -437,7 +437,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -456,7 +456,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -475,7 +475,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -494,7 +494,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -569,6 +569,16 @@
 					"destination": [
 						"hatch9",
 						0
+					],
+					"midpoints": [
+						879.5,
+						400.0,
+						820.0,
+						400.0,
+						820.0,
+						96.0,
+						119.5,
+						96.0
 					]
 				}
 			},
@@ -619,6 +629,16 @@
 					"destination": [
 						"singularities13",
 						0
+					],
+					"midpoints": [
+						946.5,
+						408.0,
+						800.0,
+						408.0,
+						800.0,
+						102.0,
+						499.5,
+						102.0
 					]
 				}
 			},

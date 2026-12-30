@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1460.0,
-			1030.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Laid and woven",
+					"text": "Pattern and texture modules",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: bricks, threads, grain and dots. A slow picture sets a direction that bends the wall, and colors the threads."
+					"text": "Masonry, Weave, Grain and Stipple, with a vecfield from the picture bending the bricks."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						160.0,
 						200.0,
 						20.0
@@ -111,7 +111,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
+						660.0,
 						72.0,
 						200.0,
 						20.0
@@ -127,9 +127,9 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						20.0,
-						140.0,
-						220.0,
+						660.0,
+						128.0,
+						190.0,
 						22.0
 					],
 					"text": "jit.gl.pix vsynth @name demo_woven_scene @adapt 0 @dim 640 640 @type char",
@@ -230,8 +230,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						112.0,
+						660.0,
+						100.0,
 						50.0,
 						22.0
 					],
@@ -248,7 +248,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						200.0,
 						70.0,
 						22.0
@@ -266,7 +266,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						230.0,
 						70.0,
 						22.0
@@ -284,7 +284,7 @@
 					"numinlets": 5,
 					"numoutlets": 4,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						260.0,
 						70.0,
 						22.0
@@ -305,7 +305,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						290.0,
 						60.0,
 						22.0
@@ -323,7 +323,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						320.0,
 						70.0,
 						22.0
@@ -341,10 +341,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
+						500.0,
+						108.0,
+						100.0,
+						84.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview13",
@@ -368,9 +368,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
+						350.0,
 						72.0,
-						340.0,
+						290.0,
 						20.0
 					],
 					"text": "Its brightness read as a direction",
@@ -384,8 +384,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						450.0,
-						96.0,
+						350.0,
+						108.0,
 						116.0,
 						152.0
 					],
@@ -411,7 +411,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						212.0,
 						320.0,
 						22.0
@@ -430,7 +430,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						360.0,
+						96.0,
 						306.0,
 						243.0
 					],
@@ -457,7 +457,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						240.0,
 						320.0,
 						22.0
@@ -475,8 +475,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						720.0,
-						96.0,
+						200.0,
+						362.0,
 						116.0,
 						70.0
 					],
@@ -503,7 +503,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						268.0,
 						320.0,
 						22.0
@@ -522,8 +522,8 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
-						340.0,
+						694.0,
+						216.0,
 						20.0
 					],
 					"text": "A brick wall, bent",
@@ -538,9 +538,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						609.0,
-						340.0,
-						296.0
+						464.0,
+						216.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview22",
@@ -564,7 +564,7 @@
 					"numinlets": 5,
 					"numoutlets": 1,
 					"patching_rect": [
-						3200.0,
+						4000.0,
 						700.0,
 						285.0,
 						247.0
@@ -591,7 +591,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						296.0,
 						320.0,
 						22.0
@@ -609,8 +609,8 @@
 					"numinlets": 3,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
-						96.0,
+						350.0,
+						272.0,
 						133.5,
 						99.0
 					],
@@ -636,7 +636,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						324.0,
 						320.0,
 						22.0
@@ -654,10 +654,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1060.0,
+						352.0,
+						382.0,
 						96.0,
-						156.0,
-						174.0
+						70.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview27",
@@ -681,8 +681,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						360.0,
+						490.0,
+						205.0,
 						190.0,
 						242.0
 					],
@@ -708,7 +708,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						352.0,
 						320.0,
 						22.0
@@ -726,9 +726,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						244.0,
+						694.0,
+						216.0,
 						20.0
 					],
 					"text": "Threads colored by the picture",
@@ -742,10 +742,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						600.0,
-						340.0,
-						300.0
+						244.0,
+						464.0,
+						216.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview31",
@@ -769,8 +769,8 @@
 					"numinlets": 1,
 					"numoutlets": 3,
 					"patching_rect": [
-						740.0,
-						360.0,
+						690.0,
+						205.0,
 						229.0,
 						216.0
 					],
@@ -798,7 +798,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						380.0,
 						320.0,
 						22.0
@@ -816,12 +816,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						468.0,
+						694.0,
+						216.0,
 						20.0
 					],
-					"text": "Grain (size, displace: play these)",
+					"text": "Grain: try size and displace",
 					"fontface": 1
 				}
 			},
@@ -832,10 +832,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						600.0,
-						340.0,
-						300.0
+						468.0,
+						464.0,
+						216.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview35",
@@ -859,8 +859,8 @@
 					"numinlets": 2,
 					"numoutlets": 3,
 					"patching_rect": [
-						1100.0,
-						360.0,
+						940.0,
+						205.0,
 						153.0,
 						173.0
 					],
@@ -888,7 +888,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						408.0,
 						320.0,
 						22.0
@@ -906,9 +906,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1100.0,
-						336.0,
-						340.0,
+						692.0,
+						694.0,
+						216.0,
 						20.0
 					],
 					"text": "The same picture, stippled",
@@ -922,10 +922,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1100.0,
-						600.0,
-						340.0,
-						300.0
+						692.0,
+						464.0,
+						216.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview39",
@@ -948,7 +948,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -968,7 +968,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -987,7 +987,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -1006,7 +1006,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -1025,7 +1025,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -1044,7 +1044,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -1159,6 +1159,16 @@
 					"destination": [
 						"preview13",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						640.0,
+						194.0,
+						640.0,
+						100.0,
+						509.5,
+						100.0
 					]
 				}
 			},
@@ -1171,6 +1181,16 @@
 					"destination": [
 						"flow15",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						640.0,
+						194.0,
+						640.0,
+						100.0,
+						359.5,
+						100.0
 					]
 				}
 			},
@@ -1247,6 +1267,16 @@
 					"destination": [
 						"warp19",
 						1
+					],
+					"midpoints": [
+						359.5,
+						256.0,
+						338.0,
+						256.0,
+						338.0,
+						350.0,
+						306.5,
+						350.0
 					]
 				}
 			},
@@ -1323,6 +1353,16 @@
 					"destination": [
 						"potential25",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						478.0,
+						194.0,
+						478.0,
+						266.0,
+						359.5,
+						266.0
 					]
 				}
 			},
@@ -1386,6 +1426,12 @@
 					"destination": [
 						"weave28",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						499.5,
+						194.0
 					]
 				}
 			},
@@ -1398,6 +1444,16 @@
 					"destination": [
 						"weave28",
 						1
+					],
+					"midpoints": [
+						359.5,
+						378.0,
+						478.0,
+						378.0,
+						478.0,
+						198.0,
+						670.5,
+						198.0
 					]
 				}
 			},
@@ -1448,6 +1504,12 @@
 					"destination": [
 						"grain32",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						699.5,
+						194.0
 					]
 				}
 			},
@@ -1486,6 +1548,12 @@
 					"destination": [
 						"preview35",
 						0
+					],
+					"midpoints": [
+						699.5,
+						454.0,
+						749.5,
+						454.0
 					]
 				}
 			},
@@ -1498,6 +1566,12 @@
 					"destination": [
 						"stipple36",
 						0
+					],
+					"midpoints": [
+						669.5,
+						194.0,
+						949.5,
+						194.0
 					]
 				}
 			},
@@ -1536,6 +1610,12 @@
 					"destination": [
 						"preview39",
 						0
+					],
+					"midpoints": [
+						949.5,
+						458.0,
+						1109.5,
+						458.0
 					]
 				}
 			},

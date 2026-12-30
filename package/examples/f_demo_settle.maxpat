@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1460.0,
-			990.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Settling the grain",
+					"text": "Tensor-guided filtering",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Three things to do with a tensor field before drawing with it: smooth it over time, sharpen it, or blur the picture along it."
+					"text": "Smooth or sharpen a tensor field before drawing it, or blur the picture along it."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						160.0,
 						200.0,
 						20.0
@@ -248,7 +248,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						200.0,
 						70.0,
 						22.0
@@ -266,7 +266,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						230.0,
 						70.0,
 						22.0
@@ -284,7 +284,7 @@
 					"numinlets": 5,
 					"numoutlets": 4,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						260.0,
 						70.0,
 						22.0
@@ -305,7 +305,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						290.0,
 						60.0,
 						22.0
@@ -323,7 +323,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2900.0,
+						3700.0,
 						320.0,
 						70.0,
 						22.0
@@ -343,8 +343,8 @@
 					"patching_rect": [
 						260.0,
 						96.0,
-						156.0,
-						174.0
+						100.0,
+						60.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview13",
@@ -368,9 +368,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
+						444.0,
 						72.0,
-						340.0,
+						280.0,
 						20.0
 					],
 					"text": "Which way the edges run",
@@ -384,7 +384,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						450.0,
+						420.0,
 						96.0,
 						116.0,
 						99.0
@@ -412,7 +412,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						212.0,
 						320.0,
 						22.0
@@ -431,7 +431,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						470.0,
+						315.0,
 						189.0,
 						145.0
 					],
@@ -457,7 +457,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						240.0,
 						320.0,
 						22.0
@@ -476,8 +476,8 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
-						340.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "As measured",
@@ -492,9 +492,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						626.0,
-						340.0,
-						279.0
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview20",
@@ -518,8 +518,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						360.0,
+						300.0,
+						210.0,
 						116.0,
 						99.0
 					],
@@ -545,7 +545,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						268.0,
 						320.0,
 						22.0
@@ -563,8 +563,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						470.0,
+						300.0,
+						315.0,
 						189.0,
 						145.0
 					],
@@ -590,7 +590,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						296.0,
 						320.0,
 						22.0
@@ -608,9 +608,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
-						340.0,
+						300.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "Smoothed over time (release)",
@@ -624,10 +624,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						626.0,
-						340.0,
-						279.0
+						300.0,
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview26",
@@ -651,8 +651,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						360.0,
+						580.0,
+						210.0,
 						118.0,
 						99.0
 					],
@@ -678,7 +678,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						324.0,
 						320.0,
 						22.0
@@ -696,8 +696,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						470.0,
+						580.0,
+						315.0,
 						189.0,
 						145.0
 					],
@@ -723,7 +723,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						352.0,
 						320.0,
 						22.0
@@ -741,9 +741,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
-						340.0,
+						580.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "Sharpened (sharpen)",
@@ -757,10 +757,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						626.0,
-						340.0,
-						279.0
+						580.0,
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview32",
@@ -784,8 +784,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1100.0,
-						360.0,
+						860.0,
+						315.0,
 						155.0,
 						145.0
 					],
@@ -811,7 +811,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						380.0,
 						320.0,
 						22.0
@@ -829,9 +829,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1100.0,
-						336.0,
-						340.0,
+						860.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "Blurred along the edges (length)",
@@ -845,10 +845,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1100.0,
-						600.0,
-						340.0,
-						300.0
+						860.0,
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview36",
@@ -871,7 +871,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -891,7 +891,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -910,7 +910,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -929,7 +929,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -948,7 +948,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -967,7 +967,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -1094,6 +1094,16 @@
 					"destination": [
 						"tensormap15",
 						0
+					],
+					"midpoints": [
+						29.5,
+						172.0,
+						405.0,
+						172.0,
+						405.0,
+						88.0,
+						429.5,
+						88.0
 					]
 				}
 			},
@@ -1132,7 +1142,8 @@
 					"destination": [
 						"glyph17",
 						1
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1170,6 +1181,12 @@
 					"destination": [
 						"glyph17",
 						0
+					],
+					"midpoints": [
+						429.5,
+						200.0,
+						29.5,
+						200.0
 					]
 				}
 			},
@@ -1194,6 +1211,12 @@
 					"destination": [
 						"smooth21",
 						0
+					],
+					"midpoints": [
+						429.5,
+						200.0,
+						309.5,
+						200.0
 					]
 				}
 			},
@@ -1232,7 +1255,8 @@
 					"destination": [
 						"glyph23",
 						1
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1294,6 +1318,12 @@
 					"destination": [
 						"sharpen27",
 						0
+					],
+					"midpoints": [
+						429.5,
+						200.0,
+						589.5,
+						200.0
 					]
 				}
 			},
@@ -1332,7 +1362,8 @@
 					"destination": [
 						"glyph29",
 						1
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1394,6 +1425,12 @@
 					"destination": [
 						"blur33",
 						0
+					],
+					"midpoints": [
+						429.5,
+						200.0,
+						869.5,
+						200.0
 					]
 				}
 			},
@@ -1406,6 +1443,12 @@
 					"destination": [
 						"blur33",
 						1
+					],
+					"midpoints": [
+						29.5,
+						206.0,
+						1005.5,
+						206.0
 					]
 				}
 			},

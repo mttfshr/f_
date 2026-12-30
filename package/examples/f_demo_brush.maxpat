@@ -12,8 +12,8 @@
 		"rect": [
 			60.0,
 			40.0,
-			1100.0,
-			940.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Strokes with any brush",
+					"text": "Custom brush strokes",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: the same strokes follow a moving picture twice. On the left they are plain; on the right each one is stamped with a brush picture."
+					"text": "Hatch draws the same tensor field twice: plain, and stamped with a brush picture."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						160.0,
 						200.0,
 						20.0
@@ -248,7 +248,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						200.0,
 						70.0,
 						22.0
@@ -266,7 +266,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						230.0,
 						70.0,
 						22.0
@@ -284,7 +284,7 @@
 					"numinlets": 5,
 					"numoutlets": 4,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						260.0,
 						70.0,
 						22.0
@@ -305,7 +305,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						290.0,
 						60.0,
 						22.0
@@ -323,7 +323,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						320.0,
 						70.0,
 						22.0
@@ -343,8 +343,8 @@
 					"patching_rect": [
 						260.0,
 						96.0,
-						156.0,
-						174.0
+						120.0,
+						100.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview13",
@@ -368,9 +368,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
+						474.0,
 						72.0,
-						180.0,
+						170.0,
 						20.0
 					],
 					"text": "Which way its edges run",
@@ -412,7 +412,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						212.0,
 						320.0,
 						22.0
@@ -473,7 +473,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						240.0,
 						320.0,
 						22.0
@@ -492,9 +492,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						660.0,
-						210.0,
-						140.0,
-						156.0
+						262.0,
+						120.0,
+						130.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview20",
@@ -519,7 +519,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						386.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -535,7 +535,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						410.0,
+						250.0,
 						190.0,
 						168.0
 					],
@@ -562,7 +562,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						268.0,
 						320.0,
 						22.0
@@ -581,9 +581,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						580.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview24",
@@ -608,7 +608,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						400.0,
-						386.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -623,8 +623,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
-						410.0,
+						450.0,
+						250.0,
 						190.0,
 						168.0
 					],
@@ -651,7 +651,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						296.0,
 						320.0,
 						22.0
@@ -670,9 +670,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						400.0,
-						580.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview28",
@@ -701,7 +701,7 @@
 						130.0,
 						20.0
 					],
-					"text": "Play these",
+					"text": "Choose a brush",
 					"fontface": 1
 				}
 			},
@@ -990,7 +990,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						1000.0,
+						2600.0,
 						96.0,
 						40.0,
 						22.0
@@ -1010,7 +1010,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1050.0,
+						2650.0,
 						126.0,
 						45.0,
 						22.0
@@ -1029,7 +1029,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1110.0,
+						1910.0,
 						96.0,
 						45.0,
 						22.0
@@ -1048,7 +1048,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1110.0,
+						1910.0,
 						126.0,
 						55.0,
 						22.0
@@ -1067,7 +1067,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						1000.0,
+						2600.0,
 						156.0,
 						120.0,
 						22.0
@@ -1086,7 +1086,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						1000.0,
+						2600.0,
 						186.0,
 						55.0,
 						22.0
@@ -1213,6 +1213,16 @@
 					"destination": [
 						"tensormap15",
 						0
+					],
+					"midpoints": [
+						29.5,
+						206.0,
+						430.0,
+						206.0,
+						430.0,
+						88.0,
+						459.5,
+						88.0
 					]
 				}
 			},
@@ -1289,6 +1299,12 @@
 					"destination": [
 						"hatch22",
 						0
+					],
+					"midpoints": [
+						459.5,
+						216.0,
+						29.5,
+						216.0
 					]
 				}
 			},
@@ -1351,6 +1367,16 @@
 					"destination": [
 						"hatch26",
 						1
+					],
+					"midpoints": [
+						669.5,
+						398.0,
+						650.0,
+						398.0,
+						650.0,
+						238.0,
+						630.5,
+						238.0
 					]
 				}
 			},

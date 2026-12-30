@@ -12,8 +12,8 @@
 		"rect": [
 			20.0,
 			45.0,
-			1160.0,
-			930.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Streaks and echoes",
+					"text": "Streamline dot styles",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Three whirls, and three ways to draw moving dots along them."
+					"text": "Moving dots drawn along one vecfield by Streak, Resonate, and Vorticity with Advect."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						160.0,
 						200.0,
 						20.0
@@ -128,7 +128,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						94.0,
+						96.0,
 						285.0,
 						247.0
 					],
@@ -154,7 +154,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						212.0,
 						320.0,
 						22.0
@@ -172,8 +172,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						404.0,
-						94.0,
+						40.0,
+						348.0,
 						200.0,
 						20.0
 					],
@@ -188,8 +188,8 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						320.0,
-						72.0,
+						40.0,
+						372.0,
 						75.0,
 						73.5
 					],
@@ -216,7 +216,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						240.0,
 						320.0,
 						22.0
@@ -234,8 +234,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						376.0,
-						154.0,
+						126.0,
+						372.0,
 						125.0,
 						22.0
 					],
@@ -252,9 +252,9 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						320.0,
-						184.0,
-						340.0,
+						126.0,
+						420.0,
+						170.0,
 						36.0
 					],
 					"text": "jit.gl.pix vsynth @name demo_whirl_dots @adapt 0 @dim 640 640 @type char",
@@ -355,7 +355,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						3600.0,
+						4400.0,
 						124.0,
 						50.0,
 						22.0
@@ -373,10 +373,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						320.0,
-						270.0,
-						110.0,
-						84.0
+						330.0,
+						96.0,
+						100.0,
+						66.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview13",
@@ -400,10 +400,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						600.0,
-						270.0,
-						110.0,
-						84.0
+						500.0,
+						96.0,
+						80.0,
+						48.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview14",
@@ -427,10 +427,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						880.0,
-						270.0,
-						110.0,
-						84.0
+						920.0,
+						96.0,
+						100.0,
+						66.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview15",
@@ -454,8 +454,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						320.0,
-						400.0,
+						330.0,
+						190.0,
 						153.0,
 						145.0
 					],
@@ -482,8 +482,8 @@
 					"numinlets": 4,
 					"numoutlets": 2,
 					"patching_rect": [
-						600.0,
-						400.0,
+						520.0,
+						156.0,
 						190.0,
 						294.0
 					],
@@ -510,8 +510,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1014.0,
-						400.0,
+						750.0,
+						156.0,
 						127.0,
 						119.0
 					],
@@ -537,8 +537,8 @@
 					"numinlets": 2,
 					"numoutlets": 3,
 					"patching_rect": [
-						880.0,
-						541.0,
+						920.0,
+						190.0,
 						153.0,
 						165.0
 					],
@@ -566,7 +566,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						268.0,
 						320.0,
 						22.0
@@ -584,7 +584,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						296.0,
 						320.0,
 						22.0
@@ -602,7 +602,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						324.0,
 						320.0,
 						22.0
@@ -620,7 +620,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2100.0,
+						2900.0,
 						352.0,
 						320.0,
 						22.0
@@ -638,9 +638,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						40.0,
-						710.0,
-						240.0,
+						20.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "The field",
@@ -655,9 +655,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						732.0,
-						260.0,
-						196.0
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview25",
@@ -681,9 +681,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						340.0,
-						710.0,
-						240.0,
+						330.0,
+						694.0,
+						238.0,
 						20.0
 					],
 					"text": "Streak: smeared",
@@ -697,10 +697,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						320.0,
-						732.0,
-						260.0,
-						196.0
+						330.0,
+						464.0,
+						238.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview27",
@@ -724,9 +724,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						620.0,
-						710.0,
-						240.0,
+						580.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "Resonate: echoed",
@@ -740,10 +740,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						600.0,
-						732.0,
-						260.0,
-						196.0
+						580.0,
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview29",
@@ -767,9 +767,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						900.0,
-						710.0,
-						240.0,
+						860.0,
+						694.0,
+						268.0,
 						20.0
 					],
 					"text": "Vorticity, then Advect: carried",
@@ -783,10 +783,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						880.0,
-						732.0,
-						260.0,
-						196.0
+						860.0,
+						464.0,
+						268.0,
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview31",
@@ -809,7 +809,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -829,7 +829,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -848,7 +848,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -867,7 +867,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -886,7 +886,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -905,7 +905,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -994,6 +994,16 @@
 					"destination": [
 						"o10",
 						0
+					],
+					"midpoints": [
+						105.5,
+						448.0,
+						118.0,
+						448.0,
+						118.0,
+						366.0,
+						135.5,
+						366.0
 					]
 				}
 			},
@@ -1031,6 +1041,16 @@
 					"destination": [
 						"preview13",
 						0
+					],
+					"midpoints": [
+						135.5,
+						458.0,
+						318.0,
+						458.0,
+						318.0,
+						92.0,
+						339.5,
+						92.0
 					]
 				}
 			},
@@ -1108,9 +1128,13 @@
 					],
 					"midpoints": [
 						29.5,
-						378.0,
-						463.5,
-						378.0
+						350.0,
+						306.0,
+						350.0,
+						306.0,
+						88.0,
+						473.5,
+						88.0
 					]
 				}
 			},
@@ -1126,9 +1150,13 @@
 					],
 					"midpoints": [
 						29.5,
-						378.0,
-						666.5,
-						378.0
+						350.0,
+						306.0,
+						350.0,
+						306.0,
+						88.0,
+						586.5,
+						88.0
 					]
 				}
 			},
@@ -1144,9 +1172,13 @@
 					],
 					"midpoints": [
 						29.5,
-						378.0,
-						1023.5,
-						378.0
+						350.0,
+						306.0,
+						350.0,
+						306.0,
+						88.0,
+						759.5,
+						88.0
 					]
 				}
 			},
@@ -1159,6 +1191,16 @@
 					"destination": [
 						"advect19",
 						1
+					],
+					"midpoints": [
+						759.5,
+						288.0,
+						890.0,
+						288.0,
+						890.0,
+						84.0,
+						1063.5,
+						84.0
 					]
 				}
 			},

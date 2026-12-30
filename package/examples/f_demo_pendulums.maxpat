@@ -12,8 +12,8 @@
 		"rect": [
 			60.0,
 			40.0,
-			1100.0,
-			930.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Order into chaos",
+					"text": "Pendulum field",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: thousands of double pendulums start almost alike. The smooth picture tears into noise. It restarts every 20 s."
+					"text": "A double pendulum at every pixel, from nearly equal starting angles. The angles delay a picture; restarts every 20 s."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						160.0,
 						200.0,
 						20.0
@@ -111,8 +111,8 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						20.0,
-						140.0,
+						614.0,
+						290.0,
 						220.0,
 						22.0
 					],
@@ -214,8 +214,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						20.0,
-						112.0,
+						640.0,
+						260.0,
 						50.0,
 						22.0
 					],
@@ -232,7 +232,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						200.0,
 						70.0,
 						22.0
@@ -250,7 +250,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						230.0,
 						70.0,
 						22.0
@@ -268,7 +268,7 @@
 					"numinlets": 5,
 					"numoutlets": 4,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						260.0,
 						70.0,
 						22.0
@@ -289,7 +289,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						290.0,
 						60.0,
 						22.0
@@ -307,7 +307,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2200.0,
+						3000.0,
 						320.0,
 						70.0,
 						22.0
@@ -325,9 +325,9 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
+						640.0,
 						72.0,
-						200.0,
+						190.0,
 						20.0
 					],
 					"text": "A picture to delay",
@@ -341,10 +341,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
+						640.0,
+						108.0,
+						160.0,
+						130.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview13",
@@ -368,8 +368,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						660.0,
-						100.0,
+						90.0,
+						332.0,
 						24.0,
 						24.0
 					],
@@ -386,8 +386,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						688.0,
-						102.0,
+						118.0,
+						334.0,
 						130.0,
 						20.0
 					],
@@ -401,7 +401,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						212.0,
 						320.0,
 						22.0
@@ -420,7 +420,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						20.0,
-						360.0,
+						108.0,
 						190.0,
 						211.0
 					],
@@ -447,7 +447,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						240.0,
 						320.0,
 						22.0
@@ -465,7 +465,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1760.0,
+						2560.0,
 						40.0,
 						90.0,
 						22.0
@@ -483,7 +483,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1900.0,
+						2700.0,
 						40.0,
 						80.0,
 						22.0
@@ -502,7 +502,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -518,9 +518,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview22",
@@ -544,8 +544,8 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						380.0,
-						360.0,
+						400.0,
+						108.0,
 						190.0,
 						211.0
 					],
@@ -572,7 +572,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						268.0,
 						320.0,
 						22.0
@@ -590,7 +590,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1760.0,
+						2560.0,
 						42.0,
 						90.0,
 						22.0
@@ -608,7 +608,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1900.0,
+						2700.0,
 						70.0,
 						80.0,
 						22.0
@@ -626,8 +626,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
+						400.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -642,10 +642,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						572.0,
+						400.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview28",
@@ -669,8 +669,8 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						360.0,
+						900.0,
+						108.0,
 						118.0,
 						214.0
 					],
@@ -696,7 +696,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						296.0,
 						320.0,
 						22.0
@@ -714,8 +714,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
+						780.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -730,10 +730,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
+						780.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview32",
@@ -756,7 +756,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -776,7 +776,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -795,7 +795,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -814,7 +814,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -833,7 +833,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -852,7 +852,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -1159,6 +1159,16 @@
 					"destination": [
 						"timemap29",
 						0
+					],
+					"midpoints": [
+						623.5,
+						320.0,
+						862.0,
+						320.0,
+						862.0,
+						102.0,
+						909.5,
+						102.0
 					]
 				}
 			},
@@ -1171,6 +1181,16 @@
 					"destination": [
 						"timemap29",
 						1
+					],
+					"midpoints": [
+						29.5,
+						326.0,
+						250.0,
+						326.0,
+						250.0,
+						96.0,
+						1008.5,
+						96.0
 					]
 				}
 			},

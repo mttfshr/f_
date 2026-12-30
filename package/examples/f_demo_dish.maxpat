@@ -12,8 +12,8 @@
 		"rect": [
 			60.0,
 			40.0,
-			1100.0,
-			930.0
+			1140.0,
+			720.0
 		],
 		"gridsize": [
 			15.0,
@@ -32,7 +32,7 @@
 						700.0,
 						30.0
 					],
-					"text": "Shaken dish",
+					"text": "Faraday waves and caustics",
 					"fontface": 1,
 					"fontsize": 20.0
 				}
@@ -49,7 +49,7 @@
 						1060.0,
 						20.0
 					],
-					"text": "Watch: standing waves on a shaken liquid. The note changes every 6 seconds, and light focuses into a new lattice."
+					"text": "Faraday simulates waves on a vibrated liquid. Caustic and Warp use its surface slope; the pitch changes every 6 s."
 				}
 			},
 			{
@@ -59,7 +59,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						96.0,
 						60.0,
 						22.0
@@ -77,7 +77,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						124.0,
 						65.0,
 						22.0
@@ -95,7 +95,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						160.0,
 						200.0,
 						20.0
@@ -111,7 +111,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
+						300.0,
 						72.0,
 						250.0,
 						20.0
@@ -127,8 +127,8 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						20.0,
-						96.0,
+						300.0,
+						108.0,
 						220.0,
 						132.0
 					],
@@ -155,10 +155,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						260.0,
-						96.0,
-						156.0,
-						174.0
+						320.0,
+						262.0,
+						150.0,
+						130.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview6",
@@ -182,7 +182,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						212.0,
 						320.0,
 						22.0
@@ -200,12 +200,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						450.0,
+						20.0,
 						72.0,
-						340.0,
+						260.0,
 						20.0
 					],
-					"text": "The dish (play this)",
+					"text": "The dish (adjust)",
 					"fontface": 1
 				}
 			},
@@ -216,8 +216,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						450.0,
-						96.0,
+						20.0,
+						108.0,
 						245.0,
 						145.0
 					],
@@ -244,7 +244,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						240.0,
 						320.0,
 						22.0
@@ -262,8 +262,8 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						699.0,
-						100.0,
+						90.0,
+						270.0,
 						24.0,
 						24.0
 					],
@@ -280,8 +280,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						699.0,
-						128.0,
+						118.0,
+						272.0,
 						130.0,
 						20.0
 					],
@@ -295,7 +295,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						268.0,
 						320.0,
 						22.0
@@ -313,7 +313,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1760.0,
+						2560.0,
 						40.0,
 						90.0,
 						22.0
@@ -331,7 +331,7 @@
 					"numinlets": 5,
 					"numoutlets": 4,
 					"patching_rect": [
-						1760.0,
+						2560.0,
 						68.0,
 						80.0,
 						22.0
@@ -352,7 +352,7 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						1850.0,
+						2650.0,
 						68.0,
 						190.0,
 						22.0
@@ -371,7 +371,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						2050.0,
+						2850.0,
 						68.0,
 						90.0,
 						22.0
@@ -390,7 +390,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						20.0,
-						336.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -406,9 +406,9 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						20.0,
-						572.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview18",
@@ -432,8 +432,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						380.0,
-						360.0,
+						620.0,
+						108.0,
 						124.5,
 						165.0
 					],
@@ -460,7 +460,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						296.0,
 						320.0,
 						22.0
@@ -478,8 +478,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						380.0,
-						336.0,
+						400.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -494,10 +494,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						380.0,
-						572.0,
+						400.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview22",
@@ -521,7 +521,7 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1100.0,
+						1900.0,
 						300.0,
 						220.0,
 						132.0
@@ -549,7 +549,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						324.0,
 						320.0,
 						22.0
@@ -567,8 +567,8 @@
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
-						740.0,
-						360.0,
+						900.0,
+						108.0,
 						116.0,
 						70.0
 					],
@@ -595,7 +595,7 @@
 					"numinlets": 2,
 					"numoutlets": 1,
 					"patching_rect": [
-						1400.0,
+						2200.0,
 						352.0,
 						320.0,
 						22.0
@@ -613,8 +613,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						740.0,
-						336.0,
+						780.0,
+						694.0,
 						340.0,
 						20.0
 					],
@@ -629,10 +629,10 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						740.0,
-						572.0,
+						780.0,
+						464.0,
 						340.0,
-						330.0
+						226.0
 					],
 					"name": "vs_preview.maxpat",
 					"varname": "preview28",
@@ -655,7 +655,7 @@
 					"maxclass": "newobj",
 					"text": "t 0 b",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						96.0,
 						40.0,
 						22.0
@@ -675,7 +675,7 @@
 					"maxclass": "message",
 					"text": "check",
 					"patching_rect": [
-						1010.0,
+						2610.0,
 						126.0,
 						45.0,
 						22.0
@@ -694,7 +694,7 @@
 					"maxclass": "newobj",
 					"text": "r draw",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						96.0,
 						45.0,
 						22.0
@@ -713,7 +713,7 @@
 					"maxclass": "newobj",
 					"text": "gate 1 1",
 					"patching_rect": [
-						1070.0,
+						2670.0,
 						126.0,
 						55.0,
 						22.0
@@ -732,7 +732,7 @@
 					"maxclass": "newobj",
 					"text": "js f_render_check.js",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						156.0,
 						120.0,
 						22.0
@@ -751,7 +751,7 @@
 					"maxclass": "newobj",
 					"text": "pcontrol",
 					"patching_rect": [
-						960.0,
+						2560.0,
 						186.0,
 						55.0,
 						22.0
@@ -955,6 +955,16 @@
 					"destination": [
 						"caustic19",
 						0
+					],
+					"midpoints": [
+						309.5,
+						250.0,
+						560.0,
+						250.0,
+						560.0,
+						102.0,
+						629.5,
+						102.0
 					]
 				}
 			},
@@ -967,6 +977,16 @@
 					"destination": [
 						"caustic19",
 						1
+					],
+					"midpoints": [
+						255.5,
+						260.0,
+						285.0,
+						260.0,
+						285.0,
+						96.0,
+						735.0,
+						96.0
 					]
 				}
 			},
@@ -1043,7 +1063,8 @@
 					"destination": [
 						"warp25",
 						0
-					]
+					],
+					"hidden": 1
 				}
 			},
 			{
@@ -1055,6 +1076,16 @@
 					"destination": [
 						"warp25",
 						1
+					],
+					"midpoints": [
+						255.5,
+						260.0,
+						285.0,
+						260.0,
+						285.0,
+						96.0,
+						1006.5,
+						96.0
 					]
 				}
 			},

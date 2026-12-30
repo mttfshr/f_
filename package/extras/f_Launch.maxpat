@@ -5034,7 +5034,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Shaken dish",
+									"text": "Faraday waves and caustics",
 									"patching_rect": [
 										568.0,
 										1950.0,
@@ -5071,7 +5071,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Pitch changes a lattice of focused light",
+									"text": "Waves on a liquid focus light into a lattice",
 									"patching_rect": [
 										738.0,
 										1950.0,
@@ -5143,7 +5143,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Order into chaos",
+									"text": "Pendulum field",
 									"patching_rect": [
 										568.0,
 										1980.0,
@@ -5180,7 +5180,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Thousands of pendulums drift into chaos",
+									"text": "A double pendulum at every pixel delays a picture",
 									"patching_rect": [
 										738.0,
 										1980.0,
@@ -5289,7 +5289,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Drops run and bend the picture behind",
+									"text": "Simulated drops refract the picture behind them",
 									"patching_rect": [
 										738.0,
 										2010.0,
@@ -5361,7 +5361,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Laid and woven",
+									"text": "Pattern and texture modules",
 									"patching_rect": [
 										568.0,
 										2040.0,
@@ -5398,7 +5398,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Bricks, threads, grain and dots",
+									"text": "Masonry, Weave, Grain and Stipple",
 									"patching_rect": [
 										738.0,
 										2040.0,
@@ -5470,7 +5470,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Crowded marks",
+									"text": "Jammed particle marks",
 									"patching_rect": [
 										568.0,
 										2070.0,
@@ -5507,7 +5507,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Discs jam and slip, each carrying a mark",
+									"text": "A particle simulation, with a mark on each disc",
 									"patching_rect": [
 										738.0,
 										2070.0,
@@ -5579,7 +5579,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Streaks and echoes",
+									"text": "Streamline dot styles",
 									"patching_rect": [
 										568.0,
 										2100.0,
@@ -5616,7 +5616,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Three ways to draw dots along three whirls",
+									"text": "Three ways to draw dots along a vecfield",
 									"patching_rect": [
 										738.0,
 										2100.0,
@@ -5688,7 +5688,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Strokes with any brush",
+									"text": "Custom brush strokes",
 									"patching_rect": [
 										568.0,
 										2130.0,
@@ -5725,7 +5725,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A picture stamps every stroke",
+									"text": "Hatch strokes stamped with a brush picture",
 									"patching_rect": [
 										738.0,
 										2130.0,
@@ -5797,7 +5797,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Where flow stretches",
+									"text": "Strain visualization",
 									"patching_rect": [
 										568.0,
 										2160.0,
@@ -5834,7 +5834,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Strokes show where swirls pull a fluid apart",
+									"text": "Stretch, spread and spin of a vecfield",
 									"patching_rect": [
 										738.0,
 										2160.0,
@@ -5906,7 +5906,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Living brushwork",
+									"text": "Nematic-driven strokes",
 									"patching_rect": [
 										568.0,
 										2190.0,
@@ -5943,7 +5943,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Swimming defects drag the strokes around",
+									"text": "A simulated nematic field steers brush strokes",
 									"patching_rect": [
 										738.0,
 										2190.0,
@@ -6015,7 +6015,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Settling the grain",
+									"text": "Tensor-guided filtering",
 									"patching_rect": [
 										568.0,
 										2220.0,
@@ -6052,7 +6052,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Smooth, sharpen or blur along a picture's lines",
+									"text": "Smooth or sharpen a tensor field, or blur along it",
 									"patching_rect": [
 										738.0,
 										2220.0,
@@ -6124,7 +6124,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Soap film",
+									"text": "Soap film simulation",
 									"patching_rect": [
 										568.0,
 										2250.0,
@@ -6161,7 +6161,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "A draining film to pop and shove",
+									"text": "A draining film whose flow moves a picture",
 									"patching_rect": [
 										738.0,
 										2250.0,
@@ -6233,7 +6233,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Fluids that won't mix",
+									"text": "Phase separation in flow",
 									"patching_rect": [
 										568.0,
 										2280.0,
@@ -6270,7 +6270,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 12.0,
-									"text": "Two fluids curl together and never blend",
+									"text": "Cahn-Hilliard fluids stirred by two vortices",
 									"patching_rect": [
 										738.0,
 										2280.0,
