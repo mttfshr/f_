@@ -561,7 +561,7 @@
 						60.0,
 						380.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp19",
@@ -887,7 +887,7 @@
 						960.0,
 						440.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp31",

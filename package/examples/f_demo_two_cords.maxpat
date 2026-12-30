@@ -608,7 +608,7 @@
 						178.0,
 						20.0
 					],
-					"text": "clamps and stretches."
+					"text": "clamps by default."
 				}
 			},
 			{
@@ -723,7 +723,7 @@
 						400.0,
 						400.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp29",
@@ -944,7 +944,7 @@
 						760.0,
 						400.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp37",
@@ -1058,7 +1058,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						420.0,
-						481.0,
+						490.0,
 						310.0,
 						20.0
 					],
@@ -1074,7 +1074,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						400.0,
-						502.0,
+						510.0,
 						340.0,
 						210.0
 					],
@@ -1101,7 +1101,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						780.0,
-						481.0,
+						490.0,
 						310.0,
 						20.0
 					],
@@ -1117,7 +1117,7 @@
 					"numoutlets": 1,
 					"patching_rect": [
 						760.0,
-						502.0,
+						510.0,
 						340.0,
 						210.0
 					],

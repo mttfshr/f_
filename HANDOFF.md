@@ -21,7 +21,7 @@ How they are built: one local, gitignored script per lesson in `scratch/demos/` 
 
 Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_vf_prism`; the launcher window opens too short to show Examples at the bottom right; 43 other patches are over the size rule; mattfisher.io's lesson list (`demos.json`) predates the new chapters 1 and 2 and needs a re-export. **Matt's call:** whether to lower `f_vf_lk`'s Mask Hi default (at 1 it blocks nearly all movement; the `stir` lesson sets 0.02).
 
-**Requested, not started:** an edge mode menu (wrap, mirror and so on) for `f_vf_warp` (Matt, 2026-12-28; `.specify/stable/f_vf_warp/tasks.md` T056).
+**`f_vf_warp` Edge menu (T056): done 2026-12-30:** benched (Claude, in Max) and the helpfile look passed (Matt). Preflight's `provenance` RED for this module predates it.
 
 **No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 

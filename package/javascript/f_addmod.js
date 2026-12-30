@@ -57,7 +57,7 @@ var SIZES = {
     "vf_prism":       [153, 145],
     "vf_resonate":    [190, 294],
     "vf_streak":      [153, 145],
-    "vf_warp":        [116,  70],
+    "vf_warp":        [116,  90],
     "tf_tensormap":   [116,  99],
     "tf_strain":      [120, 165],
     "tf_author":      [190, 218],

@@ -45,7 +45,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						660.0,
+						810.0,
 						522.0,
 						30.0,
 						30.0
@@ -61,7 +61,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						730.0,
+						880.0,
 						522.0,
 						30.0,
 						30.0
@@ -93,18 +93,19 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						""
 					],
 					"patching_rect": [
 						56.5,
 						204.0,
-						227.0,
+						337.0,
 						22.0
 					],
-					"text": "route gain mix_pct"
+					"text": "route gain mix_pct edge_mode"
 				}
 			},
 			{
@@ -173,7 +174,7 @@
 							},
 							{
 								"box": {
-									"code": "Param gain(0.0);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam bypass_gate(0.0);\n\nuv = norm;\n\n// Sample field channels inline \u2014 never store vec and access component\nfield_x = sample(in2, uv).x;\nfield_y = sample(in2, uv).y;\n\n// Remap [0,1] \u2192 [-1,1], scale by gain\noffset_x = (field_x - 0.5) * 2.0 * gain;\noffset_y = (field_y - 0.5) * 2.0 * gain;\n\n// Suppress offset when vecfield inlet is unconnected (vs_black \u2192 field=0 \u2192 offset=-gain without this)\noffset_x = mix(0.0, offset_x, step(0.5, src_vecfield));\noffset_y = mix(0.0, offset_y, step(0.5, src_vecfield));\n\n// Displace UV and clamp to edge. Bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a coordinate\n// of exactly 1.0 (x) or 0.0 (y) sits on the wrap seam and reads the OPPOSITE edge (probe P9,\n// 2026-10-20). A bound strictly inside the edge texel keeps the read on the intended edge.\nwarped_x = clamp(uv.x + offset_x, 0.001, 0.999);\nwarped_y = clamp(uv.y + offset_y, 0.001, 0.999);\nwarped_uv = vec(warped_x, warped_y);\n\n// Output \u2014 sample inline, no stored vec component access\nwarped_sample = sample(in1, warped_uv);\nsrc_sample = sample(in1, uv);\n\n// gain/mix convention (T052): the warped sample is the complete composited state, mix_pct a\n// plain crossfade toward it (source at 0, fully warped at 100). out2 is the warped layer\n// itself, unmixed. Bypass (bypass_mode \"param\"): passthrough on every outlet.\ncomposite = mix(src_sample, warped_sample, mix_pct / 100.0);\nout1 = mix(composite, src_sample, bypass_gate);\nout2 = mix(warped_sample, src_sample, bypass_gate);\n",
+									"code": "Param gain(0.0);\nParam mix_pct(100.0);\nParam edge_mode(1.0);\nParam src_vecfield(0.0);\nParam bypass_gate(0.0);\n\nuv = norm;\n\n// Sample field channels inline \u2014 never store vec and access component\nfield_x = sample(in2, uv).x;\nfield_y = sample(in2, uv).y;\n\n// Remap [0,1] \u2192 [-1,1], scale by gain\noffset_x = (field_x - 0.5) * 2.0 * gain;\noffset_y = (field_y - 0.5) * 2.0 * gain;\n\n// Suppress offset when vecfield inlet is unconnected (vs_black \u2192 field=0 \u2192 offset=-gain without this)\noffset_x = mix(0.0, offset_x, step(0.5, src_vecfield));\noffset_y = mix(0.0, offset_y, step(0.5, src_vecfield));\n\n// Displace UV. edge_mode (the Edge menu, same order as f_grain's): 0 clear, 1 clamp, 2 wrap, 3 mirror.\nraw_x = uv.x + offset_x;\nraw_y = uv.y + offset_y;\n\n// Clamp bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a coordinate of exactly 1.0 (x) or 0.0 (y)\n// sits on the wrap seam and reads the OPPOSITE edge (probe P9, 2026-10-20).\nread_uv = vec(clamp(raw_x, 0.001, 0.999), clamp(raw_y, 0.001, 0.999));\n// Mirror folds by hand: boundmode=\"mirror\" mirrors x but wraps y (bench 2026-11-14).\nmirror_uv = vec(1.0 - abs(1.0 - mod(abs(raw_x), 2.0)), 1.0 - abs(1.0 - mod(abs(raw_y), 2.0)));\ninside = step(0.0, raw_x) * step(raw_x, 1.0) * step(0.0, raw_y) * step(raw_y, 1.0);\n\n// Output \u2014 sample inline, no stored vec component access\nwarped_sample = sample(in1, read_uv);\nif (edge_mode < 0.5) {\n    warped_sample = warped_sample * inside;\n} else if (edge_mode > 2.5) {\n    warped_sample = sample(in1, mirror_uv, boundmode=\"clamp\");\n} else if (edge_mode > 1.5) {\n    warped_sample = sample(in1, vec(raw_x, raw_y), boundmode=\"wrap\");\n}\nsrc_sample = sample(in1, uv);\n\n// gain/mix convention (T052): the warped sample is the complete composited state, mix_pct a\n// plain crossfade toward it (source at 0, fully warped at 100). out2 is the warped layer\n// itself, unmixed. Bypass (bypass_mode \"param\"): passthrough on every outlet.\ncomposite = mix(src_sample, warped_sample, mix_pct / 100.0);\nout1 = mix(composite, src_sample, bypass_gate);\nout2 = mix(warped_sample, src_sample, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -276,7 +277,7 @@
 						]
 					},
 					"patching_rect": [
-						660.0,
+						810.0,
 						450.0,
 						200.0,
 						22.0
@@ -340,7 +341,7 @@
 						0.0,
 						0.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"proportion": 0.5
 				}
@@ -544,7 +545,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						48.0,
+						68.0,
 						34.0,
 						15.0
 					],
@@ -604,7 +605,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						31.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -636,7 +637,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80.0,
-						48.0,
+						68.0,
 						34.0,
 						15.0
 					],
@@ -695,7 +696,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						68.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -707,6 +708,104 @@
 			{
 				"box": {
 					"id": "obj-26",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "What a read past the frame gets. Clear: nothing (transparent black). Clamp: the edge pixel, stretched. Wrap: the opposite side. Mirror: the picture reflected",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfwarp_pix::edge_mode",
+					"parameter_enable": 1,
+					"patching_rect": [
+						250.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						36.0,
+						21.0,
+						70.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Clear",
+								"Clamp",
+								"Wrap",
+								"Mirror"
+							],
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "edge_mode",
+							"parameter_mmax": 3.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "edge_mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "edge_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "attrui",
+					"attr": "edge_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640.0,
+						410.0,
+						140.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						255.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Edge",
+					"textjustification": 0,
+					"varname": "lbl_edge_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -734,7 +833,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-30",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -782,7 +881,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						35.0,
+						55.0,
 						116.0,
 						12.0
 					]
@@ -846,6 +945,21 @@
 						22.0
 					],
 					"id": "rt-s4"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "s #0_edge_mode",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						250.0,
+						310.0,
+						90.0,
+						22.0
+					],
+					"id": "rt-s5"
 				}
 			},
 			{
@@ -919,6 +1033,24 @@
 					],
 					"id": "rt-r4"
 				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "r #0_edge_mode",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"patching_rect": [
+						640.0,
+						382.0,
+						110.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"id": "rt-r5"
+				}
 			}
 		],
 		"lines": [
@@ -951,7 +1083,7 @@
 						98.0,
 						28.0,
 						444.0,
-						669.5,
+						819.5,
 						444.0
 					]
 				}
@@ -1021,7 +1153,7 @@
 						98.0,
 						23.0,
 						444.0,
-						850.5,
+						1000.5,
 						444.0
 					]
 				}
@@ -1041,11 +1173,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-26",
+						"obj-29",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-30",
 						0
 					]
 				}
@@ -1077,6 +1209,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						2
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-102",
 						0
 					],
@@ -1089,7 +1233,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-27",
+						"obj-30",
 						0
 					],
 					"destination": [
@@ -1125,6 +1269,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"rt-s5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"rt-r1",
 						0
 					],
@@ -1135,7 +1291,7 @@
 					"midpoints": [
 						49.5,
 						443.0,
-						669.5,
+						819.5,
 						443.0
 					]
 				}
@@ -1153,7 +1309,7 @@
 					"midpoints": [
 						199.5,
 						443.0,
-						669.5,
+						819.5,
 						443.0
 					]
 				}
@@ -1183,7 +1339,7 @@
 					"midpoints": [
 						349.5,
 						443.0,
-						669.5,
+						819.5,
 						443.0
 					]
 				}
@@ -1213,7 +1369,37 @@
 					"midpoints": [
 						499.5,
 						443.0,
-						669.5,
+						819.5,
+						443.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rt-r5",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					],
+					"midpoints": [
+						649.5,
+						443.0,
+						819.5,
 						443.0
 					]
 				}
@@ -1228,6 +1414,11 @@
 			"obj-23": [
 				"mix_pct",
 				"mix_pct",
+				0
+			],
+			"obj-26": [
+				"edge_mode",
+				"edge_mode",
 				0
 			],
 			"parameterbanks": {

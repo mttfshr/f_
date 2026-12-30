@@ -907,9 +907,9 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						360.0,
-						600.0,
+						580.0,
 						116.0,
-						70.0
+						90.0
 					],
 					"name": "f_vf_warp.maxpat",
 					"varname": "warp",

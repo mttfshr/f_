@@ -102,6 +102,7 @@ DATA = {
     "bench_cgl_cost": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_vf_advect": _MACHINERY + ["src/f_vf_advect/codebox_advect.gen"],
     "bench_vf_vorticity": _MACHINERY + ["src/f_vf_vorticity/definition.py"],
+    "bench_vf_warp": _MACHINERY + ["src/f_vf_warp/definition.py", "tests/modules/vf_warp/vf_warp_mirror.py"],
     "bench_vf_prism": _MACHINERY + ["src/f_vf_prism/codebox_v17.gen"],
     "bench_vf_potential": _MACHINERY + ["src/f_vf_potential/codebox_potential.gen"],
     "bench_chladni": _MACHINERY + ["src/f_chladni/definition.py"],

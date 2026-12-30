@@ -59,6 +59,9 @@ patcher = {
         {"name": "mix_pct", "type": "float", "min": 0.0, "max": 100.0, "default": 100.0,
          "label": "Mix", "widget": "numbox",
          "hint": "Dry/wet crossfade on the composite outlet, source to fully warped. New 2026-10-19 (T052); default 100 keeps the module's prior behavior unchanged. Internal Param named mix_pct to avoid colliding with the codebox's mix() operator."},
+        {"name": "edge_mode", "type": "menu", "options": ["Clear", "Clamp", "Wrap", "Mirror"], "default": 1,
+         "label": "Edge",
+         "hint": "What a read past the frame gets. Clear: nothing (transparent black). Clamp: the edge pixel, stretched. Wrap: the opposite side. Mirror: the picture reflected"},
         {"name": "src_vecfield", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
     ],
@@ -66,6 +69,7 @@ patcher = {
     "codebox": """\
 Param gain(0.0);
 Param mix_pct(100.0);
+Param edge_mode(1.0);
 Param src_vecfield(0.0);
 Param bypass_gate(0.0);
 
@@ -83,15 +87,26 @@ offset_y = (field_y - 0.5) * 2.0 * gain;
 offset_x = mix(0.0, offset_x, step(0.5, src_vecfield));
 offset_y = mix(0.0, offset_y, step(0.5, src_vecfield));
 
-// Displace UV and clamp to edge. Bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a coordinate
-// of exactly 1.0 (x) or 0.0 (y) sits on the wrap seam and reads the OPPOSITE edge (probe P9,
-// 2026-10-20). A bound strictly inside the edge texel keeps the read on the intended edge.
-warped_x = clamp(uv.x + offset_x, 0.001, 0.999);
-warped_y = clamp(uv.y + offset_y, 0.001, 0.999);
-warped_uv = vec(warped_x, warped_y);
+// Displace UV. edge_mode (the Edge menu, same order as f_grain's): 0 clear, 1 clamp, 2 wrap, 3 mirror.
+raw_x = uv.x + offset_x;
+raw_y = uv.y + offset_y;
+
+// Clamp bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a coordinate of exactly 1.0 (x) or 0.0 (y)
+// sits on the wrap seam and reads the OPPOSITE edge (probe P9, 2026-10-20).
+read_uv = vec(clamp(raw_x, 0.001, 0.999), clamp(raw_y, 0.001, 0.999));
+// Mirror folds by hand: boundmode="mirror" mirrors x but wraps y (bench 2026-11-14).
+mirror_uv = vec(1.0 - abs(1.0 - mod(abs(raw_x), 2.0)), 1.0 - abs(1.0 - mod(abs(raw_y), 2.0)));
+inside = step(0.0, raw_x) * step(raw_x, 1.0) * step(0.0, raw_y) * step(raw_y, 1.0);
 
 // Output — sample inline, no stored vec component access
-warped_sample = sample(in1, warped_uv);
+warped_sample = sample(in1, read_uv);
+if (edge_mode < 0.5) {
+    warped_sample = warped_sample * inside;
+} else if (edge_mode > 2.5) {
+    warped_sample = sample(in1, mirror_uv, boundmode="clamp");
+} else if (edge_mode > 1.5) {
+    warped_sample = sample(in1, vec(raw_x, raw_y), boundmode="wrap");
+}
 src_sample = sample(in1, uv);
 
 // gain/mix convention (T052): the warped sample is the complete composited state, mix_pct a
@@ -112,6 +127,7 @@ patcher["overrides"] = {
 # Panel rows (.specify/ui_layout/, 2026-12-28): position comes from here, not from `overrides`.
 patcher["arrange"] = {
     "cols": 3,
+    "menus": ["edge_mode"],
     "rows": [],
     "glyphs": {"gain": "gain_bar", "mix_pct": "a_to_b"},
 }

@@ -100,7 +100,7 @@
                         270.0,
                         122.0
                     ],
-                    "text": "External Control Messages\n\ngain [0.0 – 1.5]\nmix_pct [0 – 100]",
+                    "text": "External Control Messages\n\ngain [0.0 – 1.5]\nmix_pct [0 – 100]\nedge_mode [0 – 3]: Clear, Clamp, Wrap, Mirror",
                     "linecount": 4,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -209,7 +209,7 @@
                         338.0,
                         346.0,
                         116.0,
-                        70.0
+                        90.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_vf_warp"

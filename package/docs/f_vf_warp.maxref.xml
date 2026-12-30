@@ -40,5 +40,10 @@
 			<digest>Dry/wet crossfade on the composite outlet, source to fully warped. New 2026-10-19; default 100 keeps the module's prior behavior unchanged. Internal Param named mix_pct to avoid colliding with the codebox's mix() operator. Range 0 to 100. Default 100.</digest>
 			<description>Dry/wet crossfade on the composite outlet, source to fully warped. New 2026-10-19; default 100 keeps the module's prior behavior unchanged. Internal Param named mix_pct to avoid colliding with the codebox's mix() operator. Range 0 to 100. Default 100.</description>
 		</method>
+		<method name="edge_mode">
+			<arglist><arg name="value" type="int" optional="0" /></arglist>
+			<digest>What a read past the frame gets. Clear: nothing (transparent black). Clamp: the edge pixel, stretched. Wrap: the opposite side. Mirror: the picture reflected. Values: 0 Clear, 1 Clamp, 2 Wrap, 3 Mirror. Default 1.</digest>
+			<description>What a read past the frame gets. Clear: nothing (transparent black). Clamp: the edge pixel, stretched. Wrap: the opposite side. Mirror: the picture reflected. Values: 0 Clear, 1 Clamp, 2 Wrap, 3 Mirror. Default 1.</description>
+		</method>
 	</methodlist>
 </c74object>
