@@ -1,7 +1,7 @@
 # f_a_purr — Patch Reference (As-Built DSP)
 
 **Type:** Audio module (`gen~`), no texture path, no GL context. A generator, with an optional breath-phase signal input.
-**Status:** ⚠ Built 2026-11-16 by the `audio_gen` archetype; per the docs, the built module has not been opened or heard in Max (`.specify/f_a_purr/tasks.md` T047). No helpfile (T030). In the `f_modules` Audio category.
+**Status:** ⚠ Built 2026-11-16 by the `audio_gen` archetype; per the docs, the built module has not been opened or heard in Max (`.specify/f_a_purr/tasks.md` T047). Helpfile written 2026-12-29 (seen loading in Max by Claude, not heard). In the `f_modules` Audio category.
 
 _Reference written 2026-12-20 (Claude, offline) from `src/f_a_purr/{definition.py,codebox.gen}`, `package/patchers/f_a_purr.maxpat`, `.specify/f_a_purr/{spec,plan,tasks}.md` and `ideas/f_a_purr_realism_research.md`. Behavior described here is read from the code and patch, **not verified in Max**, unless a line says who heard it and when._
 

@@ -73,10 +73,10 @@ Autostereograms (`hidden`) moved to Examples.
 
 - Already there: Rain refraction · Pattern and texture modules · Jammed particle marks · Streamline dot styles ·
   Tensor field basics · Custom brush strokes · Strain visualization · Nematic-driven strokes · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
-- From chapter 4 (in the launcher since 2026-12-29, with `cracks`, which keeps `f_vf_glow` in a demo): Four pattern generators (`patterns`) · Three rule-number generators (`one_byte`) · Sandpile and
-  cellular automata (`avalanche`) · Constrained line growth (`meander`)
-- From chapter 5 (in the launcher since 2026-12-29): Faraday waves (`dish`) · Pendulum field (`pendulums`), and the three
-  patches the lessons replaced (`waves`, `firefly`, `modulate`)
+- From chapter 5 (in the launcher since 2026-12-29): Faraday waves (`dish`) · Pendulum field (`pendulums`)
+- **Deleted 2026-12-29** (Matt: a helpfile counts as coverage): `patterns`, `one_byte`, `avalanche`, `plumes`, `ink`,
+  `dynamics`, `hidden`, `meander`, `tensor_what`, `firefly`, `waves`, `modulate`, `cracks`, `hear`. What was worth keeping
+  is in the module helpfiles. Where the chapter notes above say one "moved to Examples", it has since been deleted.
 
 ## Sources
 

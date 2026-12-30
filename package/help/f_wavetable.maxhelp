@@ -240,6 +240,25 @@
 					"linecount": 10,
 					"bubble": 1
 				}
+			},
+			{
+				"box": {
+					"id": "d-use",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600.0,
+						322.0,
+						260.0,
+						62.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0,
+					"fontface": 0,
+					"linecount": 2,
+					"text": "f_wave_field's height into PM bends\nthe stripes with ripples."
+				}
 			}
 		],
 		"lines": [

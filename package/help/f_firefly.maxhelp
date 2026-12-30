@@ -636,6 +636,25 @@
                     ],
                     "viewvisibility": 1
                 }
+            },
+            {
+                "box": {
+                    "id": "d-use",
+                    "maxclass": "comment",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        338.0,
+                        722.0,
+                        400.0,
+                        44.0
+                    ],
+                    "fontname": "Ableton Sans Light",
+                    "fontsize": 13.0,
+                    "fontface": 0,
+                    "linecount": 2,
+                    "text": "Its texture can go straight into f_wave_field:\neach flash pushes the water."
+                }
             }
         ],
         "lines": [

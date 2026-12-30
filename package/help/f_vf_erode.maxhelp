@@ -448,6 +448,25 @@
 						}
 					}
 				}
+			},
+			{
+				"box": {
+					"id": "d-use",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						338.0,
+						660.0,
+						480.0,
+						62.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0,
+					"fontface": 0,
+					"linecount": 2,
+					"text": "Light ink: Polar Lighter, Flow 0, Push 3, Dry 4,\nwith f_vf_vortex (a little Convergence) into inlet 2."
+				}
 			}
 		],
 		"lines": [

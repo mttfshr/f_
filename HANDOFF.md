@@ -1,8 +1,10 @@
-## START HERE (2026-12-29: lessons, chapter 8 finished and passed; committed)
+## START HERE (2026-12-29: 14 Examples patches folded into helpfiles and deleted; committed)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
+
+**Examples section review** (2026-12-29): a helpfile now counts as coverage (Matt; CLAUDE.md "Demos"). 14 patches deleted, four helpfiles written (`util_matrix_2`, `a_purr`, `a_ripple`, `a_decorrelate`; seen loading in Max by Claude, no sound heard), recipes added to six. Next, not started: move `two_fluids` into chapter 2, `settle`, `stretch` and `brush` into chapter 3, `brushwork` into chapter 4; a possible "Marks and particles" group from `crowd`, `whirls`, `woven`; keep `rain`, `soap`, `dish`, `pendulums`. Seen in passing: `f_a_ripple` prints `bad number` on opening; the matrix grid draws a third column it has no source for. `f_chladni_audio` now has no demo and no helpfile (`P-chladni-audio`). The site's `demos.json` still links the deleted patches.
 
 **Console check and bench crash** (2026-12-29): the `Max.log` console check is built and the dead-binding fix is in (`P-console`); the bench can crash a fresh Max (`P-bench-crash`), and `f_timemap.maxpat` was left at HEAD. Next: investigate the crash, then put its edits back and rebench it.
 
@@ -20,7 +22,7 @@ Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_v
 
 **Requested, not started:** an edge mode menu (wrap, mirror and so on) for `f_vf_warp` (Matt, 2026-12-28; `.specify/stable/f_vf_warp/tasks.md` T056).
 
-**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_a_purr` helpfile, `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
+**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
 

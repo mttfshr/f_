@@ -38,6 +38,8 @@ param_eff = clamp(param + sample(in[source_idx], coord).r * amount, min, max)
 
 ---
 
+**Seen in Max (Claude, 2026-12-29):** the grid script (`f_util_matrix_grid.js`) draws three source columns, A, B and C, though this module has two sources. Column C has nothing to send.
+
 ## Open Questions (per spec.md — not confirmed resolved)
 
 - **D001:** Can the matrix query a consumer's `autopattr` remotely instead of requiring an explicit `params` message?

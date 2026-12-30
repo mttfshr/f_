@@ -388,6 +388,25 @@
 					],
 					"text": "mix_pct 50"
 				}
+			},
+			{
+				"box": {
+					"id": "d-use",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						590.0,
+						710.0,
+						210.0,
+						80.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0,
+					"fontface": 0,
+					"linecount": 3,
+					"text": "Cracks glow along themselves:\nf_crack out 0 into inlet 0, its\nflow (out 2) into inlet 1."
+				}
 			}
 		],
 		"lines": [

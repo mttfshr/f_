@@ -473,6 +473,25 @@
 						840.0
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "d-use",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						338.0,
+						796.0,
+						500.0,
+						28.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0,
+					"fontface": 0,
+					"linecount": 1,
+					"text": "Grow 0.12 is fast and crinkled; Stiffness 0.3 is smooth."
+				}
 			}
 		],
 		"lines": [

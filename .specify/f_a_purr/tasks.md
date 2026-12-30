@@ -317,7 +317,7 @@ preset message boxes: `scratch/experiments/f_a_purr_realism/f_a_purr_scratch_rea
 - [x] T028 (decided 2026-11-16, G-audio: yes, an Audio category; built, Phase D) Decide whether `f_a_` modules appear in `f_modules.maxpat` at all
       — the menu spawns visual modules into a Vsynth patch
 - [x] T029 `docs/f-reference/f_a_purr.md` as-built reference (written 2026-12-20, Claude, offline; `preflight.py f_a_purr` `doc` ok; behavior read from code, not verified in Max)
-- [ ] T030 Helpfile per `skills/f-helpfile/SKILL.md` conventions
+- [x] T030 Helpfile per `skills/f-helpfile/SKILL.md` conventions (2026-12-29, Claude: `package/help/f_a_purr.maxhelp`, seen loading in Max, not heard)
 
 ## Research — parallel, non-blocking
 

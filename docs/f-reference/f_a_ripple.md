@@ -1,7 +1,7 @@
 # f_a_ripple — Patch Reference (As-Built DSP)
 
 **Type:** Audio generator (no audio input, audio out) — `gen~`, no texture path, no GL context
-**Status:** ⚠ Unfinished. DSP is built and confirmed working (2026-09-16); the UI is plain flonums and there is no helpfile. Shipped in `package/patchers/` as a hand-built prototype, not in the `f_modules` menu.
+**Status:** ⚠ Unfinished. DSP is built and confirmed working (2026-09-16); the UI half of T002 is open per tasks.md. Helpfile written 2026-12-29 (seen loading in Max by Claude, not heard); the module prints `bad number` once on opening. Shipped in `package/patchers/` as a hand-built prototype, not in the `f_modules` menu.
 
 _Reference written 2026-10-22 from `package/patchers/f_a_ripple.maxpat` (including its `gen~` codebox), `.specify/f_a_ripple/{spec,plan,tasks}.md`. Where the spec and the shipped patch differ, this doc follows the shipped patch._
 
@@ -92,7 +92,7 @@ Each stimulus draws `f0` uniformly in `[f0_lo, f0_hi]` and two random phases `q`
 
 ## Known issues / open
 
-- **UI:** plain flonums rather than the `live.dial` grid of other `f_` modules (T002). No `.maxhelp` exists.
+- **UI:** plain flonums rather than the `live.dial` grid of other `f_` modules (T002). Helpfile: `package/help/f_a_ripple.maxhelp`.
 - **Integration (tabled 2026-10-18):** it is hand-built, `NOT_IN_MENU`, drift `out_of_scope`; its build script lives outside the repo (`~/Vsynth/patterns/`). Texture modules chain via `jit.gl.pix` messages and audio via MSP cables, so audio sits beside the video modules but never plugs into them. The options (sibling family, an audio archetype in `build_patcher.py`, bridge-only audio-to-control modules) are in `.specify/plan.md` Still open 1.
 - **Acceptance box still unchecked:** the perceptual comparison against checkhearing.org at matched settings (the trial-default configuration should null or come acceptably close, given no shared RNG seed).
 - **Out of scope for v1:** the noise-replacement mode (the third trial condition), automatic sham/active band selection from a tinnitus match, a visual companion.

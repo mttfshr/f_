@@ -294,6 +294,25 @@
 					"viewvisibility": 1,
 					"varname": "f_tf_hatch"
 				}
+			},
+			{
+				"box": {
+					"id": "d-use",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						622.0,
+						238.0,
+						240.0,
+						80.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0,
+					"fontface": 0,
+					"linecount": 3,
+					"text": "Turn Angle from 0 to 180 and the\npicture comes back: a line has\nno head."
+				}
 			}
 		],
 		"lines": [
