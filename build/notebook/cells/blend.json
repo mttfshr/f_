@@ -10,10 +10,15 @@
       "label": "mode",
       "type": "choice",
       "options": [
+        "Additive",
         "Dissolve",
+        "Darken",
+        "Multiply",
         "Color Burn",
         "Linear Burn",
         "Darker Color",
+        "Lighten",
+        "Screen",
         "Color Dodge",
         "Lighter Color",
         "Overlay",
@@ -23,6 +28,9 @@
         "Linear Light",
         "Pin Light",
         "Hard Mix",
+        "Difference",
+        "Exclusion",
+        "Subtract",
         "Divide",
         "Hue",
         "Saturation",
@@ -31,12 +39,12 @@
       ],
       "default": "Linear Burn"
     },
-    "mix": {
-      "label": "mix",
-      "default": 100,
+    "master": {
+      "label": "master",
+      "default": 1,
       "min": 0,
-      "max": 100,
-      "step": 1
+      "max": 1,
+      "step": 0.01
     },
     "in1": {
       "label": "in 1",
@@ -68,10 +76,10 @@
     }
   },
   "reference": "f_blend",
-  "blurb": "The blend modes the Vsynth mixer lacks, such as overlay, color dodge and the hue and luminosity family.",
+  "blurb": "The blend modes of an image editor, computed in float32.",
   "controls": [
     "`mode` picks the blend formula.",
-    "`mix` crossfades from the base to the blended result.",
+    "`master` sets the level of the result.",
     "`in 1` scales the base before blending.",
     "`in 2` scales the blend layer before blending.",
     "Input select: the base picture. The blend layer is always rings."

@@ -11,6 +11,6 @@ def init(ctx):
 
 def render(state, ctx):
     p = ctx.params
-    out = m.blend(p["mode"], ctx.src, ctx.src2, mix_pct=float(p["mix"]),
+    out = m.blend(p["mode"], ctx.src, ctx.src2, master=float(p["master"]),
                   lvl_a=float(p["in1"]), lvl_b=float(p["in2"]))
     return ctx.viz.tex_to_rgb(out)
