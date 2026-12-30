@@ -94,7 +94,9 @@ Claude's proposals, accepted by Matt, 2026-12-30 ("Accept D3 to D7"):
 - **D6 No pad and no points of its own.** It only reads fields.
 - **D7 No speed or direction from the field's strength** in v1.
 
-## To probe before planning
+## To probe first
+
+Plan and tasks written 2026-12-30 (`plan.md`, `tasks.md`); these are its Phase 0, before any module work.
 
 1. Trace and find singularities on a small read-back copy of a saved `f_tf_author` field: how small can the copy be?
 2. The same on `f_nematic` and `f_tf_tensormap` fields: how many singularities, and do they hold still between frames?

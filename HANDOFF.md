@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_tf_tracer`** (2026-12-30): dots down and back along tensor lines. Draft spec, D1 to D7 decided by Matt (`.specify/f_tf_tracer/spec.md`; idea note `ideas/f_tf_tracer.md`); no module, plan or tasks. A scratch patch over `f_tf_author` only (`scratch/tensor_dots/`, gitignored, this machine) works; Matt liked the motion and the extra lines (live, 2026-12-30). Next: the spec's three probes, first how small a read-back copy of the field can be.
+**`f_tf_tracer`** (2026-12-30): dots down and back along tensor lines. Spec (D1 to D7 decided by Matt), plan and tasks written (`.specify/f_tf_tracer/`; idea note `ideas/f_tf_tracer.md`); plan not reviewed; no module. A scratch patch over `f_tf_author` only (`scratch/tensor_dots/`, gitignored, this machine) works; Matt liked the motion and the extra lines (live, 2026-12-30). Next: tasks T001 to T004 (Phase 0 probes), T001 first: how coarse a read-back grid can be.
 
 **Examples sizing and wording** (2026-12-29): the 12 remaining Examples patches fit 1160 x 720 and have plain technical titles, subtitles and launcher rows. Laid out and seen in Max by Claude before the wording change; Matt has not reported a look. The local scripts `scratch/demos/{whirls,brush,settle}.py` still hold the old large layouts: do not rerun them.
 
