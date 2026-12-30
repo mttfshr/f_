@@ -25,8 +25,10 @@ Modules may change in ways that break your patches, and there is no changelog ye
 
 ## Guides
 
+- [What f_ is](docs/guides/overview.md): how it started and where it's going
 - [Start here if you don't write code](docs/guides/newcomers.md): a tour of the repository and how modules get made
 - [Install Vsynth and f_](docs/guides/install.md)
+- [How I build with AI and specs](docs/guides/method.md): from idea to finished module
 - [How f_ modules are developed](docs/guides/concepts.md): definitions, mirrors and the bench, for Max users
 - [Set up a development environment](docs/guides/dev-environment.md)
 - [Build a module, from idea to finished](docs/guides/development-flow.md)

@@ -50,8 +50,10 @@ SOURCES = [
 
 # The site lists the guides in this order with these lines; a guide not named here follows, with its first paragraph.
 GUIDES = {
+    "overview": "What it is, how it started and where it's going.",
     "newcomers": "A tour of the repository and how modules get made.",
     "install": "Vsynth first, then f_ from GitHub.",
+    "method": "How a module goes from idea to finished, working with AI and specs.",
     "concepts": "Definitions, mirrors and the bench, for people who already patch in Max.",
     "dev-environment": "Set up to work on f_, or to start your own library.",
     "development-flow": "Build a module by hand, then see the same steps with an agent and its skills.",

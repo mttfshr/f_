@@ -1,176 +1,72 @@
 # Start here if you don't write code
 
-You make images, maybe with video synthesis, and you've arrived at a page full of folders and files.
-This is a tour of what you're looking at. You don't need to install anything, and nothing you click
-while reading can break it.
+This page explains what's in `f_` and how the modules get made, for people who make images and don't write code. You don't need to install anything to read it.
 
-Words in **bold** are explained where they first appear.
+If you just want to play with the modules, go to the [install guide](install.md).
 
-## What this is
+## Max, Vsynth and f_
 
-**Max** is a program for making sound, video and interactive work by connecting boxes with lines,
-instead of typing instructions. A finished arrangement of boxes and lines is called a **patch**.
+[Max](https://cycling74.com/) is a program for making sound, video, and interactive work. Instead of typing instructions, you connect boxes with lines, and the result is called a patch.
 
-**Vsynth**, by Kevin Kripper, is an add-on for Max that behaves like a video synthesizer: boxes that
-generate patterns, boxes that bend and color them, patched into each other.
+[Vsynth](https://www.kevinkripper.com/vsynth), by Kevin Kripper, adds a video synthesizer to Max, with boxes that make patterns and boxes that bend and color them.
 
-**f_** is a collection of extra pieces for Vsynth. Each piece is a **module**: a little panel with
-dials that does one thing, such as splitting the frame between pictures, adding grain or swirling an
-image. You plug pictures into its **inlets** (inputs, on top) and take the result from its **outlets**
-(outputs, underneath).
+`f_` is my set of extra pieces for Vsynth. Each one is a module, a small panel with dials that does one thing, eg. splitting the frame between pictures, adding grain, or swirling an image. You plug pictures in at the top and take the result from the bottom.
 
-If you only want to use them, stop here and follow the [install guide](install.md).
+## How a module works
 
-## What you're looking at
+Modules work in different ways. Some make or change pictures, others work with sound or send control signals to other modules.
 
-This page lives in a **repository**, or "repo": a project folder that also remembers its own history.
-The tool that keeps the history is called **Git**. Each saved step is a **commit**, with a short note
-saying what changed, so you can see how something came to be and go back if needed. **GitHub** is the
-website where this repository is published.
+Many of the image-related modules start from the same idea. You write a rule that answers one question: what color should a given pixel be? The graphics chip asks that for every pixel at once, many times a second. A rule like that is called a shader.
 
-On GitHub you see a list of folders and files. Click one to open it. The name at the end of a file
-tells you what kind it is:
+For example, to fade toward the negative, you take the original pixel, work out its opposite color, and mix the two by however far the dial is turned.
 
-| Ends in | What it is | Can you read it? |
-|---|---|---|
-| `.md` | A text document with light formatting (**Markdown**). This page is one | Yes, GitHub shows it formatted |
-| `.maxpat` | A Max patch | Open it in Max; as text it is unreadable |
-| `.maxhelp` | A help patch: a working example of one module | Open it in Max |
-| `.py` | Instructions written in **Python**, a programming language | With effort; the notes at the top often help |
-| `.gen` | The instructions that paint a module's picture | With effort |
+## How I build them
 
-The file called **README** is a project's front page. [This one](../../README.md) has a table of every
-module with a line on what it does.
+Normally you build a Max patch by hand, adding boxes and dragging cords. The patch layout IS the code's representation, and you can wire up UI elements like dials and switches in the same interface alongside boxes that represent functions and operators. In that respect your layout matters a lot, since it needs to be clear.
 
-The folders that matter most:
+Vsynth differs a little from many other areas in Max in that the creator made sure that most modules have a presentation layout that's ready to perform with, eg the dials and sliders are all well labeled and thoughtfully arranged. 
 
-| Folder | Think of it as |
+For `f_` I don't make each module's layout by hand. Instead I generate the layouts programmatically. The development process outputs key files that scripts refer to to build the layout:
+
+- the **definition**, a list of settings: the module's name, which dials it has, and how far each one turns
+- the **codebox** (or a few), which does the work. In a shader, this is the rule for the colors
+
+The build script re-lays out the module on each run, and the dials and bypass switch land in the same places from one module to the next. When I improve the script, every module can pick up the change.
+
+I'm getting better at this kind of templated layout concept, and admit some layouts are more successful than others. 
+
+## How I check them
+
+A broken shader often just shows black, or something that looks almost right. Looking at it is a poor way to find mistakes, so for a shader I check in three steps:
+
+1. **A mirror file written in Python.** I write the shader math a second time with automated unit tests. This helps me iterate on and confirm the underlying math.
+2. **The bench.** A Max patch runs the real shader on the graphics chip and compares its picture, pixel by pixel, with the mirror's.
+3. **Visual checks.** I open the module and play it. No test can tell me whether it looks good or whether a dial is worth turning.
+
+If the bench disagrees with a mirror I trust, I know the problem is in the shader and the idea is probably fine. The [concepts guide](concepts.md) goes further into this.
+
+## What's in the repository
+
+The code lives in a [repository on GitHub](https://github.com/mttfshr/f_), a project folder that keeps its own history. These are the folders that matter most:
+
+| Folder | What's in it |
 |---|---|
-| `package/` | The finished work: what you install |
-| `src/` | The recipes the finished work is made from |
-| `tests/` | The quality checks |
-| `ideas/` | The sketchbook |
+| `package/` | The finished modules, which is what you install |
+| `src/` | The codeboxes and definitions they're built from |
+| `tests/` | The checks |
+| `ideas/` | Notes on things I might make |
 | `docs/` | The manuals |
-| `.specify/` | The project notebook: plans, to-do lists, open questions |
-| `build/` | The machinery that turns recipes into finished modules |
+| `.specify/` | Plans, task lists, and open questions |
+| `build/` | The scripts that turn `src/` into `package/` |
 
-## How a module is made
+## How the documents record the workflow
 
-### The picture is painted one dot at a time
-
-A digital image is a grid of dots called **pixels**, each with a color. To make an effect, you write a
-rule that answers one question: *what color should this dot be?* The computer's graphics chip (the
-**GPU**) asks that question for every dot, all at once, many times a second.
-
-A rule like that is called a **shader**. In Max, you type it into a box called a **codebox**. "Fade
-toward the negative" is a rule: look at the original dot, work out its opposite color, mix the two by
-however far the dial is turned.
-
-### The patch is printed, not drawn
-
-Normally you build a Max patch by hand. Max is a **visual programming language**: the program is the
-picture on screen. Each box, called an **object**, does one job, such as generating a number, adding
-two together or drawing an image. The lines between them, **patch cords**, carry results from one box
-to the next. You change the program by moving cords while it runs, and see what happens at once.
-
-The same patch is also the thing people play. Among the boxes you can place dials, menus and switches,
-then arrange just those into a tidy front panel (Max calls this **presentation mode**), hiding the
-wiring behind it. That panel, the **user interface** or UI, matters a great deal. It decides what a
-performer can reach, what is easy to find mid-show, and which controls invite playing. A wonderful
-effect behind a confusing panel tends to go unused.
-
-`f_` keeps all of that in the finished module and changes how it gets made. Instead of drawing each
-patch by hand, the maker writes two things:
-
-- the **codebox**, the rule for the colors
-- the **definition**, a list of settings: the module's name, which dials it has, how far each turns
-
-A small program then assembles the patch from them. This is called **building**. It is like printing
-from a plate rather than painting each copy: every module comes out consistent, with its dials and
-bypass switch where a player expects them, and an improvement to the program that does the printing
-can reach every module.
-
-### Checking the work
-
-A shader that is wrong often just shows black, or something that looks almost right. So it is checked
-in three steps.
-
-1. **The mirror.** The same rule is written a second time, separately, as a plain calculation. It is
-   then tried on questions with known answers: "with the dial at zero, is the picture unchanged?" A
-   **test** is a small program that asks such a question and reports pass or fail.
-2. **The bench.** A special Max patch runs the real shader on the graphics chip and compares its
-   picture, dot by dot, with the mirror's. Think of a color proof held next to the original.
-3. **Looking.** A person opens the module and plays with it. Is it beautiful? Is the dial useful? No
-   test can say.
-
-The first two catch mistakes so that the third can be about taste.
-
-### Why not just try it in Max?
-
-You can, and step 3 does. But looking is a poor way to find mistakes. Suppose the picture is slightly
-off. Is the rule wrong? Did you wire the patch wrong? Is the graphics chip doing something you didn't
-expect? Inside Max all of these look the same: a picture that isn't right. Worse, many mistakes don't
-show at all until a dial is turned somewhere unusual, halfway through a performance.
-
-The mirror separates the questions. It tests the idea with no Max and no graphics chip involved, on
-numbers you can print and read one by one. Then, if the bench shows the real shader disagreeing with a
-mirror you trust, you know the trouble is in the translation and not in the idea. And because both are
-saved programs, they can be run again after every change, checking things nobody would think to check
-by eye.
-
-## Working with an AI
-
-Much of `f_` was made with **Claude** working as an **agent**: it can read the files, write code and
-run tests, and it asks the person before certain steps. The person decides what to make, looks at the
-results and says whether they're good.
-
-### Writing it down before building it
-
-The project uses a **specification-based workflow**: before any building, the person and the agent
-write down what is wanted, and then build from that document. The reasons:
-
-- **The agent doesn't remember yesterday's conversation.** Whatever is only in a chat is gone. What is
-  in the project's files can be read by the next session, or the next person.
-- **An agent will happily build the wrong thing well.** "Make a split-screen module" leaves dozens of
-  choices open. Writing them out makes the guesses visible while they are still cheap to change.
-- **"Done" gets decided early.** The spec says how each feature will be checked, so success isn't
-  redefined to fit whatever came out.
-- **The person keeps the decisions.** Reading a page of plain description and saying "no, not that" is
-  easier than discovering it in a finished patch.
-
-The documents come in order:
-
-- an **idea note**: "what if a module did this?"
-- a **spec** (specification): what it is for, and how we'll know it works
-- a **plan** and a **task list**: how to build it, and what is done
-- a **handoff**: where we stopped, for next time
-
-They aren't set in stone. When building shows that an idea was wrong, the change gets written down too. And a
-tiny change doesn't need all of them.
-
-The agent also has **skills**: written instructions for particular jobs, like a studio's house rules.
-
-## Take a walk
-
-Follow one module, `f_splitscreen`, which shows up to four pictures in one frame:
-
-1. [The idea note](../../ideas/f_splitscreen.md), where it began as a description
-2. [The spec](../../.specify/stable/f_splitscreen/spec.md): read the headings and "User Story" parts, skip
-   the rest
-3. [The task list](../../.specify/stable/f_splitscreen/tasks.md): dense, but notice each entry records who
-   checked it
-4. [The manual page](../f-reference/f_splitscreen.md) for the finished module
-
-You are not expected to understand every line. Notice the shape: a wish, a description, a list, a
-record, a thing you can play with.
+To follow one module all the way through, look at `f_gs`, which grows spots, worms, and mazes out of a simulated chemical reaction (Gray-Scott reaction-diffusion): the [idea note](https://github.com/mttfshr/f_/blob/main/ideas/f_gs.md), the [spec](https://github.com/mttfshr/f_/blob/main/.specify/stable/f_gs/spec.md), the [task list](https://github.com/mttfshr/f_/blob/main/.specify/stable/f_gs/tasks.md), and the [reference page](https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_gs.md) for the finished module. You don't need to follow every line. Where it came from is recorded too: the [credits](../../package/credits.md) say what follows other people's work, what license that's under, and what was cited from memory.
 
 ## Where to go next
 
-- **To play:** [install Vsynth and f_](install.md), then open a help patch.
-- **To understand more:** [the concepts](concepts.md), written for people who already patch in Max.
-- **To try making something:** [the tutorial](development-flow.md). It does involve typing code, and
-  an agent can help you with it.
+- To play: [install Vsynth and f_](install.md), then open a help patch.
+- To see how I work with AI: [how I build with AI and specs](method.md).
+- To try making something: [the tutorial](development-flow.md). It involves typing code, and an agent can help with that.
 
-If something here didn't make sense, that is a fault in the page. Please
-[open an issue](https://github.com/mttfshr/f_/issues) (GitHub's name for a note to the maker) and say
-where you got lost.
+If something here didn't make sense, please [open an issue](https://github.com/mttfshr/f_/issues) and tell me where you got lost.
