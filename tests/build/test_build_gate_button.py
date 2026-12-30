@@ -125,7 +125,7 @@ def test_it_generates_the_press_and_its_own_shared_boxes():
     gate = [b for i, b in top.items() if i.startswith("obj-gate-hit-")]
     _eq("14 gate boxes (incl. the outline), an r draw and a loadbang", len(gate), 16)
     _eq("the ubutton has the hint and the rect", (top[G("button")]["hint"], top[G("button")]["presentation_rect"]),
-        ("hold", [10.0, 40.0, 28.0, 28.0]))
+        ("hold", [12.0, 42.0, 24.0, 24.0]))             # the skin draws every button 24 across, centered
     _eq("the label", (top[G("label")]["text"], top[G("label")]["varname"]), ("Hit", "lbl_hit"))
     ids = list(top)
     _eq("the face sits behind the button", ids.index(G("face")) < ids.index(G("button")), True)

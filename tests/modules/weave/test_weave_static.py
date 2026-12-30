@@ -26,6 +26,8 @@ import json
 import os
 import re
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, run  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -34,7 +36,7 @@ FLAGS = ("src_weight", "src_irreg", "src_marklen")
 
 
 def _patcher():
-    d = json.load(open(os.path.join(REPO, "package", "patchers", "f_weave.maxpat")))["patcher"]
+    d = cords.unroute(json.load(open(os.path.join(REPO, "package", "patchers", "f_weave.maxpat")))["patcher"])
     boxes = {b["box"]["id"]: b["box"] for b in d["boxes"]}
     lines = [(tuple(l["patchline"]["source"]), tuple(l["patchline"]["destination"])) for l in d["lines"]]
     return boxes, lines
@@ -202,19 +204,20 @@ def test_params_and_controls():
         check(f"{depth} sits directly under {dial}, centred", 0 if (centred and below) else 1, 0)
 
 
-def test_title_bar_has_no_variant_label_and_no_vecfield_marker():
+def test_variant_menu_is_labeled_and_there_is_no_vecfield_marker():
     boxes, _ = _patcher()
     lbl = [b for b in boxes.values() if b.get("varname") == "lbl_variant"]
-    check("the Variant label is hidden", 0 if (len(lbl) == 1 and lbl[0].get("hidden") == 1) else 1, 0)
+    # the menu has its own row, so its label shows (it was hidden while the menu sat in the title bar)
+    check("the Variant label is shown", 0 if (len(lbl) == 1 and not lbl[0].get("hidden")) else 1, 0)
     check("no signal_type label box (the vecfield input is gone)", 0 if "obj-8" not in boxes else 1, 0)
     dots = [boxes["obj-19f"], boxes["obj-19g"]]
     check("both type dots are the same 'neither' gray", 0 if dots[0]["bgcolor"] == dots[1]["bgcolor"] else 1, 0)
     # per-port type dots since 2026-11-22: the hint names the port's type, here plain texture in and out
     check("the dots say texture in, texture out",
           0 if [d.get("hint") for d in dots] == ["Takes texture", "Outputs texture"] else 1, 0)
-    for varname in ("variant", "mmode"):
-        c = _control(boxes, varname)
-        check(f"{varname} is in the title bar (y < 21)", 0 if c["presentation_rect"][1] < 21.0 else 1, 0)
+    variant, mmode = (_control(boxes, v)["presentation_rect"] for v in ("variant", "mmode"))
+    check("the Variant menu has its own row, under the title bar", 0 if variant[1] >= 21.0 else 1, 0)
+    check("mmode is in the title bar (y < 21)", 0 if mmode[1] < 21.0 else 1, 0)
 
 
 def test_output_follows_the_render_size():
@@ -239,7 +242,7 @@ def test_density_curve_and_mark_ranges():
     check("density 0.0 unchanged (0.5 cells)", curve(0.0), 0.5)
     check("density 0.5 unchanged (default, 2^1.5 cells)", curve(0.5), 2.0 ** 1.5)
     check("density 1.0 -> 64 cells", curve(1.0), 64.0)
-    d = json.load(open(os.path.join(REPO, "package", "patchers", "f_weave.maxpat")))["patcher"]
+    d = cords.unroute(json.load(open(os.path.join(REPO, "package", "patchers", "f_weave.maxpat")))["patcher"])
     text = json.dumps(d)
     check("built patcher carries the new curve", 0 if "4.0 * max(density - 0.5, 0.0)" in text else 1, 0)
 

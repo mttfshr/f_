@@ -17,6 +17,8 @@ import json
 import os
 import re
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import note, run  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -90,7 +92,7 @@ def test_forbidden_constructs_absent():
 
 
 def _built():
-    return json.load(open(os.path.join(REPO, "package", "patchers", "f_cmap.maxpat")))["patcher"]
+    return cords.unroute(json.load(open(os.path.join(REPO, "package", "patchers", "f_cmap.maxpat")))["patcher"])
 
 
 def test_positional_ids_match_built_patcher():

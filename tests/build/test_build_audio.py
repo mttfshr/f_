@@ -202,7 +202,10 @@ def problems(patcher, defn):
         if not ok:
             bad.append(f"{n}: not wired control -> prepend {gate} -> gen~ inlet 0")
         wired.add(gate)
-        init = cbox["saved_attribute_attributes"]["valueof"]["parameter_initial"][0]
+        if n == "bypass" and cbox.get("filename") == "bypass_toggle.js":
+            init = 0                                    # the jsui holds no parameter; it starts off
+        else:
+            init = cbox["saved_attribute_attributes"]["valueof"]["parameter_initial"][0]
         if gate in declared and float(declared[gate]) != float(init):
             bad.append(f"{n}: control initial {init} != codebox default {declared[gate]}")
         if cbox.get("param_connect"):
@@ -301,11 +304,15 @@ def test_audio_modules_are_in_the_menu_with_their_panel_size():
     spec.loader.exec_module(menu)
     in_menu = {m: label for label, items in menu.CATEGORIES for _d, m, _k in items}
     js = (REPO / "package" / "javascript" / "f_addmod.js").read_text()
-    for name, d in audio_definitions().items():
+    spec = importlib.util.spec_from_file_location("generate_menu", REPO / "build" / "generate_menu.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    for name in audio_definitions():
         mod = name.removeprefix("f_")
         _eq(f"{name}: in the Audio category", in_menu.get(mod), "Audio")
         _eq(f"{name}: not in NOT_IN_MENU", name in menu.NOT_IN_MENU, False)
-        want = [round(d["presentation_width"]), round(d["presentation_height"])]
+        want = menu.SIZE_OVERRIDES[mod][0] if mod in menu.SIZE_OVERRIDES else gen.panel_size(mod)
+        want = [round(v) for v in want]
         m = re.search(rf'"{mod}":\s*\[\s*(\d+),\s*(\d+)\]', js)
         _eq(f"{name}: f_addmod size is the panel", [int(m.group(1)), int(m.group(2))] if m else None, want)
     # the checker itself: a module moved to NOT_IN_MENU would fail the first assertion

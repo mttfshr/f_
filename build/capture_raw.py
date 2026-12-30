@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 import build_patcher as bp   # noqa: E402
 import drift                 # noqa: E402
+import cords                 # noqa: E402
 
 RAW_ID_BASE = 901            # first raw id: obj-901 (the builder's own ids stay below this)
 RAW_KEYS = ("raw_boxes", "raw_lines", "raw_parameters")
@@ -48,13 +49,18 @@ def plan(definition_path, shipped_path=None):
     defn = bp.load_definition(definition_path)
     for k in RAW_KEYS:
         defn.pop(k, None)                       # build without them, so a re-run is idempotent
+    arrange = defn.pop("arrange", None) or {}   # it names raw controls, so build without it
     built = bp.build(defn)["patcher"]
     if shipped_path is None:
         shipped_path = ROOT / "package" / "patchers" / f"{defn['name']}.maxpat"
-    shipped = json.load(open(shipped_path))["patcher"]
+    shipped = cords.unroute(json.load(open(shipped_path))["patcher"])
 
     rb = [b["box"] for b in built["boxes"]]
     sb = [b["box"] for b in shipped["boxes"]]
+    # the labels and glyph strips `arrange` draws are the definition's, not raw
+    drawn = {f"lbl_{n}" for n in arrange.get("labels", {})}
+    sb = [b for b in sb if not (b.get("varname") in drawn or
+                                (arrange.get("glyphs") and str(b.get("varname", "")).startswith("glyphs_")))]
     rc, sc = Counter(map(drift.signature, rb)), Counter(map(drift.signature, sb))
 
     ship_to_built = {s["id"]: r["id"] for r, s, _ in drift.match_boxes(rb, sb)}

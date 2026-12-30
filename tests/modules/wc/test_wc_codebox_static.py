@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, note, run  # noqa: E402
 import wc_parity_mirror as m  # noqa: E402
 
@@ -98,7 +100,7 @@ def test_forbidden_constructs_absent():
 
 def _built():
     p = os.path.join(REPO, "package", "patchers", "f_wc.maxpat")
-    return json.load(open(p))["patcher"]
+    return cords.unroute(json.load(open(p))["patcher"])
 
 
 def _defn():
@@ -146,10 +148,10 @@ def test_pulse_inlet_reaches_nl():
 
 
 def test_freeze_header_toggle_reaches_nl():
-    """Freeze is the header live.toggle (Matt 2026-10-25): toggle -> attrui freeze_on -> nl (not enc)."""
+    """Freeze is the title-bar button (a live.text; Matt 2026-10-25): button -> attrui freeze_on -> nl (not enc)."""
     pb = _built()
     boxes = {b["box"]["id"]: b["box"] for b in pb["boxes"]}
-    tog = [i for i, b in boxes.items() if b.get("maxclass") == "live.toggle" and b.get("varname") == "freeze_on"]
+    tog = [i for i, b in boxes.items() if b.get("maxclass") == "live.text" and b.get("varname") == "freeze_on"]
     assert len(tog) == 1, tog
     pre = [pl["destination"][0] for pl in (ln["patchline"] for ln in pb["lines"]) if pl["source"][0] == tog[0]]
     assert len(pre) == 1 and boxes[pre[0]].get("attr") == "freeze_on", pre

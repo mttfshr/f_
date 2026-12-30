@@ -46,6 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 import build_patcher as bp  # noqa: E402
+import cords  # noqa: E402
 
 PATCHERS = ROOT / "package" / "patchers"
 CATEGORIES = ["boxes_def_only", "boxes_patch_only", "boxes_renamed", "props", "layout", "pix_io", "code",
@@ -348,7 +349,7 @@ def report(name):
     except Exception as e:                                   # report it, don't hide it
         return {"module": name, "status": "build_error", "how": None, "counts": {},
                 "examples": {"error": [f"{type(e).__name__}: {e}"[:200]]}}
-    shipped = json.load(open(PATCHERS / f"{name}.maxpat"))["patcher"]
+    shipped = cords.unroute(json.load(open(PATCHERS / f"{name}.maxpat"))["patcher"])
     counts, ex = compare(built["patcher"], shipped)
     status = "ok" if not any(counts.values()) else "drift"
     return {"module": name, "status": status, "how": how, "counts": counts, "examples": ex}

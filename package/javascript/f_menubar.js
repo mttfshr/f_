@@ -738,7 +738,7 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "mod": "blend",
       "name": "Blend",
       "ports": "",
-      "desc": "\u26a0 Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max",
+      "desc": "\u26a0 Unverified. 26 blend modes in float32 (multiply to vivid light and HSL); not benched since change",
       "words": "",
       "where": "Image \u203a Combine"
      },

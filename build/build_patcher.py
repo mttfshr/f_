@@ -16,6 +16,7 @@ import importlib.util
 from pathlib import Path
 
 import layout as edit_layout   # edit-view (patching_rect) layout pass -- .specify/build_layout/
+import cords                   # send/receive routing of the edit view's cords, applied on write
 from skin import apply_skin    # one look for toggles and buttons -- .specify/ui_layout/
 from arrange import arrange, place_menus    # "arrange": a panel laid out by rows -- .specify/ui_layout/
 
@@ -2654,6 +2655,10 @@ def build(defn, debug=None, side_files=None):
                     vo[k] = copy.deepcopy(v)
 
     apply_skin(boxes)
+    # The skin's colors are defaults: a color, corner or justification set in `overrides` wins over it.
+    look = {el: {k: v for k, v in props.items() if k.endswith("color") or k in ("rounded", "textjustification")}
+            for el, props in defn.get("overrides", {}).items()}
+    apply_overrides(boxes, keys, {el: props for el, props in look.items() if props})
     if defn.get("menu_row"):
         apply_menu_row(boxes, keys, defn["menu_row"], ui_params, pw)
     if defn.get("arrange"):
@@ -3031,6 +3036,9 @@ def main():
     defn      = load_definition(def_path)
     side_files = {}
     result    = build(defn, side_files=side_files)
+    # build() returns the direct wiring; the file gets the tidied edit view (build/cords.py).
+    if defn.get("edit_layout", True):
+        cords.route(result["patcher"])
 
     repo_root = Path(__file__).parent.parent
     out_path  = repo_root / "package" / "patchers" / f"{defn['name']}.maxpat"

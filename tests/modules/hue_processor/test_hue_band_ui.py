@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, note, run  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -19,8 +21,13 @@ NODE = shutil.which("node")
 
 
 def sim(steps, patch=PATCH):
-    r = subprocess.run([NODE, str(HERE / "hue_band_sim.js"), str(patch), str(JS), json.dumps(steps)],
-                       capture_output=True, text=True, check=True)
+    d = json.loads(Path(patch).read_text())
+    cords.unroute(d["patcher"])           # the stand-in Max has no send or receive
+    with tempfile.TemporaryDirectory() as t:
+        direct = Path(t) / "direct.maxpat"
+        direct.write_text(json.dumps(d))
+        r = subprocess.run([NODE, str(HERE / "hue_band_sim.js"), str(direct), str(JS), json.dumps(steps)],
+                           capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
 

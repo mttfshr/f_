@@ -26,6 +26,9 @@ For each module it reports:
 It also returns the route-name -> attribute map the live contract test uses.
 """
 import paths as _paths
+import sys
+sys.path.insert(0, str(_paths.REPO / "build"))
+import cords  # noqa: E402  (the edit view's sends and receives read as direct cords)
 import json
 import re
 from collections import defaultdict, deque
@@ -183,7 +186,7 @@ class Module:
     def __init__(self, path):
         self.path = Path(path)
         self.name = self.path.stem
-        self.patcher = json.load(open(path))["patcher"]
+        self.patcher = cords.unroute(json.load(open(path))["patcher"])
         self.boxes = {b["box"]["id"]: b["box"] for b in self.patcher.get("boxes", [])}
         self.out = defaultdict(list)                   # (id, outlet) -> [(id, inlet)]
         for line in self.patcher.get("lines", []):

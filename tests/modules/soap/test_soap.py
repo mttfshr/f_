@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 
 from gen_numpy import python, run_gen  # noqa: E402
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+from cords import unroute  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, note, run, skip  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -675,7 +677,7 @@ def test_script_and_codeboxes_use_the_same_names():
 # ---- the built patcher: who draws when, and at what size ----
 
 def patch():
-    p = json.loads((HERE.parents[2] / "package/patchers/f_soap.maxpat").read_text())["patcher"]
+    p = unroute(json.loads((HERE.parents[2] / "package/patchers/f_soap.maxpat").read_text())["patcher"])
     boxes, cords = {b["box"]["id"]: b["box"] for b in p["boxes"]}, {}
     for ln in p["lines"]:
         (a, o), (b, i) = ln["patchline"]["source"], ln["patchline"]["destination"]

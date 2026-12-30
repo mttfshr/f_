@@ -11,13 +11,15 @@ Run:  tests/run.sh -q tests/modules/quasi/test_quasi_static.py   (the built patc
 import json
 import os
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, run  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
 def _patcher():
-    d = json.load(open(os.path.join(REPO, "package", "patchers", "f_quasi.maxpat")))["patcher"]
+    d = cords.unroute(json.load(open(os.path.join(REPO, "package", "patchers", "f_quasi.maxpat")))["patcher"])
     boxes = {b["box"]["id"]: b["box"] for b in d["boxes"]}
     lines = [(l["patchline"]["source"], l["patchline"]["destination"]) for l in d["lines"]]
     return boxes, lines

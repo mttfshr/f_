@@ -657,15 +657,23 @@ from the `{id: (role, idx)}` dict returned by `assign_roles()`:
 ```
 signal strip : left rail (x=30): inlet y=20, routepass y=70, instate/r draw y=120
                modulation band (x=260+170*i): mod inlet y=20, vs_inState y=70, state prepend y=120
-param lane   : column k center x = 60 + 72*k   (label y=180 / route y=204 / control y=250 / attrui y=310)
-               route width = n_route*72 + 7 so outlet k sits over column k; attrui fixed 68 px wide
+param lane   : column k center x = 60 + 110*k   (label y=180 / route y=204 / control y=250 / attrui y=310)
+               route width = n_route*110 + 7 so outlet k sits over column k; attrui fixed 68 px wide
 pix stack    : y=380, layered +50 per level by cross-pix wires; outlets 50 below the deepest
 range tiers  : one block per range_tiers param below the outlets (msg -> dial wires go upward by design)
 service      : x >= max(lane, mod band, 700) + 60: thispatcher, autopattr, bypass, panel toggle, title, panel
 overflow     : raw_boxes (ids not in roles) moved as one block below everything
 ```
 
-Definition key: `"edit_layout": False` opts a module out (default on). Verification:
+**Cord routing (`build/cords.py`, 2026-12-29).** When `build_patcher.py` writes a module, every parameter
+message into a `jit.gl.pix` goes through `s #0_<param>` / `r #0_<param>`, its `attrui` moves beside the pix
+it writes (one per pix, fed by the receive, so it can still read the attribute), the pix nodes are stacked in
+one column, and the remaining long cords are bent round it. `build()` itself returns the direct wiring.
+Code that reads a shipped module's cords calls `cords.unroute()` first (`drift.py`, `capture.py`,
+`capture_raw.py`, `tests/lib/module_contract.py`). Check: `tests/run.sh tests/build/test_cords.py`;
+what is left crossing: `build/py.sh build/check_cords.py --summary package/patchers/*.maxpat`.
+
+Definition key: `"edit_layout": False` opts a module out of both (default on). Verification:
 `tests/run.sh tests/build/test_layout.py`. Manual edit-view tweaks in Max are lost on regeneration.
 
 ---

@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 import build_patcher as bp  # noqa: E402
 import drift  # noqa: E402
+import cords  # noqa: E402
 
 BEGIN = "# BEGIN overrides (build/capture.py rewrites only this block)"
 END = "# END overrides"
@@ -114,6 +115,7 @@ def plan(def_path, shipped_path=None):
     built = json.loads(json.dumps(bp.build(base, debug=dbg)))
     keys = dbg["element_keys"]
     shipped = json.load(open(shipped_path or drift.PATCHERS / f"{defn['name']}.maxpat"))
+    cords.unroute(shipped["patcher"])          # compare the wiring, not the edit view's sends and receives
     rb = [b["box"] for b in built["patcher"]["boxes"]]
     sb = [b["box"] for b in shipped["patcher"]["boxes"]]
     matched = {id(r): (s, renamed) for r, s, renamed in drift.match_boxes(rb, sb)}

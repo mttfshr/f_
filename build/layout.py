@@ -31,7 +31,7 @@ import copy
 from collections import defaultdict
 
 # ---- geometry constants (spec: T002) ---------------------------------------
-PITCH      = 72.0    # lane column pitch
+PITCH      = 110.0   # lane column pitch
 COL_W      = 68.0    # widest box allowed in a lane column (PITCH minus 4 px gap)
 ATTRUI_W   = 68.0    # compact per-param attrui (decided 2026-09-24)
 MARGIN     = 30.0

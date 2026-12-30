@@ -72,16 +72,16 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "circ.ctl": {"activebgcolor": [0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0], "activebgoncolor": [0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0], "activetextcolor": [0.7568627450980392, 0.7568627450980392, 0.7568627450980392, 1.0], "activetextoncolor": [0.6588235294117647, 0.6588235294117647, 0.6588235294117647, 1.0], "bordercolor": [0.8, 0.8, 0.8, 1.0], "presentation_rect": [102.5, 4.5, 32.5, 14.0], "rounded": 4.0},
+    "circ.ctl": {"bordercolor": [0.8, 0.8, 0.8, 1.0], "presentation_rect": [102.5, 4.5, 32.5, 14.0], "rounded": 4.0},
     "lat.ctl": {"presentation_rect": [45.333333333333336, 40.0, 27.0, 43.0]},
-    "lat.label": {"presentation_rect": [49.0, 24.0, 36.0, 18.0], "textjustification": None},
+    "lat.label": {"presentation_rect": [49.0, 24.0, 36.0, 18.0]},
     "lon.ctl": {"presentation_rect": [8.0, 40.0, 27.0, 43.0]},
-    "lon.label": {"presentation_rect": [10.0, 24.0, 36.0, 18.0], "textjustification": None},
+    "lon.label": {"presentation_rect": [10.0, 24.0, 36.0, 18.0]},
     "panel": {"presentation_rect": [0.0, 0.0, 159.5, 102.0]},
     "proj.ctl": {"presentation_rect": [120.0, 40.0, 27.0, 43.0]},
-    "proj.label": {"presentation_rect": [120.0, 24.0, 36.0, 18.0], "textjustification": None},
+    "proj.label": {"presentation_rect": [120.0, 24.0, 36.0, 18.0]},
     "spin.ctl": {"presentation_rect": [82.66666666666667, 40.0, 27.0, 43.0]},
-    "spin.label": {"presentation_rect": [82.0, 24.0, 36.0, 18.0], "textjustification": None},
+    "spin.label": {"presentation_rect": [82.0, 24.0, 36.0, 18.0]},
     "title": {"linecount": 2, "presentation_rect": [10.5, 1.0, 112.0, 21.0]},
 }
 # END overrides

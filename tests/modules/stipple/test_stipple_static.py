@@ -19,13 +19,15 @@ Run:  tests/run.sh -q tests/modules/stipple/test_stipple_static.py   (the built 
 import json
 import os
 
+import paths as _paths  # noqa: F401  (puts build/ on the path)
+import cords  # noqa: E402  (reads sends and receives as direct cords)
 from harness import check, run  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
 def _patcher():
-    d = json.load(open(os.path.join(REPO, "package", "patchers", "f_stipple.maxpat")))["patcher"]
+    d = cords.unroute(json.load(open(os.path.join(REPO, "package", "patchers", "f_stipple.maxpat")))["patcher"])
     boxes = {b["box"]["id"]: b["box"] for b in d["boxes"]}
     lines = [(tuple(l["patchline"]["source"]), tuple(l["patchline"]["destination"])) for l in d["lines"]]
     return boxes, lines
