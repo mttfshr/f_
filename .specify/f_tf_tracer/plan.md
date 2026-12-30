@@ -1,78 +1,127 @@
 # Plan: f_tf_tracer
 
-Spec: `spec.md` (D1 to D7, Matt 2026-12-30). Created 2026-12-30 (Claude, offline). The decisions below (P-1 to P-9) are
-Claude's and have not been reviewed. Nothing here has been run; items marked *probe* are answered in Phase 0.
+Spec: `spec.md` (two modes; D1 to D11, Matt 2026-12-30). Rewritten 2026-12-30 (Claude, offline) from the rewritten
+spec; the first version (Beads only) is in git at `0f683c83`. The decisions below (P-1 to P-14) are Claude's and have
+not been reviewed. Items marked *probe* are answered in Phase 0. P-1 to P-4 keep their numbers, which the recorded
+probes cite.
 
 ## Summary
 
-A small pix shrinks the incoming raw tensor to a coarse grid. A `v8` script reads it back, finds the singularities, traces
-the lines and writes one mesh of dots. Two more pix turn the captured dots into the two outlets.
+A small pix shrinks the incoming raw tensor to a coarse grid. A `v8` script reads it back, moves the dots and writes one
+mesh. **Drift** (default, built first) gives each dot its own position and heading on the line under it. **Beads**
+(built second) traces lines from singularities and sends dots out and back. Two more pix turn the captured dots into the
+two outlets.
 
 ## Chain, per frame
 
 ```
 inlet 0 (raw tensor) -> field (pix, coarse grid) -> jit.gl.asyncread -> f_tf_tracer.js
-r draw -> gate (closed by bypass) -> f_tf_tracer.js (v8): find, trace, move, mesh
-       -> jit.gl.mesh (additive) -> jit.gl.node (float32, render size) -> dots -> outlet 0
-inlet 1 (picture) -> vs_inState ------------------------------------> over -> outlet 1
+r draw -> gate (closed by bypass) -> f_tf_tracer.js (v8)
+              Drift: note field change, births, move, deaths, tails -> mesh
+              Beads: (retrace if the grid changed) move along paths -> mesh
+          -> jit.gl.mesh (additive) -> jit.gl.node (float32, render size) -> dots -> outlet 0
+inlet 1 (picture, optional) -> vs_inState ---------------------------------> over -> outlet 1
 ```
 
-## Decisions
+## Decisions: both modes
 
 **P-1. What the grid holds.** `field` averages the raw tensor over each cell and passes it on unchanged in layout. The
-script forms the doubled mark vector `m = (B - R, -4 (G - 0.5))`, whose angle is twice the angle the marks lie at, whatever
-the producer's strength. It blends `m` between cells, so there is no branch to jump across. Directionality is
-`|m| / (R + B)`. A cell with `R + B` near 0 holds no field (an all-zero texture reads as a false axis otherwise,
-`f_tensor_type.md`); an unconnected inlet 0 is also gated with `vs_inState`.
+script forms the doubled mark vector `m = (B - R, -4 (G - 0.5))`, whose angle is twice the angle the marks lie at. It
+blends `m` between cells, so there is no branch to jump across. Directionality is `|m| / (R + B)`; edge strength is
+`sqrt(R + B)`. A cell with `R + B` near 0 holds no field (`f_tensor_type.md`); an unconnected inlet 0 is also gated with
+`vs_inState`. Each mode sets its own grid size: Beads 96 on the long side (T001, T003), Drift *probe* (T008).
 
-**P-2. Finding singularities.** In each square of four cells, count how often `m` turns: +1 is a Loop, -1 a Delta. Same
-crossing count as `f_singularities`, done in the script, since it already has the grid. The position is then refined to
-where the blended `m` is zero. No GPU readback of `f_singularities` is used: it gives no positions.
+**P-7. Dots** are white (D4), added into the capture so overlapping faded dots don't cut each other, then clamped in the
+pix. Both modes have tails (D11): the last positions of each dot, drawn as two tapered segments, as in `drift.js`.
+`dots` outputs them over black; `over` mixes them onto inlet 1.
 
-**P-3. Exits without a formula.** Around each singularity, test a small circle for bearings at which the line there points
-straight out. A Loop gives one, a Delta three. This replaces the scratch patch's closed form. Two half turns of one sign closer
-than 3 cells are merged into one whole turn (added after T001): a Cross then gives four exits, and a Whorl, which has no
-special lines, gets four evenly spaced.
-
-**P-4. Tracing** as in the scratch patch: midpoint steps, heading kept, stop at a singularity, past the frame, on closing,
-or at a maximum length. Also stop where directionality falls below a floor, so flat areas carry no lines. Duplicate lines
-dropped; extra lines seeded in the widest gaps.
-
-**P-5. Holding still while the field changes** (FR-007, *probe*). Singularities are matched to the last read by nearest of
-the same turn. Extra lines keep their seed points and are reseeded only when a seed's gap closes. Each path keeps its dots'
-phase as a fraction of its length, so a change of length moves dots a little rather than jumping them. A field that has not
-changed is not retraced.
-
-**P-6. Retrace budget.** The field may be read and retraced every k frames, k set from the measured script time, to hold
-NF-001. Dots move every frame on the paths they have.
-
-**P-7. Dots** are small discs, white (D4), added into the capture so overlapping faded dots don't cut each other, then
-clamped in the pix. `dots` outputs them over black; `over` mixes them onto inlet 1.
-
-**P-8. Units.** Positions, Size and Fade are in frame heights. The grid follows the frame shape; a new shape starts over.
+**P-8. Units.** Positions, Size and Fade are in frame heights, times in seconds. The grid follows the frame shape; a new
+shape starts over.
 
 **P-9. Math apart from Max.** Everything from grid to vertices is plain functions at the top of the script, run under node
-by the tests, as in `f_meander.js`. Small functions, one item a call (`docs/max-reference/v8_script_speed.md`).
+by the tests, with a seeded random source. Small functions, one dot or line a call
+(`docs/max-reference/v8_script_speed.md`); the scratch `bang` loop is split up.
+
+**P-13. One script, one mode at a time.** Only the selected mode runs; a mode change clears the dots. The Mode menu is
+added with Beads (Phase 4); the Drift build has no menu and no Beads controls.
+
+## Decisions: Drift
+
+**P-10. Movement** (FR-007), as in `scratch/tracer/drift.js`: one midpoint step a frame along the blended line under the
+dot, taking the sign that continues the last step. Half are born heading each way. A dot's position is only ever
+advanced, so a changing field cannot make it jump.
+
+**P-11. Births and deaths** (FR-008). A cell can give birth if its edge strength is over Threshold and its directionality
+over a floor (scratch: 0.15). Cells are drawn by weight from a running sum; a cell already holding 2 dots takes no more,
+so dots don't pile up. A dot ends when its edge falls under 0.6 of Threshold (the gap stops flicker), when it leaves the
+frame, or when its Life (0.6 to 1.4 of the setting) runs out; it fades in over 0.15 s and out over 0.2 s. Count is a
+ceiling: with few edges there are fewer dots.
+
+**P-12. Motion** (FR-009, *probe* T005, T006). Each cell keeps a "has changed" value from 0 to 1 that rises with change
+in the field and decays over a short hold. Birth weight is `1 - Motion + Motion * changed`; at Motion near 1, a dot on a
+cell that has stopped changing also ends. The scratch patch measured change in camera brightness. Here it is measured on
+the field, and which measure is used is the probe's answer: difference from the last read or from a running average,
+absolute or relative to the local strength.
+
+If no field measure passes, D9 reopens: compare camera frames on inlet 1 (two cords). That changes FR-009 and story 4,
+so the spec is revised first, on Matt's decision.
+
+## Decisions: Beads (set fields only)
+
+**P-2. Finding singularities.** In each square of four cells, count how often `m` turns: +1 is a Loop, -1 a Delta. The
+position is refined to where the blended `m` is zero.
+
+**P-3. Exits without a formula.** Around each singularity, test a small circle for bearings at which the line points
+straight out. A Loop gives one, a Delta three. Two half turns of one sign closer than 3 cells are merged into one whole
+turn (T001): a Cross then gives four exits, a Whorl four evenly spaced.
+
+**P-4. Tracing:** midpoint steps, heading kept, stop at a singularity, past the frame, on closing, at a maximum length,
+or where directionality falls below a floor. Duplicate lines dropped; Extra lines seeded in the widest gaps.
+
+**P-5. Retrace on change.** The paths are kept until the grid changes, so a set field is traced once and a dragged point
+is followed. Moving and noisy fields are not supported: dots jump (T002, T003a).
+
+**P-6. Retrace budget.** A retrace took 2 to 3 ms in Max (T003), over NF-001 by itself, so it runs at most every other
+frame. Dots move every frame on the paths they have. A frame with a retrace is over 2 ms; this happens only while the
+field is changing.
+
+**P-14. Shared controls with unlike values** (Claude's proposal, Matt decides before Phase 4). Count is total dots in
+both modes (D10), but the scratch patches used very different numbers:
+
+| | Drift | Beads |
+|---|---|---|
+| Count | 3,000 | 4 a line, about 100 in all (inferred) |
+| Speed | 0.15 heights a second | 0.25 |
+| Size (dot width) | 0.006 heights | 0.016 |
+
+One stored value would leave Beads as solid lines or Drift nearly empty on a mode change. Proposed: each mode remembers
+its own Count, Speed and Size, and the three dials show the current mode's.
 
 ## Controls
 
-| Name | Range | Default | Widget (proposed) |
-|---|---|---|---|
-| Speed | 0 to 2 frame heights a second | 0.25 | dial |
-| Dots (per line) | 1 to 40 | 4 | dial |
-| Extra (lines) | 0 to 32 | 8 | dial |
-| Size | 0.002 to 0.06 frame heights | 0.016 | number box |
-| Fade | 0 to 0.3 frame heights | 0.12 | number box |
-| Bypass | on/off | off | switch |
+| Name | Mode | Range | Default (Drift) | Widget (proposed) |
+|---|---|---|---|---|
+| Mode | both | Drift, Beads | Drift | menu |
+| Count | both | 10 to 8,000 | 3,000 | dial |
+| Speed | both | 0 to 2 heights a second | 0.15 | dial |
+| Threshold | Drift | 0.01 to 2 | 0.5 | dial |
+| Motion | Drift | 0 to 1 | 0.5 | dial |
+| Life | Drift | 0.1 to 8 s | 1.5 | dial |
+| Extra | Beads | 0 to 32 lines | 8 | dial |
+| Tail | both | 0 to 0.5 s | 0.35 | number box |
+| Size | both | 0.001 to 0.06 heights (width) | 0.006 | number box |
+| Fade | Beads | 0 to 0.3 heights | 0.12 | number box |
+| Bypass | both | on/off | off | switch |
 
-Ranges come from the scratch patch. Its default Size, .012, looked small in a preview; .016 is a guess, for Matt's look.
+Ranges and defaults come from the scratch patches; the Threshold and Life ranges are Claude's guesses. Threshold's useful
+value depends on the source (`f_tf_tensormap` Strength, the lighting).
 
 ## Constitution check
 
-- Codebox first: the script is exception 4, a line kept as a list and drawn as a mesh. Reading, compositing and bypass stay in pix (judged).
-- Numbers before eyes: tracing and finding are checked under node against `f_tf_author`'s formula (mechanical: `test_tracer.py`).
-- Cost: 2 ms at 1080p. The bench sees only the GPU; script time is read from the script's own log in Max (as `f_meander` D-7).
-- One concern: it draws dots on lines; no points, pad or colors of its own (D6).
+- Codebox first: the script is exception 4 (lines or points kept as a list, drawn as a mesh). Grid, compositing and bypass stay in pix (judged).
+- Numbers before eyes: Drift's birth and travel rules and Beads' tracing are checked under node (mechanical: `test_tracer.py`).
+- Cost: 2 ms at 1080p, script and drawing. The bench sees only the GPU; script time is read from the script's own log in Max (`G-v8-slow`: 5 s windows, five minutes with restarts).
+- One concern: it draws moving dots; no points, pad or colors of its own (D6).
 
 ## Files
 
@@ -83,35 +132,41 @@ tests/modules/tf_tracer/: run_script.js, tracer_mirror.py, test_tracer.py, bench
 package/patchers/f_tf_tracer.maxpat (built)   package/help/f_tf_tracer.maxhelp   docs/f-reference/f_tf_tracer.md
 ```
 
-Fields for tests come from `tests/modules/tf_author/tf_author_mirror.py`, `tests/modules/nematic/nematic_mirror.py` and
-`tests/modules/tf_tensormap/tf_tensormap_mirror.py`. `f_lines.js` is not reused: these are discs, not lines.
+Test fields come from `tests/modules/tf_author/tf_author_mirror.py` and `tests/modules/tf_tensormap/tf_tensormap_mirror.py`.
+`f_lines.js` is not reused: these are discs and short tails.
 
 ## Verification
 
-| Story | Verify (from spec) | Mechanism | When |
-|---|---|---|---|
-| 1 | paths against the author formula; Matt compares with the scratch patch | `test_tracer.py`; live | Phase 1, Phase 3 |
-| 2 | outlet values; Matt patches Hatch and Glyph into inlet 1 | `bench_tracer_module.py`; live | Phase 3 |
-| 3 | singularities on saved fields; Matt patches `f_tf_tensormap` and `f_nematic` | `test_tracer.py`; live | Phase 0, Phase 4 |
+| Story | Mechanism | When |
+|---|---|---|
+| 1 outlines (Drift) | dots stay on the edges of a saved moving field (`test_tracer.py`); Matt on the webcam | Phase 1, Phase 3 |
+| 2 moving edges only (Drift) | births on one moving and one still edge (`test_tracer.py`); Matt walks in and stands still | Phase 0, 1, 3 |
+| 3 beads (set field) | paths against the author formula; Matt compares with the scratch patch | Phase 4 |
+| 4 over anything | outlet values (`bench_tracer_module.py`); Matt patches the camera into inlet 1 | Phase 3 |
 
 ## Blocks
 
 | Block | Builds | Checkpoint |
 |---|---|---|
-| 0 Probes | grid size, moving fields, script time | answers recorded; go or change P-1 to P-6 |
-| 1 Offline core | the script, mirror, tests | tests pass |
+| 0 Probes | Motion from the field, then Drift cost, then grid size | answers recorded; go, or change P-10 to P-12 |
+| 1 Offline core | Drift in the script, tests | tests pass |
 | 2 Codeboxes | field, dots, over | bench against the mirror |
-| 3 Module (stories 1, 2) | definition, panel | Matt: set field, both outlets |
-| 4 Moving fields (story 3) | hold-still, budget | Matt: nematic and tensormap |
+| 3 Module (stories 1, 2, 4) | definition, panel | Matt: webcam, both outlets |
+| 4 Beads (story 3) | tracing, Mode menu | Matt: author field beside the scratch patch |
 | 5 Close-out | docs, helpfile, menu, README, preflight | preflight report |
 
 ## Risks
 
-- A coarse grid places singularities badly, or a fine one costs too much to read and trace.
-- `f_nematic` or a picture gives so many singularities that the paths churn. Fallback: fewer, chosen by directionality around them, or story 3 limited to slow fields.
-- Retrace time in Max is much worse than in node.
+- The field changes with camera noise, exposure and textured areas, and a still room does not come out empty (probe).
+- An edge sliding along itself does not change the field, so at Motion 1 an arm moving sideways can lose outlines. Known limit of D9.
+- Script plus drawing misses 2 ms at 1080p. Spec's answer: dots on the GPU, which rewrites P-10, P-11 and Blocks 1 to 3.
+- Max scripts can run 10 to 20 times slower for a while (`G-v8-slow`).
+- The module bench can crash a fresh Max on the first `v8` it loads (`P-bench-crash`).
+- Cluttered scenes fill with dots and people don't stand out (seen on a movie clip).
 
 ## Sources
 
-- `spec.md` and its Sources; `.specify/stable/f_meander/{plan,tasks}.md`, `src/f_meander/definition.py`, `src/f_singularities/codebox_detect.gen`, `docs/max-reference/mesh_capture.md`, `jit_gl_asyncread_architecture.md`, read 2026-12-30. Ours. Took: the script-and-capture pattern, the crossing count.
-- Winding numbers of a doubled-angle field, Newton's method for a zero of a blended field: from model memory, not checked.
+- `spec.md` and its Sources; `ideas/f_tf_tracer.md`. Ours.
+- `scratch/tracer/drift.js`, `codebox_drift_grid.gen`, `build_drift.py` and `scratch/tensor_dots/` (ours, gitignored), read 2026-12-30. Ours. Took: structure, defaults, the birth, death and motion rules.
+- `.specify/constitution.md`, `docs/max-reference/v8_script_speed.md`, `mesh_capture.md`, `jit_gl_asyncread_architecture.md`; gates `G-v8-slow`, `P-bench-crash`. Ours. Took: conventions, limits.
+- Winding numbers of a doubled-angle field, Newton's method for a zero of a blended field, change against a running average (background subtraction): from model memory, not checked.
