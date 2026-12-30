@@ -4,6 +4,8 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
+**`f_tf_tracer`** (2026-12-30): dots down and back along tensor lines. Draft spec, D1 to D7 decided by Matt (`.specify/f_tf_tracer/spec.md`; idea note `ideas/f_tf_tracer.md`); no module, plan or tasks. A scratch patch over `f_tf_author` only (`scratch/tensor_dots/`, gitignored, this machine) works; Matt liked the motion and the extra lines (live, 2026-12-30). Next: the spec's three probes, first how small a read-back copy of the field can be.
+
 **Examples sizing and wording** (2026-12-29): the 12 remaining Examples patches fit 1160 x 720 and have plain technical titles, subtitles and launcher rows. Laid out and seen in Max by Claude before the wording change; Matt has not reported a look. The local scripts `scratch/demos/{whirls,brush,settle}.py` still hold the old large layouts: do not rerun them.
 
 **Examples section review** (2026-12-29): a helpfile now counts as coverage (Matt; CLAUDE.md "Demos"). 14 patches deleted, four helpfiles written (`util_matrix_2`, `a_purr`, `a_ripple`, `a_decorrelate`; seen loading in Max by Claude, no sound heard), recipes added to six. `two_fluids` moved to chapter 2 step 6 (Matt: looks good, 2026-12-29). `brush` moved to chapter 3; `settle` and `stretch` were reworked several times, then deleted (Matt: no effect worth chasing; helpfiles cover their modules). `brushwork` moved to chapter 4, rebuilt as line marbling and committed. Next, not started: a possible "Marks and particles" group from `crowd`, `whirls`, `woven`; keep `rain`, `soap`, `dish`, `pendulums`. Seen in passing: `f_a_ripple` prints `bad number` on opening; the matrix grid draws a third column it has no source for. `f_chladni_audio` now has no demo and no helpfile (`P-chladni-audio`). The site's `demos.json` still links the deleted patches.
@@ -23,7 +25,7 @@ Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_v
 
 **`f_vf_warp` Edge menu (T056): done 2026-12-30:** benched (Claude, in Max) and the helpfile look passed (Matt). Preflight's `provenance` RED for this module predates it.
 
-**No module in progress.** Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
+**Otherwise no module in progress** (`f_tf_tracer`, above, is at spec). Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
 
