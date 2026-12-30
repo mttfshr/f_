@@ -75,6 +75,8 @@ COLUMNS = [
              "branch vf_advect"),
             ("crack_force", "Cracks as a force field", "Cracks push and drag a picture and flash as they open",
              "crack vf_warp vf_advect"),
+            ("brushwork", "Nematic line marbling", "A liquid crystal combs a picture and rules lines",
+             "nematic tf_axisflow vf_advect tf_hatch blend"),
         ]),
     ],
     [
@@ -129,8 +131,6 @@ COLUMNS = [
             ("crowd", "Jammed particle marks", "A particle simulation, with a mark on each disc", "vf_vortex jam vf_seeds"),
             ("whirls", "Streamline dot styles", "Three ways to draw dots along a vecfield",
              "vf_vortex_multi vf_streak vf_resonate vf_vorticity vf_advect"),
-            ("brushwork", "Nematic-driven strokes", "A simulated nematic field steers brush strokes",
-             "nematic tf_hatch singularities"),
             ("soap", "Soap film simulation", "A draining film whose flow moves a picture", "soap vf_warp vf_advect"),
         ]),
     ],

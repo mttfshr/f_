@@ -48,6 +48,7 @@ scope (Matt, 2026-12-29). The patch changes its note on a timer and listens to n
 | Reaction-diffusion maps | A picture sets Gray-Scott's feed and kill per point; its slope output warps another picture | `gs_map`, built and passed by Matt 2026-12-29 |
 | Growth guided by light | A moving light steers Branch; its flow output advects color along the branches | `tree`, rebuilt and passed by Matt 2026-12-29 |
 | Cracks as a force field | Crack's push and flow outputs move a picture; its flash output adds light where cracks open | `crack_force`, built and passed by Matt 2026-12-29; `cracks` moved to Examples |
+| Nematic line marbling | Nematic drives Axis Flow and Advect to comb a picture; Hatch lines are blended over it (settings Matt's) | `brushwork`, moved from Examples and rebuilt 2026-12-29 (Matt) |
 
 ## Chapter 5: Modulation (built 2026-12-29)
 
@@ -72,7 +73,7 @@ Autostereograms (`hidden`) moved to Examples.
 ## Examples (patches to open, not lessons; proposed titles)
 
 - Already there: Rain refraction · Pattern and texture modules · Jammed particle marks · Streamline dot styles ·
-  Tensor field basics · Custom brush strokes · Strain visualization · Nematic-driven strokes · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
+  Tensor field basics · Custom brush strokes · Strain visualization · Tensor-guided filtering · Soap film simulation · Phase separation in flow · Rayleigh-Taylor fingers · Ink diffusion
 - From chapter 5 (in the launcher since 2026-12-29): Faraday waves (`dish`) · Pendulum field (`pendulums`)
 - **Deleted 2026-12-29** (Matt: a helpfile counts as coverage): `patterns`, `one_byte`, `avalanche`, `plumes`, `ink`,
   `dynamics`, `hidden`, `meander`, `tensor_what`, `firefly`, `waves`, `modulate`, `cracks`, `hear`. What was worth keeping
