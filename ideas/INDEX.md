@@ -66,7 +66,7 @@ substantially move a file.
 - **[tissot_indicatrix_diagnostic.md](tissot_indicatrix_diagnostic.md)** 🔵 — Overlay small circles before a warp and read the ellipses after it as a local-distortion diagnostic for f_droste, f_mobius and f_poincare. Spiked 2026-10-10 for two modules; not run in Max. Concept 10.
 - **[f_tf_stripes.md](f_tf_stripes.md)** 🟡 — Continuous lines along a tensor field, grown by feedback. Built into f_tf_hatch as its Lines style; Matt's looks at the module are open.
 - **[tensor_showcases.md](tensor_showcases.md)** ⚪ — Ways to show off tensors besides hatch: polarized light, painterly smear, crossed strain stripes, brushed metal. Kept for later; none chosen.
-- **[f_tf_tracer.md](f_tf_tracer.md)** 🔵 — Dots travel down and back along the lines leaving a tensor field's singularities. A scratch patch over f_tf_author works; Matt liked the motion. Not specced.
+- **[f_tf_tracer.md](f_tf_tracer.md)** 🟡 — Dots travel down and back along the lines leaving a tensor field's singularities. A scratch patch over f_tf_author works; Matt liked the motion. Draft spec, no module yet.
 
 ## Conformal / non-Euclidean geometry
 

@@ -1,8 +1,8 @@
 ---
 theme: vector-field
-status: research
+status: building
 checked: 2026-12-30
-summary: Dots travel down and back along the lines leaving a tensor field's singularities. A scratch patch over f_tf_author works; Matt liked the motion. Not specced.
+summary: Dots travel down and back along the lines leaving a tensor field's singularities. A scratch patch over f_tf_author works; Matt liked the motion. Draft spec, no module yet.
 axes: authored, signal-marks, field, object
 ---
 
@@ -58,7 +58,8 @@ Gates: none touched. `G-menu` would apply to a module.
 - **Passing pairs.** An outgoing and a returning dot share a line, which likely reads as dots in twos (inferred). A return lane slightly to one side would separate them; not tried.
 - **Other fields.** The script knows only `f_tf_author`'s formula. Any other tensor (`f_tf_tensormap`, `f_nematic`) would need a readback of the field, and a way to find its singularities as a list: `f_singularities` draws marks and counts them, but gives no positions.
 - **Moving the singularities (not built).** A moving point bends the lines it rides, so "its line" has to be chosen: a line traced once before moving; the lines made by all the other points (exact return if only one moves); or the line now leaving it (record the path to return). Claude suggested the second; Matt chose dots instead.
-- **Module shape.** The name is `f_tf_tracer` (Matt, 2026-12-30). Inferred from the name: its own module in the `f_tf_` family. Its inlets, outlets and how it gets the field are not discussed.
+- **Spec.** Draft in `.specify/f_tf_tracer/spec.md` (2026-12-30): any raw tensor in, dots alone and over a picture out.
+- **Module shape.** The name is `f_tf_tracer` (Matt, 2026-12-30). It is its own module (Matt, 2026-12-30: see the spec).
 
 ## Sources
 
