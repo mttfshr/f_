@@ -1098,6 +1098,81 @@
 					],
 					"hidden": 1
 				}
+			},
+			{
+				"box": {
+					"id": "e0",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						770.0,
+						490.0,
+						340.0,
+						20.0
+					],
+					"text": "Hatch draws marks along the edge direction."
+				}
+			},
+			{
+				"box": {
+					"id": "e1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						770.0,
+						508.0,
+						340.0,
+						20.0
+					],
+					"text": "With nothing on inlet 1 it draws its own stroke."
+				}
+			},
+			{
+				"box": {
+					"id": "e3",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						770.0,
+						536.0,
+						340.0,
+						20.0
+					],
+					"text": "A picture on inlet 1 is used as the stroke:"
+				}
+			},
+			{
+				"box": {
+					"id": "e4",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						770.0,
+						554.0,
+						340.0,
+						20.0
+					],
+					"text": "here one from Brush, or any picture you drop"
+				}
+			},
+			{
+				"box": {
+					"id": "e5",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						770.0,
+						572.0,
+						340.0,
+						20.0
+					],
+					"text": "on it."
+				}
 			}
 		],
 		"lines": [

@@ -187,10 +187,11 @@ looked at in Max for this draft. The chapter's words for a tensor field: a line 
 | 3 | Marks can run along the lines: Hatch draws brush strokes. Angle 0 and 180 are the same line | What a tensor field can do (`strokes`) | built 2026-12-28; Matt: passed |
 | 4 | Lines can also be set by hand, and laid over a picture's | **Gap**, from the cut parts of `tensor_what` and `strokes` (`draw_lines`) | built 2026-12-28; Matt: passed |
 | 5 | To move a picture along the lines, give them a way to go: Axisflow makes a vecfield, Advect carries it | **Gap**, from the right half of `stretch` (`along`) | built 2026-12-28; Matt: passed |
+| 6 | The mark can be any picture | Custom brush strokes (`brush`), listed after step 3 | moved from Examples 2026-12-29 (Matt); his look owed |
 
-To Examples: What is a tensor field? (`tensor_what`), Strokes with any brush (`brush`), Where flow stretches (`stretch`),
-Living brushwork (`brushwork`), Crossed wires (`crossed`). Smooth, Sharpen and Aniso Blur, cut from `grain_read`, go to a
-new Examples patch, Settling the grain (`settle`), so each keeps a demo.
+To Examples: What is a tensor field? (`tensor_what`),
+Living brushwork (`brushwork`), Crossed wires (`crossed`). (`brush` became step 6 on 2026-12-29. `settle` and `stretch` were deleted the same day (Matt): neither made
+an effect worth chasing. Smooth, Sharpen, Aniso Blur and Strain are covered by their helpfiles.)
 
 Core Vsynth modules, per lesson (inferred from the inventory; none tried):
 
