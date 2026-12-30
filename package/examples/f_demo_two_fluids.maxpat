@@ -324,7 +324,7 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						470.0,
-						150.0,
+						250.0,
 						190.0,
 						191.0
 					],
@@ -351,8 +351,8 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1900.0,
-						300.0,
+						470.0,
+						90.0,
 						220.0,
 						132.0
 					],
@@ -458,8 +458,8 @@
 					"numinlets": 3,
 					"numoutlets": 2,
 					"patching_rect": [
-						1900.0,
-						450.0,
+						730.0,
+						90.0,
 						220.0,
 						132.0
 					],
@@ -505,7 +505,7 @@
 					"numoutlets": 3,
 					"patching_rect": [
 						730.0,
-						150.0,
+						250.0,
 						153.0,
 						165.0
 					],
@@ -744,6 +744,156 @@
 					],
 					"hidden": 1
 				}
+			},
+			{
+				"box": {
+					"id": "s_src",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						470.0,
+						70.0,
+						220.0,
+						20.0
+					],
+					"text": "Source for phase B"
+				}
+			},
+			{
+				"box": {
+					"id": "s_bars",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						730.0,
+						70.0,
+						220.0,
+						20.0
+					],
+					"text": "Picture to advect"
+				}
+			},
+			{
+				"box": {
+					"id": "e0",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						490.0,
+						370.0,
+						20.0
+					],
+					"text": "Each Fluid holds one velocity field: A thin, B thick."
+				}
+			},
+			{
+				"box": {
+					"id": "e1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						508.0,
+						370.0,
+						20.0
+					],
+					"text": "Cahn-Hilliard keeps a phase value at every pixel that"
+				}
+			},
+			{
+				"box": {
+					"id": "e2",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						526.0,
+						370.0,
+						20.0
+					],
+					"text": "picks which of the two flows applies there."
+				}
+			},
+			{
+				"box": {
+					"id": "e4",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						556.0,
+						370.0,
+						20.0
+					],
+					"text": "The phase is carried by the flow it picks. Its edge is"
+				}
+			},
+			{
+				"box": {
+					"id": "e5",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						574.0,
+						370.0,
+						20.0
+					],
+					"text": "re-sharpened every frame, so regions bead and merge"
+				}
+			},
+			{
+				"box": {
+					"id": "e6",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						592.0,
+						370.0,
+						20.0
+					],
+					"text": "instead of blurring into an average."
+				}
+			},
+			{
+				"box": {
+					"id": "e8",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						622.0,
+						370.0,
+						20.0
+					],
+					"text": "Bright parts of the source add phase B."
+				}
+			},
+			{
+				"box": {
+					"id": "e9",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						48.0,
+						640.0,
+						370.0,
+						20.0
+					],
+					"text": "Advect carries the bars by the combined flow."
+				}
 			}
 		],
 		"lines": [
@@ -924,9 +1074,9 @@
 						434.0,
 						252.0,
 						434.0,
-						130.0,
+						230.0,
 						565.0,
-						130.0
+						230.0
 					]
 				}
 			},
@@ -946,9 +1096,9 @@
 						446.0,
 						438.0,
 						446.0,
-						138.0,
+						238.0,
 						650.5,
-						138.0
+						238.0
 					]
 				}
 			},
@@ -1080,13 +1230,13 @@
 					],
 					"midpoints": [
 						650.5,
-						356.0,
+						450.0,
 						700.0,
-						356.0,
+						450.0,
 						700.0,
-						130.0,
+						238.0,
 						873.5,
-						130.0
+						238.0
 					]
 				}
 			},

@@ -123,7 +123,7 @@ Closing exercise, proposed: swap your own picture into step 4 and push something
 `f_vf_split` and `f_vf_prism` have no lesson now that step 4 dropped them; Examples is the likely home.
 Done in the launcher, 2026-12-28 (Matt): an Examples group at the end holds those three, and chapter 1 runs in the order above.
 
-## Chapter 2 (drafted by Claude, agreed by Matt 2026-12-28; all five steps built the same day)
+## Chapter 2 (drafted by Claude, agreed by Matt 2026-12-28; all five steps built the same day; step 6 added 2026-12-29)
 
 Read from the seven patch files, `docs/f-reference/` and the Advect and Warp codeboxes; not looked at in Max for this draft.
 
@@ -134,11 +134,13 @@ Read from the seven patch files, `docs/f-reference/` and the Advect and Warp cod
 | 3 | Movement in a picture can be the push | Stir with your hands (`stir`) | reworked 2026-12-28; Matt: yes, clear |
 | 4 | One shape can put in color and push together: ink to Advect, impulse to Fluid | Stamp and swirl (`stamp`) | reworked 2026-12-28; Matt: yes, clear |
 | 5 | A flow can go around a shape | Around an obstacle (`wake`) | reworked 2026-12-28; Matt: passed |
+| 6 | Two fluids can share a frame without blurring together: Cahn-Hilliard picks which flow shows at each pixel | Phase separation in flow (`two_fluids`) | moved from Examples 2026-12-29 (Matt), relaid out; Matt: passed |
 
-To Examples: Soap film (`soap`), Fluids that won't mix (`two_fluids`), Fingers and plumes (`plumes`), Wet ink (`ink`). Each runs
+To Examples: Soap film (`soap`), Fingers and plumes (`plumes`), Wet ink (`ink`). Each runs
 its own solver and is worth opening; none teaches a step the chapter needs.
 
-The launcher follows this from 2026-12-28: steps 1 and 2 are in and the four are under Examples.
+The launcher follows this from 2026-12-28: steps 1 and 2 are in and the four are under Examples
+(`two_fluids` became step 6 on 2026-12-29).
 
 Core Vsynth modules, per lesson (the rule is in [list.md](list.md), "Core Vsynth modules"; render and preview are in all of them):
 

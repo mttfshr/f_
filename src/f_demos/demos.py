@@ -46,6 +46,8 @@ COLUMNS = [
              "vf_stamp vf_fluid vf_advect"),
             ("wake", "Flow past an obstacle", "Vortex shedding behind a solid shape",
              "vf_lbm vf_advect"),
+            ("two_fluids", "Phase separation in flow", "Cahn-Hilliard fluids stirred by two vortices",
+             "vf_vortex vf_fluid vf_ch vf_advect"),
         ]),
         ("3. Tensor fields",
          "An orientation per pixel, for strokes that follow edges.", [
@@ -134,8 +136,6 @@ COLUMNS = [
             ("settle", "Tensor-guided filtering", "Smooth or sharpen a tensor field, or blur along it",
              "tf_tensormap tf_glyph tf_smooth tf_sharpen tf_aniso_blur"),
             ("soap", "Soap film simulation", "A draining film whose flow moves a picture", "soap vf_warp vf_advect"),
-            ("two_fluids", "Phase separation in flow", "Cahn-Hilliard fluids stirred by two vortices",
-             "vf_vortex vf_fluid vf_ch vf_advect"),
         ]),
     ],
 ]
