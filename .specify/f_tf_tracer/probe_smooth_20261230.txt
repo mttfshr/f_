@@ -1,0 +1,30 @@
+f_nematic mirror, scale 64, rate 0.2
+  smoothing  1 frames:  56.8 singularities,  25.6% of dots over 2% (median 0.72, p95 18.72, max 73.7) -> fail
+  smoothing  5 frames:  51.8 singularities,  27.7% of dots over 2% (median 0.80, p95 20.27, max 83.5) -> fail
+  smoothing 20 frames:  63.2 singularities,  32.3% of dots over 2% (median 0.80, p95 22.08, max 73.3) -> fail
+  smoothing 60 frames:  88.0 singularities,  18.2% of dots over 2% (median 0.34, p95 13.58, max 80.9) -> fail
+f_nematic mirror, scale 64, rate 0.05
+  smoothing  1 frames:  53.6 singularities,   9.5% of dots over 2% (median 0.21, p95 8.54, max 69.6) -> fail
+  smoothing  5 frames:  52.2 singularities,  11.0% of dots over 2% (median 0.21, p95 10.22, max 90.0) -> fail
+  smoothing 20 frames:  49.6 singularities,  12.0% of dots over 2% (median 0.21, p95 11.06, max 88.3) -> fail
+  smoothing 60 frames:  51.6 singularities,  12.1% of dots over 2% (median 0.18, p95 12.01, max 82.6) -> fail
+f_nematic mirror, scale 64, rate 0.02
+  smoothing  1 frames:  48.1 singularities,   5.0% of dots over 2% (median 0.09, p95 1.97, max 67.2) -> fail
+  smoothing  5 frames:  47.8 singularities,   6.4% of dots over 2% (median 0.09, p95 4.57, max 68.7) -> fail
+  smoothing 20 frames:  46.4 singularities,   5.4% of dots over 2% (median 0.10, p95 3.24, max 83.0) -> fail
+  smoothing 60 frames:  44.8 singularities,   5.0% of dots over 2% (median 0.09, p95 2.07, max 59.4) -> fail
+f_nematic mirror, scale 64, rate 0.005
+  smoothing  1 frames:  52.8 singularities,   1.4% of dots over 2% (median 0.02, p95 0.19, max 53.0) -> fail
+  smoothing  5 frames:  52.9 singularities,   2.1% of dots over 2% (median 0.02, p95 0.22, max 73.7) -> fail
+  smoothing 20 frames:  53.2 singularities,   2.2% of dots over 2% (median 0.02, p95 0.25, max 73.8) -> fail
+  smoothing 60 frames:  53.9 singularities,   4.1% of dots over 2% (median 0.02, p95 0.71, max 63.1) -> fail
+f_tf_tensormap mirror, still 'leaves', radius 12, noise every frame, pan 0.0 px a frame
+  smoothing  1 frames:  76.4 singularities,  12.2% of dots over 2% (median 0.02, p95 15.38, max 60.8) -> fail
+  smoothing  5 frames:  74.4 singularities,   9.2% of dots over 2% (median 0.00, p95 6.37, max 84.3) -> fail
+  smoothing 20 frames:  73.8 singularities,   8.3% of dots over 2% (median 0.00, p95 6.03, max 56.2) -> fail
+  smoothing 60 frames:  77.8 singularities,  10.0% of dots over 2% (median 0.00, p95 8.46, max 59.6) -> fail
+f_tf_tensormap mirror, still 'leaves', radius 12, noise every frame, pan 0.25 px a frame
+  smoothing  1 frames:  72.2 singularities,  19.5% of dots over 2% (median 0.28, p95 21.77, max 74.2) -> fail
+  smoothing  5 frames:  67.1 singularities,   8.8% of dots over 2% (median 0.09, p95 7.94, max 80.1) -> fail
+  smoothing 20 frames:  53.5 singularities,   2.3% of dots over 2% (median 0.07, p95 0.36, max 64.3) -> fail
+  smoothing 60 frames:  42.9 singularities,   0.5% of dots over 2% (median 0.07, p95 0.23, max 50.8) -> PASS

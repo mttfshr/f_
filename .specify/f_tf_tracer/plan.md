@@ -30,8 +30,9 @@ crossing count as `f_singularities`, done in the script, since it already has th
 where the blended `m` is zero. No GPU readback of `f_singularities` is used: it gives no positions.
 
 **P-3. Exits without a formula.** Around each singularity, test a small circle for bearings at which the line there points
-straight out. A Loop gives one, a Delta three. This replaces the scratch patch's closed form. A Whorl or Cross reads as two
-half turns close together, each with its own exits (accepted by the spec's edge cases; *probe* how it looks).
+straight out. A Loop gives one, a Delta three. This replaces the scratch patch's closed form. Two half turns of one sign closer
+than 3 cells are merged into one whole turn (added after T001): a Cross then gives four exits, and a Whorl, which has no
+special lines, gets four evenly spaced.
 
 **P-4. Tracing** as in the scratch patch: midpoint steps, heading kept, stop at a singularity, past the frame, on closing,
 or at a maximum length. Also stop where directionality falls below a floor, so flat areas carry no lines. Duplicate lines
