@@ -4,10 +4,16 @@ For people who are comfortable patching in Max and want to know why this reposit
 that aren't patches. If code and repositories are new to you, read
 [Start here if you don't write code](newcomers.md) first.
 
+## Not every module is a `jit.gl.pix`
+
+Many of the picture modules are built around `jit.gl.pix`, and this page mostly follows that kind. Others
+work differently: the `f_a_` audio modules are built on `gen~` or `pfft~`, and some modules rely on
+scripts or other Max objects.
+
 ## The patch is a build product
 
-In most Max projects the `.maxpat` is the thing you edit. Here it is **generated**. Each module has
-two sources in `src/<module>/`:
+In most Max projects the `.maxpat` is the thing you edit. Here it is **generated**. A `jit.gl.pix` module
+has two kinds of source in `src/<module>/`:
 
 | File | Holds |
 |---|---|
@@ -42,7 +48,7 @@ If you edit a generated patch in Max, the patch and its definition disagree. Tha
 restyling controls, `build/capture.py` does that for you: tune it in Max, save, capture. Those
 hand-tuned values live in the definition's `overrides` block.
 
-## The codebox is a function of one pixel
+## A pix codebox is a function of one pixel
 
 A `jit.gl.pix` codebox runs once for every output pixel, on the GPU. It reads its input textures and
 Params and returns one color. It has no memory of its neighbors' results, and nothing to print. When
