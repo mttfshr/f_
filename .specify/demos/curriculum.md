@@ -2,9 +2,9 @@
 
 What each chapter of the launcher's Lessons tab teaches. The chart below is from 2026-12-29 (Claude's draft, written
 into this file on Matt's ask). Chapters 1 to 3 are built and passed, then retitled 2026-12-29 (not yet read by Matt).
-Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). Chapter 5 was built 2026-12-29 (all five lessons passed by Matt). Chapter 6 was built 2026-12-29 (all three lessons passed by Matt). **Chapters 7 on are a proposal:
-nothing built.** The launcher
-(`src/f_demos/demos.py`) shows the new grouping through chapter 6 (`sand` still sits there until chapter 8 is built).
+Chapter 0 was built and passed the same day. Chapter 4 was built 2026-12-29 (all five steps passed by Matt). Chapter 5 was built 2026-12-29 (all five lessons passed by Matt). Chapter 6 was built 2026-12-29 (all three lessons passed by Matt). Chapter 7 was built and passed the same day. **Chapter 8 (Sound): step 1, Image as waveform, built and passed by Matt
+2026-12-29; step 2 passed; step 3 passed, so all three are done.** The launcher
+(`src/f_demos/demos.py`) shows the new grouping through chapter 8 (`sand` is in chapter 8 since 2026-12-29, and `hear` under Examples).
 
 Reader: someone who knows Vsynth. No line compares `f_` with core Vsynth.
 

@@ -87,7 +87,6 @@ COLUMNS = [
              "wave_field vf_warp blend"),
             ("autonomous", "Autonomous patches", "A chain from chapters 1 to 4, run by clocks and a pendulum",
              "firefly pendulum_lfo gs vf_vortex vf_advect tf_tensormap tf_hatch"),
-            ("sand", "Singing plate", "Sand gathers into figures as the note changes", "chladni particles"),
         ]),
         ("6. Coordinate transforms",
          "Change where each pixel samples.", [
@@ -111,12 +110,11 @@ COLUMNS = [
              "convolve phasemag"),
             ("press", "Color separation and print", "Split into three inks, screen them, engrave one", "separate halftone engrave"),
         ]),
-        ("Side trip: Sound",
+        ("8. Sound",
          "Pictures and circuits you can hear.", [
-            ("stylus", "Play a picture", "A circle through a moving picture is the sound", "stylus lfo"),
-            ("attractor", "Hear and see chaos", "One dial from a steady tone to chaos", "attractor lfo"),
-            ("hear", "Hear it", "A purr and test tones; starts silent",
-             "a_purr a_ripple a_decorrelate chladni_audio"),
+            ("stylus", "Image as waveform", "Repeats in a picture set the harmonics of its sound", "stylus ngon"),
+            ("attractor", "Chaotic circuits as audio", "A circuit makes sound and figure; a picture pushes it", "attractor"),
+            ("sand", "Chladni figures", "One note, heard as a tone and seen as sand", "chladni particles"),
         ]),
         ("Examples",
          "Patches to open and take apart, in any order.", [
@@ -155,6 +153,8 @@ COLUMNS = [
             ("meander", "A line that fills the light", "It grows where it is bright and never crosses",
              "meander blend"),
             ("dynamics", "Compressor for light", "Audio dynamics on pixels: trails and cut-outs", "dynamics"),
+            ("hear", "Hear it", "A purr and test tones; starts silent",
+             "a_purr a_ripple a_decorrelate chladni_audio"),
             ("hidden", "Hidden depth", "A stereogram with shapes moving inside", "sirds"),
             ("cracks", "Cracking paint", "Cracks push the picture and glow as they open", "crack vf_warp vf_glow"),
         ]),
