@@ -1,4 +1,4 @@
-# Start here if you don't write code
+# New to Max?
 
 This page explains what's in `f_` and how the modules get made, for people who make images and don't write code. You don't need to install anything to read it.
 

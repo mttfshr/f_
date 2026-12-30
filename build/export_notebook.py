@@ -59,6 +59,8 @@ GUIDES = {
     "development-flow": "Build a module by hand, then see the same steps with an agent and its skills.",
     "documentation-trail": "From idea note to help patch.",
 }
+# The site groups the guides under these headings; a guide not named here goes under Development.
+GUIDE_SECTIONS = {"overview": "Overview", "newcomers": "Overview", "method": "Overview", "install": "Quickstart"}
 REPO_URL = "https://github.com/mttfshr/f_/blob/main/"
 
 
@@ -329,7 +331,8 @@ def build():
             e.update({"kind": kind, "slug": p.stem, "path": str(p.relative_to(REPO_ROOT))})
             if kind == "guides":
                 order = list(GUIDES).index(p.stem) if p.stem in GUIDES else len(GUIDES)
-                e.update({"order": order, "summary": GUIDES.get(p.stem, e["summary"])})
+                e.update({"order": order, "summary": GUIDES.get(p.stem, e["summary"]),
+                          "section": GUIDE_SECTIONS.get(p.stem, "Development")})
             entries.append(e)
     return entries
 

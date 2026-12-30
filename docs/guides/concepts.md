@@ -2,7 +2,7 @@
 
 For people who are comfortable patching in Max and want to know why this repository has so many files
 that aren't patches. If code and repositories are new to you, read
-[Start here if you don't write code](newcomers.md) first.
+[New to Max?](newcomers.md) first.
 
 ## Not every module is a `jit.gl.pix`
 
