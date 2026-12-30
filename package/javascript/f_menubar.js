@@ -272,7 +272,7 @@ var WIDTH = 780, BAR = 30, MENUS = [
      {
       "mod": "stipple",
       "name": "Stipple",
-      "ports": "T in",
+      "ports": "\u24c9 in",
       "desc": "Stipple grain, alone or from a picture; it can follow the lines of a tensor",
       "words": "",
       "where": "Generate \u203a Marks"
@@ -460,105 +460,105 @@ var WIDTH = 780, BAR = 30, MENUS = [
     ]
    },
    {
-    "title": "T Make",
+    "title": "\u24c9 Make",
     "items": [
      {
       "mod": "tf_tensormap",
       "name": "Tensormap",
-      "ports": "T out",
+      "ports": "\u24c9 out",
       "desc": "Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
       "words": "",
-      "where": "Fields \u203a T Make"
+      "where": "Fields \u203a \u24c9 Make"
      },
      {
       "mod": "tf_strain",
       "name": "Strain",
-      "ports": "\u2207 in \u00b7 T out",
+      "ports": "\u2207 in \u00b7 \u24c9 out",
       "desc": "Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
       "words": "",
-      "where": "Fields \u203a T Make"
+      "where": "Fields \u203a \u24c9 Make"
      },
      {
       "mod": "tf_author",
       "name": "Author",
-      "ports": "T out",
+      "ports": "\u24c9 out",
       "desc": "Line field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
       "words": "",
-      "where": "Fields \u203a T Make"
+      "where": "Fields \u203a \u24c9 Make"
      },
      {
       "mod": "nematic",
       "name": "Nematic",
-      "ports": "T out",
+      "ports": "\u24c9 out",
       "desc": "Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
       "words": "liquid crystal",
-      "where": "Fields \u203a T Make"
+      "where": "Fields \u203a \u24c9 Make"
      }
     ]
    },
    {
-    "title": "T Change",
+    "title": "\u24c9 Change",
     "items": [
      {
       "mod": "tf_blend",
       "name": "Tensor Blend",
-      "ports": "T in/out",
+      "ports": "\u24c9 in/out",
       "desc": "Blends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
       "words": "",
-      "where": "Fields \u203a T Change"
+      "where": "Fields \u203a \u24c9 Change"
      },
      {
       "mod": "tf_smooth",
       "name": "Smooth",
-      "ports": "T in/out",
+      "ports": "\u24c9 in/out",
       "desc": "\u26a0 Unverified. One-pole temporal tensor smoother (inertia) \u2014 stabilizes structure-tensor fields across frames",
       "words": "",
-      "where": "Fields \u203a T Change"
+      "where": "Fields \u203a \u24c9 Change"
      },
      {
       "mod": "tf_sharpen",
       "name": "Sharpen",
-      "ports": "T in/out",
+      "ports": "\u24c9 in/out",
       "desc": "\u26a0 Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
       "words": "",
-      "where": "Fields \u203a T Change"
+      "where": "Fields \u203a \u24c9 Change"
      },
      {
       "mod": "tf_axisflow",
       "name": "Axis Flow",
-      "ports": "T in \u00b7 \u2207 out",
+      "ports": "\u24c9 in \u00b7 \u2207 out",
       "desc": "Tensor map axis to a seam-free vecfield: flow along or across image edges",
       "words": "",
-      "where": "Fields \u203a T Change"
+      "where": "Fields \u203a \u24c9 Change"
      }
     ]
    },
    {
-    "title": "T Draw",
+    "title": "\u24c9 Draw",
     "items": [
      {
       "mod": "tf_aniso_blur",
       "name": "Aniso Blur",
-      "ports": "T in",
+      "ports": "\u24c9 in",
       "desc": "\u26a0 Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
       "words": "",
-      "where": "Fields \u203a T Draw"
+      "where": "Fields \u203a \u24c9 Draw"
      },
      {
       "mod": "tf_glyph",
       "name": "Glyph",
-      "ports": "T in",
+      "ports": "\u24c9 in",
       "desc": "\u26a0 Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
       "words": "",
-      "where": "Fields \u203a T Draw"
+      "where": "Fields \u203a \u24c9 Draw"
      },
      {
       "mod": "tf_hatch",
       "name": "Hatch",
-      "ports": "T in",
+      "ports": "\u24c9 in",
       "desc": "Draws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
       "words": "hatching strokes",
-      "where": "Fields \u203a T Draw"
+      "where": "Fields \u203a \u24c9 Draw"
      }
     ]
    }
@@ -1066,11 +1066,11 @@ function fit(s, w) {
 }
 function section_color(title) {
     if (title.charAt(0) === "\u2207") color(0.35, 0.75, 0.95);
-    else if (title.indexOf("T ") === 0) color(0.85, 0.55, 0.2);
+    else if (title.indexOf("\u24c9 ") === 0) color(0.85, 0.55, 0.2);
     else color(0.54, 0.57, 0.72);
 }
 
-// "∇ in · T out" drawn part by part, cyan for the nabla and amber for T; returns the x after it
+// "∇ in · Ⓣ out" drawn part by part, cyan for the nabla and amber for Ⓣ; returns the x after it
 function put_ports(x, y, ports) {
     if (!ports) return x;
     var parts = ports.split(" \u00b7 ");

@@ -82,7 +82,7 @@ def data_of(bar, menu, desc):
         sections = []
         for title, mods in secs:
             items = [item(m, f"{name} \u203a {title}") for m in mods.split()]
-            if not title.startswith("T "):
+            if not title.startswith("\u24c9 "):
                 items.sort(key=lambda i: i["name"].lower())
             sections.append({"title": title, "items": items})
         out.append({"name": name, "sections": sections})

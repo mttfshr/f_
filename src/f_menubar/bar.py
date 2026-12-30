@@ -9,8 +9,8 @@ Which modules exist and their names come from src/f_modules/menu.py; description
 Patches table.  Spec: .specify/f_menubar/spec.md.
 
 MENUS   [(menu, [(section, "module module ..."), ...]), ...]  -- every menu module exactly once.
-        Sections starting with a nabla are cyan, "T " amber.  Names are sorted within a section,
-        except "T " sections, which keep the order written here (pipeline order).
+        Sections starting with a nabla are cyan, "Ⓣ " amber.  Names are sorted within a section,
+        except "Ⓣ " sections, which keep the order written here (pipeline order).
 NAMES   {module: name shown in the bar, where it differs from the f_modules menu}
 PORTS   {tag: "module ..."}  -- vecfield / tensor inlets and outlets, for the hover line.  Entered by hand
         from docs/f-reference/module-inventory.md; not checked against the patchers.
@@ -30,9 +30,9 @@ MENUS = [
         ("\u2207 Make", "vf_fieldmap vf_flow vf_lk vf_repulse vf_vortex vf_vortex_multi vf_lbm"),
         ("\u2207 Change", "vf_fluid vf_ch vf_vorticity vf_potential vf_split"),
         ("\u2207 Draw", "vf_advect caustic vf_chroma vf_glow vf_prism vf_resonate vf_streak vf_warp"),
-        ("T Make", "tf_tensormap tf_strain tf_author nematic"),
-        ("T Change", "tf_blend tf_smooth tf_sharpen tf_axisflow"),
-        ("T Draw", "tf_aniso_blur tf_glyph tf_hatch"),
+        ("\u24c9 Make", "tf_tensormap tf_strain tf_author nematic"),
+        ("\u24c9 Change", "tf_blend tf_smooth tf_sharpen tf_axisflow"),
+        ("\u24c9 Draw", "tf_aniso_blur tf_glyph tf_hatch"),
     ]),
     ("Image", [
         ("Warp", "droste lens mobius ngon poincare rain sirds stereo"),
@@ -57,11 +57,11 @@ PORTS = {
     "\u2207 in/out": "vf_ch vf_fluid soap vf_vorticity vf_advect vf_prism vf_stamp",
     "\u2207 in": "sandpile jam particles vf_seeds caustic vf_chroma vf_glow vf_potential vf_resonate vf_streak "
                  "vf_warp engrave vf_erode singularities vf_split",
-    "T out": "nematic tf_tensormap tf_author",
-    "T in/out": "tf_blend tf_smooth tf_sharpen",
-    "T in": "tf_aniso_blur tf_glyph tf_hatch stipple",
-    "\u2207 in \u00b7 T out": "tf_strain",
-    "T in \u00b7 \u2207 out": "tf_axisflow",
+    "\u24c9 out": "nematic tf_tensormap tf_author",
+    "\u24c9 in/out": "tf_blend tf_smooth tf_sharpen",
+    "\u24c9 in": "tf_aniso_blur tf_glyph tf_hatch stipple",
+    "\u2207 in \u00b7 \u24c9 out": "tf_strain",
+    "\u24c9 in \u00b7 \u2207 out": "tf_axisflow",
 }
 
 # README modules that are not in the bar, filed for f_Launch only: {(tab, section): "f_ module ..."}

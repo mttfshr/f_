@@ -10612,7 +10612,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_stipple_thumb.png",
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"hint": "f_stipple  ·  Ⓣ in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
 									"patching_rect": [
 										790.0,
 										910.0,
@@ -10635,7 +10635,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"hint": "f_stipple  ·  Ⓣ in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
 									"textjustification": 1,
 									"text": "Stipple",
 									"varname": "card_f_stipple",
@@ -10667,7 +10667,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_stipple  ·  T in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
+									"hint": "f_stipple  ·  Ⓣ in\nStipple grain, alone or from a picture; it can follow the lines of a tensor",
 									"varname": "open_f_stipple",
 									"patching_rect": [
 										790.0,
@@ -13658,7 +13658,7 @@
 										100.0,
 										22.0
 									],
-									"text": "T Make",
+									"text": "Ⓣ Make",
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
@@ -13685,7 +13685,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_tensormap_thumb.png",
-									"hint": "f_tf_tensormap  ·  T out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
+									"hint": "f_tf_tensormap  ·  Ⓣ out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
 									"patching_rect": [
 										140.0,
 										570.0,
@@ -13708,7 +13708,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_tensormap  ·  T out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
+									"hint": "f_tf_tensormap  ·  Ⓣ out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
 									"textjustification": 1,
 									"text": "Tensormap",
 									"varname": "card_f_tf_tensormap",
@@ -13740,7 +13740,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_tensormap  ·  T out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
+									"hint": "f_tf_tensormap  ·  Ⓣ out\nStructure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1)",
 									"varname": "open_f_tf_tensormap",
 									"patching_rect": [
 										140.0,
@@ -13786,7 +13786,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_strain_thumb.png",
-									"hint": "f_tf_strain  ·  ∇ in · T out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
+									"hint": "f_tf_strain  ·  ∇ in · Ⓣ out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
 									"patching_rect": [
 										270.0,
 										570.0,
@@ -13809,7 +13809,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_strain  ·  ∇ in · T out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
+									"hint": "f_tf_strain  ·  ∇ in · Ⓣ out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
 									"textjustification": 1,
 									"text": "Strain",
 									"varname": "card_f_tf_strain",
@@ -13841,7 +13841,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_strain  ·  ∇ in · T out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
+									"hint": "f_tf_strain  ·  ∇ in · Ⓣ out\nVecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
 									"varname": "open_f_tf_strain",
 									"patching_rect": [
 										270.0,
@@ -13887,7 +13887,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_author_thumb.png",
-									"hint": "f_tf_author  ·  T out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
+									"hint": "f_tf_author  ·  Ⓣ out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
 									"patching_rect": [
 										400.0,
 										570.0,
@@ -13910,7 +13910,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_author  ·  T out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
+									"hint": "f_tf_author  ·  Ⓣ out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
 									"textjustification": 1,
 									"text": "Author",
 									"varname": "card_f_tf_author",
@@ -13942,7 +13942,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_author  ·  T out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
+									"hint": "f_tf_author  ·  Ⓣ out\nLine field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it",
 									"varname": "open_f_tf_author",
 									"patching_rect": [
 										400.0,
@@ -13988,7 +13988,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_nematic_thumb.png",
-									"hint": "f_nematic  ·  T out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
+									"hint": "f_nematic  ·  Ⓣ out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"patching_rect": [
 										530.0,
 										570.0,
@@ -14011,7 +14011,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_nematic  ·  T out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
+									"hint": "f_nematic  ·  Ⓣ out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"textjustification": 1,
 									"text": "Nematic",
 									"varname": "card_f_nematic",
@@ -14043,7 +14043,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_nematic  ·  T out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
+									"hint": "f_nematic  ·  Ⓣ out\nActive-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"varname": "open_f_nematic",
 									"patching_rect": [
 										530.0,
@@ -14092,7 +14092,7 @@
 										100.0,
 										22.0
 									],
-									"text": "T Change",
+									"text": "Ⓣ Change",
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
@@ -14119,7 +14119,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_blend_thumb.png",
-									"hint": "f_tf_blend  ·  T in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
+									"hint": "f_tf_blend  ·  Ⓣ in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
 									"patching_rect": [
 										140.0,
 										740.0,
@@ -14142,7 +14142,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_blend  ·  T in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
+									"hint": "f_tf_blend  ·  Ⓣ in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
 									"textjustification": 1,
 									"text": "Tensor Blend",
 									"varname": "card_f_tf_blend",
@@ -14174,7 +14174,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_blend  ·  T in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
+									"hint": "f_tf_blend  ·  Ⓣ in/out\nBlends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's",
 									"varname": "open_f_tf_blend",
 									"patching_rect": [
 										140.0,
@@ -14220,7 +14220,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_smooth_thumb.png",
-									"hint": "f_tf_smooth  ·  T in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
+									"hint": "f_tf_smooth  ·  Ⓣ in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
 									"patching_rect": [
 										270.0,
 										740.0,
@@ -14243,7 +14243,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_smooth  ·  T in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
+									"hint": "f_tf_smooth  ·  Ⓣ in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
 									"textjustification": 1,
 									"text": "Smooth",
 									"varname": "card_f_tf_smooth",
@@ -14275,7 +14275,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_smooth  ·  T in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
+									"hint": "f_tf_smooth  ·  Ⓣ in/out\n⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
 									"varname": "open_f_tf_smooth",
 									"patching_rect": [
 										270.0,
@@ -14321,7 +14321,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_sharpen_thumb.png",
-									"hint": "f_tf_sharpen  ·  T in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
+									"hint": "f_tf_sharpen  ·  Ⓣ in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
 									"patching_rect": [
 										400.0,
 										740.0,
@@ -14344,7 +14344,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_sharpen  ·  T in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
+									"hint": "f_tf_sharpen  ·  Ⓣ in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
 									"textjustification": 1,
 									"text": "Sharpen",
 									"varname": "card_f_tf_sharpen",
@@ -14376,7 +14376,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_sharpen  ·  T in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
+									"hint": "f_tf_sharpen  ·  Ⓣ in/out\n⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
 									"varname": "open_f_tf_sharpen",
 									"patching_rect": [
 										400.0,
@@ -14422,7 +14422,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_axisflow_thumb.png",
-									"hint": "f_tf_axisflow  ·  T in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
+									"hint": "f_tf_axisflow  ·  Ⓣ in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
 									"patching_rect": [
 										530.0,
 										740.0,
@@ -14445,7 +14445,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_axisflow  ·  T in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
+									"hint": "f_tf_axisflow  ·  Ⓣ in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
 									"textjustification": 1,
 									"text": "Axis Flow",
 									"varname": "card_f_tf_axisflow",
@@ -14477,7 +14477,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_axisflow  ·  T in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
+									"hint": "f_tf_axisflow  ·  Ⓣ in · ∇ out\nTensor map axis to a seam-free vecfield: flow along or across image edges",
 									"varname": "open_f_tf_axisflow",
 									"patching_rect": [
 										530.0,
@@ -14526,7 +14526,7 @@
 										100.0,
 										22.0
 									],
-									"text": "T Draw",
+									"text": "Ⓣ Draw",
 									"presentation": 1,
 									"presentation_rect": [
 										12.0,
@@ -14553,7 +14553,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_aniso_blur_thumb.png",
-									"hint": "f_tf_aniso_blur  ·  T in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
+									"hint": "f_tf_aniso_blur  ·  Ⓣ in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
 									"patching_rect": [
 										140.0,
 										910.0,
@@ -14576,7 +14576,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_aniso_blur  ·  T in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
+									"hint": "f_tf_aniso_blur  ·  Ⓣ in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
 									"textjustification": 1,
 									"text": "Aniso Blur",
 									"varname": "card_f_tf_aniso_blur",
@@ -14608,7 +14608,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_aniso_blur  ·  T in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
+									"hint": "f_tf_aniso_blur  ·  Ⓣ in\n⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
 									"varname": "open_f_tf_aniso_blur",
 									"patching_rect": [
 										140.0,
@@ -14654,7 +14654,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_glyph_thumb.png",
-									"hint": "f_tf_glyph  ·  T in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
+									"hint": "f_tf_glyph  ·  Ⓣ in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
 									"patching_rect": [
 										270.0,
 										910.0,
@@ -14677,7 +14677,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_glyph  ·  T in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
+									"hint": "f_tf_glyph  ·  Ⓣ in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
 									"textjustification": 1,
 									"text": "Glyph",
 									"varname": "card_f_tf_glyph",
@@ -14709,7 +14709,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_glyph  ·  T in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
+									"hint": "f_tf_glyph  ·  Ⓣ in\n⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
 									"varname": "open_f_tf_glyph",
 									"patching_rect": [
 										270.0,
@@ -14755,7 +14755,7 @@
 									],
 									"autofit": 1,
 									"pic": "f_tf_hatch_thumb.png",
-									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
+									"hint": "f_tf_hatch  ·  Ⓣ in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"patching_rect": [
 										400.0,
 										910.0,
@@ -14778,7 +14778,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
+									"hint": "f_tf_hatch  ·  Ⓣ in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"textjustification": 1,
 									"text": "Hatch",
 									"varname": "card_f_tf_hatch",
@@ -14810,7 +14810,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_tf_hatch  ·  T in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
+									"hint": "f_tf_hatch  ·  Ⓣ in\nDraws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
 									"varname": "open_f_tf_hatch",
 									"patching_rect": [
 										400.0,

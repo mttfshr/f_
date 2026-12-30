@@ -159,11 +159,10 @@ def menu_places():
             sections.insert(last + 1, [tab, sec, mods.split()])
     out = {}
     for si, (top, sec, mods) in enumerate(sections):
-        if not sec.startswith("T "):            # bar.py's rule: names sorted, except the tensor pipeline sections
+        if not sec.startswith("\u24c9 "):            # bar.py's rule: names sorted, except the tensor pipeline sections
             mods = sorted(mods, key=lambda m: name(m).lower())
-        label = "\u24c9 " + sec[2:] if sec.startswith("T ") else sec
         for i, m in enumerate(mods):
-            out[m] = (top, name(m), known.get(m, (m, []))[1], si * 100 + i, label)
+            out[m] = (top, name(m), known.get(m, (m, []))[1], si * 100 + i, sec)
     return out
 
 

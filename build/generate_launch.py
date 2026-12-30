@@ -65,7 +65,7 @@ LABEL_X, GRID_X = 12, 116
 NAME_H, ROW_H = 18, 112
 NEW_TEXT, NEW_SCRIPT = "New patch", "f_newpatch.js"
 WIN_W, WIN_H_MAX = 1134, 740
-SECTION_COLORS = {"\u2207": [0.0, 0.45, 0.7, 1.0], "T ": [0.7, 0.42, 0.05, 1.0]}  # darker than the bar's: white window
+SECTION_COLORS = {"\u2207": [0.0, 0.45, 0.7, 1.0], "\u24c9 ": [0.7, 0.42, 0.05, 1.0]}  # darker than the bar's: white window
 TILE = [0.9, 0.9, 0.9, 1.0]        # the plain square where there is no picture
 
 
