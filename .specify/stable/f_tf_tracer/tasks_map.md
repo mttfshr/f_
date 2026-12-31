@@ -25,7 +25,13 @@ Spec and plan: `spec_map.md`. Written 2026-12-31 (Claude). Numbering follows `ta
   the same checks; some centers sit just past the frame edge (measured up to 0.017 of the frame), as Beads traces lines
   0.05 frame heights beyond it. `bench_module.js` gained a
   segment key `bypass` (0 or 1 clicks the module's bypass jsui).
-- [ ] T029 Matt looks: `f_vf_seeds` on outlet 2 in both modes; ring and dash shapes; Count and Mark values that read;
+- [x] T029 Matt looks: `f_vf_seeds` on outlet 2 in both modes; ring and dash shapes; Count and Mark values that read;
   whether the cuts bother (D4).
-- [ ] T030 Docs: `f_tf_tracer.md`, `f_vf_seeds.md` ("Center map" names both sources), module-inventory rows, helpfile
+  Done 2026-12-31 (Matt, live, `scratch/dots/look4.maxpat`): each dot reads as its own mark in both modes; arrow is the shape;
+  the starting values are good (Drift Count 120, Beads 150, Mark 0.07); the cuts at Mark 0.15 bother a little; marks follow a
+  dragged Beads point; Mark 0 removes them and they come back. D4 stands as built.
+- [x] T030 Docs: `f_tf_tracer.md`, `f_vf_seeds.md` ("Center map" names both sources), module-inventory rows, helpfile
   recipe, reference pages. Preflight cited. Commit.
+  Done 2026-12-31 (Claude): references, inventory rows, a "Marks" note and the `mark` message in the helpfile (opened in
+  Max, nothing clipped), reference pages regenerated. Preflight `f_tf_tracer`: 10 ok, 0 RED, 1 exempt, 4 owed (carryover
+  sources to confirm by eye, the unbuilt demo stub, and the two live looks: module defaults and helpfile console).

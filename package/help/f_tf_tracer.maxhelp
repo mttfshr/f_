@@ -104,7 +104,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nmode [0 = Drift, 1 = Beads]\ncount [10 – 8000]\nspeed [0 – 2]\ntail [0 – 0.5]\nsize [0.001 – 0.06]\nDrift only:\nthreshold [0.01 – 2]\nmotion [0 – 1]\nlife [0.1 – 8]\nBeads only:\nextra [0 – 32]\nfade [0 – 0.3]",
+					"text": "External Control Messages\n\nmode [0 = Drift, 1 = Beads]\ncount [10 – 8000]\nspeed [0 – 2]\ntail [0 – 0.5]\nsize [0.001 – 0.06]\nmark [0 – 0.2]\nDrift only:\nthreshold [0.01 – 2]\nmotion [0 – 1]\nlife [0.1 – 8]\nBeads only:\nextra [0 – 32]\nfade [0 – 0.3]",
 					"fontsize": 12.0
 				}
 			},
@@ -374,6 +374,31 @@
 						303.0,
 						782.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "d-mk",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						510.0,
+						432.0,
+						300.0,
+						66.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bubble": 1,
+					"text": "Marks: set Mark to 0.07 and patch Out 2 into f_vf_seeds In 4, with an arrow in its In 0 and f_tf_axisflow in its In 1. An arrow rides on every dot.",
+					"fontsize": 12.0
 				}
 			}
 		],

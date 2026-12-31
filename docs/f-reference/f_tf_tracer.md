@@ -1,7 +1,7 @@
 # f_tf_tracer
 
 **Type:** Processor (f_tensor consumer, draws)
-**Status:** Built 2026-12-30. Script tests 20/20 (offline). Codebox bench 4/4, module bench 8/8 and contract bench 2/2 (Claude, in Max). Drift and Beads each pass Matt's live look, 2026-12-30. Not tested: saving and restoring a preset.
+**Status:** Built 2026-12-30. Center map outlet added 2026-12-31. Script tests 24/24 (offline). Codebox bench 4/4, module bench 13/13 and contract bench 2/2 (Claude, in Max). Drift, Beads and the marks from outlet 2 pass Matt's live look (2026-12-30, 2026-12-31). Not tested: saving and restoring a preset.
 
 ---
 
@@ -21,9 +21,10 @@ The other tensor renderers draw still marks; here the marks move. A line has no 
 ```
 in0 tensor -> field (average onto a small grid) -> readback -> script (moves the dots) -> mesh -> capture -> dots -> out0
 in1 picture (optional) ------------------------------------------------------------------------------> over -> out1
+                                                 script -> second mesh (squares) -> capture -> map -> out2
 ```
 
-The dots are a `v8` script and one mesh (`package/javascript/f_tf_tracer.js`); the rest is three small pix stages. It draws at the render size.
+The dots are a `v8` script and one mesh (`package/javascript/f_tf_tracer.js`); the rest is four small pix stages. It draws at the render size.
 
 ---
 
@@ -41,7 +42,8 @@ The dots are a `v8` script and one mesh (`package/javascript/f_tf_tracer.js`); t
 | `tail` | Tail | both | 0-0.5 | 0.35 | Length of each dot's tail, in seconds. |
 | `size` | Size | both | 0.001-0.06 | 0.006, 0.016 | Width of a dot, as a share of the frame height. |
 | `fade` | Fade | Beads | 0-0.3 | 0.12 | How far from a singularity the dots start to fade. |
-| `bypass` | (toggle) | both | 0/1 | 0 | Black on out0, the picture alone on out1; the script stops. |
+| `mark` | Mark | both | 0-0.2 | 0 | Width of each dot's square in the center map (out2), as a share of the frame height. 0 is off. One value for both modes. |
+| `bypass` | (toggle) | both | 0/1 | 0 | Black on out0, the picture alone on out1, an empty map on out2; the script stops. |
 
 The names above are the messages inlet 0 takes, except `bypass`, which is the panel switch only. `timing 1` (no control) prints script time to the Max window every 5 s.
 
@@ -64,6 +66,9 @@ The names above are the messages inlet 0 takes, except `bypass`, which is the pa
 |---|---|
 | 0 | The dots alone, white on black |
 | 1 | The dots over the picture at inlet 1 |
+| 2 | Center map, float32, for `f_vf_seeds` inlet 4: in a square around each dot, R, G = the dot's center (0 to 1, y down), B = half the square's width in frame heights, A = 1. Elsewhere, and everywhere at Mark 0 or on bypass, (-1, -1, 0.0001, 1) |
+
+The squares shrink and grow as dots fade in and out. Where two overlap, the later dot covers the earlier one. In Beads a center can lie up to 0.05 frame heights outside the frame, as the lines are traced that far.
 
 ---
 
@@ -75,16 +80,29 @@ camera ------------------------------> f_tf_tracer inlet 1        the same, draw
 f_tf_author (outlet 0) -------------> f_tf_tracer (Mode Beads)    a set field's structure
 ```
 
+**A mark on every dot** (`f_vf_seeds`; see its "Center map"):
+
+```
+f_tf_tracer out2 (Mark 0.07) -------------------------> f_vf_seeds inlet 4
+a shape texture (an arrow) ---------------------------> f_vf_seeds inlet 0
+tensor producer out1 -> f_tf_axisflow (Along) --------> f_vf_seeds inlet 1     turns the marks along the lines
+picture (optional) -----------------------------------> f_vf_seeds inlet 3     colors them (Color Mode 1)
+```
+
+On `f_vf_seeds`: Size 0.2 (a mark as wide as its square), Stretch 0, Strength 1, Bomb 0. Values that read well (Matt, live, 2026-12-31): an arrow; Count 120 in Drift, 150 in Beads; Mark 0.07. At Mark 0.15 the marks cut into each other, which bothers a little.
+
 ---
 
 ## Notes and limits
 
+- **Marks cut each other where dots crowd,** as on a small ringed shape in Drift. Lower Mark or Count.
+- **The center map costs more:** with 3,000 dots at 1080p and Mark 0.04 it added 0.65 to 2.2 ms a frame (`.specify/stable/f_tf_tracer/probe_map_cost_20261231.txt`).
 - **Motion reads changes in the field, not in the picture.** An edge sliding along itself does not change it, so at Motion 1 an arm moving sideways can lose its top and bottom outlines. Camera noise or a change of light can read as movement.
 - **With a set field nothing changes**, so Drift at Motion 1 shows no dots.
 - **Busy scenes are hard to read.** On a movie clip, foliage and fences filled with dots and the moving figure did not stand out (scratch patch, before the module).
 - **Beads is for fields that hold still.** On a moving or noisy field the singularities jump and the dots jump with them (offline probes, `tests/modules/tf_tracer/`).
 - **At most 32 singularities and 64 lines** are kept in Beads. Two half turns close together read as one Whorl or Cross.
-- **Cost, Drift at 3,000 dots and 1080p:** script about 1.7 ms a frame and mesh draw 0.3 to 0.4 (scratch patch, Matt's run, 2026-12-30), about 2.1 in all, accepted over the 2 ms budget. The three pix stages add at most 1.8 ms (upper bounds, not resolved). The module was not timed at 1080p; Beads retracing was not timed in the module.
+- **Cost, Drift at 3,000 dots and 1080p:** script about 1.7 ms a frame and mesh draw 0.3 to 0.4 (scratch patch, Matt's run, 2026-12-30), about 2.1 in all, accepted over the 2 ms budget. The three picture stages add at most 1.8 ms (upper bounds, not resolved). The module was not timed at 1080p; Beads retracing was not timed in the module.
 
 ---
 
@@ -98,7 +116,7 @@ f_tf_author (outlet 0) -------------> f_tf_tracer (Mode Beads)    a set field's 
 
 ## Source Files
 
-`src/f_tf_tracer/{definition.py,codebox_field.gen,codebox_dots.gen,codebox_over.gen}`, `package/javascript/f_tf_tracer.js`, `package/patchers/f_tf_tracer.maxpat`. Spec, plan, tasks: `.specify/stable/f_tf_tracer/`. Tests: `tests/modules/tf_tracer/`.
+`src/f_tf_tracer/{definition.py,codebox_field.gen,codebox_dots.gen,codebox_over.gen,codebox_map.gen}`, `package/javascript/f_tf_tracer.js`, `package/patchers/f_tf_tracer.maxpat`. Spec, plan, tasks: `.specify/stable/f_tf_tracer/`. Tests: `tests/modules/tf_tracer/`.
 
 ## Provenance
 
