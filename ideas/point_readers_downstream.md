@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-31
-summary: Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; forces (offline pass, unseen in Max) is the suggested next look.
+summary: Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; dots as forces passed Matt's live look 2026-12-31.
 axes: derived, signal-analyze, object
 ---
 
@@ -17,9 +17,9 @@ We can make dots several ways. What can they do downstream?
 ## Answer, 2026-12-31
 
 - **Settled:** dots are interesting both to look at and as causes (Matt, live: "it's both"). A mark per dot was worth building and is shipped (`f_tf_tracer` outlet 2, the center map).
-- **Not settled:** whether a viewer can see that dots *cause* a solver's motion.
-- **Suggested next (Claude's lean, not a decision):** dots as forces (use 5), a test patch from existing modules. It has an offline pass and has never been seen in Max.
-- **After that:** lines between dots (use 11), the largest new look left that needs building *(inferred)*.
+- **Settled:** dots can visibly *cause* motion, through a force field (use 5; Matt, live: "yes defineitely"). Not yet shown for solvers as stimulus (use 2).
+- **Open:** the force chain needs a blur, and the test used a shader written for the test patch. Whether that becomes a module, or an existing blur will do, is not decided.
+- **Next candidate:** lines between dots (use 11), the largest new look left that needs building *(inferred)*.
 
 ## What already overlaps
 
@@ -67,7 +67,7 @@ Uses 1 to 10 keep their numbers because `reader_force_field.md`, `reader_anchor.
 | 2 | **Inject**: dots as stimulus or ink | `f_fn`, `f_wave_field`, `f_branch`, `f_meander`; `f_vf_stamp` into `f_vf_advect` or `f_vf_fluid` | `f_fn` and `f_wave_field` looked at live: interesting, but cause was hard to see. Matt saw the singularity ink version (`demo_singularities`). The rest untried |
 | 3 | **Count and gate** | `f_singularities` outlets 2 to 5 | exists |
 | 4 | **Seed**: particles born at dots | `f_particles` seed texture | whether Respawn can take marks is not checked |
-| 5 | **Force**: each dot pushes the field | blur, then `f_vf_fieldmap` `rotate` | **offline pass 2026-12-22, never in Max** (section 3) |
+| 5 | **Force**: each dot pushes the field | blur, then `f_vf_fieldmap` `rotate` | **passed Matt's live look 2026-12-31** (below; section 3) |
 | 6 | **Select and mask** | marks as a `mix` mask | no new module; untried |
 | 7 | **Anchor** a lens, droste center or vortex | positions as numbers | `reader_anchor.md`; not built |
 | 8 | **Constrain**: dots as obstacles | `f_vf_lbm` obstacle mask | no new module; untried |
@@ -82,7 +82,9 @@ Uses 1 to 10 keep their numbers because `reader_force_field.md`, `reader_anchor.
 
 - `scratch/dots/look.maxpat` (local, gitignored; `scratch/dots/build.py`): tracer or singularity dots into `f_convolve` (drawn impulse shapes), `f_fn` and `f_wave_field`. Asked whether dots are more interesting to look at or as causes: "it's both - all these effects are really interestng". Not recorded: which dot source or impulse shape Matt tried.
 - `scratch/dots/look2.maxpat`: waves under stars, and one `f_vf_seeds` mark per tracer dot through a center map. Matt chose the marks; the layers were left as they are.
-- Claude's observations on screen: `f_fn` ran its own spirals over the dots' effect (Life was on Auto in that screenshot); the wave field at Damp 0 washed the individual dots out.
+- `scratch/dots/look5.maxpat` (`build5.py`): tracer or singularity dots, a two-pass blur written for the patch (`sigma` 0.05 of height, height gain 20), `f_vf_fieldmap` (gain 4, scale 0.004, thresh -1), then `f_vf_seeds` as arrows, `f_vf_warp` and `f_vf_advect`. Matt: the arrows gather round each dot and follow it ("yes"); which `rotate` setting is worth using, "all of them" (pull, spiral, swirl, push); can you see the dots cause the motion, "yes defineitely". Width (the blur's `sigma`, as a fraction of frame height): usable up to about 1, "but really up to .1 is probably most useful". Above roughly 0.1 the test blur's 49 taps are spaced wider than a dot, so what shows there may be partly artifact *(inferred, not looked into)*. Height (the blur's gain, `boost`): "about 20 maybe?". Opposite spin on the two singularity kinds: "it;s just different -- usefule also", so neither is preferred and both are worth having.
+- Claude, building it: the singularity source gave no defects at `f_cgl` Scale 30 and did at Scale 100 with a reset (cause not traced). `f_vf_seeds` draws a horizontal arrow where the field is zero.
+- Claude's observations on the earlier two patches: `f_fn` ran its own spirals over the dots' effect (Life was on Auto in that screenshot); the wave field at Damp 0 washed the individual dots out.
 
 ## 3. Use 5: dots to a force field you can control (cores first)
 
@@ -155,7 +157,7 @@ _Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written
 - **Stop rules:** 1 not triggered at those radii. 2 not triggered for discs.
 - **Next:** tier 2, a scratch patch from existing modules.
 
-**Tracer dots in the same chain** *(inferred, untried)*: tracer outlet 0 into the blur and `f_vf_fieldmap` should work with no change. They have no charge, so every dot spins the same way, and fieldmap reads their luma, so a dim or dark-colored dot pushes less.
+**Tracer dots in the same chain** (run 2026-12-31, `look5.maxpat`): tracer outlet 0 goes into the blur and `f_vf_fieldmap` with no change. They have no charge, so every dot spins the same way, and fieldmap reads their luma, so a dim or dark-colored dot pushes less.
 
 ## 4. Commonalities across readers, and what a second reader would test
 
@@ -222,7 +224,8 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 
 ## Open questions
 
-1. **Same spin or opposite spin** for plus and minus cores, as the default of a force chain (Claude's lean: opposite, which falls out of P minus M).
+0. **Where the blur comes from** for use 5: a small dots-to-field module, or an existing blur (Vsynth's `vs_2xblur` or `jit.fx.cf.gaussian`, neither tried). Either needs to cover a width of up to about 0.1 of frame height cleanly (Matt's range).
+1. **Same spin or opposite spin** for plus and minus cores. Matt looked at opposite spin 2026-12-31: different, and useful too. A module would offer both; the default is not decided (Claude's lean: opposite, which falls out of P minus M).
 2. **Can a solver make the cause visible?** Untried: `f_fn` with Life on Reactive and Reset, or `f_branch` and `f_meander` led by dots.
 3. Whether the vocabulary in sections 1 and 2 should become a doc under `docs/f-reference/` (Claude's lean: stay a note until a second reader exists).
 4. Whether boids gets its own note or stays a part of section 4.

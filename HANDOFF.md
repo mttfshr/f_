@@ -1,10 +1,10 @@
-## START HERE (2026-12-29: 14 Examples patches folded into helpfiles and deleted; committed)
+## START HERE (2026-12-31: tracer center map shipped; dots as forces passed a look; committed)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Dots downstream** (2026-12-31): the note is `ideas/point_readers_downstream.md` (`defect_events.md` merged in). Next: a forces test patch in `scratch/dots/`, dots to blur to `f_vf_fieldmap`, no module changes (use 5). Matt's go 2026-12-31.
+**Dots downstream** (2026-12-31): the note is `ideas/point_readers_downstream.md` (`defect_events.md` merged in). Forces test (use 5) built in `scratch/dots/look5.maxpat` and passed Matt's look 2026-12-31: dots visibly cause the motion, every rotate setting is worth using. Next, not decided: where the blur comes from (a module, or an existing blur).
 
 **`f_tf_tracer` center map outlet** (2026-12-31): outlet 2 and the Mark control built (`.specify/stable/f_tf_tracer/spec_map.md`, `tasks_map.md`, T025 to T030). T025 done 2026-12-31: the map adds 0.65 to 2.2 ms, so Mark is off by default. D1, D3, D4 accepted by Matt. T026 and T027 done; seen working in Max in Drift (Claude). T028 done (module bench 13/13, both modes). T029 passed (Matt, live: arrow; Mark 0.07; cuts bother a little, D4 stands). T030 done: preflight 10 ok, 0 RED, 1 exempt, 4 owed (carryover, demo stub, two live looks). Nothing left on the outlet. Scratch: `scratch/dots/` (gitignored).
 
@@ -93,9 +93,10 @@ Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_v
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-29: lessons, chapter 7; `f_blend` mixer levels
+## 2026-12-31: tracer center map; dots downstream
 
-Seven lessons rebuilt and passed by Matt. `f_blend` changed on the way (T052, T053): In 1, In 2 and Master as Vsynth's
-mixer, basic modes back, Normal is now Additive (26 modes), Share and Seed hidden outside Dissolve. `test_blend.py` 12/12;
-`bench_blend.py` not run; helpfile look owed. Follow-ups, not looked into: `f_halftone` Plates mode is black with inlet 0
-empty (its doc says ignored); no demo uses `f_util_profile`; `"save" is not a valid attribute argument` in `Max.log`.
+`f_tf_tracer` got its center map outlet (T025 to T030, pushed). `defect_events.md` merged into
+`ideas/point_readers_downstream.md`. Dots as forces (`scratch/dots/look5.maxpat`) passed Matt's look: Width about 0.05
+(to 0.1), Height about 20, every rotate setting useful, opposite spin different and also useful. Open: where the blur
+comes from (try an existing one first, Claude's lean). Owed: the tracer's two live looks, carryover links, demo stub.
+Not traced: two `Max.log` warnings (`displaylink`, `output_texture`). Gates: `P-convolve` has a use now (Matt's call).

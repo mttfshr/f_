@@ -4,6 +4,13 @@ Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11
 
 
 
+## 2026-12-29: lessons, chapter 7; `f_blend` mixer levels
+
+Seven lessons rebuilt and passed by Matt. `f_blend` changed on the way (T052, T053): In 1, In 2 and Master as Vsynth's
+mixer, basic modes back, Normal is now Additive (26 modes), Share and Seed hidden outside Dissolve. `test_blend.py` 12/12;
+`bench_blend.py` not run; helpfile look owed. Follow-ups, not looked into: `f_halftone` Plates mode is black with inlet 0
+empty (its doc says ignored); no demo uses `f_util_profile`; `"save" is not a valid attribute argument` in `Max.log`.
+
 ## 2026-12-29: lessons, chapter 6
 
 Three lessons rebuilt and passed (scripts `scratch/demos/ch6_*.py`, each edits the saved patch once). Found on the way: the Stereo
