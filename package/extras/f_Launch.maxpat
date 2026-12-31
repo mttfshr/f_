@@ -14858,7 +14858,7 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_tf_tracer\n⚠ Unverified. Dots that drift along a tensor field's lines: camera outlines; over a picture on outlet 1",
+									"hint": "f_tf_tracer\nMoving dots on a tensor field's lines: camera outlines, or beads on a set field's structure",
 									"patching_rect": [
 										530.0,
 										910.0,
@@ -14881,7 +14881,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_tf_tracer\n⚠ Unverified. Dots that drift along a tensor field's lines: camera outlines; over a picture on outlet 1",
+									"hint": "f_tf_tracer\nMoving dots on a tensor field's lines: camera outlines, or beads on a set field's structure",
 									"textjustification": 1,
 									"text": "Tracer",
 									"varname": "card_f_tf_tracer",
@@ -14898,18 +14898,60 @@
 										112.0,
 										18.0
 									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
 									"id": "obj-131"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-132",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_tf_tracer\nMoving dots on a tensor field's lines: camera outlines, or beads on a set field's structure",
+									"varname": "open_f_tf_tracer",
+									"patching_rect": [
+										530.0,
+										1004.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										604.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-132"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										530.0,
+										1032.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_tf_tracer.maxhelp",
+									"id": "obj-133"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-134",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -14938,7 +14980,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-133",
+									"id": "obj-135",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -14956,7 +14998,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-134",
+									"id": "obj-136",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -15713,7 +15755,31 @@
 										0
 									],
 									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-134",
+										0
+									],
+									"destination": [
+										"obj-135",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-135",
+										0
+									],
+									"destination": [
+										"obj-136",
 										0
 									]
 								}

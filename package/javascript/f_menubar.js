@@ -559,6 +559,14 @@ var WIDTH = 780, BAR = 30, MENUS = [
       "desc": "Draws a tensor field: hatch strokes, or unbroken lines that grow along its axis",
       "words": "hatching strokes",
       "where": "Fields \u203a \u24c9 Draw"
+     },
+     {
+      "mod": "tf_tracer",
+      "name": "Tracer",
+      "ports": "\u24c9 in",
+      "desc": "Moving dots on a tensor field's lines: camera outlines, or beads on a set field's structure",
+      "words": "dots outlines beads",
+      "where": "Fields \u203a \u24c9 Draw"
      }
     ]
    }

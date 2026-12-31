@@ -107,6 +107,7 @@ The `f_tf_` family, in pipeline order: make a structure tensor, condition it, th
 | `f_tf_aniso_blur` | raw tensor + tex → tex | Coherence-enhancing smoother: integrates the source along the tensor's major axis, ellipse width from the eigenvalue ratio, isotropic fallback (Weickert rationale). Straight-axis v1 |
 | `f_tf_glyph` | raw tensor + tex → tex | Glyph-field renderer: one closed-form ellipse per grid cell, aspect from the eigenvalue ratio, axis from the tensor, gated on trace. Doubles as the family's universal debug view |
 | `f_tf_hatch` | raw tensor (+ optional stroke tex) → tex (streaks) | Streamline (LIC) renderer: marches along the decoded axis through sparse noise, so strokes form where coherence is high and grain where it is low. 3 stages plus a 2-stage stroke-texture pre-filter, 16 steps per direction. Style Lines: a feedback loop growing unbroken, evenly spaced lines |
+| `f_tf_tracer` | raw tensor (+ optional picture) → tex (dots) + tex (dots over the picture), **temporal** | Moving dots on a tensor field's lines: Drift (born on strong edges, camera outlines) or Beads (out and back on lines from a set field's singularities). A `v8` script and one mesh |
 
 ## Solvers
 
@@ -297,6 +298,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_tf_aniso_blur` | 2: tensor-raw; source tex (+ctrl) | 1: tex | Both needed: source unconnected = black output; tensor unconnected = isotropic fallback blur | Exact passthrough of inlet 1 (source) |
 | `f_tf_glyph` | 2: tensor-raw (+ctrl); source tex (tint) | 1: tex (glyph composite) | Tensor Required (below-gate cells are empty); source tex Optional (unconnected = neutral white ink) | Passthrough of the source texture, not a neutral frame |
 | `f_tf_hatch` | 2: tensor-raw (+ctrl); stroke tex | 2: tex (streaks); tex (streak field) | Tensor Required; stroke tex Optional (unconnected = built-in blobs) | Black on both outlets |
+| `f_tf_tracer` | 2: tensor-raw + ctrl; picture tex | 2: tex (dots); tex (dots over the picture). **temporal** | Tensor Required (no dots); picture Optional (unconnected = black) | Black on outlet 0, the picture on outlet 1 |
 
 ### Solvers
 

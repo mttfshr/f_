@@ -243,6 +243,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_tf_author` | Green | Published formula, cited; paper not opened. Encoding and pad script are ours. |
 | `f_tf_blend` | Green | Tensor averaging and doubled angles from memory, not checked; the three dials follow Vsynth's `vs_blendmode_mixer`; modes and shader are ours. |
 | `f_tf_tensormap` | Green | Published method, cited. |
+| `f_tf_tracer` | Green | Standard methods from memory, not checked; published formula through `f_tf_author`; script and shaders are ours. |
 | `f_tone_curve` | Green | Nothing found. |
 | `f_util_vary` | Green | Idea borrowed from Ableton Live's Random, credited in notes, not in `credits.md`. |
 | `f_vf_erode` | Green | Nothing found. |

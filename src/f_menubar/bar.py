@@ -32,7 +32,7 @@ MENUS = [
         ("\u2207 Draw", "vf_advect caustic vf_chroma vf_glow vf_prism vf_resonate vf_streak vf_warp"),
         ("\u24c9 Make", "tf_tensormap tf_strain tf_author nematic"),
         ("\u24c9 Change", "tf_blend tf_smooth tf_sharpen tf_axisflow"),
-        ("\u24c9 Draw", "tf_aniso_blur tf_glyph tf_hatch"),
+        ("\u24c9 Draw", "tf_aniso_blur tf_glyph tf_hatch tf_tracer"),
     ]),
     ("Image", [
         ("Warp", "droste lens mobius ngon poincare rain sirds stereo"),
@@ -59,7 +59,7 @@ PORTS = {
                  "vf_warp engrave vf_erode singularities vf_split",
     "\u24c9 out": "nematic tf_tensormap tf_author",
     "\u24c9 in/out": "tf_blend tf_smooth tf_sharpen",
-    "\u24c9 in": "tf_aniso_blur tf_glyph tf_hatch stipple",
+    "\u24c9 in": "tf_aniso_blur tf_glyph tf_hatch tf_tracer stipple",
     "\u2207 in \u00b7 \u24c9 out": "tf_strain",
     "\u24c9 in \u00b7 \u2207 out": "tf_axisflow",
 }
@@ -67,7 +67,6 @@ PORTS = {
 # README modules that are not in the bar, filed for f_Launch only: {(tab, section): "f_ module ..."}
 LAUNCH_ONLY = {
     ("Generate", "Geometry"): "cmap",
-    ("Fields", "\u24c9 Draw"): "tf_tracer",
     ("Utility", "Audio"): "chladni_audio",
     ("Utility", "Menus"): "menubar modules search",
 }
@@ -82,7 +81,7 @@ WORDS = {
     "meander": "differential growth curve", "ca": "life automata", "rulerow": "automata wolfram", "bitfield": "bytebeat glitch", "ngon": "kaleidoscope",
     "poincare": "hyperbolic tiling", "droste": "escher spiral zoom", "sirds": "stereogram magic eye",
     "timemap": "slit scan delay", "halftone": "dots dither print", "engrave": "hatching lines",
-    "tf_hatch": "hatching strokes", "vf_lk": "optical flow motion", "vf_glow": "bloom", "vf_streak": "motion blur",
+    "tf_hatch": "hatching strokes", "tf_tracer": "dots outlines beads", "vf_lk": "optical flow motion", "vf_glow": "bloom", "vf_streak": "motion blur",
     "vf_prism": "dispersion rainbow", "vf_warp": "displace distort", "lfo": "modulation oscillator",
     "masonry": "brick wall", "firefly": "clocks triggers rhythm", "weave": "stripes lines", "grain": "noise", "chladni": "sand plate",
 }

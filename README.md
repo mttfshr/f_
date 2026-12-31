@@ -132,7 +132,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 | Patch | Description |
 |---|---|
 | `f_tf_tensormap` | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) |
-| `f_tf_tracer` | ⚠ Unverified. Dots that drift along a tensor field's lines: camera outlines; over a picture on outlet 1 |
+| `f_tf_tracer` | Moving dots on a tensor field's lines: camera outlines, or beads on a set field's structure |
 | `f_tf_strain` | Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets |
 | `f_tf_author` | Line field set by hand, for Hatch and Glyph: an angle plus up to four draggable points that bend it |
 | `f_tf_blend` | Blends two line fields: fill gaps, add, borrow direction, or turn one's lines by the other's |

@@ -123,6 +123,7 @@ CATEGORIES = [
         ("Aniso Blur", "tf_aniso_blur", T),
         ("Glyph", "tf_glyph", T),
         ("Hatch", "tf_hatch", T),
+        ("Tracer", "tf_tracer", T),
     ]),
     ("Space & Optics", [
         ("Convolve", "convolve", N),
@@ -208,7 +209,6 @@ NOT_IN_MENU = {
     "f_modules":       "the menu itself",
     "f_chladni_audio": "audio companion of f_chladni, not a Vsynth bpatcher (README marks it)",
     "f_menubar":       "the horizontal module menu (src/f_menubar/bar.py, build/generate_menubar.py)",
-    "f_tf_tracer":     "Drift built (2026-12-30); menu placement, helpfile and reference doc are Phase 5 (tasks T022, T023)",
     "f_search":        "the module search, a separate bpatcher (2026-12-05); it loads f_addmod.js, not a menu entry",
     "f_cmap":          "Phase 1 built (codeboxes + patcher, 2026-10-27); menu placement, helpfile and reference doc are Phase 3",
 }

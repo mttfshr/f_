@@ -1193,14 +1193,15 @@
                                 "Axis Flow \u2207 \u24c9",
                                 "Aniso Blur \u24c9",
                                 "Glyph \u24c9",
-                                "Hatch \u24c9"
+                                "Hatch \u24c9",
+                                "Tracer \u24c9"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1240,14 +1241,15 @@
                                 "tf_axisflow",
                                 "tf_aniso_blur",
                                 "tf_glyph",
-                                "tf_hatch"
+                                "tf_hatch",
+                                "tf_tracer"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
