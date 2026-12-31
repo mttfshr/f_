@@ -191,13 +191,18 @@ function buildSegmentsTimeline() {
     var segs = job.segments || [];
     for (var i = 0; i < segs.length; i++) (function (seg) {
         // Optional, at the segment start: "inputs": [file or null per inlet] swaps input textures;
-        // "vsctl": [[msg, args...]] goes to vs_render (dim, fps); "mark": tag records the clock.
-        if (seg.inputs || seg.vsctl || seg.mark) at(f, function () {
+        // "vsctl": [[msg, args...]] goes to vs_render (dim, fps); "mark": tag records the clock; "bypass": 0 or 1 clicks the
+        // module's bypass jsui.
+        if (seg.inputs || seg.vsctl || seg.mark || seg.bypass !== undefined) at(f, function () {
             var ins = seg.inputs || [];
             for (var k = 0; k < ins.length; k++) if (ins[k]) {
                 var m = obj("bench_mmat" + (k + 1));
                 m.message("read", jobDir + "/" + ins[k]);
                 m.message("bang");
+            }
+            if (seg.bypass !== undefined) {
+                var b = bypassJsui();
+                if (b) b.message("int", seg.bypass); else errors.push("segment bypass: no bypass jsui");
             }
             (seg.vsctl || []).forEach(function (msg) { messnamed.apply(null, ["bench_vsctl"].concat(msg)); });
             if (seg.mark) extra[seg.mark] = { ms: Date.now(), frame: frames };
