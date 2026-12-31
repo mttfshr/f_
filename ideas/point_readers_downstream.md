@@ -8,7 +8,7 @@ axes: derived, signal-analyze, object
 
 # Dots downstream: what a point reader or dot maker can feed
 
-_History: 2026-12-05, Claude with Matt: a conversation that began with "can the singularities from `f_singularities` drive vortices whose curl we control?" (offline, docs only). 2026-12-22, Claude: offline NumPy tiers for the force field and for defect tracking. 2026-12-31: Matt reopened the question for dots in general (singularities, tracer, convolve); two test patches looked at live by Matt; the tracer's center map outlet built and shipped; the list assessed. The same day `defect_events.md` was merged into this note (Matt) and removed; its content is section 5. Items worked out rather than observed are marked *(inferred)*; physics claims from memory are marked *(external)*._
+_History: 2026-12-05, Claude with Matt: a conversation that began with "can the singularities from `f_singularities` drive vortices whose curl we control?" (offline, docs only). 2026-12-22, Claude: offline NumPy tiers for the force field and for defect tracking. 2026-12-31: Matt reopened the question for dots in general (singularities, tracer, convolve); three test patches looked at live by Matt (the third, dots as forces, ran the chain in section 3 for the first time in Max); the tracer's center map outlet built and shipped; the list assessed. The same day `defect_events.md` was merged into this note (Matt) and removed; its content is section 5. Items worked out rather than observed are marked *(inferred)*; physics claims from memory are marked *(external)*._
 
 ## Question
 
@@ -27,7 +27,7 @@ We can make dots several ways. What can they do downstream?
 - **`cores_next_steps.md`** items 4 (sibling reader, parked as `P-cores-sibling-reader`) and 5 (particle layer, built as `f_particles`). Nothing there covers objects driving a force field.
 - **`f_vf_vortex_multi`** (three authored sites) is the smallest "objects to force field" case.
 - **`f_vf_stamp`** already takes `f_singularities` out0 and injects ink and an impulse (route 0 below).
-- **`f_vf_fieldmap`** (scalar texture to vecfield, with a `rotate` dial) may make the force field a chain of existing modules.
+- **`f_vf_fieldmap`** (scalar texture to vecfield, with a `rotate` dial) makes the force field from blurred dots; only the blur is missing as a module.
 - **Boids / flocking:** on 2026-12-05 a search of `ideas/` for boid, flock and swarm found no note on flocking itself. `f_particles` is the only agent layer and has no particle-particle interaction.
 - **jit.fx:** `jit_fx.md` grepped 2026-12-31 for centroid, blob and point cloud, no hits. Not read in full.
 
@@ -49,7 +49,7 @@ A source is one instance of a pattern, **a stage that knows where the interestin
 | **Marks** | sparse texture, one mark per object, optionally a kind channel | `f_singularities` out0, out1; tracer outlet 0 (no kind) | draw, stamp, mask, seed, smooth into a field |
 | **Spread marks** | discs of a radius | `f_singularities` `size` | the same, as a soft shape |
 | **Center map** | each pixel knows its dot's center and radius | `f_tf_tracer`, `f_jam` | give each dot its own shape and angle (`f_vf_seeds` inlet 4) |
-| **Field from marks** | marks blurred wide, then differentiated | not built (route 1, a chain) | push other things |
+| **Field from marks** | marks blurred wide, then differentiated | a test chain only (section 3): `f_vf_fieldmap` after a scratch blur | push other things |
 | **Scalar** | count, density, rate | `f_singularities` outlets 2 to 5 | modulate a parameter |
 | **Event** | bang when the set changes | `f_singularities` outlets 3, 4 | trigger envelopes, stamps, sounds |
 | **List** | positions as numbers | inside the tracer's script only | drive lines, a CPU object, audio, OSC |
@@ -76,7 +76,7 @@ Uses 1 to 10 keep their numbers because `reader_force_field.md`, `reader_anchor.
 | 11 | **Link**: lines between dots | in the tracer's script; singularities would need readback first | not tried |
 | 12 | **Copy**: each dot becomes a picture | `f_convolve` with the dots as source | looked at live, stars on tracer dots. Clips to white where dots crowd |
 
-**Since the list was first made:** the center map means dots can be individual shapes turned by a field, so stars, waves or ink could start from shaped dots rather than round ones *(untried)*. Most of what has been seen is tracer dots; the singularity dots were in the first test patch but Claude never checked them in Max.
+**Since the list was first made:** the center map means dots can be individual shapes turned by a field, so stars, waves or ink could start from shaped dots rather than round ones *(untried)*. Most of what has been seen is tracer dots; singularity dots were checked on screen in the force patch (`look5.maxpat`).
 
 ### Looks, live (Matt, 2026-12-31)
 
@@ -94,7 +94,7 @@ Uses 1 to 10 keep their numbers because `reader_force_field.md`, `reader_anchor.
 
 `f_singularities` out0 into `f_vf_stamp` (Impulse = Swirl, `stamp 1` held), the impulse into `f_vf_fluid`, then `f_vf_advect`. Limits: one handedness for all marks, and the vortex radius is the mark radius (capped at about 1.5% of height at 1080p). Whether `demo_singularities` uses Swirl or the default Radial is **not checked**; at fluid's `project` 1 a Radial push is mostly projected out (per `f_vf_stamp.md`).
 
-### Route 1 (a chain of existing modules, to be checked; or a small new module)
+### Route 1: blur, then `f_vf_fieldmap` (run in Max 2026-12-31)
 
 Idea: a point charge is a delta; blurring turns it into a smooth hill (plus) or valley (minus), a **potential** φ. The gradient of φ is a convergence field; the gradient rotated 90 degrees is a circulation. `f_vf_fieldmap` already computes a gradient and rotates it by `rotate` degrees, so one dial blends the two:
 
@@ -155,9 +155,16 @@ _Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written
 - **Use the discs from `f_singularities` outlet 1, not raw marks.** Then an ordinary cheap small blur is accurate enough.
 - **Radius rule of thumb:** up to about 40% of the average distance between cores before neighbors merge (inferred from the three cases; the densest passed only to about a third).
 - **Stop rules:** 1 not triggered at those radii. 2 not triggered for discs.
-- **Next:** tier 2, a scratch patch from existing modules.
+- **Next, as written then:** tier 2, a scratch patch from existing modules (run 2026-12-31, below).
 
-**Tracer dots in the same chain** (run 2026-12-31, `look5.maxpat`): tracer outlet 0 goes into the blur and `f_vf_fieldmap` with no change. They have no charge, so every dot spins the same way, and fieldmap reads their luma, so a dim or dark-colored dot pushes less.
+### Tier 2 result: it works live (2026-12-31)
+
+`scratch/dots/look5.maxpat` (local; `build5.py`). Matt's answers are under "Looks, live" in section 2. What the build showed (Claude, on screen):
+
+- **The blur is the one missing piece.** Two passes written for the patch (49 taps each, `float32`), with a height gain; `f_vf_fieldmap` took the result unchanged.
+- **Signed charges pass through.** The blur outputs 0.5 plus the signed sum, and `f_vf_fieldmap` needs `thresh` below 0: at its default 0 a negative hill would be cut off *(read from its doc, not tried)*.
+- **Too much height or mark size flattens the hill tops** to solid black or white, where the force is zero *(the zero force is inferred)*.
+- **Both sources drove it:** tracer outlet 0 with no change, and `f_singularities` outlet 1. Tracer dots have no charge, so all spin the same way, and fieldmap reads their luma, so a dim or dark-colored dot pushes less *(inferred)*.
 
 ## 4. Commonalities across readers, and what a second reader would test
 
