@@ -52,15 +52,17 @@ dot, taking the sign that continues the last step. Half are born heading each wa
 advanced, so a changing field cannot make it jump.
 
 **P-11. Births and deaths** (FR-008). A cell can give birth if its edge strength is over Threshold and its directionality
-over a floor (scratch: 0.15). Cells are drawn by weight from a running sum (a weight of .05 or less counts as none, T017); a cell already holding 2 dots takes no more,
+over a floor (scratch: 0.15). Cells are drawn evenly from those that can give birth; a cell already holding 2 dots takes no more,
 so dots don't pile up. A dot ends when its edge falls under 0.6 of Threshold (the gap stops flicker), when it leaves the
 frame, or when its Life (0.6 to 1.4 of the setting) runs out; it fades in over 0.15 s and out over 0.2 s. Count is a
 ceiling: with few edges there are fewer dots.
 
 **P-12. Motion** (FR-009; probes T005, T006 passed). Each cell keeps a "has changed" value from 0 to 1 that rises with change
-in the field and decays over a short hold. Birth weight is `1 - Motion + Motion * changed`; at Motion near 1, a dot on a
-cell that has stopped changing also ends. The scratch patch measured change in camera brightness. Here it is measured on
-the field. **Measure (T005, T006):** the difference from the last read, relative to strength: with `v = (Jxx, Jyy, Jxy)`
+in the field and decays over a short hold. **Motion thins what is drawn** (Matt, 2026-12-30): a dot is shown if its
+own fixed rank is under `1 - Motion + Motion * changed` of the cell it is on, so a still edge shows about `1 - Motion`
+of its dots and a changing one all of them. Births ignore Motion. (The first build weighted births instead: with Count
+filling every edge, 0 to 0.9 looked the same.) The scratch patch measured change in camera brightness. Here it is
+measured on the field. **Measure (T005, T006):** the difference from the last read, relative to strength: with `v = (Jxx, Jyy, Jxy)`
 and `|v| = sqrt(Jxx^2 + Jyy^2 + 2 Jxy^2)`, `d = |v - last| / (|v| + |last| + 0.25)`, and changed is
 `(d - 0.2) / 0.2` clipped to 0 to 1, held by 0.85 a read. D9 stands: one cord.
 

@@ -46,8 +46,8 @@ It reads any f_tensor source.
 **Why**: so people can stand out from a still room.
 **Verify**: test: births on a saved field with one moving and one still edge; manual: Matt walks in and stands still
 - **Given** Motion at 0, **then** every edge over Threshold carries dots.
-- **Given** Motion at 1, **then** only changing edges get new dots, and someone who stops fades out.
-- **Given** Motion between, **then** still edges get fewer dots than moving ones.
+- **Given** Motion at 1, **then** only changing edges show dots, and someone who stops fades out.
+- **Given** Motion between, **then** still edges show about `1 - Motion` of their dots; moving ones show all of theirs.
 
 ### 3. Beads on a set field (P2, Beads)
 **Why**: shows a field's structure: where the singularities are and how lines join them.
@@ -74,7 +74,7 @@ It reads any f_tensor source.
 - **FR-006** Beads controls: Extra (lines through no singularity), Fade (reach around a singularity).
 - **FR-007** Drift: each dot keeps its own position and heading and follows the line under it. It never jumps.
 - **FR-008** Drift: dots are born only where the field is over Threshold and has one clear direction, spread along edges and not piled in one spot; half set off each way. A dot ends when its edge falls under Threshold or its Life runs out, fading either way.
-- **FR-009** Drift: Motion weighs births by how much the field has changed there recently. No picture is needed.
+- **FR-009** Drift: Motion thins the dots drawn where the field has not changed recently (Matt, 2026-12-30). No picture is needed.
 - **FR-010** Beads: singularities are found from the field, with their turn. Lines are traced along the marks and end at a singularity, past the frame edge, or where they close. Dots go out and back and fade as they reach a singularity. Count is spread over the lines.
 - **FR-011** Nothing on inlet 0 gives no dots. An all-zero texture is not read as a field (`f_tensor_type.md`, consumer rules).
 - **FR-012** Bypass gives black on outlet 0 and passes inlet 1 on outlet 1.
@@ -83,7 +83,7 @@ It reads any f_tensor source.
 ## Success criteria
 
 1. Drift: on the webcam, Matt reads people as moving outlines, through the module as he did through the scratch patch.
-2. Drift: at Motion 1, a still edge gets no new dots once the field has settled, and a moving one does.
+2. Drift: at Motion 1, a still edge shows no dots once the field has settled, and a moving one does.
 3. Drift: with a still camera and nobody in view, Motion 1 leaves the frame nearly empty despite camera noise. "Nearly" is Matt's call.
 4. Beads: on `f_tf_author`'s default field, every traced path stays within 2 degrees of the formula away from singularities, and the Loop and Delta are found within 1% of the frame height.
 5. 60 fps with `f_tf_tensormap` in the same patch.

@@ -137,10 +137,11 @@ def test_half_set_off_each_way():
     check("away from half and half", abs(share - 0.5), 0.1)
 
 
-def births_on(out, a, b, top):
-    """Dots born between shot a and shot b on the top (True) or bottom edge."""
-    before = {(r[0], r[1]) for r in dots(out["shots"][a])}
-    return sum(1 for r in dots(out["shots"][b]) if (r[0], r[1]) not in before and (r[3] < 0.5) == top)
+def drawn(out, k, top=None):
+    """Dots of shot k that are drawn, on the top or bottom edge if asked."""
+    d = dots(out["shots"][k])
+    d = d[d[:, 6] > 0]
+    return len(d) if top is None else int(((d[:, 3] < 0.5) == top).sum())
 
 
 def test_motion():
@@ -150,24 +151,24 @@ def test_motion():
         mask, nx, ny, s = level(WIDE, 0.25)
         return field(WIDE, [(mask & ((x * 8 + k / 3).astype(int) % 2 == 0), nx, ny, s), level(WIDE, 0.75)])
     frames = [frame(k) for k in range(180)]
-    shots = [120, 150]
-    at1 = play(frames, 151, shots, motion=1, count=600, life=0.3)
-    at0 = play(frames, 151, shots, motion=0, count=600, life=0.3)
-    still, moving = births_on(at1, 120, 150, False), births_on(at1, 120, 150, True)
-    note("births in half a second at Motion 1: still edge, changing edge", (still, moving))
-    check("new dots on the still edge at Motion 1", still, 0)
-    check("new dots on the changing edge (0 = yes)", bad(moving > 30), 0)
-    check("at Motion 0 both get them (0 = yes)", bad(births_on(at0, 120, 150, False) > 30 and births_on(at0, 120, 150, True) > 30), 0)
+    at = {m: play(frames, 151, [150], motion=m, count=600) for m in (0, 1)}
+    still, moving = drawn(at[1], 150, False), drawn(at[1], 150, True)
+    note("dots drawn at Motion 1: still edge, changing edge", (still, moving))
+    check("none on the still edge at Motion 1", still, 0)
+    check("dots on the changing edge (0 = yes)", bad(moving > 30), 0)
+    check("at Motion 0 both have them (0 = yes)", bad(drawn(at[0], 150, False) > 30 and drawn(at[0], 150, True) > 30), 0)
 
 
-def test_motion_1_empties_after_one_change():
-    """An edge that appeared once and then stood still: what is left of "has changed" is tiny but never zero, and must not count."""
-    frames = [field(WIDE, []), field(WIDE, [level(WIDE, 0.5)])]
-    out = play(frames, 360, [20, 359], motion=1, count=600, life=0.3)
-    early, late = out["shots"][20]["alive"], out["shots"][359]["alive"]
-    note("dots alive just after it appeared, and 6 s later", (early, late))
-    check("dots come with it (0 = yes)", bad(early > 100), 0)
-    check("none are left", late, 0)
+def test_motion_thins_still_edges():
+    """A still edge shows about 1 - Motion of its dots, whether Count fills the edges or falls far short of them."""
+    frames = [field(WIDE, []), field(WIDE, [level(WIDE, 0.5)])]      # it appears once: what is left of that change must not count
+    for count in (3000, 100):
+        n = [drawn(play(frames, 300, [299], motion=m, count=count), 299) for m in (0, 0.5, 0.75, 1)]
+        note(f"Count {count}: dots drawn at Motion 0, .5, .75, 1", n)
+        check(f"Count {count}: enough at Motion 0 (0 = yes)", bad(n[0] > 80), 0)
+        check(f"Count {count}: about half at .5", abs(n[1] / n[0] - 0.5), 0.12)
+        check(f"Count {count}: about a quarter at .75", abs(n[2] / n[0] - 0.25), 0.1)
+        check(f"Count {count}: none at 1", n[3], 0)
 
 
 def test_change_measure_is_the_probes():
@@ -216,7 +217,7 @@ def test_controls_at_both_ends():
             s = play([f], 20, [19], **{name: v})["shots"][19]
             check(f"{name} {v}: corners finite, dead dots empty (0 = yes)", bad(s["finite"] and s["deadZero"]), 0)
     check("threshold 2 over an edge of strength 1: dots", play([f], 20, [19], threshold=2)["shots"][19]["alive"], 0)
-    still = dots(play([f], 20, [19], speed=0, count=100)["shots"][19])
+    still = dots(play([f], 20, [19], speed=0, count=100, motion=0)["shots"][19])
     check("at Speed 0 every dot still has an area (0 = yes)", bad(len(still) > 0 and (still[:, 6] > 0).all()), 0)
     over = play([f], 2, [1], count=1e9, size="not a number")["opts"]
     check("out of range and not a number are brought in (0 = yes)", bad(over["count"] == 8000 and over["size"] == 0.006), 0)

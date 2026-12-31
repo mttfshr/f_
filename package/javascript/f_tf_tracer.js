@@ -83,14 +83,14 @@ function makeDrift(aspect, rand) {
     const Math = globalThis.Math, [gw, gh] = gridFor(aspect), field = makeField(gw, gh, aspect), n = gw * gh;
     const cum = new Float32Array(n), occ = new Uint16Array(n);
     const X = new Float32Array(MAXN), Y = new Float32Array(MAXN), HX = new Float32Array(MAXN), HY = new Float32Array(MAXN);
+    const RANK = new Float32Array(MAXN);                            // which dots Motion hides first
     const AGE = new Float32Array(MAXN), END = new Float32Array(MAXN), BORN = new Int32Array(MAXN);
     const TX = new Float32Array(MAXN * HIST), TY = new Float32Array(MAXN * HIST);
     let o = DEFAULTS, total = 0, count = 0, head = 0, births = 0, alive = 0;
-    let V = null, C = null, half = 0, back = 1, mid = 1;           // of the frame being drawn
+    let V = null, C = null, half = 0, back = 1, mid = 1, motion = 0;           // of the frame being drawn
 
     function weigh(k) {                                              // the birth weight of a cell, as a running sum
-        const w = 1 - o.motion + o.motion * field.moved[k];
-        total += field.E[k] > o.threshold && w > 0.05 ? w : 0;       // the floor: births are drawn by share, so a tiny weight alone would fill Count
+        total += field.E[k] > o.threshold ? 1 : 0;                   // Motion does not steer births: it thins what is drawn (paint)
         cum[k] = total;
     }
     function count_(i) { if (AGE[i] < END[i]) occ[field.cell(X[i], Y[i])]++; }
@@ -107,6 +107,7 @@ function makeDrift(aspect, rand) {
         const x = (k % gw + rand()) / gw * aspect, y = (((k / gw) | 0) + rand()) / gh;
         const way = i & 1 ? -1 : 1;                                  // half set off each way
         const d = field.heading(x, y, way, way * 0.3);
+        RANK[i] = 0.9 * rand();
         X[i] = x; Y[i] = y; HX[i] = d[0]; HY[i] = d[1]; AGE[i] = 0; END[i] = o.life * (0.6 + 0.8 * rand()); BORN[i] = ++births;
         for (let h = 0; h < HIST; h++) { TX[i * HIST + h] = x; TY[i * HIST + h] = y; }
     }
@@ -117,8 +118,7 @@ function makeDrift(aspect, rand) {
         HX[i] = d[0]; HY[i] = d[1]; X[i] += s * d[0]; Y[i] += s * d[1];
         AGE[i] += dt;
         const k = field.cell(X[i], Y[i]);
-        if (field.E[k] < 0.6 * o.threshold || (o.motion > 0.95 && field.moved[k] < 0.05)
-            || X[i] < 0 || Y[i] < 0 || X[i] > aspect || Y[i] > 1) END[i] = Math.min(END[i], AGE[i] + 0.2);
+        if (field.E[k] < 0.6 * o.threshold || X[i] < 0 || Y[i] < 0 || X[i] > aspect || Y[i] > 1) END[i] = Math.min(END[i], AGE[i] + 0.2);
     }
     function dot(i, dt) {
         if (AGE[i] >= END[i]) { if (total > 0) birth(i); }
@@ -138,7 +138,10 @@ function makeDrift(aspect, rand) {
     }
     function paint(i) {
         if (AGE[i] >= END[i]) return;                                // its corners stay at zero: no area
-        const fade = Math.max(0, Math.min(1, AGE[i] / 0.15, (END[i] - AGE[i]) / 0.2));
+        // Motion thins: a cell that has stopped changing shows 1 - Motion of its dots, a changing one all of them
+        const w = 1 - motion + motion * field.moved[field.cell(X[i], Y[i])], shown = Math.min(1, 10 * (w - RANK[i]));
+        if (shown <= 0) return;
+        const fade = shown * Math.max(0, Math.min(1, AGE[i] / 0.15, (END[i] - AGE[i]) / 0.2));
         const m = i * HIST + (head - mid + HIST) % HIST, t = i * HIST + (head - back + HIST) % HIST;
         // the head reaches half a width ahead, so a dot that is not moving still has a length
         quad(i * 12, X[i] + HX[i] * half, Y[i] + HY[i] * half, TX[m], TY[m], half, 0.7 * half, fade, 0.6 * fade);
@@ -158,7 +161,7 @@ function makeDrift(aspect, rand) {
             return alive;
         },
         draw(opts, dt, corners, colors) {                            // corners: count * 36 floats; colors: count * 48
-            V = corners; C = colors; half = opts.size / 2;
+            V = corners; C = colors; half = opts.size / 2; motion = opts.motion;
             back = Math.max(1, Math.min(HIST - 1, Math.round(opts.tail / dt))); mid = Math.max(1, back >> 1);
             V.fill(0);
             for (let i = 0; i < count; i++) paint(i);
