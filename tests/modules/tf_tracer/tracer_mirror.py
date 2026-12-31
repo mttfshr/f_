@@ -173,6 +173,13 @@ def dots_out(capture, bypass=0):
     return np.stack([v, v, v, np.ones_like(v)], -1).astype(np.float32)
 
 
+def map_out(capture, bypass=0):
+    """codebox_map: the capture as it is; bypassed, the empty value everywhere."""
+    if bypass:
+        return np.broadcast_to(np.array([-1, -1, 0.0001, 1], np.float32), capture.shape).copy()
+    return capture.astype(np.float32)
+
+
 def over(capture, picture, bypass=0):
     """codebox_over, the picture at the capture's size."""
     if bypass:

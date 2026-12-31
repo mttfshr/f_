@@ -9,8 +9,13 @@ Spec and plan: `spec_map.md`. Written 2026-12-31 (Claude). Numbering follows `ta
   y down, radius follows fade, Mark 0 writes no area, later dot wins. Offline.
   Done 2026-12-31 (Claude, offline): `test_tracer.py` 24/24, `tests/logs/20261231-065247-offline.log`. The script now has
   outlets 5 and 6 (map corners, colors); `definition.py`'s v8 box still says 5 until T027. Not loaded in Max.
-- [ ] T027 `codebox_map.gen` and `definition.py`: outlet 2, mesh, capture, **Mark** number box and its panel glyph.
+- [x] T027 `codebox_map.gen` and `definition.py`: outlet 2, mesh, capture, **Mark** number box and its panel glyph.
   Codebox bench (pass-through, bypass value). Build.
+  Done 2026-12-31 (Claude): `bench_tracer.py` 4/4 with `test_map` (cost test skipped), module contract bench for the tracer
+  2/2 (bypassed outlet 2 is empty), `test_module_contracts.py` 9/9 and `test_gates.py` 5/5
+  (`tests/logs/20261231-065503-offline.log`), `test_drift.py` 16/16, `test_tracer.py` 24/24. Live in Max,
+  `scratch/dots/look3.maxpat`: squares on outlet 2 and a mark per dot from `f_vf_seeds` (Claude, screen; Drift only, not
+  Beads). Panel is 211 high; helpfile preview moved down to fit.
 - [ ] T028 Module and contract benches: outlet 2's format at a non-square size, empty with no tensor, on bypass and at
   Mark 0; outlets 0 and 1 unchanged.
 - [ ] T029 Matt looks: `f_vf_seeds` on outlet 2 in both modes; ring and dash shapes; Count and Mark values that read;

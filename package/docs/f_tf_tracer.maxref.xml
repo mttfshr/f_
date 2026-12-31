@@ -28,6 +28,10 @@
 			<digest>dots over the picture</digest>
 			<description>dots over the picture</description>
 		</outlet>
+		<outlet id="2" type="">
+			<digest>center map: for each pixel, its dot's center and half width (f_vf_seeds inlet 4)</digest>
+			<description>center map: for each pixel, its dot's center and half width (f_vf_seeds inlet 4)</description>
+		</outlet>
 	</outletlist>
 	<methodlist>
 		<method name="mode">
@@ -79,6 +83,11 @@
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
 			<digest>Beads: how far from a singularity the dots start to fade. Range 0 to 0.3. Default 0.12.</digest>
 			<description>Beads: how far from a singularity the dots start to fade. Range 0 to 0.3. Default 0.12.</description>
+		</method>
+		<method name="mark">
+			<arglist><arg name="value" type="float" optional="0" /></arglist>
+			<digest>Outlet 2, for f_vf_seeds: each dot's room, as a share of the frame height. 0 is off. Range 0 to 0.2. Default 0.</digest>
+			<description>Outlet 2, for f_vf_seeds: each dot's room, as a share of the frame height. 0 is off. Range 0 to 0.2. Default 0.</description>
 		</method>
 		<method name="timing">
 			<arglist></arglist>

@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						360.0,
-						742.0,
+						852.0,
 						30.0,
 						30.0
 					]
@@ -62,7 +62,23 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						430.0,
-						742.0,
+						852.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-202",
+					"maxclass": "outlet",
+					"comment": "center map: for each pixel, its dot's center and half width (f_vf_seeds inlet 4)",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						500.0,
+						852.0,
 						30.0,
 						30.0
 					]
@@ -93,8 +109,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 11,
+					"numoutlets": 12,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -110,15 +127,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1217.0,
+						1327.0,
 						22.0
 					],
-					"text": "route mode count speed threshold motion life extra tail size fade timing"
+					"text": "route mode count speed threshold motion life extra tail size fade mark timing"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -237,7 +254,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -505,6 +522,125 @@
 			},
 			{
 				"box": {
+					"id": "obj-57",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_map.gen -- f_tf_tracer, outlet 2: the center map (spec_map.md).  Mirror: tracer_mirror.map_out().\n// in1: the capture of the squares: R, G = a dot's center (0 to 1, y down), B = its half width in frame heights, A = 1.\n// Where there is no square the capture already holds the empty value; bypass gives that everywhere.  The empty value is not\n// radius 0: f_vf_seeds draws its own seeds there.\nParam bypass_gate(0);\n\nout1 = switch(bypass_gate >= 0.5, vec(-1., -1., 0.0001, 1.), nearest(in1, norm));\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						360.0,
+						780.0,
+						200.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_tracer_map @adapt 0 @dim 640 640 @type float32",
+					"varname": "#0_tracer_map"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-6",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -516,7 +652,7 @@
 						""
 					],
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						100.0,
 						56.0,
 						22.0
@@ -548,17 +684,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1333.5,
+						1443.5,
 						260.0,
 						153.0,
-						148.0
+						180.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						153.0,
-						165.0
+						211.0
 					],
 					"proportion": 0.5
 				}
@@ -572,7 +708,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						200.0,
 						80.0,
 						21.0
@@ -604,7 +740,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						232.0,
 						5.0,
 						5.0
@@ -636,7 +772,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1565.5,
+						1675.5,
 						232.0,
 						5.0,
 						5.0
@@ -668,7 +804,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						244.0,
 						5.0,
 						5.0
@@ -1510,6 +1646,77 @@
 			{
 				"box": {
 					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Outlet 2, for f_vf_seeds: each dot's room, as a share of the frame height. 0 is off",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1138.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						189.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mark",
+							"parameter_mmax": 0.2,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "mark",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "mark"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1135.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-5.5,
+						161.0,
+						50.0,
+						18.0
+					],
+					"text": "Mark",
+					"textjustification": 1,
+					"varname": "lbl_mark"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1520,7 +1727,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						130.0,
 						18.0,
 						12.0
@@ -1537,7 +1744,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1545,7 +1752,7 @@
 						""
 					],
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						160.0,
 						131.0,
 						22.0
@@ -1559,7 +1766,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						110.0,
-						932.0,
+						1042.0,
 						40.0,
 						22.0
 					],
@@ -1577,7 +1784,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						250.0,
-						932.0,
+						1042.0,
 						60.0,
 						22.0
 					],
@@ -1595,7 +1802,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						250.0,
-						962.0,
+						1072.0,
 						70.0,
 						22.0
 					],
@@ -1611,7 +1818,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						160.0,
-						932.0,
+						1042.0,
 						60.0,
 						22.0
 					],
@@ -1630,7 +1837,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						160.0,
-						962.0,
+						1072.0,
 						60.0,
 						22.0
 					],
@@ -1649,7 +1856,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						110.0,
-						992.0,
+						1102.0,
 						120.0,
 						22.0
 					],
@@ -1667,7 +1874,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						240.0,
-						992.0,
+						1102.0,
 						120.0,
 						22.0
 					],
@@ -1684,8 +1891,10 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 5,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -1694,7 +1903,7 @@
 					],
 					"patching_rect": [
 						130.0,
-						1012.0,
+						1122.0,
 						400.0,
 						22.0
 					],
@@ -1716,7 +1925,7 @@
 					],
 					"patching_rect": [
 						830.0,
-						1012.0,
+						1122.0,
 						140.0,
 						22.0
 					],
@@ -1735,7 +1944,7 @@
 					],
 					"patching_rect": [
 						130.0,
-						1062.0,
+						1172.0,
 						900.0,
 						22.0
 					],
@@ -1755,11 +1964,50 @@
 					],
 					"patching_rect": [
 						130.0,
-						1102.0,
+						1212.0,
 						600.0,
 						22.0
 					],
 					"text": "jit.gl.node vsynth @name #0.trscene @capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color 0 0 0 0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-17",
+					"maxclass": "newobj",
+					"numinlets": 9,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						130.0,
+						1252.0,
+						900.0,
+						22.0
+					],
+					"text": "jit.gl.mesh #0.trmap @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-18",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"jit_gl_texture",
+						"",
+						""
+					],
+					"patching_rect": [
+						130.0,
+						1292.0,
+						600.0,
+						22.0
+					],
+					"text": "jit.gl.node vsynth @name #0.trmap @capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color -1. -1. 0.0001 1."
 				}
 			},
 			{
@@ -1774,7 +2022,7 @@
 					],
 					"patching_rect": [
 						590.0,
-						1012.0,
+						1122.0,
 						220.0,
 						22.0
 					],
@@ -1792,7 +2040,7 @@
 					],
 					"patching_rect": [
 						130.0,
-						872.0,
+						982.0,
 						50.0,
 						22.0
 					],
@@ -1810,7 +2058,7 @@
 					],
 					"patching_rect": [
 						210.0,
-						942.0,
+						1052.0,
 						60.0,
 						22.0
 					],
@@ -1828,7 +2076,7 @@
 					],
 					"patching_rect": [
 						210.0,
-						902.0,
+						1012.0,
 						40.0,
 						22.0
 					],
@@ -1846,7 +2094,7 @@
 					],
 					"patching_rect": [
 						310.0,
-						902.0,
+						1012.0,
 						40.0,
 						22.0
 					],
@@ -1862,7 +2110,7 @@
 					"outlettype": [],
 					"patching_rect": [
 						590.0,
-						1082.0,
+						1192.0,
 						100.0,
 						22.0
 					],
@@ -1880,7 +2128,7 @@
 					],
 					"patching_rect": [
 						370.0,
-						902.0,
+						1012.0,
 						110.0,
 						22.0
 					],
@@ -1898,7 +2146,7 @@
 					],
 					"patching_rect": [
 						130.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -1916,7 +2164,7 @@
 					],
 					"patching_rect": [
 						230.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -1934,7 +2182,7 @@
 					],
 					"patching_rect": [
 						330.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -1952,7 +2200,7 @@
 					],
 					"patching_rect": [
 						430.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -1970,7 +2218,7 @@
 					],
 					"patching_rect": [
 						530.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -1988,7 +2236,7 @@
 					],
 					"patching_rect": [
 						630.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -2006,7 +2254,7 @@
 					],
 					"patching_rect": [
 						730.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -2024,7 +2272,7 @@
 					],
 					"patching_rect": [
 						830.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -2042,7 +2290,7 @@
 					],
 					"patching_rect": [
 						930.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -2060,11 +2308,29 @@
 					],
 					"patching_rect": [
 						1030.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
 					"text": "prepend fade"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-70",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1130.0,
+						942.0,
+						95.0,
+						22.0
+					],
+					"text": "prepend mark"
 				}
 			},
 			{
@@ -2078,7 +2344,7 @@
 					],
 					"patching_rect": [
 						830.0,
-						832.0,
+						942.0,
 						95.0,
 						22.0
 					],
@@ -2122,7 +2388,7 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						1312.0,
+						1422.0,
 						153.0,
 						12.0
 					],
@@ -2178,7 +2444,7 @@
 					"varname": "glyphs_1",
 					"patching_rect": [
 						30.0,
-						1332.0,
+						1442.0,
 						153.0,
 						12.0
 					],
@@ -2193,12 +2459,44 @@
 			},
 			{
 				"box": {
+					"id": "obj-glyphs-2",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"mark",
+						"mark_length",
+						0,
+						0.2,
+						9.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_2",
+					"patching_rect": [
+						30.0,
+						1462.0,
+						153.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						176.0,
+						153.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
 					"maxclass": "newobj",
 					"text": "s #0_bypass_gate",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1553.5,
+						1663.5,
 						194.0,
 						102.0,
 						22.0
@@ -2214,7 +2512,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						110.0,
-						1026.0,
+						1136.0,
 						50.0,
 						22.0
 					],
@@ -2229,7 +2527,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						240.0,
-						1026.0,
+						1136.0,
 						50.0,
 						22.0
 					],
@@ -2307,6 +2605,24 @@
 					],
 					"id": "rt-r4"
 				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "r #0_bypass_gate",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						712.0,
+						110.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"id": "rt-r5"
+				}
 			}
 		],
 		"lines": [
@@ -2337,7 +2653,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"destination": [
@@ -2350,9 +2666,9 @@
 						576.0,
 						588.0,
 						576.0,
-						736.0,
+						846.0,
 						369.5,
-						736.0
+						846.0
 					]
 				}
 			},
@@ -2364,6 +2680,28 @@
 					],
 					"destination": [
 						"obj-201",
+						0
+					],
+					"midpoints": [
+						369.5,
+						701.0,
+						588.0,
+						701.0,
+						588.0,
+						843.0,
+						439.5,
+						843.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-202",
 						0
 					]
 				}
@@ -2387,7 +2725,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"midpoints": [
@@ -2439,11 +2777,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-53",
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-54",
 						0
 					]
 				}
@@ -2571,6 +2909,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2587,14 +2937,14 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"midpoints": [
 						119.5,
-						960.0,
+						1070.0,
 						18.0,
-						960.0,
+						1070.0,
 						18.0,
 						554.0,
 						369.5,
@@ -2614,13 +2964,35 @@
 					],
 					"midpoints": [
 						119.5,
-						960.0,
+						1070.0,
 						13.0,
-						960.0,
+						1070.0,
 						13.0,
 						664.0,
 						369.5,
 						664.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					],
+					"midpoints": [
+						119.5,
+						1070.0,
+						8.0,
+						1070.0,
+						8.0,
+						774.0,
+						369.5,
+						774.0
 					]
 				}
 			},
@@ -2687,7 +3059,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-53",
 						0
 					],
 					"destination": [
@@ -2799,15 +3171,15 @@
 						2
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"midpoints": [
-						330.0,
-						1040.0,
-						8.0,
-						1040.0,
-						8.0,
+						266.5,
+						1150.0,
+						28.0,
+						1150.0,
+						28.0,
 						444.0,
 						369.5,
 						444.0
@@ -2823,6 +3195,64 @@
 					"destination": [
 						"obj-raw-15",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-1",
+						5
+					],
+					"destination": [
+						"obj-raw-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-1",
+						6
+					],
+					"destination": [
+						"obj-raw-17",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-14",
+						0
+					],
+					"destination": [
+						"obj-raw-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-18",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					],
+					"midpoints": [
+						139.5,
+						1320.0,
+						23.0,
+						1320.0,
+						23.0,
+						774.0,
+						369.5,
+						774.0
 					]
 				}
 			},
@@ -2877,7 +3307,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"destination": [
@@ -2886,13 +3316,13 @@
 					],
 					"midpoints": [
 						369.5,
-						481.0,
-						588.0,
-						481.0,
-						588.0,
-						1003.0,
+						484.0,
+						600.0,
+						484.0,
+						600.0,
+						1110.0,
 						599.5,
-						1003.0
+						1110.0
 					]
 				}
 			},
@@ -2915,15 +3345,15 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"midpoints": [
 						139.5,
-						1130.0,
-						28.0,
-						1130.0,
-						28.0,
+						1240.0,
+						18.0,
+						1240.0,
+						18.0,
 						554.0,
 						369.5,
 						554.0
@@ -2942,10 +3372,10 @@
 					],
 					"midpoints": [
 						139.5,
-						1130.0,
-						23.0,
-						1130.0,
-						23.0,
+						1240.0,
+						13.0,
+						1240.0,
+						13.0,
 						664.0,
 						369.5,
 						664.0
@@ -3195,8 +3625,32 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-raw-70",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-70",
+						0
+					],
+					"destination": [
+						"obj-raw-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-4",
-						10
+						11
 					],
 					"destination": [
 						"obj-raw-31",
@@ -3219,7 +3673,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-54",
 						0
 					],
 					"destination": [
@@ -3259,7 +3713,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"midpoints": [
@@ -3277,7 +3731,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"midpoints": [
@@ -3295,7 +3749,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"midpoints": [
@@ -3321,6 +3775,24 @@
 						663.0,
 						369.5,
 						663.0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rt-r5",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					],
+					"midpoints": [
+						49.5,
+						773.0,
+						369.5,
+						773.0
 					]
 				}
 			}
@@ -3374,6 +3846,11 @@
 			"obj-47": [
 				"fade",
 				"fade",
+				0
+			],
+			"obj-50": [
+				"mark",
+				"mark",
 				0
 			],
 			"parameterbanks": {

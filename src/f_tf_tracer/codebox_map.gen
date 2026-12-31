@@ -1,0 +1,7 @@
+// codebox_map.gen -- f_tf_tracer, outlet 2: the center map (spec_map.md).  Mirror: tracer_mirror.map_out().
+// in1: the capture of the squares: R, G = a dot's center (0 to 1, y down), B = its half width in frame heights, A = 1.
+// Where there is no square the capture already holds the empty value; bypass gives that everywhere.  The empty value is not
+// radius 0: f_vf_seeds draws its own seeds there.
+Param bypass_gate(0);
+
+out1 = switch(bypass_gate >= 0.5, vec(-1., -1., 0.0001, 1.), nearest(in1, norm));

@@ -29,7 +29,8 @@ from harness import check, note, run, slow
 SRC = _paths.REPO / "src" / "f_tf_tracer"
 SHAPES = ((360, 640, 128, 72), (640, 360, 72, 128), (720, 720, 128, 128))        # h, w, gw, gh
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
-PINNED = {"field": {"fw": 640, "fh": 360, "gw": 128, "gh": 72}, "dots": {"bypass_gate": 0}, "over": {"bypass_gate": 0}}
+PINNED = {"field": {"fw": 640, "fh": 360, "gw": 128, "gh": 72}, "dots": {"bypass_gate": 0}, "over": {"bypass_gate": 0},
+          "map": {"bypass_gate": 0}}
 
 
 def code(stage):
@@ -70,6 +71,14 @@ def test_over():
         cap, pic = noise(h, w, 4, 1.5), noise(h, w, 5)
         check(f"{w} x {h}: over", np.abs(gpu("over", [cap, pic], (w, h)) - m.over(cap, pic)).max(), 2e-4)
         check(f"{w} x {h}: bypass passes the picture, alpha too", np.abs(gpu("over", [cap, pic], (w, h), bypass_gate=1) - pic).max(), 2e-4)
+
+
+def test_map():
+    """A copy, negatives and values over 1 included; bypass is the empty value."""
+    for h, w, _, _ in SHAPES:
+        cap = noise(h, w, 6, 2.0) - F32(1)
+        check(f"{w} x {h}: map passes the capture", np.abs(gpu("map", [cap], (w, h)) - m.map_out(cap)).max(), 1e-6)
+        check(f"{w} x {h}: bypass is empty", np.abs(gpu("map", [cap], (w, h), bypass_gate=1) - m.map_out(cap, 1)).max(), 1e-6)
 
 
 @slow
