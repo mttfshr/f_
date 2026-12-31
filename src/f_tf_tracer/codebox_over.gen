@@ -1,0 +1,11 @@
+// codebox_over.gen -- f_tf_tracer, outlet 1: the white dots over the picture.  Mirror: tracer_mirror.over().
+// in1: the capture of the mesh (red = coverage).  in2: the picture, black when nothing is patched (vs_inState).
+// Bypass passes the picture through, alpha and all.
+Param bypass_gate(0);
+
+v = clamp(nearest(in1, norm).x, 0, 1);
+r = sample(in2, norm, boundmode="clamp").x * (1 - v) + v;
+g = sample(in2, norm, boundmode="clamp").y * (1 - v) + v;
+b = sample(in2, norm, boundmode="clamp").z * (1 - v) + v;
+
+out1 = switch(bypass_gate >= 0.5, sample(in2, norm, boundmode="clamp"), vec(r, g, b, 1));

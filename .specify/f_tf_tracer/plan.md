@@ -31,8 +31,8 @@ blends `m` between cells, so there is no branch to jump across. Directionality i
 `sqrt(R + B)`. A cell with `R + B` near 0 holds no field (`f_tensor_type.md`); an unconnected inlet 0 is also gated with
 `vs_inState`. Each mode sets its own grid size: Beads 96 on the long side (T001, T003), Drift 128 (T008, Matt's pick).
 
-**P-7. Dots** are white (D4), added into the capture so overlapping faded dots don't cut each other, then clamped in the
-pix. Both modes have tails (D11): the last positions of each dot, drawn as two tapered segments, as in `drift.js`.
+**P-7. Dots** are white (D4), composited over each other in the capture (blend 6 7, as the scratch patch), so overlapping
+faded dots don't cut each other, then clamped in the pix. Both modes have tails (D11): the last positions of each dot, drawn as two tapered segments, as in `drift.js`.
 `dots` outputs them over black; `over` mixes them onto inlet 1.
 
 **P-8. Units.** Positions, Size and Fade are in frame heights, times in seconds. The grid follows the frame shape; a new

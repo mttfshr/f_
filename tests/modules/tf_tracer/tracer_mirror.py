@@ -150,3 +150,32 @@ def dots(path, phase, n=4):
     u = ((phase + np.arange(n) / n) % 1) * 2 * d[-1]
     u = np.where(u < d[-1], u, 2 * d[-1] - u)
     return np.stack([np.interp(u, d, path[:, 0]), np.interp(u, d, path[:, 1])], 1)
+
+
+# ---- the module's codeboxes (Drift and Beads alike): src/f_tf_tracer/codebox_*.gen ------------------------------------
+def field(tensor, gw, gh):
+    """codebox_field: a render-size raw tensor (H, W, 4) averaged onto gh x gw by 4 x 4 nearest reads."""
+    import gpu_sim as g
+    fh, fw = tensor.shape[:2]
+    nx, ny, _, _ = g.grid(gh, gw)
+    acc = np.zeros((gh, gw, 3), np.float32)
+    for j in range(4):
+        for i in range(4):
+            u = (np.floor((nx + np.float32(((i + 0.47) / 4 - 0.5) / gw)) * np.float32(fw)) + 0.5) / np.float32(fw)
+            v = (np.floor((ny + np.float32(((j + 0.47) / 4 - 0.5) / gh)) * np.float32(fh)) + 0.5) / np.float32(fh)
+            acc += g.nearest(tensor, u, v)[..., :3]
+    return np.concatenate([acc / 16, np.ones((gh, gw, 1), np.float32)], -1).astype(np.float32)
+
+
+def dots_out(capture, bypass=0):
+    """codebox_dots."""
+    v = np.clip(capture[..., 0], 0, 1) * (0 if bypass else 1)
+    return np.stack([v, v, v, np.ones_like(v)], -1).astype(np.float32)
+
+
+def over(capture, picture, bypass=0):
+    """codebox_over, the picture at the capture's size."""
+    if bypass:
+        return picture.astype(np.float32)
+    v = np.clip(capture[..., 0], 0, 1)[..., None]
+    return np.concatenate([picture[..., :3] * (1 - v) + v, np.ones_like(v)], -1).astype(np.float32)

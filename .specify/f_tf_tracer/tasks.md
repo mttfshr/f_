@@ -50,8 +50,9 @@ supports in any form; Beads is now story 3, on set fields.
 
 ## Phase 2: codeboxes (Block 2)
 
-- [ ] T014 [US1, US4] `src/f_tf_tracer/codebox_field.gen`, `codebox_dots.gen`, `codebox_over.gen` (`jit-gen-codebox` skill first).
-- [ ] T015 [US1, US4] `tests/modules/tf_tracer/bench_tracer.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size; GPU cost at 1080p (`bench-test-authoring` skill first). Commit.
+- [x] T014 [US1, US4] `src/f_tf_tracer/codebox_field.gen`, `codebox_dots.gen`, `codebox_over.gen` (`jit-gen-codebox` skill first).
+- [x] T015 [US1, US4] `tests/modules/tf_tracer/bench_tracer.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size; GPU cost at 1080p (`bench-test-authoring` skill first). Commit.
+  - Benched (Claude, in Max, 2026-12-30, `tests/logs/20261230-164004-bench.log`): 4/4; field and dots match the mirror exactly, over within 6e-8, at 16:9, 9:16 and 1:1. Cost at 1080p, upper bounds, not resolved: field 0.38, dots 0.72, over 0.73 ms, 1.8 in all. These were not in T007's accepted 2.1 ms. Not yet committed.
 
 **Verify**: test: `tests/bench.sh --changed -q`
 

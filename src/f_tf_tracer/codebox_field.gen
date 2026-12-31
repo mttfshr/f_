@@ -1,0 +1,24 @@
+// codebox_field.gen -- f_tf_tracer: the raw tensor averaged onto the small grid the script reads back, 4 x 4 reads a cell.
+// Mirror: tests/modules/tf_tracer/tracer_mirror.field().  R, G, B = Jxx, Jxy * 0.5 + 0.5, Jyy, as they came in
+// (docs/f-reference/f_tensor_type.md); the encoding of G is linear, so its average is the average Jxy.  A = 1.
+//
+// in1: the tensor.  fw, fh = its size (the render size).  gw x gh = the grid, which is also this pix's dim.
+Param fw(640);
+Param fh(360);
+Param gw(128);
+Param gh(72);
+
+ar = 0;
+ag = 0;
+ab = 0;
+for (j = 0; j < 4; j += 1) {
+	for (i = 0; i < 4; i += 1) {
+		tu = (floor((norm.x + ((i + 0.47) / 4 - 0.5) / gw) * fw) + 0.5) / fw;
+		tv = (floor((norm.y + ((j + 0.47) / 4 - 0.5) / gh) * fh) + 0.5) / fh;
+		ar += nearest(in1, vec(tu, tv)).x;
+		ag += nearest(in1, vec(tu, tv)).y;
+		ab += nearest(in1, vec(tu, tv)).z;
+	}
+}
+
+out1 = vec(ar / 16, ag / 16, ab / 16, 1);
