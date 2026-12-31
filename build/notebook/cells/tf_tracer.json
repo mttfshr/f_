@@ -1,0 +1,38 @@
+{
+  "id": "tf_tracer",
+  "title": "f_tf_tracer: dots on tensor lines (NumPy port)",
+  "module": "f_tf_tracer",
+  "class": "S",
+  "adapter": "tf_tracer.py",
+  "size": 256,
+  "fps": 30,
+  "params": {
+    "mode": {"label": "mode", "type": "choice", "options": ["drift", "beads"], "default": "drift"},
+    "count": {"label": "count", "default": 3000, "min": 200, "max": 6000, "step": 100},
+    "speed": {"label": "speed", "default": 0.15, "min": 0.0, "max": 1.0, "step": 0.01},
+    "threshold": {"label": "thresh", "default": 0.5, "min": 0.01, "max": 2.0, "step": 0.01},
+    "motion": {"label": "motion", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "points": {"label": "points", "type": "choice", "options": ["loop + delta", "loop", "delta", "two loops, two deltas"], "default": "loop + delta"},
+    "extra": {"label": "extra lines", "default": 8, "min": 0, "max": 32, "step": 1},
+    "show": {"label": "show", "type": "choice", "options": ["dots", "over picture"], "default": "dots"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["moving", "balls", "letter", "rings"], "default": "balls"},
+  "reseed": true,
+  "note": "f_tf_tracer",
+  "reference": "f_tf_tracer",
+  "blurb": "Puts moving dots on the lines of a tensor field. Drift sends them along the edges of a picture, so moving things show as outlines. Beads sends them out and back on the lines of a field set by hand. The dots here are a NumPy port of the module's script, not tested against it.",
+  "controls": [
+    "`mode`: drift reads the input picture; beads reads a field made from points, and ignores the picture.",
+    "`count` is the most dots at once in drift. Beads uses 100.",
+    "`speed` is how fast the dots move.",
+    "`thresh` (drift) is how strong an edge must be to carry dots.",
+    "`motion` (drift): 0 puts dots on every strong edge, 1 only on edges that are changing.",
+    "`points` (beads) picks a set of singularities. In Max they are dragged on f_tf_author's pad.",
+    "`extra lines` (beads) adds lines through no singularity, in the widest gaps.",
+    "`show` (drift) lays the dots over the picture, the module's second outlet.",
+    "The input menu picks the picture drift reads. In Max a camera is the usual one.",
+    "Reseed restarts the dots."
+  ],
+  "status": "seen"
+}
