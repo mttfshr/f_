@@ -1,6 +1,5 @@
 // f_tf_tracer.js (v8) -- the dots of f_tf_tracer: they move along the lines of a tensor field.
 // .specify/f_tf_tracer/spec.md and plan.md.  Two modes: Drift and Beads.
-// Drift and Beads math are here; the Max side runs Drift only (the Mode menu is T020).
 //
 // The field arrives as a coarse grid of the raw tensor, 4 floats a cell, planes A R G B as jit.gl.asyncread gives them:
 // R = Jxx, G = Jxy * 0.5 + 0.5, B = Jyy (docs/f-reference/f_tensor_type.md), row 0 at the top.
@@ -464,11 +463,12 @@ function makeBeads(aspect) {
 
 // ---- Max side ----
 // In: bang (frame); jit_matrix (the grid read back); dim W H (render size); connected 0/1 (is a tensor patched in);
-//     threshold, motion, count, speed, life, tail, size; timing 0/1.  (Beads' extra and fade come with the Mode menu.)
-// Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures.
+//     mode 0/1 (Drift, Beads); threshold, motion, count, speed, life, extra, fade, tail, size; timing 0/1.
+// Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures;
+//     4 count, speed and size for the dials when the mode changes (each mode keeps its own, plan P-14).
 autowatch = 1;
 inlets = 1;
-outlets = 4;
+outlets = 5;
 
 const opts = {};
 for (const k in DEFAULTS) opts[k] = DEFAULTS[k];
@@ -476,7 +476,38 @@ let sim = null, aspect = 0, wired = 1, lastFrame = 0, lastRead = 0, raw = null;
 let V = null, C = null, MV = null, MC = null, room = 0;
 let clocked = 0, since = 0, frames = 0, frameMs = 0, readMs = 0, reads = 0, slowest = 0;
 
-function set(name, v) { opts[name] = control(name, v); }
+// Count, Speed and Size, one set a mode: kept here so that the dials can show the current mode's
+const PER = ["count", "speed", "size"];
+const memory = [PER.map(k => DEFAULTS[k]), PER.map(k => BEADS[k])];
+let kind = 0;                                        // 0 Drift, 1 Beads
+
+function set(name, v) {
+    opts[name] = control(name, v);
+    const i = PER.indexOf(name);
+    if (i >= 0 && memory[kind][i] !== opts[name]) { memory[kind][i] = opts[name]; notifyclients(); }
+}
+function recall() {
+    PER.forEach((k, i) => { opts[k] = memory[kind][i]; });
+    PER.forEach((k, i) => outlet(4, k, memory[kind][i]));
+}
+// The other mode: its own values, and no dots carried over (P-13)
+function mode(v) {
+    const m = Number(v) >= 0.5 ? 1 : 0;
+    if (m === kind) return;
+    kind = m;
+    recall();
+    if (sim) reshape(aspect);
+}
+// For pattr: both modes' values, Drift's three then Beads'
+function getvalueof() { return memory[0].concat(memory[1]); }
+function setvalueof(...values) {
+    const v = values.flat();
+    if (v.length < 6) return;
+    for (let i = 0; i < 6; i++) memory[(i / 3) | 0][i % 3] = control(PER[i % 3], v[i]);
+    recall();
+}
+function extra(v) { set("extra", v); }
+function fade(v) { set("fade", v); }
 function threshold(v) { set("threshold", v); }
 function motion(v) { set("motion", v); }
 function count(v) { set("count", v); }
@@ -488,7 +519,7 @@ function size(v) { set("size", v); }
 // A new shape starts over; a new size of the same shape does not
 function reshape(a) {
     aspect = a;
-    sim = makeDrift(a, Math.random);
+    sim = kind ? makeBeads(a) : makeDrift(a, Math.random);
     raw = new Float32Array(sim.gw * sim.gh * 4);
     lastRead = 0;
     outlet(2, "param", "gw", sim.gw);

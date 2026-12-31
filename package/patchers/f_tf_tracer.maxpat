@@ -93,8 +93,11 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 8,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -107,15 +110,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						887.0,
+						1217.0,
 						22.0
 					],
-					"text": "route count speed threshold motion life tail size timing"
+					"text": "route mode count speed threshold motion life extra tail size fade timing"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -234,7 +237,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -513,7 +516,7 @@
 						""
 					],
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						100.0,
 						56.0,
 						22.0
@@ -545,17 +548,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1003.5,
+						1333.5,
 						260.0,
-						190.0,
+						227.0,
 						148.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
-						145.0
+						227.0,
+						165.0
 					],
 					"proportion": 0.5
 				}
@@ -569,7 +572,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						200.0,
 						80.0,
 						21.0
@@ -601,7 +604,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						232.0,
 						5.0,
 						5.0
@@ -633,7 +636,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1235.5,
+						1565.5,
 						232.0,
 						5.0,
 						5.0
@@ -665,7 +668,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						244.0,
 						5.0,
 						5.0
@@ -740,6 +743,82 @@
 			{
 				"box": {
 					"id": "obj-20",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "Drift: dots ride the edges of a moving picture. Beads: dots on the lines of a field that holds still",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						30.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						36.0,
+						21.0,
+						70.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Drift",
+								"Beads"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mode",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-22",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						35.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						19.0,
+						30.0,
+						18.0
+					],
+					"text": "Mode",
+					"textjustification": 0,
+					"varname": "lbl_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-23",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -757,7 +836,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						46.5,
+						156.5,
 						250.0,
 						27.0,
 						43.0
@@ -765,7 +844,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -797,14 +876,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-22",
+					"id": "obj-25",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						35.0,
+						145.0,
 						180.0,
 						50.0,
 						18.0
@@ -812,7 +891,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-5.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -823,7 +902,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-23",
+					"id": "obj-26",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -841,7 +920,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						156.5,
+						266.5,
 						250.0,
 						27.0,
 						43.0
@@ -849,7 +928,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -881,14 +960,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-25",
+					"id": "obj-28",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						145.0,
+						255.0,
 						180.0,
 						50.0,
 						18.0
@@ -896,7 +975,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						31.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -907,7 +986,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-29",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -925,7 +1004,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						266.5,
+						376.5,
 						250.0,
 						27.0,
 						43.0
@@ -933,7 +1012,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						80.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -965,14 +1044,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-31",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						255.0,
+						365.0,
 						180.0,
 						50.0,
 						18.0
@@ -980,7 +1059,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						68.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -991,7 +1070,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-32",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -1009,7 +1088,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						376.5,
+						486.5,
 						250.0,
 						27.0,
 						43.0
@@ -1017,7 +1096,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						117.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1049,14 +1128,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-34",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						365.0,
+						475.0,
 						180.0,
 						50.0,
 						18.0
@@ -1064,7 +1143,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						105.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1075,7 +1154,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-35",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -1093,7 +1172,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						486.5,
+						596.5,
 						250.0,
 						27.0,
 						43.0
@@ -1101,7 +1180,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						154.0,
-						38.0,
+						58.0,
 						27.0,
 						43.0
 					],
@@ -1133,14 +1212,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-37",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						475.0,
+						585.0,
 						180.0,
 						50.0,
 						18.0
@@ -1148,7 +1227,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						142.5,
-						20.0,
+						40.0,
 						50.0,
 						18.0
 					],
@@ -1159,7 +1238,91 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-38",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Beads: lines through no singularity, in the widest gaps",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						706.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						191.0,
+						58.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								8.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "extra",
+							"parameter_mmax": 32.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "extra",
+							"parameter_type": 0,
+							"parameter_unitstyle": 0
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "extra"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						695.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						179.5,
+						40.0,
+						50.0,
+						18.0
+					],
+					"text": "Extra",
+					"textjustification": 1,
+					"varname": "lbl_extra"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Length of each dot's tail, in seconds",
@@ -1171,7 +1334,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						588.0,
+						808.0,
 						250.0,
 						44.0,
 						15.0
@@ -1179,7 +1342,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						123.0,
+						143.0,
 						34.0,
 						15.0
 					],
@@ -1204,14 +1367,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-43",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						585.0,
+						805.0,
 						180.0,
 						50.0,
 						18.0
@@ -1219,7 +1382,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-5.5,
-						95.0,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -1230,7 +1393,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-44",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Width of a dot, as a share of the frame height",
@@ -1242,7 +1405,7 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						698.0,
+						918.0,
 						250.0,
 						44.0,
 						15.0
@@ -1250,7 +1413,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						123.0,
+						143.0,
 						34.0,
 						15.0
 					],
@@ -1275,14 +1438,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-46",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						695.0,
+						915.0,
 						180.0,
 						50.0,
 						18.0
@@ -1290,7 +1453,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						31.5,
-						95.0,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -1301,7 +1464,78 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Beads: how far from a singularity the dots start to fade",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1028.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						80.0,
+						143.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.12
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "fade",
+							"parameter_mmax": 0.3,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "fade",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "fade"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1025.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						68.5,
+						115.0,
+						50.0,
+						18.0
+					],
+					"text": "Fade",
+					"textjustification": 1,
+					"varname": "lbl_fade"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1312,13 +1546,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						130.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						205.0,
 						5.0,
 						18.0,
 						12.0
@@ -1329,7 +1563,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1337,7 +1571,7 @@
 						""
 					],
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						160.0,
 						131.0,
 						22.0
@@ -1476,8 +1710,9 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 4,
+					"numoutlets": 5,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -1489,7 +1724,29 @@
 						400.0,
 						22.0
 					],
-					"text": "v8 f_tf_tracer.js"
+					"text": "v8 f_tf_tracer.js",
+					"varname": "tracer_memory"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-5",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						830.0,
+						1012.0,
+						140.0,
+						22.0
+					],
+					"text": "route count speed size"
 				}
 			},
 			{
@@ -1671,7 +1928,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend count"
+					"text": "prepend mode"
 				}
 			},
 			{
@@ -1689,7 +1946,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend speed"
+					"text": "prepend count"
 				}
 			},
 			{
@@ -1707,7 +1964,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend threshold"
+					"text": "prepend speed"
 				}
 			},
 			{
@@ -1725,7 +1982,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend motion"
+					"text": "prepend threshold"
 				}
 			},
 			{
@@ -1743,7 +2000,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend life"
+					"text": "prepend motion"
 				}
 			},
 			{
@@ -1761,7 +2018,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend tail"
+					"text": "prepend life"
 				}
 			},
 			{
@@ -1779,7 +2036,61 @@
 						95.0,
 						22.0
 					],
+					"text": "prepend extra"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-67",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						830.0,
+						832.0,
+						95.0,
+						22.0
+					],
+					"text": "prepend tail"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-68",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						930.0,
+						832.0,
+						95.0,
+						22.0
+					],
 					"text": "prepend size"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-69",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1030.0,
+						832.0,
+						95.0,
+						22.0
+					],
+					"text": "prepend fade"
 				}
 			},
 			{
@@ -1835,6 +2146,12 @@
 						0.1,
 						8,
 						153.5,
+						0.0,
+						"extra",
+						"line_count",
+						0,
+						32,
+						190.5,
 						0.0
 					],
 					"numinlets": 1,
@@ -1844,14 +2161,14 @@
 					"patching_rect": [
 						30.0,
 						1312.0,
-						190.0,
+						227.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						81.0,
-						190.0,
+						101.0,
+						227.0,
 						12.0
 					]
 				}
@@ -1873,6 +2190,12 @@
 						0.001,
 						0.06,
 						46.0,
+						0.0,
+						"fade",
+						"feather",
+						0,
+						0.3,
+						83.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -1882,14 +2205,14 @@
 					"patching_rect": [
 						30.0,
 						1332.0,
-						190.0,
+						227.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						110.0,
-						190.0,
+						130.0,
+						227.0,
 						12.0
 					]
 				}
@@ -1901,7 +2224,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1223.5,
+						1553.5,
 						194.0,
 						102.0,
 						22.0
@@ -2040,7 +2363,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-53",
 						0
 					],
 					"destination": [
@@ -2090,7 +2413,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"midpoints": [
@@ -2142,11 +2465,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-41",
+						"obj-50",
 						0
 					],
 					"destination": [
-						"obj-42",
+						"obj-51",
 						0
 					]
 				}
@@ -2238,6 +2561,42 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2254,7 +2613,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					],
 					"midpoints": [
@@ -2354,7 +2713,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-41",
+						"obj-50",
 						0
 					],
 					"destination": [
@@ -2466,11 +2825,11 @@
 						2
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"midpoints": [
-						393.5,
+						330.0,
 						1040.0,
 						8.0,
 						1040.0,
@@ -2496,7 +2855,55 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-raw-1",
+						4
+					],
+					"destination": [
+						"obj-raw-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						1
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						2
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-52",
 						0
 					],
 					"destination": [
@@ -2534,7 +2941,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					],
 					"midpoints": [
@@ -2742,8 +3149,80 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-raw-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-67",
+						0
+					],
+					"destination": [
+						"obj-raw-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-raw-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-68",
+						0
+					],
+					"destination": [
+						"obj-raw-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-raw-69",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-69",
+						0
+					],
+					"destination": [
+						"obj-raw-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-4",
-						7
+						10
 					],
 					"destination": [
 						"obj-raw-31",
@@ -2766,7 +3245,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
+						"obj-51",
 						0
 					],
 					"destination": [
@@ -2806,7 +3285,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"midpoints": [
@@ -2824,7 +3303,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"midpoints": [
@@ -2842,7 +3321,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					],
 					"midpoints": [
@@ -2874,38 +3353,53 @@
 		],
 		"parameters": {
 			"obj-20": [
-				"count",
-				"count",
+				"mode",
+				"mode",
 				0
 			],
 			"obj-23": [
-				"speed",
-				"speed",
+				"count",
+				"count",
 				0
 			],
 			"obj-26": [
-				"threshold",
-				"threshold",
+				"speed",
+				"speed",
 				0
 			],
 			"obj-29": [
-				"motion",
-				"motion",
+				"threshold",
+				"threshold",
 				0
 			],
 			"obj-32": [
-				"life",
-				"life",
+				"motion",
+				"motion",
 				0
 			],
 			"obj-35": [
+				"life",
+				"life",
+				0
+			],
+			"obj-38": [
+				"extra",
+				"extra",
+				0
+			],
+			"obj-41": [
 				"tail",
 				"tail",
 				0
 			],
-			"obj-38": [
+			"obj-44": [
 				"size",
 				"size",
+				0
+			],
+			"obj-47": [
+				"fade",
+				"fade",
 				0
 			],
 			"parameterbanks": {

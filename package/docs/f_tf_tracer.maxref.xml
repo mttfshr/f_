@@ -30,6 +30,11 @@
 		</outlet>
 	</outletlist>
 	<methodlist>
+		<method name="mode">
+			<arglist><arg name="value" type="int" optional="0" /></arglist>
+			<digest>Drift: dots ride the edges of a moving picture. Beads: dots on the lines of a field that holds still. Values: 0 Drift, 1 Beads. Default 0.</digest>
+			<description>Drift: dots ride the edges of a moving picture. Beads: dots on the lines of a field that holds still. Values: 0 Drift, 1 Beads. Default 0.</description>
+		</method>
 		<method name="count">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
 			<digest>Most dots at once. With few edges there are fewer. Range 10 to 8000. Default 3000.</digest>
@@ -55,6 +60,11 @@
 			<digest>How long a dot lasts, in seconds. Range 0.1 to 8. Default 1.5.</digest>
 			<description>How long a dot lasts, in seconds. Range 0.1 to 8. Default 1.5.</description>
 		</method>
+		<method name="extra">
+			<arglist><arg name="value" type="float" optional="0" /></arglist>
+			<digest>Beads: lines through no singularity, in the widest gaps. Range 0 to 32. Default 8.</digest>
+			<description>Beads: lines through no singularity, in the widest gaps. Range 0 to 32. Default 8.</description>
+		</method>
 		<method name="tail">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
 			<digest>Length of each dot's tail, in seconds. Range 0 to 0.5. Default 0.35.</digest>
@@ -64,6 +74,11 @@
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
 			<digest>Width of a dot, as a share of the frame height. Range 0.001 to 0.06. Default 0.006.</digest>
 			<description>Width of a dot, as a share of the frame height. Range 0.001 to 0.06. Default 0.006.</description>
+		</method>
+		<method name="fade">
+			<arglist><arg name="value" type="float" optional="0" /></arglist>
+			<digest>Beads: how far from a singularity the dots start to fade. Range 0 to 0.3. Default 0.12.</digest>
+			<description>Beads: how far from a singularity the dots start to fade. Range 0 to 0.3. Default 0.12.</description>
 		</method>
 		<method name="timing">
 			<arglist></arglist>

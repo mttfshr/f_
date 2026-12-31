@@ -374,5 +374,42 @@ def test_beads_no_field_and_the_ends():
     check("at Speed 0 every dot still has an area (0 = yes)", bad((still[:, 5] > 0).all()), 0)
 
 
+def test_each_mode_keeps_its_own():
+    """The script's Max side, with Max's own calls stubbed: Count, Speed and Size per mode, and a mode change starts over."""
+    if not shutil.which("node"):
+        skip("node not installed")
+    program = """
+const fs = require("fs"), vm = require("vm");
+const sent = [], box = { outlet: (n, ...a) => sent.push([n, ...a]), notifyclients: () => {}, JitterMatrix: class {} };
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
+const run = s => vm.runInContext(s, box);
+const dials = () => { const d = sent.filter(m => m[0] === 4).map(m => m.slice(1)); sent.length = 0; return d; };
+const grid = () => sent.filter(m => m[0] === 2 && m[1] === "dim").map(m => m.slice(2)).pop();
+const out = {};
+run("dim(1280, 720); count(500); speed(0.5); size(0.01)"); out.drift = grid(); sent.length = 0;
+run("mode(1)"); out.beads = grid(); out.first = dials();
+run("count(64); mode(0)"); out.back = dials();
+run("mode(0)"); out.same = dials();
+run("mode(1)"); out.again = dials();
+out.saved = run("getvalueof()");
+run("setvalueof(10, 1, 0.02, 20, 2, 0.03)"); out.restored = dials();
+process.stdout.write(JSON.stringify(out));
+"""
+    js = Path(__file__).resolve().parents[3] / "package/javascript/f_tf_tracer.js"
+    r = subprocess.run(["node", "-e", program, str(js)], capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1500:])
+    out = json.loads(r.stdout)
+
+    def shown(c, s, z):
+        return [["count", c], ["speed", s], ["size", z]]
+    want = dict(drift=[128, 72], beads=[96, 54], first=shown(100, 0.25, 0.016), back=shown(500, 0.5, 0.01), same=[],
+                again=shown(64, 0.25, 0.016), saved=[500, 0.5, 0.01, 64, 0.25, 0.016], restored=shown(20, 2, 0.03))
+    for key, value in want.items():
+        note(key, out[key])
+        check(f"{key} (0 = as expected)", bad(out[key] == value), 0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

@@ -1,8 +1,9 @@
 """
 f_tf_tracer -- definition.py   (spec, plan, tasks: .specify/f_tf_tracer/)
 
-A processor: dots that move along the lines of a raw tensor field. In Drift mode, the only one built, they are born on
-strong edges and drift along them, so a camera's subject shows as moving outlines. Outlet 0 is the dots, white on
+A processor: dots that move along the lines of a raw tensor field. In Drift mode they are born on strong edges and drift
+along them, so a camera's subject shows as moving outlines. In Beads mode they go out and back on the lines traced from
+a set field's singularities. Outlet 0 is the dots, white on
 black; outlet 1 the dots over the picture at inlet 1.
 
 One frame:
@@ -13,6 +14,9 @@ One frame:
 
 Inlet 0's vs_inState tells the script whether a tensor is patched; inlet 1's vs_inState gives black when nothing is.
 Bypass makes outlet 0 black, passes inlet 1 on outlet 1, and closes the gate.
+
+Each mode keeps its own Count, Speed and Size (plan P-14): the script holds both sets and sends the current one to the
+dials on a mode change.
 
 Message with no control: `timing 1` prints script time every 5 s.
 
@@ -52,17 +56,21 @@ patcher = {
         {"label": "picture the dots go over (outlet 1)", "fanout": [["over", 1]]},
     ],
 
-    "presentation_width":  190,
+    "presentation_width":  227,
     "presentation_height": 148,
 
     "params": [
+        {"name": "mode", "type": "menu", "options": ["Drift", "Beads"], "default": 0, "label": "Mode", "pix_wire": False,
+         "hint": "Drift: dots ride the edges of a moving picture. Beads: dots on the lines of a field that holds still"},
         _dial("count", 10, 8000, 3000, "Count", "Most dots at once. With few edges there are fewer"),
         _dial("speed", 0, 2, 0.15, "Speed", "How fast the dots move, in frame heights a second"),
         _dial("threshold", 0.01, 2, 0.5, "Thresh", "How strong an edge must be to carry dots"),
         _dial("motion", 0, 1, 0.5, "Motion", "0: dots on every strong edge. 1: only on edges that are moving"),
         _dial("life", 0.1, 8, 1.5, "Life", "How long a dot lasts, in seconds"),
+        _dial("extra", 0, 32, 8, "Extra", "Beads: lines through no singularity, in the widest gaps"),
         _dial("tail", 0, 0.5, 0.35, "Tail", "Length of each dot's tail, in seconds", widget="numbox"),
         _dial("size", 0.001, 0.06, 0.006, "Size", "Width of a dot, as a share of the frame height", widget="numbox"),
+        _dial("fade", 0, 0.3, 0.12, "Fade", "Beads: how far from a singularity the dots start to fade", widget="numbox"),
         {"name": "timing", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -90,8 +98,10 @@ patcher["overrides"] = {}
 
 # ---- raw boxes: the script, its mesh and the order of a frame -----------------------------------------------------------
 # A widget's id is obj-(20 + 3n), n = its place among the panel params, then the bypass jsui.  Inlet 0's vs_inState is obj-101.
-_UI = [p["name"] for p in patcher["params"] if p["type"] == "float"]
-_ROUTE, _FIELD, _OVER, _DOTS, _BYPASS, _STATE = "obj-4", "obj-50", "obj-5", "obj-51", f"obj-{20 + 3 * len(_UI)}", "obj-101"
+# The two support pix follow the bypass jsui once ten widgets reach obj-50 (build_patcher.chain_id_base).
+_UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "menu")]
+_BASE = max(50, 20 + 3 * len(_UI) + 2)
+_ROUTE, _FIELD, _OVER, _DOTS, _BYPASS, _STATE = "obj-4", f"obj-{_BASE}", "obj-5", f"obj-{_BASE + 1}", f"obj-{20 + 3 * len(_UI)}", "obj-101"
 _NODE = "#0.trscene"
 
 
@@ -109,9 +119,11 @@ def _line(src, so, dst, di):
     return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
 
 
-_JS, _MESH, _CAPTURE, _READ = 1, 2, 3, 4
+_JS, _MESH, _CAPTURE, _READ, _RECALL = 1, 2, 3, 4, 5
+_PER = ["count", "speed", "size"]          # one value a mode, in the script's order
 patcher["raw_boxes"] = [
-    _obj(_JS, "v8 f_tf_tracer.js", 1, 4, [500, 400, 400, 22]),
+    _obj(_JS, "v8 f_tf_tracer.js", 1, 5, [500, 400, 400, 22]),
+    _obj(_RECALL, "route " + " ".join(_PER), 1, 4, [1200, 400, 140, 22]),
     # white dots composited over each other, so overlapping faded dots don't cut each other
     _obj(_MESH, f"jit.gl.mesh {_NODE} @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 "
          "@cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 6 7", 9, 2, [500, 450, 900, 22]),
@@ -132,23 +144,29 @@ patcher["raw_lines"] = [
     _line(14, 0, _JS, 0), _line(14, 0, _CAPTURE, 0),
     _line(_STATE, 1, 16, 0), _line(16, 0, _JS, 0),
     _line(_JS, 0, _MESH, 0), _line(_JS, 1, _MESH, 3), _line(_JS, 2, _FIELD, 0), _line(_JS, 3, 15, 0),
+    _line(_JS, 4, _RECALL, 0), *[_line(_RECALL, i, _widget(n), 0) for i, n in enumerate(_PER)],
     _line(_FIELD, 0, _READ, 0), _line(_READ, 0, _JS, 0),
     _line(_CAPTURE, 0, _DOTS, 0), _line(_CAPTURE, 0, _OVER, 0),
     *[x for i, n in enumerate(_UI) for x in (_line(_widget(n), 0, 60 + i, 0), _line(60 + i, 0, _JS, 0))],
     _line(_ROUTE, len(_UI), 31, 0), _line(31, 0, _JS, 0),
 ]
 
-# Count is a whole number on a dial
-patcher["legacy"] = {"element_valueof": {"count.ctl": {"parameter_unitstyle": 0}}}
+# the script's name, so that pattr stores both modes' values with the dials
+patcher["raw_boxes"][0]["box"]["varname"] = "tracer_memory"
 
-# Panel rows (.specify/ui_layout/): what the dots do on dials, how each is drawn on number boxes.
+# Count and Extra are whole numbers on their dials
+patcher["legacy"] = {"element_valueof": {f"{n}.ctl": {"parameter_unitstyle": 0} for n in ("count", "extra")}}
+
+# Panel rows (.specify/ui_layout/): the mode, then what the dots do on dials (shared, Drift's, Beads'), then how they are
+# drawn on number boxes.
 patcher["arrange"] = {
-    "rows": [["count", "speed", "threshold", "motion", "life"], ["tail", "size"]],
+    "menus": ["mode"],
+    "rows": [["count", "speed", "threshold", "motion", "life", "extra"], ["tail", "size", "fade"]],
 }
 
-# Panel glyphs: below each dial, above each number box.
+# Panel glyphs: below each dial, above each number box (arrange places them).
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("count", "grain_count", 5.5), ("speed", "speed_arrow", 42.5), ("threshold", "threshold", 79.5),
-                           ("motion", "push_arrows", 116.5), ("life", "fade_tail", 153.5)]},
-    {"y": 113.0, "glyphs": [("tail", "trail", 9.0), ("size", "dot_size", 46.0)]},
+                           ("motion", "push_arrows", 116.5), ("life", "fade_tail", 153.5), ("extra", "line_count", 190.5)]},
+    {"y": 113.0, "glyphs": [("tail", "trail", 9.0), ("size", "dot_size", 46.0), ("fade", "feather", 83.0)]},
 ]

@@ -96,7 +96,7 @@ both modes (D10), but the scratch patches used very different numbers:
 | Speed | 0.15 heights a second | 0.25 |
 | Size (dot width) | 0.006 heights | 0.016 |
 
-One stored value would leave Beads as solid lines or Drift nearly empty on a mode change. Decided: each mode remembers
+One stored value would leave Beads as solid lines or Drift nearly empty on a mode change. Decided: each mode remembers (the script keeps both sets and drives the dials, T020)
 its own Count, Speed and Size, and the three dials show the current mode's.
 
 ## Controls
