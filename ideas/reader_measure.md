@@ -17,7 +17,7 @@ Use 9 (Measure): statistics of the set, such as nearest-neighbor distance, charg
 
 ## What already overlaps
 
-Read from the parent only; not re-checked against `docs/f-reference/module-inventory.md`. The parent's own overlap check is in its first section, and its claims are inferred, nothing run. Related notes: `f_singularities.md`, `f_util_profile.md`, `defect_events.md`.
+Read from the parent only; not re-checked against `docs/f-reference/module-inventory.md`. The parent's own overlap check is in its first section, and its claims are inferred, nothing run. Related notes: `f_singularities.md`, `f_util_profile.md`, `point_readers_downstream.md` section 5.
 
 ## Gates touched
 

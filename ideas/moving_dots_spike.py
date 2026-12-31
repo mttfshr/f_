@@ -3,7 +3,7 @@
   line    one route through those dots, repaired a little each frame             ideas/one_line_picture.md
   morph   pair the dots of two pictures, cheaply                                 ideas/point_morph.md
   rain    drops that grow, merge and run                                         ideas/rain_on_glass.md
-  events  births and deaths of f_nematic's defects                               ideas/defect_events.md
+  events  births and deaths of f_nematic's defects                               ideas/point_readers_downstream.md s5
 Pictures: the clip of picture_materials_spike.py (disc and bar, then panning gravel, then a small light, then the disc again, then a still).
 LIMITS, written before the first run (spacing = frame / sqrt(dots)):
   R1 on the still, median travel per frame under .02 spacing after 3 s.  R2 dot density follows the picture: correlation over .7 in 80% of frames.

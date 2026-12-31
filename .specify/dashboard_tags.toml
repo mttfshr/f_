@@ -89,7 +89,7 @@ names = ["media_artifacts_map", "generation_loss_feedback", "held_block_faults",
 names = ["vector_field_math_concepts", "singularity_index_control", "central_field_generator", "helmholtz_decomposition", "streamline_pathline_streakline", "lie_bracket_composition", "finite_time_blowup", "tissot_indicatrix_diagnostic", "jacobian_adaptive_aa", "metric_authored_warp"]
 
 [tags.readers-and-events]
-names = ["point_readers_downstream", "reader_force_field", "reader_anchor", "reader_measure", "reader_closed_loop", "defect_events", "f_singularities"]
+names = ["point_readers_downstream", "reader_force_field", "reader_anchor", "reader_measure", "reader_closed_loop", "f_singularities"]
 
 [tags.control-sources]
 names = ["pendulum_lfo", "chaotic_circuits", "f_lfo", "vsynth_lfo_expansion"]

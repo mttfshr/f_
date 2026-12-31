@@ -43,7 +43,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | 15 | Solver as sound | `solver_sound` | new |
 | 16 | Chaotic circuits at audio rate | `chaotic_circuits` and `strange_attractor_density` | added; tested offline 2026-12-22; spec drafted (`.specify/stable/f_attractor/`) |
 | 17 | Firefly clocks | `firefly_clocks` | new; tested offline 2026-12-22, spec drafted (`.specify/stable/f_firefly/`) |
-| 18 | Defect tracker | `defect_events` | added |
+| 18 | Defect tracker | `point_readers_downstream` section 5 | added |
 | 19 | Gesture loops | `gesture_loops` | new |
 | 20 | Homeostat | `homeostat` | new; closed, not built |
 | 21 | Slow solves | `f_conformal_fill` | added |

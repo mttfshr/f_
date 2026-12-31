@@ -27,7 +27,7 @@ First patch to try: two fingertips drive two of the three sites in `f_vf_vortex_
 
 ## What already overlaps
 
-Read from the parent only; not re-checked against `docs/f-reference/module-inventory.md`. The parent's own overlap check is in its first section, and its claims are inferred, nothing run. Related notes: `f_singularities.md`, `f_droste.md`, `f_vf_vortex.md`, `defect_events.md`.
+Read from the parent only; not re-checked against `docs/f-reference/module-inventory.md`. The parent's own overlap check is in its first section, and its claims are inferred, nothing run. Related notes: `f_singularities.md`, `f_droste.md`, `f_vf_vortex.md`, `point_readers_downstream.md` section 5.
 
 ## Gates touched
 
