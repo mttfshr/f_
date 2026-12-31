@@ -1,5 +1,5 @@
 """
-f_tf_tracer -- definition.py   (spec, plan, tasks: .specify/f_tf_tracer/)
+f_tf_tracer -- definition.py   (spec, plan, tasks: .specify/stable/f_tf_tracer/)
 
 A processor: dots that move along the lines of a raw tensor field. In Drift mode they are born on strong edges and drift
 along them, so a camera's subject shows as moving outlines. In Beads mode they go out and back on the lines traced from

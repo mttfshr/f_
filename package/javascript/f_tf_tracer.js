@@ -1,5 +1,5 @@
 // f_tf_tracer.js (v8) -- the dots of f_tf_tracer: they move along the lines of a tensor field.
-// .specify/f_tf_tracer/spec.md and plan.md.  Two modes: Drift and Beads.
+// .specify/stable/f_tf_tracer/spec.md and plan.md.  Two modes: Drift and Beads.
 //
 // The field arrives as a coarse grid of the raw tensor, 4 floats a cell, planes A R G B as jit.gl.asyncread gives them:
 // R = Jxx, G = Jxy * 0.5 + 0.5, B = Jyy (docs/f-reference/f_tensor_type.md), row 0 at the top.

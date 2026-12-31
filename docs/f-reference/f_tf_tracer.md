@@ -98,11 +98,11 @@ f_tf_author (outlet 0) -------------> f_tf_tracer (Mode Beads)    a set field's 
 
 ## Source Files
 
-`src/f_tf_tracer/{definition.py,codebox_field.gen,codebox_dots.gen,codebox_over.gen}`, `package/javascript/f_tf_tracer.js`, `package/patchers/f_tf_tracer.maxpat`. Spec, plan, tasks: `.specify/f_tf_tracer/`. Tests: `tests/modules/tf_tracer/`.
+`src/f_tf_tracer/{definition.py,codebox_field.gen,codebox_dots.gen,codebox_over.gen}`, `package/javascript/f_tf_tracer.js`, `package/patchers/f_tf_tracer.maxpat`. Spec, plan, tasks: `.specify/stable/f_tf_tracer/`. Tests: `tests/modules/tf_tracer/`.
 
 ## Provenance
 
 - **Used:** wedge and trisector singularities and winding numbers, midpoint integration, and particles born by edge strength and change: from model memory, not checked. The fingerprint formula of Sherlock and Monro (1993, https://doi.org/10.1016/0031-3203(93)90006-I), through `f_tf_author`, as the field Beads is tested on. Idea note: `ideas/f_tf_tracer.md`. This library's `f_tf_author`, `f_tensor_type.md` and capture method for formats and drawing.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the tracing rules, motion measure, thinning, shaders and script; no source consulted that we know of.
-- **How known:** recorded at the time (2026-12-30), in `ideas/f_tf_tracer.md` and `.specify/f_tf_tracer/spec.md`.
+- **How known:** recorded at the time (2026-12-30), in `ideas/f_tf_tracer.md` and `.specify/stable/f_tf_tracer/spec.md`.

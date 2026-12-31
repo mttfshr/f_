@@ -93,9 +93,9 @@ Plan P-14 decided (Matt, 2026-12-30): each mode keeps its own Count, Speed and S
   - Done (Claude, offline, 2026-12-30): `docs/f-reference/f_tf_tracer.md`, inventory and type rows, provenance level row (Green).
 - [x] T023 `package/help/f_tf_tracer.maxhelp` (`f-helpfile` skill), README row and demo stub row, Tensor family in `src/f_modules/menu.py` and `src/f_menubar/bar.py`; regenerate menu, launcher and reference pages.
   - Done (Claude, offline, 2026-12-30): helpfile (Drift chain; Beads in text), README row, demo stub note, menu and menubar entries, generated files. `check_cords` 0 / 0 / 0.
-- [ ] T024 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go. Commit.
+- [x] T024 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go. Commit.
   - `build/py.sh build/preflight.py f_tf_tracer --tests`, 2026-12-30 (Claude): 11 ok, 0 RED, 1 exempt, 7 owed (carryover by eye, demo stub, two live looks, three benches it does not run; those passed earlier the same day, T020 and T021). The fresh-context text review (preflight 2a) has not been run.
-  - **Matt, live, 2026-12-30: the helpfile passes.** Left: the move to `stable/`, on Matt's go.
+  - **Matt, live, 2026-12-30: the helpfile passes.** Moved to `stable/` on Matt's go ("Move and test", 2026-12-30).
 
 **Verify**: command: `build/py.sh build/preflight.py f_tf_tracer` -> 0 RED
 

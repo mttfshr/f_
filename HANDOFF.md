@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**`f_tf_tracer`** (2026-12-30): built and closed out except the move to `stable/`, which waits for Matt's go (`.specify/f_tf_tracer/tasks.md` T024). Drift and Beads and the helpfile pass Matt's look; preflight 11 ok, 0 RED, 7 owed (Claude). Not done: preset save and restore of the per-mode values untested, no 1080p timing of the module (`G-v8-slow` not checked), preflight 2a text review not run, `plan.md` of the module not reviewed. Scratch: `scratch/tracer/`, `scratch/tensor_dots/` (gitignored, this machine).
+**`f_tf_tracer`** (2026-12-30): built, closed out and in `stable/` (`.specify/stable/f_tf_tracer/tasks.md` T024). Drift and Beads and the helpfile pass Matt's look; preflight 11 ok, 0 RED, 7 owed (Claude). Not done: preset save and restore of the per-mode values untested, no 1080p timing of the module (`G-v8-slow` not checked), preflight 2a text review not run, `plan.md` of the module not reviewed. Scratch: `scratch/tracer/`, `scratch/tensor_dots/` (gitignored, this machine).
 
 **Examples sizing and wording** (2026-12-29): the 12 remaining Examples patches fit 1160 x 720 and have plain technical titles, subtitles and launcher rows. Laid out and seen in Max by Claude before the wording change; Matt has not reported a look. The local scripts `scratch/demos/{whirls,brush,settle}.py` still hold the old large layouts: do not rerun them.
 
@@ -25,7 +25,7 @@ Also to do on lessons, none started: an Examples patch for `f_vf_split` and `f_v
 
 **`f_vf_warp` Edge menu (T056): done 2026-12-30:** benched (Claude, in Max) and the helpfile look passed (Matt). Preflight's `provenance` RED for this module predates it.
 
-**Otherwise no module in progress** (`f_tf_tracer`, above, only waits on the move). Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
+**Otherwise no module in progress** (`f_tf_tracer`, above, is closed). Unfinished, none waiting on a decision: (1) `stable/f_gradmix/tasks.md` has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile; (2) missing docs: `f_search` reference doc; (3) the new web cells are not judged by Matt on the live site (he marked them seen from a look sheet). `demo_brush` is built, seen by Matt and on the site's `/f/demos` (mattfisher.io `e09d93a`).
 
 **`f_brush`: finished** (Matt, 2026-12-27: finished and in the menus). `build/py.sh build/preflight.py f_brush`: 10 ok, 0 RED, 1 exempt (contracts), 2 owed (`livelook`: module, helpfile).
 

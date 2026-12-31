@@ -1,8 +1,8 @@
 ---
 theme: vector-field
-status: building
+status: built
 checked: 2026-12-30
-summary: Two modes: Drift (dots along camera outlines; scratch patch reads well on webcam) and Beads (round trips on set fields). Spec rewritten; Motion from field changes passed its probes.
+summary: Built 2026-12-30 as f_tf_tracer. Drift (dots along camera outlines) and Beads (out and back on a set field's lines).
 axes: authored, signal-marks, field, object
 ---
 
@@ -49,7 +49,7 @@ Controls: Threshold, Motion, Count, Speed, Life, tail length.
 
 ### Why not whole lines
 
-The earlier design places a dot at a distance along a traced line, so a small change in the field moves every dot downstream. Offline probes (Claude, 2026-12-30, `.specify/f_tf_tracer/probe_offline_20261230.txt` and `probe_smooth_20261230.txt`): on moving fields 1 dot in 20 jumped 20% of the frame height or more, and a limit set in advance was met in 1 of 24 cases. A dot with its own position cannot jump. Set aside: gliding toward the new place on a traced line (during a big jump the dot cuts across the field).
+The earlier design places a dot at a distance along a traced line, so a small change in the field moves every dot downstream. Offline probes (Claude, 2026-12-30, `.specify/stable/f_tf_tracer/probe_offline_20261230.txt` and `probe_smooth_20261230.txt`): on moving fields 1 dot in 20 jumped 20% of the frame height or more, and a limit set in advance was met in 1 of 24 cases. A dot with its own position cannot jump. Set aside: gliding toward the new place on a traced line (during a big jump the dot cuts across the field).
 
 ### Movement
 
@@ -128,7 +128,7 @@ Gates: none touched. `G-menu` would apply to a module.
 - **Passing pairs.** An outgoing and a returning dot share a line, which likely reads as dots in twos (inferred). A return lane slightly to one side would separate them; not tried.
 - **Other fields.** The script knows only `f_tf_author`'s formula. Any other tensor (`f_tf_tensormap`, `f_nematic`) would need a readback of the field, and a way to find its singularities as a list: `f_singularities` draws marks and counts them, but gives no positions.
 - **Moving the singularities (not built).** A moving point bends the lines it rides, so "its line" has to be chosen: a line traced once before moving; the lines made by all the other points (exact return if only one moves); or the line now leaving it (record the path to return). Claude suggested the second; Matt chose dots instead.
-- **Spec.** Draft in `.specify/f_tf_tracer/spec.md` (2026-12-30): any raw tensor in, dots alone and over a picture out.
+- **Spec.** Draft in `.specify/stable/f_tf_tracer/spec.md` (2026-12-30): any raw tensor in, dots alone and over a picture out.
 - **Module shape.** The name is `f_tf_tracer` (Matt, 2026-12-30). It is its own module (Matt, 2026-12-30: see the spec).
 
 ## Sources
