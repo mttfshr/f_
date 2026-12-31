@@ -14848,7 +14848,68 @@
 							},
 							{
 								"box": {
-									"id": "obj-130",
+									"maxclass": "panel",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
+									],
+									"hint": "f_tf_tracer\n⚠ Unverified. Dots that drift along a tensor field's lines: camera outlines; over a picture on outlet 1",
+									"patching_rect": [
+										530.0,
+										910.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										466.0,
+										604.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-130"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_tf_tracer\n⚠ Unverified. Dots that drift along a tensor field's lines: camera outlines; over a picture on outlet 1",
+									"textjustification": 1,
+									"text": "Tracer",
+									"varname": "card_f_tf_tracer",
+									"patching_rect": [
+										530.0,
+										980.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										452.0,
+										690.0,
+										112.0,
+										18.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"id": "obj-131"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-132",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -14877,7 +14938,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-131",
+									"id": "obj-133",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -14895,7 +14956,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-132",
+									"id": "obj-134",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -15636,11 +15697,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-130",
+										"obj-132",
 										0
 									],
 									"destination": [
-										"obj-131",
+										"obj-133",
 										0
 									]
 								}
@@ -15648,11 +15709,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-131",
+										"obj-133",
 										0
 									],
 									"destination": [
-										"obj-132",
+										"obj-134",
 										0
 									]
 								}

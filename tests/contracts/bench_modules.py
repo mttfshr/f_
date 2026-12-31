@@ -102,6 +102,7 @@ BYPASS_EXPECT = {
     "f_attractor": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: bypassed the figure is black, A = 1 (outlets 1 and 2 are audio)
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
+    "f_tf_tracer": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("in", 2)},   # bypassed: no dots, black; the picture through
     "f_meander": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: line and mask black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no landings; a zero vecfield;
@@ -322,6 +323,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
               "f_slip": RENDER_DIM_SIZE,
               "f_meander": RENDER_DIM_SIZE,
+              "f_tf_tracer": RENDER_DIM_SIZE,
               "f_rain": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,
               "f_sandpile": RENDER_DIM_SIZE,

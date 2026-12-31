@@ -60,7 +60,8 @@ supports in any form; Beads is now story 3, on set fields.
 
 **Independent test**: camera into `f_tf_tensormap`, its outlet 0 into inlet 0, nothing else.
 
-- [ ] T016 [US1, US2, US4] `src/f_tf_tracer/definition.py`: two inlets, two outlets, the script, mesh and capture, panel (plan, Controls, without Mode, Extra and Fade), bypass that stops the script (`vsynth-bpatcher` skill first). Build; drift, contract and layout tests offline.
+- [x] T016 [US1, US2, US4] `src/f_tf_tracer/definition.py`: two inlets, two outlets, the script, mesh and capture, panel (plan, Controls, without Mode, Extra and Fade), bypass that stops the script (`vsynth-bpatcher` skill first). Build; drift, contract and layout tests offline.
+  - Built (Claude, 2026-12-30): `package/patchers/f_tf_tracer.maxpat`, the script's Max side, `timing 1` for the T018 log. Offline: script, contract, drift, layout, cord, menu, launcher and reference page tests pass. The script's Max side run in node against stand-ins. Opened alone in Max: 0 console lines. **Not yet seen drawing in a render context** (T017, T018). Listed early so the list tests pass: README row marked unverified, `NOT_IN_MENU`, launcher, demo stub row (T023 keeps the helpfile and the menu entry).
 - [ ] T017 [US4] `bench_tracer_module.py` and the module contract bench: outlet 0 the same with and without inlet 1; outlet 1 is inlet 1 plus the dots, or the dots on black; bypass black on outlet 0 and inlet 1 on outlet 1; unconnected inlet 0 gives no dots. See `P-bench-crash`. Commit.
 - [ ] T018 [US1, US2, US4] Matt looks: the webcam (success criterion 1); Motion; the camera into inlet 1; dot size and tails; 60 fps with `f_tf_tensormap` (success criterion 5). Claude reads script time from a five-minute log (`G-v8-slow`).
 

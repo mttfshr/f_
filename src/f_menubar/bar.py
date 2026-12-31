@@ -67,12 +67,13 @@ PORTS = {
 # README modules that are not in the bar, filed for f_Launch only: {(tab, section): "f_ module ..."}
 LAUNCH_ONLY = {
     ("Generate", "Geometry"): "cmap",
+    ("Fields", "\u24c9 Draw"): "tf_tracer",
     ("Utility", "Audio"): "chladni_audio",
     ("Utility", "Menus"): "menubar modules search",
 }
 
 # names under the pictures in f_Launch for the LAUNCH_ONLY modules
-LAUNCH_NAMES = {"cmap": "Cmap", "chladni_audio": "Chladni Audio", "menubar": "Menu Bar", "modules": "Modules",
+LAUNCH_NAMES = {"tf_tracer": "Tracer", "cmap": "Cmap", "chladni_audio": "Chladni Audio", "menubar": "Menu Bar", "modules": "Modules",
                 "search": "Search"}
 
 WORDS = {

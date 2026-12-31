@@ -1,6 +1,5 @@
 // f_tf_tracer.js (v8) -- the dots of f_tf_tracer: they move along the lines of a tensor field.
-// .specify/f_tf_tracer/spec.md and plan.md.  Built so far: the math of Drift mode (tasks T010).  The Max side
-// (messages, matrices, mesh) comes with the module (T016).
+// .specify/f_tf_tracer/spec.md and plan.md.  Built so far: Drift mode.
 //
 // The field arrives as a coarse grid of the raw tensor, 4 floats a cell, planes A R G B as jit.gl.asyncread gives them:
 // R = Jxx, G = Jxy * 0.5 + 0.5, B = Jyy (docs/f-reference/f_tensor_type.md), row 0 at the top.
@@ -166,4 +165,92 @@ function makeDrift(aspect, rand) {
     };
 }
 
-// ---- Max side (T016) ----
+// ---- Max side ----
+// In: bang (frame); jit_matrix (the grid read back); dim W H (render size); connected 0/1 (is a tensor patched in);
+//     threshold, motion, count, speed, life, tail, size; timing 0/1.
+// Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures.
+autowatch = 1;
+inlets = 1;
+outlets = 4;
+
+const opts = {};
+for (const k in DEFAULTS) opts[k] = DEFAULTS[k];
+let sim = null, aspect = 0, wired = 1, lastFrame = 0, lastRead = 0, raw = null;
+let V = null, C = null, MV = null, MC = null, room = 0;
+let clocked = 0, since = 0, frames = 0, frameMs = 0, readMs = 0, reads = 0, slowest = 0;
+
+function set(name, v) { opts[name] = control(name, v); }
+function threshold(v) { set("threshold", v); }
+function motion(v) { set("motion", v); }
+function count(v) { set("count", v); }
+function speed(v) { set("speed", v); }
+function life(v) { set("life", v); }
+function tail(v) { set("tail", v); }
+function size(v) { set("size", v); }
+
+// A new shape starts over; a new size of the same shape does not
+function reshape(a) {
+    aspect = a;
+    sim = makeDrift(a, Math.random);
+    raw = new Float32Array(sim.gw * sim.gh * 4);
+    lastRead = 0;
+    outlet(2, "param", "gw", sim.gw);
+    outlet(2, "param", "gh", sim.gh);
+    outlet(2, "dim", sim.gw, sim.gh);
+}
+function dim(w, h) {
+    if (w > 0 && h > 0 && w / h !== aspect) reshape(w / h);
+}
+
+// Nothing patched: forget the field, so the dots die out and none are born
+function connected(v) {
+    const now = v ? 1 : 0;
+    if (wired && !now && sim) reshape(aspect);
+    wired = now;
+}
+
+function jit_matrix(name) {
+    if (!sim || !wired) return;
+    const m = new JitterMatrix(name);
+    if (m.planecount !== 4 || m.type !== "float32" || m.dim[0] !== sim.gw || m.dim[1] !== sim.gh) return;
+    const t0 = Date.now();
+    m.copymatrixtoarray(raw);
+    sim.read(raw, lastRead ? Math.min(0.25, (t0 - lastRead) / 1000) : 1 / 60);
+    lastRead = t0;
+    readMs += Date.now() - t0;
+    reads++;
+}
+
+// The two matrices of the mesh, 12 corners a dot, remade when Count changes
+function fit(n) {
+    if (n === room) return;
+    room = n;
+    V = new Float32Array(n * 36);
+    C = new Float32Array(n * 48);
+    if (MV) { MV.freepeer(); MC.freepeer(); }
+    MV = new JitterMatrix(3, "float32", n * 12);
+    MC = new JitterMatrix(4, "float32", n * 12);
+}
+
+function bang() {
+    const now = Date.now(), dt = lastFrame ? Math.max(0.001, Math.min(0.05, (now - lastFrame) / 1000)) : 1 / 60;
+    lastFrame = now;
+    if (!sim) return;                                // wait for the first dim
+    fit(opts.count);
+    const alive = sim.step(opts, dt);
+    sim.draw(opts, dt, V, C);
+    MC.copyarraytomatrix(C);
+    MV.copyarraytomatrix(V);
+    outlet(1, "jit_matrix", MC.name);
+    outlet(0, "jit_matrix", MV.name);
+    if (clocked) clock(now, Date.now(), alive);
+}
+
+// Every 5 s: frames a second, script time a frame (dots and grid reads), the slowest frame, dots alive
+function timing(v) { clocked = v ? 1 : 0; since = Date.now(); frames = frameMs = readMs = reads = slowest = 0; }
+function clock(start, end, alive) {
+    frames++; frameMs += end - start; slowest = Math.max(slowest, end - start);
+    if (end - since < 5000) return;
+    outlet(3, "fps", frames * 1000 / (end - since), "dots", alive, "frame_ms", frameMs / frames, "read_ms", readMs / frames, "reads", reads, "slowest_ms", slowest);
+    since = end; frames = frameMs = readMs = reads = slowest = 0;
+}

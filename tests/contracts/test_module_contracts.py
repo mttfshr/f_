@@ -145,6 +145,13 @@ for _n in ("grow", "shrink", "level", "speed", "stiffness", "width", "spacing", 
 for _n in ("gw", "gh", "lap"):
     KNOWN_ISSUES[("f_meander", "undriven", f"#0_meander_pic.{_n}")] = (
         "set by the script (`param` from its outlet 6): the grid on every new frame shape, lap on every new frame")
+for _n in ("count", "speed", "threshold", "motion", "life", "tail", "size", "timing"):
+    KNOWN_ISSUES[("f_tf_tracer", "unrouted", _n)] = (
+        "drives the script (v8 f_tf_tracer.js), not a pix (src/f_tf_tracer/definition.py); "
+        "the script is tested in tests/modules/tf_tracer/test_tracer.py")
+for _n in ("gw", "gh"):
+    KNOWN_ISSUES[("f_tf_tracer", "undriven", f"#0_tracer_field.{_n}")] = (
+        "set by the script (`param` from its outlet 2) on every new frame shape, not by a control")
 for _n in ("rain", "size", "grip", "wind", "land", "slip", "dry", "clear", "gust", "finger", "lift", "fingersize", "drop", "timing"):
     KNOWN_ISSUES[("f_rain", "unrouted", _n)] = (
         "drives the script (v8 f_rain.js), not a pix (src/f_rain/definition.py); "
