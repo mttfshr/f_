@@ -550,14 +550,14 @@
 					"patching_rect": [
 						1333.5,
 						260.0,
-						227.0,
+						153.0,
 						148.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						227.0,
+						153.0,
 						165.0
 					],
 					"proportion": 0.5
@@ -843,7 +843,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						16.666666666666668,
 						58.0,
 						27.0,
 						43.0
@@ -890,7 +890,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
+						5.166666666666668,
 						40.0,
 						50.0,
 						18.0
@@ -927,7 +927,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
+						65.0,
 						58.0,
 						27.0,
 						43.0
@@ -974,7 +974,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
+						53.5,
 						40.0,
 						50.0,
 						18.0
@@ -1011,7 +1011,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
+						113.33333333333333,
 						58.0,
 						27.0,
 						43.0
@@ -1058,7 +1058,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
+						101.83333333333333,
 						40.0,
 						50.0,
 						18.0
@@ -1071,13 +1071,7 @@
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "0: dots on every strong edge. 1: only on edges that are moving",
 					"numinlets": 1,
@@ -1088,22 +1082,19 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						486.5,
+						478.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
-						58.0,
-						27.0,
-						43.0
+						80.0,
+						143.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -1119,10 +1110,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "motion"
 				}
 			},
@@ -1142,8 +1129,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
-						40.0,
+						68.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -1155,13 +1142,7 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "How long a dot lasts, in seconds",
 					"numinlets": 1,
@@ -1172,22 +1153,19 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						596.5,
+						588.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						58.0,
-						27.0,
-						43.0
+						117.0,
+						143.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								1.5
@@ -1203,10 +1181,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "life"
 				}
 			},
@@ -1226,8 +1200,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
-						40.0,
+						105.5,
+						115.0,
 						50.0,
 						18.0
 					],
@@ -1263,7 +1237,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						191.0,
+						113.33333333333333,
 						58.0,
 						27.0,
 						43.0
@@ -1310,7 +1284,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						179.5,
+						101.83333333333333,
 						40.0,
 						50.0,
 						18.0
@@ -1552,7 +1526,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						205.0,
+						131.0,
 						5.0,
 						18.0,
 						12.0
@@ -2121,37 +2095,25 @@
 						"grain_count",
 						10,
 						8000,
-						5.5,
+						16.166666666666668,
 						0.0,
 						"speed",
 						"speed_arrow",
 						0,
 						2,
-						42.5,
+						64.5,
 						0.0,
 						"threshold",
 						"threshold",
 						0.01,
 						2,
-						79.5,
-						0.0,
-						"motion",
-						"push_arrows",
-						0,
-						1,
-						116.5,
-						0.0,
-						"life",
-						"fade_tail",
-						0.1,
-						8,
-						153.5,
+						112.83333333333333,
 						0.0,
 						"extra",
 						"line_count",
 						0,
 						32,
-						190.5,
+						112.83333333333333,
 						0.0
 					],
 					"numinlets": 1,
@@ -2161,14 +2123,14 @@
 					"patching_rect": [
 						30.0,
 						1312.0,
-						227.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						101.0,
-						227.0,
+						153.0,
 						12.0
 					]
 				}
@@ -2191,11 +2153,23 @@
 						0.06,
 						46.0,
 						0.0,
+						"motion",
+						"push_arrows",
+						0,
+						1,
+						83.0,
+						0.0,
 						"fade",
 						"feather",
 						0,
 						0.3,
 						83.0,
+						0.0,
+						"life",
+						"fade_tail",
+						0.1,
+						8,
+						120.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2205,14 +2179,14 @@
 					"patching_rect": [
 						30.0,
 						1332.0,
-						227.0,
+						153.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						130.0,
-						227.0,
+						153.0,
 						12.0
 					]
 				}

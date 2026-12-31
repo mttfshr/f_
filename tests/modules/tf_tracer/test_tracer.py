@@ -375,20 +375,26 @@ def test_beads_no_field_and_the_ends():
 
 
 def test_each_mode_keeps_its_own():
-    """The script's Max side, with Max's own calls stubbed: Count, Speed and Size per mode, and a mode change starts over."""
+    """The script's Max side, with Max's own calls stubbed: Count, Speed and Size per mode, and a mode change starts over and
+    shows that mode's controls."""
     if not shutil.which("node"):
         skip("node not installed")
     program = """
 const fs = require("fs"), vm = require("vm");
 const sent = [], box = { outlet: (n, ...a) => sent.push([n, ...a]), notifyclients: () => {}, JitterMatrix: class {} };
+const boxes = {};
+box.patcher = { getnamed: n => (boxes[n] = boxes[n] || { hidden: 0 }) };
+const hidden = () => Object.keys(boxes).filter(n => boxes[n].hidden && !n.startsWith("lbl_")).sort();
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
 const run = s => vm.runInContext(s, box);
 const dials = () => { const d = sent.filter(m => m[0] === 4).map(m => m.slice(1)); sent.length = 0; return d; };
 const grid = () => sent.filter(m => m[0] === 2 && m[1] === "dim").map(m => m.slice(2)).pop();
 const out = {};
+run("loadbang()"); out.hidden_at_load = hidden();
 run("dim(1280, 720); count(500); speed(0.5); size(0.01)"); out.drift = grid(); sent.length = 0;
-run("mode(1)"); out.beads = grid(); out.first = dials();
+run("mode(1)"); out.beads = grid(); out.first = dials(); out.hidden_in_beads = hidden();
+out.labels_too = Object.keys(boxes).every(n => n.startsWith("lbl_") || boxes[n].hidden === boxes["lbl_" + n].hidden);
 run("count(64); mode(0)"); out.back = dials();
 run("mode(0)"); out.same = dials();
 run("mode(1)"); out.again = dials();
@@ -404,7 +410,7 @@ process.stdout.write(JSON.stringify(out));
 
     def shown(c, s, z):
         return [["count", c], ["speed", s], ["size", z]]
-    want = dict(drift=[128, 72], beads=[96, 54], first=shown(100, 0.25, 0.016), back=shown(500, 0.5, 0.01), same=[],
+    want = dict(hidden_at_load=["extra", "fade"], hidden_in_beads=["life", "motion", "threshold"], labels_too=True, drift=[128, 72], beads=[96, 54], first=shown(100, 0.25, 0.016), back=shown(500, 0.5, 0.01), same=[],
                 again=shown(64, 0.25, 0.016), saved=[500, 0.5, 0.01, 64, 0.25, 0.016], restored=shown(20, 2, 0.03))
     for key, value in want.items():
         note(key, out[key])

@@ -3,7 +3,8 @@ for position.
 
     patcher["arrange"] = {
         "menus":   ["mode"],                          # row under the title
-        "rows":    [["a", "b"], ["c", None, "d"]],    # param names on a 37 px grid; None leaves a cell empty
+        "rows":    [["a", "b"], ["c", None, "d"]],    # param names on a 37 px grid; None leaves a cell empty; a tuple
+                                                      #   of names shares one cell (a script shows one at a time)
         "pair":    ["gain", "mix_pct"],               # default: whichever of these the module has; bottom right
         "buttons": ["reset"],                         # own row, bottom left (the button's varname without "_button")
         "inline":  ["share", "seed"],                 # number boxes on one line under the rows, label left of each
@@ -168,7 +169,9 @@ def arrange(boxes, keys, spec, defn):
     tops, heights, strips, placed = [], [], [], set(menus)
     moved = set()                                 # range selectors, moved with their control
     for r, row in enumerate(rows):
-        names = [n for n in row if n]
+        slots = [(col, n) for col, cell in enumerate(row) for n in (cell if isinstance(cell, tuple) else (cell,)) if n]
+        names = [n for _, n in slots]
+        filled = sum(1 for cell in row if cell)
         dial = any(is_dial(n) for n in names)
         glyphed = any(n in glyphs for n in names)
         missing = [n for n in names if n not in glyphs]
@@ -176,11 +179,9 @@ def arrange(boxes, keys, spec, defn):
             raise ValueError(f"arrange: row {r + 1} has glyphs but none for {missing}")
         cells = []
         beside = "graph" in spec and spec["graph"][1] <= r < spec["graph"][1] + spec["graph"][3]
-        spread = (dial and ((ncols, len(names)) in ((4, 3), (3, 2), (3, 1)) or spec.get("spread"))
-                  and all(row[:len(names)]) and not beside)                     # n dials share the width of n + 1 columns
-        for col, n in enumerate(row):
-            if not n:
-                continue
+        spread = (dial and ((ncols, filled) in ((4, 3), (3, 2), (3, 1)) or spec.get("spread"))
+                  and all(row[:filled]) and not beside)                         # n dials share the width of n + 1 columns
+        for col, n in slots:
             placed.add(n)
             c, lab = ctl(n), label_of(n)
             ox, oy, w, h = c["presentation_rect"]
@@ -188,7 +189,7 @@ def arrange(boxes, keys, spec, defn):
             if n in pair:                             # the pair sits against the right edge
                 cx += width - (ncols * pitch + 5.0)
             if spread:
-                cx = LEFT + max((ncols - 1) * pitch + 34.0, width - 2 * LEFT) * (col + 0.5) / len(names) - 13.5
+                cx = LEFT + max((ncols - 1) * pitch + 34.0, width - 2 * LEFT) * (col + 0.5) / filled - 13.5
             top = y + 18.0 if dial else y + (28.0 if glyphed else 18.0)
             if c["maxclass"] == "live.dial":          # sizes follow the widget, not what an override gave another one
                 w, h = 27.0, 43.0

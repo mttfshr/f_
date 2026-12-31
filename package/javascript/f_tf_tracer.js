@@ -490,11 +490,24 @@ function recall() {
     PER.forEach((k, i) => { opts[k] = memory[kind][i]; });
     PER.forEach((k, i) => outlet(4, k, memory[kind][i]));
 }
+// Only the current mode's own controls are on the panel
+const ONLY = [["threshold", "motion", "life"], ["extra", "fade"]];
+let panel = null;
+function show() {
+    if (!panel) return;
+    ONLY.forEach((names, m) => names.forEach(n => [n, "lbl_" + n].forEach(name => {
+        const b = panel.getnamed(name);
+        if (b) b.hidden = m === kind ? 0 : 1;
+    })));
+}
+function loadbang() { panel = this.patcher; show(); }
 // The other mode: its own values, and no dots carried over (P-13)
 function mode(v) {
     const m = Number(v) >= 0.5 ? 1 : 0;
     if (m === kind) return;
     kind = m;
+    panel = this.patcher;
+    show();
     recall();
     if (sim) reshape(aspect);
 }

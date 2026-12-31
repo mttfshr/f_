@@ -56,7 +56,7 @@ patcher = {
         {"label": "picture the dots go over (outlet 1)", "fanout": [["over", 1]]},
     ],
 
-    "presentation_width":  227,
+    "presentation_width":  153,
     "presentation_height": 148,
 
     "params": [
@@ -65,8 +65,8 @@ patcher = {
         _dial("count", 10, 8000, 3000, "Count", "Most dots at once. With few edges there are fewer"),
         _dial("speed", 0, 2, 0.15, "Speed", "How fast the dots move, in frame heights a second"),
         _dial("threshold", 0.01, 2, 0.5, "Thresh", "How strong an edge must be to carry dots"),
-        _dial("motion", 0, 1, 0.5, "Motion", "0: dots on every strong edge. 1: only on edges that are moving"),
-        _dial("life", 0.1, 8, 1.5, "Life", "How long a dot lasts, in seconds"),
+        _dial("motion", 0, 1, 0.5, "Motion", "0: dots on every strong edge. 1: only on edges that are moving", widget="numbox"),
+        _dial("life", 0.1, 8, 1.5, "Life", "How long a dot lasts, in seconds", widget="numbox"),
         _dial("extra", 0, 32, 8, "Extra", "Beads: lines through no singularity, in the widest gaps"),
         _dial("tail", 0, 0.5, 0.35, "Tail", "Length of each dot's tail, in seconds", widget="numbox"),
         _dial("size", 0.001, 0.06, 0.006, "Size", "Width of a dot, as a share of the frame height", widget="numbox"),
@@ -157,16 +157,17 @@ patcher["raw_boxes"][0]["box"]["varname"] = "tracer_memory"
 # Count and Extra are whole numbers on their dials
 patcher["legacy"] = {"element_valueof": {f"{n}.ctl": {"parameter_unitstyle": 0} for n in ("count", "extra")}}
 
-# Panel rows (.specify/ui_layout/): the mode, then what the dots do on dials (shared, Drift's, Beads'), then how they are
-# drawn on number boxes.
+# Panel rows (.specify/ui_layout/): the mode, then three dials spread over four number boxes. Only the current mode's
+# controls show (the script hides the others), so Extra shares Threshold's place and Fade shares Motion's.
 patcher["arrange"] = {
     "menus": ["mode"],
-    "rows": [["count", "speed", "threshold", "motion", "life", "extra"], ["tail", "size", "fade"]],
+    "rows": [["count", "speed", ("threshold", "extra")], ["tail", "size", ("motion", "fade"), "life"]],
 }
 
 # Panel glyphs: below each dial, above each number box (arrange places them).
 patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("count", "grain_count", 5.5), ("speed", "speed_arrow", 42.5), ("threshold", "threshold", 79.5),
-                           ("motion", "push_arrows", 116.5), ("life", "fade_tail", 153.5), ("extra", "line_count", 190.5)]},
-    {"y": 113.0, "glyphs": [("tail", "trail", 9.0), ("size", "dot_size", 46.0), ("fade", "feather", 83.0)]},
+                           ("extra", "line_count", 79.5)]},
+    {"y": 113.0, "glyphs": [("tail", "trail", 9.0), ("size", "dot_size", 46.0), ("motion", "push_arrows", 83.0),
+                            ("fade", "feather", 83.0), ("life", "fade_tail", 120.0)]},
 ]
