@@ -52,7 +52,7 @@ dot, taking the sign that continues the last step. Half are born heading each wa
 advanced, so a changing field cannot make it jump.
 
 **P-11. Births and deaths** (FR-008). A cell can give birth if its edge strength is over Threshold and its directionality
-over a floor (scratch: 0.15). Cells are drawn by weight from a running sum; a cell already holding 2 dots takes no more,
+over a floor (scratch: 0.15). Cells are drawn by weight from a running sum (a weight of .05 or less counts as none, T017); a cell already holding 2 dots takes no more,
 so dots don't pile up. A dot ends when its edge falls under 0.6 of Threshold (the gap stops flicker), when it leaves the
 frame, or when its Life (0.6 to 1.4 of the setting) runs out; it fades in over 0.15 s and out over 0.2 s. Count is a
 ceiling: with few edges there are fewer dots.

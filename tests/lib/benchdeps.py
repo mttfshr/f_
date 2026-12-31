@@ -147,6 +147,7 @@ DATA = {
     "bench_crack_module": _MODULE_BENCH + ["package/patchers/f_crack.maxpat", "package/javascript/f_crack.js", "package/javascript/f_lines.js", "tests/modules/crack/*.py"],
     "bench_branch": _MACHINERY + ["src/f_branch/codebox_*.gen", "tests/modules/branch/branch_mirror.py", "tests/modules/crack/crack_mirror.py", "tests/modules/branch/run_script.js", "package/javascript/f_branch.js", "package/javascript/f_lines.js"],
     "bench_tracer": _MACHINERY + ["src/f_tf_tracer/codebox_*.gen", "tests/modules/tf_tracer/tracer_mirror.py", "tests/modules/tf_tracer/bench_tracer.py"],
+    "bench_tracer_module": _MODULE_BENCH + ["package/patchers/f_tf_tracer.maxpat", "package/javascript/f_tf_tracer.js", "tests/modules/tf_tracer/bench_tracer_module.py"],
     "bench_meander": _MACHINERY + ["src/f_meander/codebox_*.gen", "tests/modules/meander/*.py", "tests/modules/meander/run_script.js", "tests/modules/crack/crack_mirror.py", "package/javascript/f_meander.js", "package/javascript/f_lines.js"],
     "bench_branch_module_cost": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/bench_branch_module.py"],
     "bench_branch_module": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/*.py", "tests/modules/branch/run_script.js", "tests/modules/crack/crack_mirror.py"],

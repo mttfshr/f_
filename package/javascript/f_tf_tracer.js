@@ -89,7 +89,8 @@ function makeDrift(aspect, rand) {
     let V = null, C = null, half = 0, back = 1, mid = 1;           // of the frame being drawn
 
     function weigh(k) {                                              // the birth weight of a cell, as a running sum
-        total += field.E[k] > o.threshold ? 1 - o.motion + o.motion * field.moved[k] : 0;
+        const w = 1 - o.motion + o.motion * field.moved[k];
+        total += field.E[k] > o.threshold && w > 0.05 ? w : 0;       // the floor: births are drawn by share, so a tiny weight alone would fill Count
         cum[k] = total;
     }
     function count_(i) { if (AGE[i] < END[i]) occ[field.cell(X[i], Y[i])]++; }
