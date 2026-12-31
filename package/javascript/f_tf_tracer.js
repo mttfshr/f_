@@ -1,5 +1,6 @@
 // f_tf_tracer.js (v8) -- the dots of f_tf_tracer: they move along the lines of a tensor field.
-// .specify/f_tf_tracer/spec.md and plan.md.  Built so far: Drift mode.
+// .specify/f_tf_tracer/spec.md and plan.md.  Two modes: Drift and Beads.
+// Drift and Beads math are here; the Max side runs Drift only (the Mode menu is T020).
 //
 // The field arrives as a coarse grid of the raw tensor, 4 floats a cell, planes A R G B as jit.gl.asyncread gives them:
 // R = Jxx, G = Jxy * 0.5 + 0.5, B = Jyy (docs/f-reference/f_tensor_type.md), row 0 at the top.
@@ -8,31 +9,34 @@
 
 // ---- math: no Max calls below this line until "Max side" ----
 
-const LONG = 128;              // grid cells on the long side (T008)
+const LONG = 128;              // Drift's grid cells on the long side (T008)
 const MAXN = 8000, HIST = 32;  // most dots; positions kept a dot, for its tail
 const COH = 0.15;              // least directionality that gives a field one clear direction
 const CROWD = 2;               // a cell holding this many dots takes no more births
 const LO = 0.2, WIDTH = 0.2, FLOOR = 0.25;      // the change measure (T005, T006)
 const HOLD = 0.85;             // share of "has changed" kept after 1/60 s
-const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06] };
-const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006 };
+const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06], extra: [0, 32], fade: [0, 0.3] };
+const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006, extra: 8, fade: 0.12 };
+// Beads keeps its own Count, Speed and Size (plan P-14, Matt 2026-12-30)
+const BEADS = { count: 100, speed: 0.25, size: 0.016 };
 
 // A control's value inside its range; anything not a number gives the default
 function control(name, v) {
     const r = LIMITS[name], x = Number(v);
     const y = isFinite(x) ? Math.max(r[0], Math.min(r[1], x)) : DEFAULTS[name];
-    return name === "count" ? Math.round(y) : y;
+    return name === "count" || name === "extra" ? Math.round(y) : y;
 }
 
 // The grid for a frame of width / height = aspect
-function gridFor(aspect) {
-    return aspect >= 1 ? [LONG, Math.max(8, Math.round(LONG / aspect))] : [Math.max(8, Math.round(LONG * aspect)), LONG];
+function gridFor(aspect, long = LONG) {
+    return aspect >= 1 ? [long, Math.max(8, Math.round(long / aspect))] : [Math.max(8, Math.round(long * aspect)), long];
 }
 
 // The field on the grid: the doubled mark vector (MR, MI), the edge strength E and how much each cell has changed
 function makeField(gw, gh, aspect) {
     const Math = globalThis.Math, n = gw * gh;
     const MR = new Float32Array(n), MI = new Float32Array(n), E = new Float32Array(n), moved = new Float32Array(n);
+    const T = new Float32Array(n), B = [0, 0, 0];
     const PX = new Float32Array(n), PY = new Float32Array(n), PZ = new Float32Array(n);       // Jxx, Jyy, Jxy of the last read
     const D = [0, 0];
     let seen = false, keep = 1;
@@ -48,12 +52,21 @@ function makeField(gw, gh, aspect) {
         let x = raw[4 * k + 1], z = 2 * (raw[4 * k + 2] - 0.5), y = raw[4 * k + 3];
         let t = x + y;
         if (!(t > 1e-6 && t < 1e12 && isFinite(z))) { x = 0; y = 0; z = 0; t = 0; }          // no field: an all-zero cell is not an axis
-        MR[k] = y - x; MI[k] = -2 * z;
+        MR[k] = y - x; MI[k] = -2 * z; T[k] = t;
         E[k] = t > 0 && Math.sqrt(MR[k] * MR[k] + MI[k] * MI[k]) > COH * t ? Math.sqrt(t) : 0;
         moved[k] = Math.max(moved[k] * keep, changed(k, x, y, z));
     }
     return {
-        gw, gh, aspect, E, moved,
+        gw, gh, aspect, E, moved, MR, MI, T,
+        blend(x, y) {                                                // the doubled mark vector and the trace under (x, y), into B
+            const u = Math.min(Math.max(x / aspect * gw - 0.5, 0), gw - 1), v = Math.min(Math.max(y * gh - 0.5, 0), gh - 1);
+            const i = Math.min(u | 0, gw - 2), j = Math.min(v | 0, gh - 2), a = u - i, b = v - j, k = j * gw + i;
+            const w0 = (1 - a) * (1 - b), w1 = a * (1 - b), w2 = (1 - a) * b, w3 = a * b;
+            B[0] = MR[k] * w0 + MR[k + 1] * w1 + MR[k + gw] * w2 + MR[k + gw + 1] * w3;
+            B[1] = MI[k] * w0 + MI[k + 1] * w1 + MI[k + gw] * w2 + MI[k + gw + 1] * w3;
+            B[2] = T[k] * w0 + T[k + 1] * w1 + T[k + gw] * w2 + T[k + gw + 1] * w3;
+            return B;
+        },
         read(raw, dt) {                                              // one readback; dt: seconds since the one before
             keep = Math.pow(HOLD, dt * 60);
             for (let k = 0; k < n; k++) cellIn(raw, k);
@@ -169,9 +182,289 @@ function makeDrift(aspect, rand) {
     };
 }
 
+// ---- Beads: lines traced from the singularities, dots out and back along them (plan P-2 to P-7) ----
+
+const BLONG = 96;                                  // Beads' grid (T001, T003)
+const STEP = 0.004, MAXLEN = 4, HIT = 0.008, MARGIN = 0.05, NEAR = 0.025, CLEAR = 0.12, COH_FLOOR = 0.05;
+const MAXSING = 32, MAXPATHS = 64, TURNS = 72, SPOT = 1 / 12;
+
+// How many times m turns around the square of cells whose first is k: +1 a Loop, -1 a Delta
+function winding(f, k) {
+    const Math = globalThis.Math, gw = f.gw, c = [k, k + 1, k + gw + 1, k + gw];
+    let sum = 0;
+    for (let q = 0; q < 4; q++) {
+        const a = c[q], b = c[(q + 1) % 4];
+        if (!(f.T[a] > 1e-6)) return 0;
+        let d = Math.atan2(f.MI[b], f.MR[b]) - Math.atan2(f.MI[a], f.MR[a]);
+        if (d > Math.PI) d -= 2 * Math.PI;                  // the same edge gives its two squares exactly opposite turns,
+        else if (d < -Math.PI) d += 2 * Math.PI;            // half turns included, so a cluster's total is right
+        sum += d;
+    }
+    return Math.round(sum / (2 * Math.PI));
+}
+
+// Where the blended m is zero inside that square (Newton), in frame heights
+function zero(f, k, s) {
+    const Math = globalThis.Math, gw = f.gw, R = f.MR, I = f.MI;
+    const r0 = R[k], r1 = R[k + 1], r2 = R[k + gw], r3 = R[k + gw + 1], i0 = I[k], i1 = I[k + 1], i2 = I[k + gw], i3 = I[k + gw + 1];
+    let a = 0.5, b = 0.5;
+    for (let n = 0; n < 8; n++) {
+        const fr = r0 * (1 - a) * (1 - b) + r1 * a * (1 - b) + r2 * (1 - a) * b + r3 * a * b;
+        const fi = i0 * (1 - a) * (1 - b) + i1 * a * (1 - b) + i2 * (1 - a) * b + i3 * a * b;
+        const ar = (r1 - r0) * (1 - b) + (r3 - r2) * b, ai = (i1 - i0) * (1 - b) + (i3 - i2) * b;
+        const br = (r2 - r0) * (1 - a) + (r3 - r1) * a, bi = (i2 - i0) * (1 - a) + (i3 - i1) * a;
+        const det = ar * bi - ai * br;
+        if (Math.abs(det) < 1e-12) break;
+        a = Math.min(1, Math.max(0, a - (fr * bi - fi * br) / det));
+        b = Math.min(1, Math.max(0, b - (ar * fi - ai * fr) / det));
+    }
+    const strength = f.T[k] + f.T[k + 1] + f.T[k + gw] + f.T[k + gw + 1];
+    return { x: (k % gw + 0.5 + a) / gw * f.aspect, y: (((k / gw) | 0) + 0.5 + b) / f.gh, s, strength, exits: 0 };
+}
+
+// Every singularity.  Those closer than 3 cells are one, with their total turn (two half turns make a whole one; a pair
+// of opposite ones is none), at the middle of those that turn its way.  The strongest MAXSING are kept.
+function findSingularities(f) {
+    const Math = globalThis.Math, found = [], out = [];
+    for (let j = 0; j < f.gh - 1; j++) for (let i = 0; i < f.gw - 1; i++) {
+        const w = winding(f, j * f.gw + i);
+        if (w !== 0) found.push(zero(f, j * f.gw + i, w));
+    }
+    const used = new Set();
+    for (let k = 0; k < found.length; k++) {
+        if (used.has(k)) continue;
+        const p = found[k], near = [p];
+        for (let n = k + 1; n < found.length; n++) {
+            if (!used.has(n) && Math.hypot(p.x - found[n].x, p.y - found[n].y) < 3 / f.gh) { used.add(n); near.push(found[n]); }
+        }
+        const net = near.reduce((a, q) => a + q.s, 0);
+        if (net === 0) continue;
+        const same = near.filter(q => q.s * net > 0);
+        p.x = same.reduce((a, q) => a + q.x, 0) / same.length;
+        p.y = same.reduce((a, q) => a + q.y, 0) / same.length;
+        p.s = Math.max(-2, Math.min(2, net));
+        out.push(p);
+    }
+    return out.sort((a, b) => b.strength - a.strength).slice(0, MAXSING);
+}
+
+// Bearings around singularity p at which the line points straight out: a Loop one, a Delta three
+function exitsOf(f, p) {
+    const Math = globalThis.Math;
+    if (p.s === 2) return [1, 3, 5, 7].map(k => k * Math.PI / 4);          // a Whorl has no special lines
+    const r = (p.s === -2 ? 3 : 1.5) / f.gh, out = [];
+    let last = 0;
+    for (let k = 0; k <= TURNS; k++) {
+        const phi = 2 * Math.PI * k / TURNS, m = f.blend(p.x + r * Math.cos(phi), p.y + r * Math.sin(phi));
+        const d = Math.atan2(m[1], m[0]) - 2 * phi, g = d - 2 * Math.PI * Math.floor((d + Math.PI) / (2 * Math.PI));
+        if (k && (last < 0) !== (g < 0) && Math.abs(last - g) < Math.PI) out.push(2 * Math.PI * (k - 1 + last / (last - g)) / TURNS);
+        last = g;
+    }
+    return out;
+}
+
+function clearance(sing, x, y) {                                   // distance to the nearest singularity
+    let d = 1e9;
+    for (const q of sing) d = Math.min(d, Math.hypot(x - q.x, y - q.y));
+    return d;
+}
+
+// One midpoint step along the line, heading kept
+function walk(f, w) {
+    let d = f.heading(w.x, w.y, w.hx, w.hy);
+    d = f.heading(w.x + 0.5 * STEP * d[0], w.y + 0.5 * STEP * d[1], d[0], d[1]);
+    w.hx = d[0]; w.hy = d[1]; w.x += STEP * d[0]; w.y += STEP * d[1];
+}
+
+// One way from (x, y) until past the frame, on a singularity, out of field, the start again, or MAXLEN
+function march(f, sing, x, y, hx, hy, own) {
+    const Math = globalThis.Math, X = [], Y = [], w = { x, y, hx, hy };
+    for (let n = 1; n * STEP < MAXLEN; n++) {
+        walk(f, w);
+        X.push(w.x); Y.push(w.y);
+        if (w.x < -MARGIN || w.y < -MARGIN || w.x > f.aspect + MARGIN || w.y > 1 + MARGIN) break;
+        let near = 9;
+        for (let j = 0; j < sing.length; j++) {
+            const d = Math.hypot(w.x - sing[j].x, w.y - sing[j].y);
+            near = Math.min(near, d);
+            if (d < HIT && (j !== own || n > 10)) { X.push(sing[j].x); Y.push(sing[j].y); return { X, Y, closed: false }; }
+        }
+        const m = f.blend(w.x, w.y);
+        if (near > CLEAR && !hasLine(m)) break;
+        if (n > 20 && Math.hypot(w.x - x, w.y - y) < STEP) return { X, Y, closed: true };
+    }
+    return { X, Y, closed: false };
+}
+
+function hasLine(m) { return m[2] > 1e-6 && Math.hypot(m[0], m[1]) >= COH_FLOOR * m[2]; }
+
+function makePath(X, Y) {
+    const D = [0];
+    for (let m = 1; m < X.length; m++) D.push(D[m - 1] + Math.hypot(X[m] - X[m - 1], Y[m] - Y[m - 1]));
+    return { X, Y, D, len: D[D.length - 1] };
+}
+
+function fromExit(f, sing, i, phi) {
+    const p = sing[i], hx = Math.cos(phi), hy = Math.sin(phi), x = p.x + STEP * hx, y = p.y + STEP * hy;
+    const t = march(f, sing, x, y, hx, hy, i);
+    return makePath([p.x, x].concat(t.X), [p.y, y].concat(t.Y));
+}
+
+// The whole line through a point, both ways
+function through(f, sing, x, y) {
+    const m = f.blend(x, y), t = 0.5 * Math.atan2(m[1], m[0]);
+    const a = march(f, sing, x, y, Math.cos(t), Math.sin(t), -1);
+    const b = a.closed ? { X: [], Y: [] } : march(f, sing, x, y, -Math.cos(t), -Math.sin(t), -1);
+    return makePath(b.X.reverse().concat([x], a.X), b.Y.reverse().concat([y], a.Y));
+}
+
+function beside(q, x, y) {
+    for (let m = 0; m < q.X.length; m += 3) if (Math.abs(q.X[m] - x) < NEAR && Math.hypot(q.X[m] - x, q.Y[m] - y) < NEAR) return true;
+    return false;
+}
+
+// Share of a path, away from the singularities, that runs beside a path already kept
+function covered(paths, sing, p) {
+    let tried = 0, close = 0;
+    for (let m = 0; m < p.X.length; m += 8) {
+        if (clearance(sing, p.X[m], p.Y[m]) < CLEAR) continue;
+        tried++;
+        if (paths.some(q => beside(q, p.X[m], p.Y[m]))) close++;
+    }
+    return tried ? close / tried : 0;
+}
+
+// Brings each spot's gap down to its distance from a path
+function shorten(spots, p) {
+    for (const q of spots) for (let m = 0; m < p.X.length; m += 8) q.gap = Math.min(q.gap, Math.hypot(p.X[m] - q.x, p.Y[m] - q.y));
+}
+
+// Extra lines, each through the spot farthest from every line and singularity so far
+function fill(f, sing, paths, extra) {
+    const spots = [];
+    for (let y = SPOT / 2; y < 1; y += SPOT) for (let x = SPOT / 2; x < f.aspect; x += SPOT)
+        if (hasLine(f.blend(x, y))) spots.push({ x, y, gap: clearance(sing, x, y) });
+    for (const p of paths) shorten(spots, p);
+    for (let n = 0; n < extra && paths.length < MAXPATHS && spots.length; n++) {
+        const best = spots.reduce((a, b) => b.gap > a.gap ? b : a);
+        if (best.gap < NEAR) break;
+        const p = through(f, sing, best.x, best.y);
+        best.gap = 0;
+        paths.push(p);
+        shorten(spots, p);
+    }
+}
+
+// The singularities of a field and the lines: from their exits first, then the extra ones
+function traceAll(f, extra) {
+    const sing = findSingularities(f), paths = [];
+    for (const i of sing.map((q, k) => k).sort((a, b) => (sing[a].s === 2) - (sing[b].s === 2))) {   // Whorl last: its exits are arbitrary
+        const e = exitsOf(f, sing[i]);
+        sing[i].exits = e.length;
+        for (let k = 0; k < e.length && paths.length < MAXPATHS; k++) {
+            const p = fromExit(f, sing, i, e[k]);
+            if (covered(paths, sing, p) < 0.7) paths.push(p);
+        }
+    }
+    fill(f, sing, paths, extra);
+    return { sing, paths };
+}
+
+// The point at distance d along a path and the unit direction there, into out [x, y, tx, ty]
+function along(p, d, out) {
+    let lo = 0, hi = p.D.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p.D[m] <= d) lo = m; else hi = m; }
+    const l = p.D[hi] - p.D[lo], f = l > 0 ? (d - p.D[lo]) / l : 0, dx = p.X[hi] - p.X[lo], dy = p.Y[hi] - p.Y[lo];
+    out[0] = p.X[lo] + f * dx; out[1] = p.Y[lo] + f * dy;
+    out[2] = l > 0 ? dx / l : 1; out[3] = l > 0 ? dy / l : 0;
+    return out;
+}
+
+// The dots of Beads in a frame of width / height = aspect; the same calls as makeDrift.
+function makeBeads(aspect) {
+    const Math = globalThis.Math, [gw, gh] = gridFor(aspect, BLONG), field = makeField(gw, gh, aspect);
+    const last = new Float32Array(gw * gh * 4);
+    const PX = new Float32Array(MAXN), PY = new Float32Array(MAXN), FADE = new Float32Array(MAXN), WAY = new Int8Array(MAXN);
+    const ON = new Int16Array(MAXN), U = new Float32Array(MAXN);                  // each dot's path and distance traveled on it
+    const H = [0, 0, 0, 0], M = [0, 0, 0, 0], E = [0, 0, 0, 0];
+    let sing = [], paths = [], seen = false, dirty = false, since = 2, extra = -1, travel = 0, count = 0, retraces = 0;
+    let V = null, C = null;
+
+    function differs(raw) {
+        for (let k = 0; k < last.length; k++) if (!(Math.abs(raw[k] - last[k]) <= 1e-4) && (raw[k] === raw[k] || last[k] === last[k])) return true;
+        return false;
+    }
+    function retrace() {                                             // at most every other frame (P-6)
+        const t = traceAll(field, extra);
+        sing = t.sing; paths = t.paths; dirty = false; since = 0; retraces++;
+    }
+    function place(i, path, u) {
+        const p = paths[path], round = 2 * p.len, m = round > 0 ? ((u % round) + round) % round : 0;
+        along(p, m < p.len ? m : round - m, H);
+        ON[i] = path; U[i] = u; PX[i] = H[0]; PY[i] = H[1]; WAY[i] = m < p.len ? 1 : -1;
+    }
+    function spread() {                                              // Count over the lines by length, evenly spaced on each
+        let all = 0, run = 0, i = 0;
+        for (const p of paths) all += p.len;
+        for (let k = 0; k < paths.length && all > 0; k++) {
+            run += paths[k].len;
+            const to = Math.round(count * run / all), n = to - i;
+            for (let j = 0; j < n; j++, i++) place(i, k, travel + 2 * paths[k].len * j / n);
+        }
+        return i;
+    }
+    function corner(v, x, y, a) {
+        V[3 * v] = 2 * x / aspect - 1; V[3 * v + 1] = 1 - 2 * y; V[3 * v + 2] = 0;
+        C[4 * v] = 1; C[4 * v + 1] = 1; C[4 * v + 2] = 1; C[4 * v + 3] = a;
+    }
+    function quad(v, ax, ay, bx, by, wa, wb, la, lb) {
+        const dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy);
+        const nx = len < 1e-9 ? 0 : -dy / len, ny = len < 1e-9 ? 1 : dx / len;
+        corner(v, ax + nx * wa, ay + ny * wa, la); corner(v + 1, ax - nx * wa, ay - ny * wa, la); corner(v + 2, bx + nx * wb, by + ny * wb, lb);
+        corner(v + 3, bx + nx * wb, by + ny * wb, lb); corner(v + 4, ax - nx * wa, ay - ny * wa, la); corner(v + 5, bx - nx * wb, by - ny * wb, lb);
+    }
+    function behind(p, u, out) {                                     // where a dot was when it had traveled u
+        const round = 2 * p.len, m = round > 0 ? ((u % round) + round) % round : 0;
+        return along(p, m < p.len ? m : round - m, out);
+    }
+    function paint(i, reach, fadeOver, half) {
+        const p = paths[ON[i]], t = fadeOver > 0 ? Math.min(1, clearance(sing, PX[i], PY[i]) / fadeOver) : 1, f = t * t * (3 - 2 * t);
+        FADE[i] = f;
+        const w = half * (0.4 + 0.6 * f);                            // smaller and fainter near a singularity
+        behind(p, U[i], H); behind(p, U[i] - reach / 2, M); behind(p, U[i] - reach, E);
+        quad(i * 12, PX[i] + WAY[i] * H[2] * w, PY[i] + WAY[i] * H[3] * w, M[0], M[1], w, 0.7 * w, f, 0.6 * f);
+        quad(i * 12 + 6, M[0], M[1], E[0], E[1], 0.7 * w, 0.2 * w, 0.6 * f, 0);
+    }
+    let alive = 0;
+    return {
+        field, gw, gh, PX, PY, FADE, WAY, ON,
+        get sing() { return sing; }, get paths() { return paths; }, get retraces() { return retraces; },
+        read(raw, dt) {
+            if (seen && !differs(raw)) return;
+            seen = true; dirty = true;
+            last.set(raw);
+            field.read(raw, dt);
+        },
+        step(opts, dt) {
+            since++;
+            if (opts.extra !== extra) { extra = opts.extra; dirty = seen; }
+            if (dirty && since >= 2) retrace();
+            count = opts.count;
+            travel += dt * opts.speed;
+            alive = spread();
+            return alive;
+        },
+        draw(opts, dt, corners, colors) {                            // corners: count * 36 floats; colors: count * 48
+            V = corners; C = colors;
+            V.fill(0);
+            for (let i = 0; i < alive; i++) paint(i, opts.speed * opts.tail, opts.fade, opts.size / 2);
+        }
+    };
+}
+
 // ---- Max side ----
 // In: bang (frame); jit_matrix (the grid read back); dim W H (render size); connected 0/1 (is a tensor patched in);
-//     threshold, motion, count, speed, life, tail, size; timing 0/1.
+//     threshold, motion, count, speed, life, tail, size; timing 0/1.  (Beads' extra and fade come with the Mode menu.)
 // Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures.
 autowatch = 1;
 inlets = 1;

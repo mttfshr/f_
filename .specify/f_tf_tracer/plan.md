@@ -69,11 +69,13 @@ and `|v| = sqrt(Jxx^2 + Jyy^2 + 2 Jxy^2)`, `d = |v - last| / (|v| + |last| + 0.2
 ## Decisions: Beads (set fields only)
 
 **P-2. Finding singularities.** In each square of four cells, count how often `m` turns: +1 is a Loop, -1 a Delta. The
-position is refined to where the blended `m` is zero.
+position is refined to where the blended `m` is zero. Squares found closer than 3 cells are one singularity with their
+total turn (two half turns make a Whorl or Cross, T001; a pair of opposite ones is none), at the middle of those that turn
+its way (T019: a Whorl on a cell corner also read a spurious opposite pair). The strongest 32 are kept.
 
 **P-3. Exits without a formula.** Around each singularity, test a small circle for bearings at which the line points
-straight out. A Loop gives one, a Delta three. Two half turns of one sign closer than 3 cells are merged into one whole
-turn (T001): a Cross then gives four exits, a Whorl four evenly spaced.
+straight out. A Loop gives one, a Delta three. A Cross gives four exits, a Whorl four
+evenly spaced.
 
 **P-4. Tracing:** midpoint steps, heading kept, stop at a singularity, past the frame, on closing, at a maximum length,
 or where directionality falls below a floor. Duplicate lines dropped; Extra lines seeded in the widest gaps.
@@ -85,7 +87,7 @@ is followed. Moving and noisy fields are not supported: dots jump (T002, T003a).
 frame. Dots move every frame on the paths they have. A frame with a retrace is over 2 ms; this happens only while the
 field is changing.
 
-**P-14. Shared controls with unlike values** (Claude's proposal, Matt decides before Phase 4). Count is total dots in
+**P-14. Shared controls with unlike values** (Matt, 2026-12-30: keep separate). Count is total dots in
 both modes (D10), but the scratch patches used very different numbers:
 
 | | Drift | Beads |
@@ -94,7 +96,7 @@ both modes (D10), but the scratch patches used very different numbers:
 | Speed | 0.15 heights a second | 0.25 |
 | Size (dot width) | 0.006 heights | 0.016 |
 
-One stored value would leave Beads as solid lines or Drift nearly empty on a mode change. Proposed: each mode remembers
+One stored value would leave Beads as solid lines or Drift nearly empty on a mode change. Decided: each mode remembers
 its own Count, Speed and Size, and the three dials show the current mode's.
 
 ## Controls

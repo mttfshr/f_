@@ -75,9 +75,10 @@ supports in any form; Beads is now story 3, on set fields.
 
 **Independent test**: `f_tf_author` outlet 0 into inlet 0, one Loop and one Delta.
 
-Before T019: Matt decides plan P-14 (does each mode keep its own Count, Speed and Size?).
+Plan P-14 decided (Matt, 2026-12-30): each mode keeps its own Count, Speed and Size.
 
-- [ ] T019 [US3] Beads in the script's math part: finding, exits, tracing, duplicates, extra lines, out-and-back motion, fade, tails (plan P-2 to P-5, P-7). Tests under node: paths within 2 degrees of the formula away from singularities; Loop and Delta within 1% of the frame height; one exit and three; an even grain (extra lines only); more singularities than the cap; `extra` 0.
+- [x] T019 [US3] Beads in the script's math part: finding, exits, tracing, duplicates, extra lines, out-and-back motion, fade, tails (plan P-2 to P-5, P-7). Tests under node: paths within 2 degrees of the formula away from singularities; Loop and Delta within 1% of the frame height; one exit and three; an even grain (extra lines only); more singularities than the cap; `extra` 0.
+  - Offline by Claude, 2026-12-30: `makeBeads` in `f_tf_tracer.js`, `test_tracer.py` 19/19. Author fields at 1920 x 1080 through the grid mirror: found and placed within 1% of the height, exits 1 / 3 / 4, paths within 0.62 degrees of the formula (worst of four cases; the Whorl has no line to compare). At 768 x 432 the field pix's 4 x 4 reads sit half a pixel off and the worst was 2.4 degrees. Count is spread by line length. Not wired to Max and not run there; the retrace is untimed with this code (T003's 2 to 3 ms was the scratch probe's).
 - [ ] T020 [US3] Mode menu, Extra and Fade in `definition.py`; retrace only on a changed grid, at most every other frame (P-6); a mode change clears the dots (P-13). Build; offline tests; module bench. Commit.
 - [ ] T021 [US3] Matt looks: the author field beside `scratch/tensor_dots/`; dragging points; dot size.
 

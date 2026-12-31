@@ -10,17 +10,34 @@ function seeded(s) { s = s >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s 
 const box = {};
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../../../package/javascript/f_tf_tracer.js"), "utf8")
-    + "\nthis.K = { makeDrift, gridFor, control, DEFAULTS, LIMITS };", box, { filename: "f_tf_tracer.js" });
-const { makeDrift, gridFor, control, DEFAULTS } = box.K;
+    + "\nthis.K = { makeDrift, makeBeads, gridFor, control, DEFAULTS, BEADS, BLONG };", box, { filename: "f_tf_tracer.js" });
+const { makeDrift, makeBeads, gridFor, control, DEFAULTS, BEADS, BLONG } = box.K;
+const beads = job.mode === "beads";
 
 const opts = {};
-for (const k in DEFAULTS) opts[k] = control(k, k in job.opts ? job.opts[k] : DEFAULTS[k]);
-const [gw, gh] = gridFor(job.aspect), size = gw * gh * 4;
+for (const k in DEFAULTS) opts[k] = control(k, k in job.opts ? job.opts[k] : beads && k in BEADS ? BEADS[k] : DEFAULTS[k]);
+const [gw, gh] = gridFor(job.aspect, beads ? BLONG : undefined), size = gw * gh * 4;
 const buf = fs.readFileSync(job.fields), all = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
 const nFields = all.length / size;
-const sim = makeDrift(job.aspect, seeded(job.seed || 7));
+const sim = beads ? makeBeads(job.aspect) : makeDrift(job.aspect, seeded(job.seed || 7));
 const V = new Float32Array(opts.count * 36), C = new Float32Array(opts.count * 48);
 const out = { grid: [gw, gh], opts, shots: {}, moved: {} };
+
+// Beads: dots as [slot, path, x, y, fade, drawn area, way]; the singularities and the lines
+function area(i) {
+    let sum = 0;
+    for (let t = 0; t < 4; t++) {
+        const a = i * 36 + t * 9;
+        sum += Math.abs((V[a + 3] - V[a]) * (V[a + 7] - V[a + 1]) - (V[a + 6] - V[a]) * (V[a + 4] - V[a + 1])) / 2;
+    }
+    return sum;
+}
+function beadShot(alive) {
+    const dots = [];
+    for (let i = 0; i < alive; i++) dots.push([i, sim.ON[i], sim.PX[i], sim.PY[i], sim.FADE[i], area(i), sim.WAY[i]]);
+    return { alive, dots, finite: V.every(isFinite), deadZero: V.subarray(alive * 36).every(x => x === 0), retraces: sim.retraces,
+        sing: sim.sing.map(q => [q.x, q.y, q.s, q.exits]), paths: sim.paths.map(p => p.X.map((x, m) => [x, p.Y[m]])) };
+}
 
 function shot(alive) {
     const dots = [];
@@ -44,7 +61,7 @@ for (let f = 0; f < job.frames; f++) {
     sim.read(all.subarray(at * size, (at + 1) * size), job.dt);
     const alive = sim.step(opts, job.dt);
     sim.draw(opts, job.dt, V, C);
-    if (job.shots.includes(f)) out.shots[f] = shot(alive);
+    if (job.shots.includes(f)) out.shots[f] = beads ? beadShot(alive) : shot(alive);
     if ((job.moved || []).includes(f)) out.moved[f] = Array.from(sim.field.moved);
 }
 process.stdout.write(JSON.stringify(out));

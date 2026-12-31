@@ -1,5 +1,5 @@
 """
-test_tracer.py -- f_tf_tracer offline (tasks T011, T012): the shipped script's Drift math (package/javascript/f_tf_tracer.js, run in
+test_tracer.py -- f_tf_tracer offline (tasks T011, T012, T019): the shipped script's Drift and Beads math (package/javascript/f_tf_tracer.js, run in
 Node) on fields written out directly, so that every edge is known.  Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/tf_tracer/test_tracer.py
@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
 from harness import check, note, run, skip  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tf_author"))
 
 SCRIPT = Path(__file__).with_name("run_script.js")
 WIDE, SQUARE, TALL = 16 / 9, 1.0, 9 / 16
@@ -60,12 +61,12 @@ def ring(aspect, cx, cy, r, s=1.0):
     return np.abs(d - r) < BAND, (x - cx) / d, (y - cy) / d, s
 
 
-def play(fields, frames, shots, aspect=WIDE, moved=(), seed=7, dt=DT, **opts):
+def play(fields, frames, shots, aspect=WIDE, moved=(), seed=7, dt=DT, mode="drift", **opts):
     if not shutil.which("node"):
         skip("node not installed")
     with tempfile.TemporaryDirectory() as tmp:
         np.stack(fields).astype(np.float32).tofile(f"{tmp}/fields.bin")
-        job = dict(fields=f"{tmp}/fields.bin", aspect=aspect, seed=seed, dt=dt, opts=opts, frames=frames, shots=list(shots), moved=list(moved))
+        job = dict(fields=f"{tmp}/fields.bin", mode=mode, aspect=aspect, seed=seed, dt=dt, opts=opts, frames=frames, shots=list(shots), moved=list(moved))
         Path(f"{tmp}/job.json").write_text(json.dumps(job))
         r = subprocess.run(["node", str(SCRIPT), f"{tmp}/job.json"], capture_output=True, text=True)
     if r.returncode:
@@ -221,6 +222,156 @@ def test_controls_at_both_ends():
     check("at Speed 0 every dot still has an area (0 = yes)", bad(len(still) > 0 and (still[:, 6] > 0).all()), 0)
     over = play([f], 2, [1], count=1e9, size="not a number")["opts"]
     check("out of range and not a number are brought in (0 = yes)", bad(over["count"] == 8000 and over["size"] == 0.006), 0)
+
+
+# ---- Beads ----------------------------------------------------------------------------------------------------------
+def authored(points, angle, h=1080, w=1920):
+    """An f_tf_author field averaged onto Beads' grid as codebox_field does it, planes A R G B."""
+    import tf_author_mirror as am
+    import tracer_mirror as tm
+    g = tm.field(am.author(h, w, points, angle)[0], 96, max(8, round(96 * h / w)))
+    return np.concatenate([g[..., 3:], g[..., :3]], -1).astype(np.float32)
+
+
+def truth(points, angle, aspect, x, y):
+    import tf_author_mirror as am
+    t = np.radians(angle)
+    for kind, px, py in points:
+        if kind != am.OFF:
+            t = t + am.TURN[kind] * np.arctan2(y - py, x - px * aspect)
+    return t
+
+
+def beads(fields, frames=4, shots=(3,), **opts):
+    return play(fields, frames, shots, mode="beads", **opts)
+
+
+def angle_error(paths, points, angle, sing):
+    """Degrees between each path step and the formula, away from the singularities and inside the frame."""
+    out = []
+    for p in map(np.array, paths):
+        mid, d = (p[1:] + p[:-1]) / 2, np.diff(p, axis=0)
+        far = (np.hypot(*d.T) > 1e-4) & (mid[:, 0] > 0) & (mid[:, 0] < WIDE) & (mid[:, 1] > 0) & (mid[:, 1] < 1)
+        for x, y, *_ in sing:
+            far &= np.hypot(mid[:, 0] - x, mid[:, 1] - y) > 0.04
+        a = truth(points, angle, WIDE, mid[far, 0], mid[far, 1]) - np.arctan2(d[far, 1], d[far, 0])
+        out += list(np.degrees(np.arcsin(np.minimum(1, np.abs(np.sin(a))))))
+    return np.array(out)
+
+
+def test_beads_against_the_author_formula():
+    import tf_author_mirror as am
+    cases = {
+        "default": (am.DEFAULT, 0),
+        "angle 40": (am.DEFAULT, 40),
+        "two loops two deltas": (((am.LOOP, .35, .35), (am.DELTA, .65, .65), (am.LOOP, .7, .3), (am.DELTA, .3, .7)), 23),
+        "loop delta cross": (((am.LOOP, .5, .35), (am.CROSS, .5, .7), (am.DELTA, .25, .5), (am.OFF, 0, 0)), 20),
+        "whorl 90": (((am.WHORL, .5, .5), (am.OFF, 0, 0), (am.OFF, 0, 0), (am.OFF, 0, 0)), 90),
+    }
+    turn = {am.LOOP: 1, am.DELTA: -1, am.WHORL: 2, am.CROSS: -2}
+    for name, (points, angle) in cases.items():
+        s = beads([authored(points, angle)], extra=8)["shots"][3]
+        true = [(px * WIDE, py, turn[k]) for k, px, py in points if k != am.OFF]
+        check(f"{name}: singularities found", abs(len(s["sing"]) - len(true)), 0)
+        off, kinds, exits = 0, 0, 0
+        for x, y, t in true:
+            q = min(s["sing"], key=lambda q: np.hypot(q[0] - x, q[1] - y))
+            off = max(off, float(np.hypot(q[0] - x, q[1] - y)))
+            kinds += q[2] != t
+            exits += q[3] != {1: 1, -1: 3, 2: 4, -2: 4}[t]
+        check(f"{name}: farthest from its set place (heights)", off, 0.01)
+        check(f"{name}: wrong kind", kinds, 0)
+        check(f"{name}: wrong number of exits", exits, 0)
+        err = angle_error(s["paths"], points, angle, s["sing"])
+        note(f"{name}: paths, degrees from the formula (99th percentile, worst)", (len(s["paths"]), round(float(np.percentile(err, 99)), 2), round(float(err.max()), 2)))
+        check(f"{name}: worst angle from the formula (degrees)", err.max(), 2)
+
+
+def along_one_way():
+    """A field whose marks are all level: no singularities."""
+    x = np.ones((54, 96))                                              # Beads' grid at 16:9
+    return np.stack([x, 0 * x, 0.5 * x, x], -1).astype(np.float32)
+
+
+def test_beads_even_grain():
+    with_extra = beads([along_one_way()], extra=8)["shots"][3]
+    check("singularities", len(with_extra["sing"]), 0)
+    check("lines", abs(len(with_extra["paths"]) - 8), 0)
+    d = np.array(with_extra["dots"])
+    check("dots (Count, 100)", abs(len(d) - 100), 0)
+    ys = sorted({round(float(y), 3) for y in d[:, 3]})
+    check("lines at different heights (0 = yes)", bad(len(ys) == 8), 0)
+    none = beads([along_one_way()], extra=0)["shots"][3]
+    check("dots with Extra 0", len(none["dots"]), 0)
+
+
+def test_beads_more_singularities_than_the_cap():
+    x, y = np.meshgrid((np.arange(96) + 0.5) / 96 * WIDE, (np.arange(54) + 0.5) / 54)
+    m = np.ones(x.shape, complex)
+    for k in range(48):                                               # 8 x 6 loops and deltas, alternating
+        i, j = k % 8, k // 8
+        u = (x - (i + 0.5) * WIDE / 8) + 1j * (y - (j + 0.5) / 6)
+        u = u / np.maximum(np.abs(u), 1e-9)
+        m *= u if (i + j) % 2 == 0 else np.conj(u)
+    # m = (Jyy - Jxx) - 2i Jxy, trace 1
+    f = np.stack([np.ones_like(x), (1 - m.real) / 2, -m.imag / 4 + 0.5, (1 + m.real) / 2], -1).astype(np.float32)
+    s = beads([f], extra=32)["shots"][3]
+    note("singularities kept, lines", (len(s["sing"]), len(s["paths"])))
+    check("singularities kept", abs(len(s["sing"]) - 32), 0)
+    check("lines over the cap", max(0, len(s["paths"]) - 64), 0)
+    check("corners finite (0 = yes)", bad(s["finite"]), 0)
+
+
+def test_beads_out_and_back():
+    import tf_author_mirror as am
+    f = authored(am.DEFAULT, 0)
+    out = beads([f], frames=600, shots=range(4, 600, 5), extra=0, count=40, speed=1.0)
+    d = np.array([out["shots"][k]["dots"] for k in sorted(out["shots"])])          # shot, dot, columns
+    paths = [np.array(p) for p in out["shots"][4]["paths"]]
+    off = max(np.min(np.hypot(*(paths[int(r[1])] - r[2:4]).T)) for r in d[::10].reshape(-1, 7))
+    check("farthest dot from its line (heights)", off, 0.004)
+    check("every dot goes both ways (0 = yes)", bad(all(set(d[:, i, 6]) == {1, -1} for i in range(d.shape[1]))), 0)
+    sing = out["shots"][4]["sing"]
+    near = np.min([np.hypot(d[..., 2] - q[0], d[..., 3] - q[1]) for q in sing], axis=0)
+    check("faintest fade far from a singularity (from 1)", 1 - d[..., 4][near > 0.121].min(), 1e-3)
+    check("strongest fade on a singularity (0 = yes)", bad(d[..., 4][near < 0.01].size and d[..., 4][near < 0.01].max() < 0.03), 0)
+
+
+def test_beads_duplicates_and_tails():
+    import tf_author_mirror as am
+    f = authored(am.DEFAULT, 0)
+    n = len(beads([f], extra=0)["shots"][3]["paths"])
+    note("lines from the four exits of the default field", n)
+    check("the line joining the Loop and the Delta is drawn once (0 = yes)", bad(n == 3), 0)
+    short, long = (np.array(beads([f], tail=t, fade=0)["shots"][3]["dots"])[:, 5].mean() for t in (0, 0.35))
+    check("a Tail draws more than none (0 = yes)", bad(long > 3 * short), 0)
+
+
+def test_beads_retrace_only_on_change():
+    import tf_author_mirror as am
+    one, two = authored(am.DEFAULT, 0), authored(am.DEFAULT, 40)
+    check("retraces over 40 frames of one field", abs(beads([one], 40, (39,))["shots"][39]["retraces"] - 1), 0)
+    changing = beads([one if k % 2 else two for k in range(40)], 40, (39,))["shots"][39]["retraces"]
+    note("retraces over 40 frames of a field changing every frame", changing)
+    check("more than every other frame", max(0, changing - 20), 0)
+    later = beads([one] * 10 + [two], 30, (29,))["shots"][29]
+    check("retraces after one change", abs(later["retraces"] - 2), 0)
+
+
+def test_beads_no_field_and_the_ends():
+    zero, nan = np.zeros((54, 96, 4), np.float32), np.full((54, 96, 4), np.nan, np.float32)
+    for name, f in (("all zero", zero), ("not a number", nan)):
+        check(f"dots on {name}", len(beads([f])["shots"][3]["dots"]), 0)
+    import tf_author_mirror as am
+    f = authored(am.DEFAULT, 0)
+    ends = dict(count=(10, 8000), speed=(0, 2), extra=(0, 32), fade=(0, 0.3), tail=(0, 0.5), size=(0.001, 0.06))
+    for name, pair in ends.items():
+        for v in pair:
+            s = beads([f], **{name: v})["shots"][3]
+            check(f"{name} {v}: corners finite, the rest empty (0 = yes)", bad(s["finite"] and s["deadZero"]), 0)
+    check("Count is the number of dots", abs(len(beads([f], count=777)["shots"][3]["dots"]) - 777), 0)
+    still = np.array(beads([f], speed=0, tail=0, fade=0)["shots"][3]["dots"])
+    check("at Speed 0 every dot still has an area (0 = yes)", bad((still[:, 5] > 0).all()), 0)
 
 
 if __name__ == "__main__":
