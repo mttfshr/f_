@@ -1,0 +1,51 @@
+T025, center map cost. scratch/dots/cost_map.maxpat (built by scratch/dots/build_cost.py, gitignored), run by Matt,
+2026-12-31; read by Claude. chickens.mp4, 1920 x 1080, Drift, 3,000 dots, Motion 0.5, Mark 0.04.
+
+Script, mean frame_ms by 45 s phase (grid read is separate, about 0.25): off 1.55, on 1.81, off 1.91, on 1.51.
+The phases differ by more than the map does: no script cost resolved.
+Uncapped frame time: base 4.05 and 3.68; map off 5.59 and 5.31; map on 7.83 and 5.96.
+So the map adds between 0.65 ms (second pair) and 2.2 ms (first pair) a frame: not resolved closer, and in either
+case over D2's 0.2 ms. The tracer without it is about 1.6 ms over base, with it about 2.2 to 3.8 (inferred from these
+differences). The pix stage was in both "on" phases.
+
+The log:
+
+T025, Thu Dec 31 2026 06:41:33 GMT-0800 (Pacific Standard Time)
+1920x1080, Drift, Count 3000, Motion 0.5, Mark 0.04
+script phases, 60 fps asked, 45 s each (module's own timing figures, first of each dropped)
+  map off: fps 60 dots 2986 frame_ms 1.29 read_ms 0.25333333333333335 reads 300 slowest_ms 2
+  map off: fps 60 dots 2944 frame_ms 1.2733333333333334 read_ms 0.24333333333333335 reads 300 slowest_ms 2
+  map off: fps 59.78804239152169 dots 2986 frame_ms 1.3076923076923077 read_ms 0.18729096989966554 reads 299 slowest_ms 2
+  map off: fps 59.8 dots 2916 frame_ms 1.68561872909699 read_ms 0.26421404682274247 reads 299 slowest_ms 3
+  map off: fps 60 dots 2933 frame_ms 1.8233333333333333 read_ms 0.24666666666666667 reads 300 slowest_ms 3
+  map off: fps 60 dots 2948 frame_ms 1.7633333333333334 read_ms 0.2733333333333333 reads 300 slowest_ms 3
+  map off: fps 47.70459081836327 dots 2975 frame_ms 1.711297071129707 read_ms 0.2928870292887029 reads 239 slowest_ms 3
+  map on: fps 60.00797448165869 dots 2960 frame_ms 1.8073089700996678 read_ms 0.2159468438538206 reads 301 slowest_ms 3
+  map on: fps 54.6 dots 2956 frame_ms 1.8534798534798536 read_ms 0.2271062271062271 reads 273 slowest_ms 3
+  map on: fps 59.14085914085914 dots 2933 frame_ms 1.777027027027027 read_ms 0.2668918918918919 reads 296 slowest_ms 4
+  map on: fps 59.82053838484546 dots 2940 frame_ms 1.6966666666666668 read_ms 0.21333333333333335 reads 300 slowest_ms 3
+  map on: fps 59.6 dots 2950 frame_ms 1.912751677852349 read_ms 0.2651006711409396 reads 298 slowest_ms 3
+  map on: fps 59.78804239152169 dots 2918 frame_ms 1.7625418060200668 read_ms 0.2608695652173913 reads 299 slowest_ms 3
+  map on: fps 59.80861244019139 dots 2954 frame_ms 1.8833333333333333 read_ms 0.21 reads 300 slowest_ms 3
+  map off again: fps 59.77608956417433 dots 2953 frame_ms 2.0033444816053514 read_ms 0.2709030100334448 reads 299 slowest_ms 3
+  map off again: fps 59.64492319968083 dots 2959 frame_ms 1.8662207357859533 read_ms 0.27759197324414714 reads 299 slowest_ms 3
+  map off again: fps 59.56175298804781 dots 2904 frame_ms 1.8494983277591974 read_ms 0.25418060200668896 reads 299 slowest_ms 3
+  map off again: fps 60.09183469754442 dots 2964 frame_ms 1.9235880398671097 read_ms 0.2956810631229236 reads 301 slowest_ms 3
+  map off again: fps 59.77608956417433 dots 2921 frame_ms 1.842809364548495 read_ms 0.2809364548494983 reads 299 slowest_ms 3
+  map off again: fps 59.57616953218712 dots 2930 frame_ms 1.889261744966443 read_ms 0.27181208053691275 reads 298 slowest_ms 3
+  map off again: fps 59.77608956417433 dots 2919 frame_ms 1.9933110367892977 read_ms 0.3010033444816054 reads 299 slowest_ms 3
+  map on again: fps 59.52856572113464 dots 2943 frame_ms 1.5973154362416107 read_ms 0.2348993288590604 reads 298 slowest_ms 3
+  map on again: fps 60.019940179461614 dots 2961 frame_ms 1.451827242524917 read_ms 0.16943521594684385 reads 301 slowest_ms 2
+  map on again: fps 59.95203836930455 dots 2944 frame_ms 1.5066666666666666 read_ms 0.19666666666666666 reads 300 slowest_ms 2
+  map on again: fps 59.97600959616153 dots 2932 frame_ms 1.4633333333333334 read_ms 0.18666666666666668 reads 300 slowest_ms 3
+  map on again: fps 59.77608956417433 dots 2936 frame_ms 1.548494983277592 read_ms 0.22742474916387959 reads 299 slowest_ms 3
+  map on again: fps 59.964021587047775 dots 2938 frame_ms 1.5166666666666666 read_ms 0.22333333333333333 reads 300 slowest_ms 3
+  map on again: fps 59.97600959616153 dots 2954 frame_ms 1.5033333333333334 read_ms 0.20333333333333334 reads 300 slowest_ms 2
+uncapped phases, 20 s each
+  base (no tracer): 246.7 fps, 4.053 ms a frame
+  map off: 179.0 fps, 5.587 ms a frame
+  map on: 127.8 fps, 7.828 ms a frame
+  map off again: 188.5 fps, 5.306 ms a frame
+  map on again: 167.9 fps, 5.955 ms a frame
+  base again: 271.4 fps, 3.684 ms a frame
+DONE

@@ -4,6 +4,8 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
+**`f_tf_tracer` center map outlet** (2026-12-31): planned, not built (`.specify/stable/f_tf_tracer/spec_map.md`, `tasks_map.md`, T025 to T030). T025 done 2026-12-31: the map adds 0.65 to 2.2 ms, so Mark is off by default. D1, D3, D4 accepted by Matt. T026 done (script and node tests, 24/24 offline; not loaded in Max). Next: T027 (outlet 2, mesh, capture, Mark control; needs Max). Scratch: `scratch/dots/` (gitignored).
+
 **`f_tf_tracer`** (2026-12-30): built, closed out and in `stable/` (`.specify/stable/f_tf_tracer/tasks.md` T024). Drift and Beads and the helpfile pass Matt's look; preflight 11 ok, 0 RED, 7 owed (Claude). Not done: preset save and restore of the per-mode values untested, no 1080p timing of the module (`G-v8-slow` not checked), preflight 2a text review not run, `plan.md` of the module not reviewed. Scratch: `scratch/tracer/`, `scratch/tensor_dots/` (gitignored, this machine).
 
 **Examples sizing and wording** (2026-12-29): the 12 remaining Examples patches fit 1160 x 720 and have plain technical titles, subtitles and launcher rows. Laid out and seen in Max by Claude before the wording change; Matt has not reported a look. The local scripts `scratch/demos/{whirls,brush,settle}.py` still hold the old large layouts: do not rerun them.

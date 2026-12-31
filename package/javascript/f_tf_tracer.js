@@ -14,8 +14,8 @@ const COH = 0.15;              // least directionality that gives a field one cl
 const CROWD = 2;               // a cell holding this many dots takes no more births
 const LO = 0.2, WIDTH = 0.2, FLOOR = 0.25;      // the change measure (T005, T006)
 const HOLD = 0.85;             // share of "has changed" kept after 1/60 s
-const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06], extra: [0, 32], fade: [0, 0.3] };
-const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006, extra: 8, fade: 0.12 };
+const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06], extra: [0, 32], fade: [0, 0.3], mark: [0, 0.2] };
+const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006, extra: 8, fade: 0.12, mark: 0 };
 // Beads keeps its own Count, Speed and Size (plan P-14, Matt 2026-12-30)
 const BEADS = { count: 100, speed: 0.25, size: 0.016 };
 
@@ -24,6 +24,17 @@ function control(name, v) {
     const r = LIMITS[name], x = Number(v);
     const y = isFinite(x) ? Math.max(r[0], Math.min(r[1], x)) : DEFAULTS[name];
     return name === "count" || name === "extra" ? Math.round(y) : y;
+}
+
+// The center map (spec_map.md): a dot's square, 6 corners from corner 6 * i.  Its color names the dot for every pixel it
+// covers: center x, center y (0 to 1, y down), half width in frame heights.  Squares are drawn in slot order, later on top.
+const SQX = [-1, 1, 1, -1, 1, -1], SQY = [-1, -1, 1, -1, 1, 1];
+function square(V, C, i, x, y, r, aspect) {
+    for (let c = 0; c < 6; c++) {
+        const q = 6 * i + c;
+        V[3 * q] = 2 * (x + SQX[c] * r) / aspect - 1; V[3 * q + 1] = 1 - 2 * (y + SQY[c] * r); V[3 * q + 2] = 0;
+        C[4 * q] = x / aspect; C[4 * q + 1] = y; C[4 * q + 2] = r; C[4 * q + 3] = 1;
+    }
 }
 
 // The grid for a frame of width / height = aspect
@@ -100,6 +111,7 @@ function makeDrift(aspect, rand) {
     const TX = new Float32Array(MAXN * HIST), TY = new Float32Array(MAXN * HIST);
     let o = DEFAULTS, total = 0, count = 0, head = 0, births = 0, alive = 0;
     let V = null, C = null, half = 0, back = 1, mid = 1, motion = 0;           // of the frame being drawn
+    let SV = null, SC = null, reach = 0;                                       // the map's arrays and half width
 
     function weigh(k) {                                              // the birth weight of a cell, as a running sum
         total += field.E[k] > o.threshold ? 1 : 0;                   // Motion does not steer births: it thins what is drawn (paint)
@@ -154,6 +166,7 @@ function makeDrift(aspect, rand) {
         const w = 1 - motion + motion * field.moved[field.cell(X[i], Y[i])], shown = Math.min(1, 10 * (w - RANK[i]));
         if (shown <= 0) return;
         const fade = shown * Math.max(0, Math.min(1, AGE[i] / 0.15, (END[i] - AGE[i]) / 0.2));
+        if (reach > 0 && fade > 0) square(SV, SC, i, X[i], Y[i], reach * fade, aspect);
         const m = i * HIST + (head - mid + HIST) % HIST, t = i * HIST + (head - back + HIST) % HIST;
         // the head reaches half a width ahead, so a dot that is not moving still has a length
         quad(i * 12, X[i] + HX[i] * half, Y[i] + HY[i] * half, TX[m], TY[m], half, 0.7 * half, fade, 0.6 * fade);
@@ -172,8 +185,11 @@ function makeDrift(aspect, rand) {
             for (let i = 0; i < count; i++) dot(i, dt);
             return alive;
         },
-        draw(opts, dt, corners, colors) {                            // corners: count * 36 floats; colors: count * 48
+        // corners: count * 36 floats; colors: count * 48; the map's (if given): count * 18 and count * 24
+        draw(opts, dt, corners, colors, mapCorners, mapColors) {
             V = corners; C = colors; half = opts.size / 2; motion = opts.motion;
+            SV = mapCorners; SC = mapColors; reach = SV ? opts.mark / 2 : 0;
+            if (SV) SV.fill(0);
             back = Math.max(1, Math.min(HIST - 1, Math.round(opts.tail / dt))); mid = Math.max(1, back >> 1);
             V.fill(0);
             for (let i = 0; i < count; i++) paint(i);
@@ -387,7 +403,7 @@ function makeBeads(aspect) {
     const ON = new Int16Array(MAXN), U = new Float32Array(MAXN);                  // each dot's path and distance traveled on it
     const H = [0, 0, 0, 0], M = [0, 0, 0, 0], E = [0, 0, 0, 0];
     let sing = [], paths = [], seen = false, dirty = false, since = 2, extra = -1, travel = 0, count = 0, retraces = 0;
-    let V = null, C = null;
+    let V = null, C = null, SV = null, SC = null, wide = 0;
 
     function differs(raw) {
         for (let k = 0; k < last.length; k++) if (!(Math.abs(raw[k] - last[k]) <= 1e-4) && (raw[k] === raw[k] || last[k] === last[k])) return true;
@@ -429,6 +445,7 @@ function makeBeads(aspect) {
     function paint(i, reach, fadeOver, half) {
         const p = paths[ON[i]], t = fadeOver > 0 ? Math.min(1, clearance(sing, PX[i], PY[i]) / fadeOver) : 1, f = t * t * (3 - 2 * t);
         FADE[i] = f;
+        if (wide > 0 && f > 0) square(SV, SC, i, PX[i], PY[i], wide * f, aspect);
         const w = half * (0.4 + 0.6 * f);                            // smaller and fainter near a singularity
         behind(p, U[i], H); behind(p, U[i] - reach / 2, M); behind(p, U[i] - reach, E);
         quad(i * 12, PX[i] + WAY[i] * H[2] * w, PY[i] + WAY[i] * H[3] * w, M[0], M[1], w, 0.7 * w, f, 0.6 * f);
@@ -453,8 +470,10 @@ function makeBeads(aspect) {
             alive = spread();
             return alive;
         },
-        draw(opts, dt, corners, colors) {                            // corners: count * 36 floats; colors: count * 48
+        draw(opts, dt, corners, colors, mapCorners, mapColors) {     // the sizes are makeDrift's
             V = corners; C = colors;
+            SV = mapCorners; SC = mapColors; wide = SV ? opts.mark / 2 : 0;
+            if (SV) SV.fill(0);
             V.fill(0);
             for (let i = 0; i < alive; i++) paint(i, opts.speed * opts.tail, opts.fade, opts.size / 2);
         }
@@ -463,17 +482,19 @@ function makeBeads(aspect) {
 
 // ---- Max side ----
 // In: bang (frame); jit_matrix (the grid read back); dim W H (render size); connected 0/1 (is a tensor patched in);
-//     mode 0/1 (Drift, Beads); threshold, motion, count, speed, life, extra, fade, tail, size; timing 0/1.
+//     mode 0/1 (Drift, Beads); threshold, motion, count, speed, life, extra, fade, tail, size, mark; timing 0/1.
 // Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures;
-//     4 count, speed and size for the dials when the mode changes (each mode keeps its own, plan P-14).
+//     4 count, speed and size for the dials when the mode changes (each mode keeps its own, plan P-14);
+//     5 the center map's corners; 6 its colors (sent first), both only while Mark is over 0 and once as it reaches 0.
 autowatch = 1;
 inlets = 1;
-outlets = 5;
+outlets = 7;
 
 const opts = {};
 for (const k in DEFAULTS) opts[k] = DEFAULTS[k];
 let sim = null, aspect = 0, wired = 1, lastFrame = 0, lastRead = 0, raw = null;
 let V = null, C = null, MV = null, MC = null, room = 0;
+let SV = null, SC = null, MSV = null, MSC = null, marked = false;      // the center map's, and whether it was sent last frame
 let clocked = 0, since = 0, frames = 0, frameMs = 0, readMs = 0, reads = 0, slowest = 0;
 
 // Count, Speed and Size, one set a mode: kept here so that the dials can show the current mode's
@@ -528,6 +549,7 @@ function speed(v) { set("speed", v); }
 function life(v) { set("life", v); }
 function tail(v) { set("tail", v); }
 function size(v) { set("size", v); }
+function mark(v) { set("mark", v); }
 
 // A new shape starts over; a new size of the same shape does not
 function reshape(a) {
@@ -571,6 +593,11 @@ function fit(n) {
     if (MV) { MV.freepeer(); MC.freepeer(); }
     MV = new JitterMatrix(3, "float32", n * 12);
     MC = new JitterMatrix(4, "float32", n * 12);
+    SV = new Float32Array(n * 18);
+    SC = new Float32Array(n * 24);
+    if (MSV) { MSV.freepeer(); MSC.freepeer(); }
+    MSV = new JitterMatrix(3, "float32", n * 6);
+    MSC = new JitterMatrix(4, "float32", n * 6);
 }
 
 function bang() {
@@ -579,11 +606,19 @@ function bang() {
     if (!sim) return;                                // wait for the first dim
     fit(opts.count);
     const alive = sim.step(opts, dt);
-    sim.draw(opts, dt, V, C);
+    const on = opts.mark > 0;
+    sim.draw(opts, dt, V, C, on || marked ? SV : null, SC);
     MC.copyarraytomatrix(C);
     MV.copyarraytomatrix(V);
     outlet(1, "jit_matrix", MC.name);
     outlet(0, "jit_matrix", MV.name);
+    if (on || marked) {
+        MSC.copyarraytomatrix(SC);
+        MSV.copyarraytomatrix(SV);
+        outlet(6, "jit_matrix", MSC.name);
+        outlet(5, "jit_matrix", MSV.name);
+    }
+    marked = on;
     if (clocked) clock(now, Date.now(), alive);
 }
 

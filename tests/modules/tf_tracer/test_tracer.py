@@ -417,5 +417,85 @@ process.stdout.write(JSON.stringify(out));
         check(f"{key} (0 = as expected)", bad(out[key] == value), 0)
 
 
+# ---- the center map (tasks_map.md, T026) -------------------------------------------------------------------------------
+def squares(shot):
+    """(n, 9): slot, center x, y, half width, half height, R, G, B, A.  Frame heights, y down."""
+    return np.array(shot["squares"], float).reshape(-1, 9)
+
+
+def check_squares(name, sq, aspect, at):
+    """at: slot -> (x, y) of its dot."""
+    want = np.array([at[int(s)] for s in sq[:, 0]])
+    check(f"{name}: square center from its dot", np.abs(sq[:, 1:3] - want).max(), 1e-5)
+    check(f"{name}: width against height", np.abs(sq[:, 3] - sq[:, 4]).max(), 1e-5)
+    check(f"{name}: color R, G from the center (x / aspect, y)", np.abs(sq[:, 5:7] - want / [aspect, 1]).max(), 1e-5)
+    check(f"{name}: color B from the half width", np.abs(sq[:, 7] - sq[:, 3]).max(), 1e-5)
+    check(f"{name}: color A from 1", np.abs(sq[:, 8] - 1).max(), 0)
+
+
+def test_map_drift_squares():
+    for name, aspect in (("16:9", WIDE), ("9:16", TALL)):
+        f = field(aspect, [ring(aspect, aspect / 2, 0.3, 0.2)])          # above the middle: a flipped y would show
+        s = play([f], 90, [89], aspect=aspect, count=300, motion=0, mark=0.1, life=1)["shots"][89]
+        d, sq = dots(s), squares(s)
+        check(f"{name}: enough squares (0 = yes)", bad(len(sq) > 100), 0)
+        check_squares(name, sq, aspect, {int(r[0]): r[2:4] for r in d})
+        fade = {int(r[0]): max(0, min(1, r[4] / 0.15, (r[5] - r[4]) / 0.2)) for r in d}
+        check(f"{name}: half width from half of Mark times the dot's fade", max(abs(r[3] - 0.05 * fade[int(r[0])]) for r in sq), 1e-5)
+        check(f"{name}: some are fading, some full (0 = yes)", bad(sq[:, 3].min() < 0.04 and sq[:, 3].max() > 0.0499), 0)
+
+
+def test_map_beads_squares():
+    import tf_author_mirror as am
+    s = beads([authored(am.DEFAULT, 0)], mark=0.1, count=200, fade=0.12)["shots"][3]
+    d, sq = np.array(s["dots"]), squares(s)
+    check("enough squares (0 = yes)", bad(len(sq) > 150), 0)
+    check_squares("beads", sq, WIDE, {int(r[0]): r[2:4] for r in d})
+    check("half width from half of Mark times the dot's fade", max(abs(r[3] - 0.05 * d[int(r[0]), 4]) for r in sq), 1e-5)
+
+
+def test_map_follows_motion_and_mark_0_is_empty():
+    frames = [field(WIDE, []), field(WIDE, [level(WIDE, 0.5)])]
+    check("squares on a still edge at Motion 1", len(squares(play(frames, 300, [299], motion=1, mark=0.1, count=100)["shots"][299])), 0)
+    for mode, f in (("drift", field(WIDE, [level(WIDE, 0.5)])), ("beads", along_one_way())):
+        off = play([f], 30, [29], mode=mode, count=100, mark=0)["shots"][29]
+        on = play([f], 30, [29], mode=mode, count=100, mark=0.1)["shots"][29]
+        check(f"{mode}: squares at Mark 0", len(squares(off)), 0)
+        check(f"{mode}: squares at Mark 0.1 (0 = some)", bad(len(squares(on)) > 0), 0)
+        check(f"{mode}: the dots' own corners changed by Mark", np.abs(np.array(on["corners"]) - off["corners"]).max(), 0)
+
+
+def test_map_is_sent_only_while_on():
+    """The script's Max side: outlets 5 and 6 stay quiet at Mark 0, run while it is over 0, and send one empty frame as it
+    goes back to 0."""
+    if not shutil.which("node"):
+        skip("node not installed")
+    program = """
+const fs = require("fs"), vm = require("vm");
+let sent = [], made = 0;
+const held = {};
+class JitterMatrix { constructor() { this.name = "m" + made++; } copyarraytomatrix(a) { held[this.name] = a.every(x => x === 0); } freepeer() {} }
+const box = { outlet: (n, ...a) => sent.push([n, ...a]), notifyclients: () => {}, JitterMatrix };
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
+const run = s => vm.runInContext(s, box);
+run("dim(1280, 720); count(10)");
+const frame = () => { sent = []; run("bang()"); return sent.filter(m => m[0] === 5 || m[0] === 6).map(m => [m[0], held[m[2]]]); };
+const out = { never: frame() };
+run("mark(0.05)"); out.on = frame().map(m => m[0]); out.on2 = frame().map(m => m[0]);
+run("mark(0)"); out.off = frame(); out.after = frame();
+process.stdout.write(JSON.stringify(out));
+"""
+    js = Path(__file__).resolve().parents[3] / "package/javascript/f_tf_tracer.js"
+    r = subprocess.run(["node", "-e", program, str(js)], capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1500:])
+    out = json.loads(r.stdout)
+    want = dict(never=[], on=[6, 5], on2=[6, 5], off=[[6, out["off"][0][1] if out["off"] else None], [5, True]], after=[])
+    for key, value in want.items():
+        note(key, out[key])
+        check(f"{key} (0 = as expected)", bad(out[key] == value), 0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

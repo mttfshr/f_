@@ -125,6 +125,12 @@ _Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written
 - **Stop rules:** 1 not triggered at those radii. 2 not triggered for discs.
 - **Next:** tier 2, a scratch patch from existing modules.
 
+### Look: dots into three consumers (Matt, live, 2026-12-31)
+
+`scratch/dots/look.maxpat` (local, gitignored; built by `scratch/dots/build.py`): tracer or singularity dots into `f_convolve` (drawn impulse shapes), `f_fn` (stimulus) and `f_wave_field` (force). Asked whether dots are more interesting to look at or as causes, Matt said both: "all these effects are really interesting". Not recorded: which dot source or which impulse shape he tried. This gives `f_convolve` a use (gate `P-convolve`; reopening is Matt's call).
+
+Second look the same day (`scratch/dots/look2.maxpat`): waves under stars (A) and one `f_vf_seeds` mark per tracer dot through a center map (B). Matt chose B: plan a center map outlet on `f_tf_tracer` (`.specify/stable/f_tf_tracer/spec_map.md`), leave the layers as they are.
+
 ## 4. Commonalities across readers, and what a second reader would test
 
 Seven candidate readers (none built except the first), and what each emits:

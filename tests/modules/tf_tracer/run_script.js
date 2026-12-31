@@ -22,6 +22,21 @@ const nFields = all.length / size;
 const sim = beads ? makeBeads(job.aspect) : makeDrift(job.aspect, seeded(job.seed || 7));
 const V = new Float32Array(opts.count * 36), C = new Float32Array(opts.count * 48);
 const out = { grid: [gw, gh], opts, shots: {}, moved: {} };
+// The center map, filled with rubbish first so that what draw leaves is what it wrote
+const SV = new Float32Array(opts.count * 18).fill(7), SC = new Float32Array(opts.count * 24).fill(7);
+
+// Each slot's square that has an area: [slot, center x, center y, half width, half height, R, G, B, A], frame heights, y down
+function squares() {
+    const rows = [];
+    for (let i = 0; i < opts.count; i++) {
+        const xs = [], ys = [];
+        for (let v = 6 * i; v < 6 * i + 6; v++) { xs.push((SV[3 * v] + 1) / 2 * job.aspect); ys.push((1 - SV[3 * v + 1]) / 2); }
+        const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+        if (SV.subarray(18 * i, 18 * i + 18).every(x => x === 0)) continue;
+        rows.push([i, Math.min(...xs) + w / 2, Math.min(...ys) + h / 2, w / 2, h / 2, ...SC.subarray(24 * i, 24 * i + 4)]);
+    }
+    return rows;
+}
 
 // Beads: dots as [slot, path, x, y, fade, drawn area, way]; the singularities and the lines
 function area(i) {
@@ -60,8 +75,8 @@ for (let f = 0; f < job.frames; f++) {
     const at = Math.min(f, nFields - 1);
     sim.read(all.subarray(at * size, (at + 1) * size), job.dt);
     const alive = sim.step(opts, job.dt);
-    sim.draw(opts, job.dt, V, C);
-    if (job.shots.includes(f)) out.shots[f] = beads ? beadShot(alive) : shot(alive);
+    sim.draw(opts, job.dt, V, C, SV, SC);
+    if (job.shots.includes(f)) out.shots[f] = Object.assign(beads ? beadShot(alive) : shot(alive), { squares: squares(), corners: Array.from(V) });
     if ((job.moved || []).includes(f)) out.moved[f] = Array.from(sim.field.moved);
 }
 process.stdout.write(JSON.stringify(out));
