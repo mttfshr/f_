@@ -2,7 +2,7 @@
 theme: vector-field
 status: building
 checked: 2026-12-30
-summary: Two modes: Drift (dots along camera outlines; scratch patch reads well on webcam) and Beads (round trips on set fields). Spec rewritten; Motion from field changes is untested.
+summary: Two modes: Drift (dots along camera outlines; scratch patch reads well on webcam) and Beads (round trips on set fields). Spec rewritten; Motion from field changes passed its probes.
 axes: authored, signal-marks, field, object
 ---
 

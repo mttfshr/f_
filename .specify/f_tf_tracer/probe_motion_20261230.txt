@@ -1,0 +1,63 @@
+T005, made frames. Claude, offline, 2026-12-30. tests/modules/tf_tracer/probe_motion.py. The recording half is at the end.
+Limits were set before the first run. A first run left out drift.js's one-clear-direction rule for birth cells; it was
+added and rerun, limits unchanged, with the same pass counts.
+Frames are made: textured still room, a plain standing figure walking across then perfectly still, independent noise.
+The person's mask is exact. "nearest" is the setting closest to meeting the limits.
+
+fast field against tf_tensormap_mirror: worst difference 2.1e-07 of the largest value
+
+made, noise 2/255: 480 frames, 66.3% of cells above Threshold
+
+made, noise 6/255: 480 frames, 63.3% of cells above Threshold
+
+columns: empty room (<= .02), share on person (>= .70), outline marked (>= .50), standing still (<= .02)
+
+control: camera brightness: 0 of 1 settings pass; nearest: lo 0.02, width 0.06
+  made, noise 2/255            0.000  0.86  0.48  0.000  fail
+  made, noise 6/255            0.002  0.83  0.48  0.002  (record)
+
+last read, absolute: 1 of 18 settings pass; nearest: tau 0, lo 0.8, width 1.6
+  made, noise 2/255            0.005  0.77  0.65  0.013  PASS
+  made, noise 6/255            0.049  0.45  0.66  0.081  (record)
+
+average, absolute: 3 of 54 settings pass; nearest: tau 0.25, lo 0.8, width 1.6
+  made, noise 2/255            0.002  0.78  0.66  0.006  PASS
+  made, noise 6/255            0.032  0.54  0.67  0.055  (record)
+
+last read, relative: 12 of 18 settings pass; nearest: tau 0, lo 0.2, width 0.1
+  made, noise 2/255            0.000  0.85  0.80  0.000  PASS
+  made, noise 6/255            0.107  0.36  0.79  0.091  (record)
+
+average, relative: 8 of 54 settings pass; nearest: tau 0.25, lo 0.4, width 0.4
+  made, noise 2/255            0.000  0.79  0.72  0.000  PASS
+  made, noise 6/255            0.000  0.87  0.49  0.000  (record)
+
+Recording half, partial. Claude, offline, 2026-12-30. scratch/tracer/webcam_room.mkv (Matt's FaceTime camera, 30 s,
+ffmpeg, lossless; local only). The camera pointed at the ceiling: the walk is a small head and shoulders along the bottom
+edge, and nobody stands still. Scored: empty room 17 to 30 s, walk 10 to 14 s (the mask is wrong after that), same
+limits and settings as above. STANDING STILL NOT RUN. Camera noise on the grid 0.27/255.
+
+901 frames; cells above Threshold 19.3%; temporal noise 0.27/255 on the grid
+measure                  empty(<=.02) share(>=.70) outline(>=.50)  setting
+control: brightness      0.000  0.78  0.65
+last read, absolute      0.054  0.34  0.78   tau 0, lo 0.8, width 1.6; 0/18 meet all three
+average, absolute        0.061  0.27  0.80   tau 0.25, lo 0.8, width 1.6; 0/18 meet all three
+average, absolute        0.067  0.23  0.81   tau 0.5, lo 0.8, width 1.6; 0/18 meet all three
+average, absolute        0.073  0.21  0.80   tau 1.0, lo 0.8, width 1.6; 0/18 meet all three
+last read, relative      0.000  0.79  0.60   tau 0, lo 0.3, width 0.6; 10/18 meet all three
+average, relative        0.000  0.70  0.74   tau 0.25, lo 0.4, width 0.4; 0/18 meet all three
+average, relative        0.000  0.67  0.76   tau 0.5, lo 0.4, width 0.4; 0/18 meet all three
+average, relative        0.000  0.67  0.78   tau 1.0, lo 0.4, width 0.4; 0/18 meet all three
+
+Settings that pass both the made frames (noise 2, all four limits) and the recording (three limits):
+10 settings of last read, relative pass both
+lo 0.15 width 0.15 | recording 0.004 0.73 0.89 | made 0.001 0.85 0.81 0.001
+lo 0.15 width 0.3 | recording 0.002 0.75 0.85 | made 0.001 0.85 0.79 0.000
+lo 0.2 width 0.1 | recording 0.002 0.76 0.88 | made 0.000 0.85 0.80 0.000
+lo 0.2 width 0.2 | recording 0.001 0.77 0.85 | made 0.000 0.85 0.79 0.000
+lo 0.2 width 0.4 | recording 0.001 0.78 0.79 | made 0.000 0.85 0.77 0.000
+lo 0.3 width 0.15 | recording 0.000 0.78 0.82 | made 0.000 0.85 0.78 0.000
+lo 0.3 width 0.3 | recording 0.000 0.78 0.76 | made 0.000 0.85 0.76 0.000
+lo 0.3 width 0.6 | recording 0.000 0.79 0.60 | made 0.000 0.85 0.66 0.000
+lo 0.4 width 0.2 | recording 0.000 0.78 0.73 | made 0.000 0.85 0.75 0.000
+lo 0.4 width 0.4 | recording 0.000 0.79 0.63 | made 0.000 0.85 0.69 0.000

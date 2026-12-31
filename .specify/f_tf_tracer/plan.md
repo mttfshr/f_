@@ -29,7 +29,7 @@ inlet 1 (picture, optional) -> vs_inState ---------------------------------> ove
 script forms the doubled mark vector `m = (B - R, -4 (G - 0.5))`, whose angle is twice the angle the marks lie at. It
 blends `m` between cells, so there is no branch to jump across. Directionality is `|m| / (R + B)`; edge strength is
 `sqrt(R + B)`. A cell with `R + B` near 0 holds no field (`f_tensor_type.md`); an unconnected inlet 0 is also gated with
-`vs_inState`. Each mode sets its own grid size: Beads 96 on the long side (T001, T003), Drift *probe* (T008).
+`vs_inState`. Each mode sets its own grid size: Beads 96 on the long side (T001, T003), Drift 128 (T008, Matt's pick).
 
 **P-7. Dots** are white (D4), added into the capture so overlapping faded dots don't cut each other, then clamped in the
 pix. Both modes have tails (D11): the last positions of each dot, drawn as two tapered segments, as in `drift.js`.
@@ -57,14 +57,12 @@ so dots don't pile up. A dot ends when its edge falls under 0.6 of Threshold (th
 frame, or when its Life (0.6 to 1.4 of the setting) runs out; it fades in over 0.15 s and out over 0.2 s. Count is a
 ceiling: with few edges there are fewer dots.
 
-**P-12. Motion** (FR-009, *probe* T005, T006). Each cell keeps a "has changed" value from 0 to 1 that rises with change
+**P-12. Motion** (FR-009; probes T005, T006 passed). Each cell keeps a "has changed" value from 0 to 1 that rises with change
 in the field and decays over a short hold. Birth weight is `1 - Motion + Motion * changed`; at Motion near 1, a dot on a
 cell that has stopped changing also ends. The scratch patch measured change in camera brightness. Here it is measured on
-the field, and which measure is used is the probe's answer: difference from the last read or from a running average,
-absolute or relative to the local strength.
-
-If no field measure passes, D9 reopens: compare camera frames on inlet 1 (two cords). That changes FR-009 and story 4,
-so the spec is revised first, on Matt's decision.
+the field. **Measure (T005, T006):** the difference from the last read, relative to strength: with `v = (Jxx, Jyy, Jxy)`
+and `|v| = sqrt(Jxx^2 + Jyy^2 + 2 Jxy^2)`, `d = |v - last| / (|v| + |last| + 0.25)`, and changed is
+`(d - 0.2) / 0.2` clipped to 0 to 1, held by 0.85 a read. D9 stands: one cord.
 
 ## Decisions: Beads (set fields only)
 
@@ -120,7 +118,7 @@ value depends on the source (`f_tf_tensormap` Strength, the lighting).
 
 - Codebox first: the script is exception 4 (lines or points kept as a list, drawn as a mesh). Grid, compositing and bypass stay in pix (judged).
 - Numbers before eyes: Drift's birth and travel rules and Beads' tracing are checked under node (mechanical: `test_tracer.py`).
-- Cost: 2 ms at 1080p, script and drawing. The bench sees only the GPU; script time is read from the script's own log in Max (`G-v8-slow`: 5 s windows, five minutes with restarts).
+- Cost: 2 ms at 1080p, script and drawing. Drift measures about 2.0 to 2.1 ms at 3,000 dots, accepted by Matt 2026-12-30 (T007), field and composite pix not counted. The bench sees only the GPU; script time is read from the script's own log in Max (`G-v8-slow`: 5 s windows, five minutes with restarts).
 - One concern: it draws moving dots; no points, pad or colors of its own (D6).
 
 ## Files
@@ -157,7 +155,7 @@ Test fields come from `tests/modules/tf_author/tf_author_mirror.py` and `tests/m
 
 ## Risks
 
-- The field changes with camera noise, exposure and textured areas, and a still room does not come out empty (probe).
+- Exposure and lighting changes may read as movement (not tested). A dimmer or noisier camera than Matt's may too: made frames at noise 6/255 failed.
 - An edge sliding along itself does not change the field, so at Motion 1 an arm moving sideways can lose outlines. Known limit of D9.
 - Script plus drawing misses 2 ms at 1080p. Spec's answer: dots on the GPU, which rewrites P-10, P-11 and Blocks 1 to 3.
 - Max scripts can run 10 to 20 times slower for a while (`G-v8-slow`).

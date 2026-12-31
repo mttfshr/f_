@@ -1,0 +1,36 @@
+T008, grid size. Claude, offline, 2026-12-30. tests/modules/tf_tracer/probe_drift_grid.py, which runs the local scratch
+script under node. Node times are for comparing sizes, not Max times. Made frames: a plain figure and straight shapes,
+so fine detail (a face, fingers) is not tested.
+
+Flat background (every edge known):
+
+300 made frames (noise 2/255), 3,000 dots asked. Distances in pixels at 1280 x 720.
+grid      motion  dots  median  90%   within 8 px of a dot: all edges / person   read ms  frame ms (node)
+96x54        0   2801    4.0   28.0   0.94 / 0.85                      0.08     0.72
+96x54        1   1485   13.3   54.6   0.21 / 0.96                      0.08     0.55
+128x72        0   2917    4.0   19.0   0.94 / 0.76                      0.18     0.71
+128x72        1   2179   13.0   49.4   0.22 / 1.00                      0.20     0.68
+192x108       0   2948    3.0   18.4   0.94 / 0.72                      0.45     0.75
+192x108       1   2201   13.0   50.8   0.18 / 0.84                      0.46     0.69
+256x144       0   2954    3.0   18.0   0.93 / 0.70                      0.79     0.80
+256x144       1   2260   15.0   61.2   0.18 / 0.81                      0.75     0.77
+
+T005 textured background (--textured). Most dots sit on the soft texture, which passes Threshold, so the distances
+say little about outlines:
+
+300 made frames (noise 2/255), 3,000 dots asked. Distances in pixels at 1280 x 720.
+grid      motion  dots  median  90%   within 8 px of a dot: all edges / person   read ms  frame ms (node)
+96x54        0   2922   33.0  175.0   0.70 / 0.53                      0.08     0.74
+96x54        1   2156   24.0   94.0   0.21 / 0.96                      0.08     0.68
+128x72        0   2931   25.0  168.0   0.74 / 0.53                      0.21     0.77
+128x72        1   2447   21.0   82.6   0.20 / 0.96                      0.24     0.73
+192x108       0   2935   31.0  173.5   0.75 / 0.55                      0.52     0.83
+192x108       1   2336   23.0   93.0   0.17 / 0.78                      0.53     0.77
+256x144       0   2938   33.0  176.0   0.75 / 0.54                      0.88     0.90
+256x144       1   2642   29.0  124.0   0.16 / 0.72                      0.80     0.92
+
+Motion limits rechecked at the picked grid, 128 x 72 (Claude, offline, 2026-12-30; last read, relative, lo 0.2, width 0.2;
+limits: empty <= .02, share >= .70, outline >= .50, still <= .02):
+
+made, noise 2/255        empty 0.000  share 0.90  outline 0.72  still 0.000
+recording                empty 0.001  share 0.76  outline 0.80

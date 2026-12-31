@@ -18,7 +18,7 @@ It reads any f_tensor source.
 
 ## What is not proven
 
-- **Seeing movement from the field alone (Drift's Motion). Untested.** The scratch patch compared camera frames; this spec compares the field with itself over time (D9).
+- **Seeing movement from the field alone (Drift's Motion): passed its probes** (T005 offline; T006 live by Matt, 2026-12-30). The field is compared with itself over time (D9). Not tested: a lighting change.
 - **Cost.** The scratch Drift script took 1.0 to 1.4 ms a frame at 3,000 dots and a 1280 x 720 render (Claude, in Max, movie clip), not counting drawing or the field readback's GPU side. The budget is 2 ms at 1080p.
 - **Cluttered scenes.** On a movie clip, foliage and fences filled with dots and the skater did not stand out.
 - **Beads from a read-back field.** Offline probes pass on set fields (`probe_offline_20261230.txt`); no module or dots in Max from a read-back field yet.
@@ -78,7 +78,7 @@ It reads any f_tensor source.
 - **FR-010** Beads: singularities are found from the field, with their turn. Lines are traced along the marks and end at a singularity, past the frame edge, or where they close. Dots go out and back and fade as they reach a singularity. Count is spread over the lines.
 - **FR-011** Nothing on inlet 0 gives no dots. An all-zero texture is not read as a field (`f_tensor_type.md`, consumer rules).
 - **FR-012** Bypass gives black on outlet 0 and passes inlet 1 on outlet 1.
-- **NF-001** At most 2 ms a frame at 1080p, default settings, script and drawing together (constitution, Constraint 7, typical).
+- **NF-001** At most 2 ms a frame at 1080p, default settings, script and drawing together (constitution, Constraint 7, typical). **Accepted over, Matt 2026-12-30:** Drift at 3,000 dots measures about 2.0 to 2.1 ms (T007).
 
 ## Success criteria
 
@@ -108,7 +108,7 @@ Decided by Matt, 2026-12-30:
 - **D3 to D4** (Claude's proposals, accepted): name `f_tf_tracer`, panel name Tracer; white dots, colored downstream.
 - **D6 and D7** (Claude's proposals, accepted): no pad or points of its own; no speed or direction from the field's strength in v1. (Strength does decide births in Drift.)
 - **D8 Two modes, Drift built first.** Replaces D5 (fixed fields first).
-- **D9 One cord.** Motion is read from changes in the field, not from the picture on inlet 1, and is marked untested.
+- **D9 One cord.** Motion is read from changes in the field, not from the picture on inlet 1, and is marked untested. (Probes passed 2026-12-30: T005, T006.)
 - **Drift's births:** mostly outlines, born on strong edges; one control from all edges to moving edges only.
 
 Claude's proposals in this rewrite, accepted by Matt, 2026-12-30 ("Accept both and commit"):
