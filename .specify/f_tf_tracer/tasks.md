@@ -40,10 +40,11 @@ supports in any form; Beads is now story 3, on set fields.
 
 **Verify**: test: `tests/run.sh -q tests/modules/tf_tracer/test_tracer.py` -> all pass
 
-- [ ] T010 [US1, US2] `package/javascript/f_tf_tracer.js`, math part: grid to `m`, the change measure, births, movement, deaths, tails, vertices (plan P-1, P-7 to P-12). Small functions, seeded random source.
-- [ ] T011 [US1, US2] `tests/modules/tf_tracer/run_script.js` and `test_tracer.py`: on a saved moving field, dots stay on edges and no dot moves farther than Speed allows in a frame; no births in flat areas; dots on a weakened edge fade out; a higher Threshold leaves dots only on stronger edges; half set off each way; at Motion 1 a still edge gets no new dots once settled and a moving one does, and at Motion 0 both do. 16:9, 1:1, 9:16.
-- [ ] T012 [US1] Tests of the edges: an all-zero grid (no dots), isotropic areas, a single edge cell (no pile), Count and every control at both ends, a change of frame shape.
-- [ ] T013 Commit.
+- [x] T010 [US1, US2] `package/javascript/f_tf_tracer.js`, math part: grid to `m`, the change measure, births, movement, deaths, tails, vertices (plan P-1, P-7 to P-12). Small functions, seeded random source.
+- [x] T011 [US1, US2] `tests/modules/tf_tracer/run_script.js` and `test_tracer.py`: on a saved moving field, dots stay on edges and no dot moves farther than Speed allows in a frame; no births in flat areas; dots on a weakened edge fade out; a higher Threshold leaves dots only on stronger edges; half set off each way; at Motion 1 a still edge gets no new dots once settled and a moving one does, and at Motion 0 both do. 16:9, 1:1, 9:16.
+- [x] T012 [US1] Tests of the edges: an all-zero grid (no dots), isotropic areas, a single edge cell (no pile), Count and every control at both ends, a change of frame shape.
+  - T010 to T012 done offline (Claude, 2026-12-30): `package/javascript/f_tf_tracer.js` (math only), `run_script.js`, `test_tracer.py` 11/11 (`tests/logs/20261230-163814-offline.log`). Two differences from the scratch script: each dot's head reaches half a width ahead, so it has a length at Speed 0, and "has changed" decays by time, not by read. Restarting on a new frame shape is the Max side's job (T016). Not run in Max; its speed there is not measured.
+- [x] T013 Commit. (Matt: "Commit and continue", 2026-12-30.)
 
 **Checkpoint**: Drift's rules hold on saved grids, without Max.
 
