@@ -198,7 +198,7 @@ there, then the chapter-specific files for depth.
 - **[f_particles_spike.md](f_particles_spike.md)** ⚫ — Spike: can a persistent particle layer run in a Vsynth chain? Yes on the GPU path; promoted to the module f_particles, which is built.
 - **[f_cgl_spike.py](f_cgl_spike.py), [f_nematic_spike.py](f_nematic_spike.py)** 🧰 — The NumPy scripts behind the 2026-11-27 spike results in `f_cgl.md` and `f_nematic.md` (parked scripts, not notes; the tested mirrors are in `tests/modules/`).
 - **[cores_next_steps.md](cores_next_steps.md)** 🧰 — Five follow-ups to f_singularities: close-out, demo and count outlet done, particle layer built as f_particles, scalar-field sibling reader parked.
-- **[point_readers_downstream.md](point_readers_downstream.md)** ⚪ — Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; dots as forces passed Matt's live look 2026-12-31.
+- **[point_readers_downstream.md](point_readers_downstream.md)** ⚪ — Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; dots as forces passed Matt's live look 2026-12-31; of the lines between dots, Matt kept the two bond rules.
 - **[f_wc_from_webgpgpu.md](f_wc_from_webgpgpu.md)** ⚫ — Four webgpgpu pieces for f_wc_fft: habituation and two tests landed before f_wc replaced that module; reference fixture and shared pieces never built.
 - **[f_wc.md](f_wc.md)** 🟢 — Render-resolution Wilson-Cowan labyrinth, built as f_wc and live-checked; replaced f_wc_fft. GPLv3 port, long-term license route undecided.
 - **[f_quasi.md](f_quasi.md)** 🟢 — Shepard-zoom quasicrystal generator with a gradient outlet, built as f_quasi and live-checked; the Relief and Slope-hue looks were not built.

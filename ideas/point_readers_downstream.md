@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-31
-summary: Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; dots as forces passed Matt's live look 2026-12-31.
+summary: Dots from readers, the tracer and others, and what they can drive downstream. Marks per dot shipped; dots as forces passed Matt's live look 2026-12-31; of the lines between dots, Matt kept the two bond rules.
 axes: derived, signal-analyze, object
 ---
 
@@ -19,7 +19,7 @@ We can make dots several ways. What can they do downstream?
 - **Settled:** dots are interesting both to look at and as causes (Matt, live: "it's both"). A mark per dot was worth building and is shipped (`f_tf_tracer` outlet 2, the center map).
 - **Settled:** dots can visibly *cause* motion, through a force field (use 5; Matt, live: "yes defineitely"). Not yet shown for solvers as stimulus (use 2).
 - **Open:** the force chain needs a blur, and the test used a shader written for the test patch. Whether that becomes a module, or an existing blur will do, is not decided.
-- **Next candidate:** lines between dots (use 11), the largest new look left that needs building *(inferred)*.
+- **Settled:** for lines between dots (use 11), keep the bonds and drop the webs (Matt, 2026-12-31: "Keep both bonds"). Not yet in the module; spec in `.specify/stable/f_tf_tracer/spec_links.md`.
 
 ## What already overlaps
 
@@ -73,7 +73,7 @@ Uses 1 to 10 keep their numbers because `reader_force_field.md`, `reader_anchor.
 | 8 | **Constrain**: dots as obstacles | `f_vf_lbm` obstacle mask | no new module; untried |
 | 9 | **Measure** the set | scope-style module | `reader_measure.md`; not built |
 | 10 | **Close the loop** | consumer writes into the field the reader reads | `reader_closed_loop.md`; offline loop only, the one that can run away |
-| 11 | **Link**: lines between dots | in the tracer's script; singularities would need readback first | not tried |
+| 11 | **Link**: lines between dots | in the tracer's script; singularities would need readback first | **two bond rules kept** (Matt, 2026-12-31): a link holds until stretched to Link times Snap, formed with any near dot or only one sideways to the dot's line. Dropped: a web of whatever is in reach, and the sideways web without memory. Built as a scratch copy (`scratch/dots/look_links.maxpat`, `build_links.py`) |
 | 12 | **Copy**: each dot becomes a picture | `f_convolve` with the dots as source | looked at live, stars on tracer dots. Clips to white where dots crowd |
 
 **Since the list was first made:** the center map means dots can be individual shapes turned by a field, so stars, waves or ink could start from shaped dots rather than round ones *(untried)*. Most of what has been seen is tracer dots; singularity dots were checked on screen in the force patch (`look5.maxpat`).
@@ -242,6 +242,7 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 - Matt and Claude, chat, 2026-12-05, 2026-12-15, 2026-12-21 and 2026-12-31. License: not applicable. Took: idea.
 - Repo, read for the 2026-12-05 draft: `docs/f-reference/f_singularities.md`, `f_vf_vortex_multi.md`, `f_vf_fieldmap.md`, `f_vf_stamp.md`, `f_particles.md`, `ideas/field_object_bridge.md`, `cores_next_steps.md`, `f_particles_spike.md` (head). Read 2026-12-31: `defect_events.md`, `module-inventory.md` (grep rows), `.specify/gates.md` (the rows above).
 - Model memory, not checked: the point vortex and Gaussian-potential profile (section 3), pairing of defects in opposite charges and nearest-neighbor matching (section 5), flocking rules (section 4). Took: idea, formula.
+- Linking particles by distance, grid neighbor search and breaking stretched bonds (use 11): standard methods from model memory, not checked. License: not applicable. Took: idea. The sideways condition was worked out here.
 - Object names for the section 5 readback from the installed Max 9.2.0 refpages via `beyond_pix.md`, digests only. License: not checked. Took: idea.
 
 ## Related
