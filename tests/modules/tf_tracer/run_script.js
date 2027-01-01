@@ -2,6 +2,7 @@
 // job: fields (a file of raw grids, float32, planes A R G B), aspect, seed, dt, opts, frames (to run; the last field is held),
 // shots (frames to report).  Each shot: the dots as [slot, born, x, y, age, end, drawn area], the alive count, and whether
 // every corner is finite and every dead dot's corners are zero.  Also the "has changed" grid if job.moved lists frames.
+// With job.room 21 the arrays have the links' corners too, and each shot has the links as slot pairs.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const job = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 
@@ -20,7 +21,8 @@ const [gw, gh] = gridFor(job.aspect, beads ? BLONG : undefined), size = gw * gh 
 const buf = fs.readFileSync(job.fields), all = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
 const nFields = all.length / size;
 const sim = beads ? makeBeads(job.aspect) : makeDrift(job.aspect, seeded(job.seed || 7));
-const V = new Float32Array(opts.count * 36), C = new Float32Array(opts.count * 48);
+const room = job.room || 12;                                   // corners a dot: 21 leaves space for the links
+const V = new Float32Array(opts.count * room * 3), C = new Float32Array(opts.count * room * 4);
 const out = { grid: [gw, gh], opts, shots: {}, moved: {} };
 // The center map, filled with rubbish first so that what draw leaves is what it wrote
 const SV = new Float32Array(opts.count * 18).fill(7), SC = new Float32Array(opts.count * 24).fill(7);
@@ -76,7 +78,8 @@ for (let f = 0; f < job.frames; f++) {
     sim.read(all.subarray(at * size, (at + 1) * size), job.dt);
     const alive = sim.step(opts, job.dt);
     sim.draw(opts, job.dt, V, C, SV, SC);
-    if (job.shots.includes(f)) out.shots[f] = Object.assign(beads ? beadShot(alive) : shot(alive), { squares: squares(), corners: Array.from(V) });
+    if (job.shots.includes(f)) out.shots[f] = Object.assign(beads ? beadShot(alive) : shot(alive),
+        { squares: squares(), corners: Array.from(V), links: Array.from({ length: sim.linker.n }, (_, k) => [sim.linker.A[k], sim.linker.B[k]]) });
     if ((job.moved || []).includes(f)) out.moved[f] = Array.from(sim.field.moved);
 }
 process.stdout.write(JSON.stringify(out));

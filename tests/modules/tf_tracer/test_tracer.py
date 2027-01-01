@@ -61,12 +61,12 @@ def ring(aspect, cx, cy, r, s=1.0):
     return np.abs(d - r) < BAND, (x - cx) / d, (y - cy) / d, s
 
 
-def play(fields, frames, shots, aspect=WIDE, moved=(), seed=7, dt=DT, mode="drift", **opts):
+def play(fields, frames, shots, aspect=WIDE, moved=(), seed=7, dt=DT, mode="drift", room=12, **opts):
     if not shutil.which("node"):
         skip("node not installed")
     with tempfile.TemporaryDirectory() as tmp:
         np.stack(fields).astype(np.float32).tofile(f"{tmp}/fields.bin")
-        job = dict(fields=f"{tmp}/fields.bin", mode=mode, aspect=aspect, seed=seed, dt=dt, opts=opts, frames=frames, shots=list(shots), moved=list(moved))
+        job = dict(fields=f"{tmp}/fields.bin", mode=mode, aspect=aspect, seed=seed, dt=dt, opts=opts, frames=frames, shots=list(shots), moved=list(moved), room=room)
         Path(f"{tmp}/job.json").write_text(json.dumps(job))
         r = subprocess.run(["node", str(SCRIPT), f"{tmp}/job.json"], capture_output=True, text=True)
     if r.returncode:
@@ -492,6 +492,194 @@ process.stdout.write(JSON.stringify(out));
         raise AssertionError(r.stderr[-1500:])
     out = json.loads(r.stdout)
     want = dict(never=[], on=[6, 5], on2=[6, 5], off=[[6, out["off"][0][1] if out["off"] else None], [5, True]], after=[])
+    for key, value in want.items():
+        note(key, out[key])
+        check(f"{key} (0 = as expected)", bad(out[key] == value), 0)
+
+
+# ---- links between dots (tasks_links.md, T031) -------------------------------------------------------------------------
+LINKER = """
+const fs = require("fs"), vm = require("vm");
+const box = {};
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8") + "\\nthis.K = { makeLinker, control };", box);
+const linker = box.K.makeLinker(16 / 9);
+const out = JSON.parse(fs.readFileSync(0, "utf8")).map(step => {
+    const opts = {};
+    for (const k of ["bonds", "link", "snap"]) opts[k] = box.K.control(k, step[k]);
+    const n = step.dots.length, [x, y, dx, dy, f] = [0, 1, 2, 3, 4].map(c => Float32Array.from(step.dots, d => d[c]));
+    linker.run(opts, n, x, y, dx, dy, f, Int32Array.from(step.dots, d => d[5]));
+    const V = new Float32Array(n * 63), C = new Float32Array(n * 84);
+    linker.draw(step.size, n * 12, n, V, C);
+    return { links: Array.from({ length: linker.n }, (_, k) => [linker.A[k], linker.B[k]]),
+        corners: Array.from(V.subarray(n * 36)), alpha: Array.from(C.subarray(n * 48)).filter((v, i) => i % 4 === 3) };
+});
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def linker(*steps):
+    """Each step: dict(dots=[dot(..)], bonds, link, snap, size), run in order by one linker."""
+    if not shutil.which("node"):
+        skip("node not installed")
+    js = Path(__file__).resolve().parents[3] / "package/javascript/f_tf_tracer.js"
+    r = subprocess.run(["node", "-e", LINKER, str(js)], input=json.dumps(list(steps)), capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1500:])
+    return json.loads(r.stdout)
+
+
+def dot(x, y, f=1.0, born=1, way=0.0):
+    """A dot whose line runs at `way` degrees."""
+    return [x, y, float(np.cos(np.radians(way))), float(np.sin(np.radians(way))), f, born]
+
+
+def step(dots, bonds=0, link=0.1, snap=3, size=0.01):
+    return dict(dots=dots, bonds=bonds, link=link, snap=snap, size=size)
+
+
+def pair(gap, **kw):
+    """Two dots one above the other, so sideways to their level lines."""
+    return step([dot(0.5, 0.2), dot(0.5, 0.2 + gap)], **kw)
+
+
+def test_link_forms_inside_link_and_not_outside():
+    check("links just inside Link", abs(len(linker(pair(0.099))[0]["links"]) - 1), 0)
+    check("links just outside Link", len(linker(pair(0.101))[0]["links"]), 0)
+    check("links with a hidden dot", len(linker(step([dot(0.5, 0.2), dot(0.5, 0.25, f=0)]))[0]["links"]), 0)
+    check("links at a tiny Link", len(linker(pair(0.05, link=1e-5))[0]["links"]), 0)
+
+
+def test_across_refuses_a_dot_ahead():
+    def at(deg, way_b=0.0, bonds=1):
+        t = np.radians(deg)
+        return len(linker(step([dot(0.5, 0.3), dot(0.5 + 0.08 * np.cos(t), 0.3 + 0.08 * np.sin(t), way=way_b)], bonds=bonds))[0]["links"])
+    check("Across: links to a dot ahead", at(0), 0)
+    check("Across: links at 55 degrees", at(55), 0)
+    check("Across: links at 65 degrees", abs(at(65) - 1), 0)
+    check("Across: links when only one of the two is sideways", at(90, way_b=90), 0)
+    check("Any: links to a dot ahead", abs(at(0, bonds=0) - 1), 0)
+    held = linker(step([dot(0.5, 0.3), dot(0.5, 0.38)], bonds=1), step([dot(0.5, 0.3), dot(0.62, 0.3)], bonds=1))
+    check("a held link may turn to lie ahead", abs(len(held[1]["links"]) - 1), 0)
+
+
+def test_link_holds_past_link_and_breaks_past_snap():
+    out = linker(pair(0.08), pair(0.29), pair(0.31), pair(0.29))
+    check("links held at 0.29 (Link 0.1, Snap 3)", abs(len(out[1]["links"]) - 1), 0)
+    check("links past 0.3", len(out[2]["links"]), 0)
+    check("broken links do not come back beyond Link", len(out[3]["links"]), 0)
+
+
+def test_link_goes_with_its_dot():
+    def then(**change):
+        return len(linker(pair(0.08), step([dot(0.5, 0.2), dot(0.5, 0.4, **change)]))[1]["links"])
+    check("links held to the same dot", abs(then() - 1), 0)
+    check("links after rebirth", then(born=2), 0)
+    check("links after it is hidden", then(f=0), 0)
+    fewer = linker(pair(0.08), step([dot(0.5, 0.2)]))
+    check("links after Count drops the dot", len(fewer[1]["links"]), 0)
+
+
+def test_at_most_three_links_a_dot():
+    rng = np.random.default_rng(5)
+    crowd = [dot(0.5 + x, 0.5 + y) for x, y in rng.uniform(-0.02, 0.02, (60, 2))]
+    out = linker(step(crowd), step(crowd))
+    for s in out:
+        degree = np.bincount(np.array(s["links"]).ravel(), minlength=60)
+        check("most links on one dot", degree.max(), 3)
+        check("a pair linked twice", len(s["links"]) - len({tuple(sorted(p)) for p in s["links"]}), 0)
+    star = [dot(0.5, 0.5)] + [dot(0.5 + r, 0.5) for r in (0.09, 0.02, -0.07, -0.03, 0.05)]
+    mates = sorted(b for a, b in linker(step(star))[0]["links"] if a == 0)
+    check("the nearest three are taken first (0 = yes)", bad(mates == [2, 4, 5]), 0)
+
+
+def test_links_are_cleared_by_bonds_and_link_0():
+    for name, change in (("Bonds", dict(bonds=1)), ("Link 0", dict(link=0))):
+        out = linker(pair(0.08), pair(0.2), pair(0.2, **change), pair(0.2))
+        check(f"{name}: held before (0 = yes)", bad(len(out[1]["links"]) == 1), 0)
+        check(f"{name}: links after the change", len(out[2]["links"]), 0)
+        check(f"{name}: links after going back", len(out[3]["links"]), 0)
+
+
+def test_link_stroke():
+    s = linker(pair(0.05, size=0.01, link=0.1, snap=3))[0]
+    q = np.array(s["corners"]).reshape(-1, 3)[:6]
+    width = abs(q[0, 0] - q[1, 0]) / 2 * WIDE          # the link is upright, so its width is along x
+    near = 0.05 / 0.3
+    check("width: 0.35 of the dot, thinned by stretch", abs(width - 0.01 * 0.35 * (1 - 0.5 * near)), 1e-6)
+    check("alpha: faded by stretch", abs(s["alpha"][0] - (1 - 0.85 * near ** 2)), 1e-6)
+    faint = linker(step([dot(0.5, 0.2, f=0.4), dot(0.5, 0.25)]))[0]
+    check("no brighter than the fainter dot", max(0, max(faint["alpha"]) - 0.4), 1e-6)
+
+
+def test_links_in_both_modes():
+    import tf_author_mirror as am
+    # Beads on the authored default: on straight level lines no dot is sideways of another within Link
+    cases = (("drift", field(WIDE, [ring(WIDE, 0.9, 0.5, 0.3)]), 600), ("beads", authored(am.DEFAULT, 0), 400))
+    for mode, f, count in cases:
+        kw = dict(mode=mode, count=count, room=21, motion=0)
+        off = play([f], 30, [29], link=0, **kw)["shots"][29]
+        check(f"{mode}: links at Link 0", len(off["links"]), 0)
+        check(f"{mode}: area written past the dots at Link 0", np.abs(off["corners"][count * 36:]).max(), 0)
+        for bonds in (0, 1):
+            on = play([f], 30, [29], link=0.05, bonds=bonds, **kw)["shots"][29]
+            v = np.array(on["corners"])
+            drawn_ = v[count * 36:].reshape(-1, 18)
+            note(f"{mode}, bonds {bonds}: links", len(on["links"]))
+            check(f"{mode}, bonds {bonds}: draws links (0 = yes)", bad(len(on["links"]) > 5 and drawn_.any(1).sum() == len(on["links"])), 0)
+            check(f"{mode}, bonds {bonds}: corners finite (0 = yes)", bad(np.isfinite(v).all()), 0)
+            check(f"{mode}, bonds {bonds}: the dots' own corners changed", np.abs(v[:count * 36] - off["corners"][:count * 36]).max(), 0)
+    for link, snap in ((0.3, 1), (0.3, 8), (0.001, 8)):
+        s = play([cases[0][1]], 20, [19], count=8000, room=21, link=link, snap=snap)["shots"][19]
+        check(f"Link {link}, Snap {snap}: corners finite (0 = yes)", bad(s["finite"]), 0)
+
+
+def test_link_max_side():
+    """The mesh holds 21 corners a dot only while Link is over 0; a change of Mode or shape, or no tensor, drops the links;
+    timing reports them."""
+    if not shutil.which("node"):
+        skip("node not installed")
+    program = """
+const fs = require("fs"), vm = require("vm");
+let sent = [], sizes = [], now = 1000;
+class JitterMatrix {
+    constructor(a, b, n) {
+        if (n === undefined) { Object.assign(this, { planecount: 4, type: "float32", dim: [128, 72] }); return; }
+        this.name = "m" + n; sizes.push(n);
+    }
+    copyarraytomatrix() {} freepeer() {}
+    copymatrixtoarray(raw) {                        // a level edge across the middle
+        for (let k = 0; k < 128 * 72; k++) { const y = (k / 128) | 0; raw.set([1, 0, 0.5, y >= 35 && y <= 37 ? 1 : 0], 4 * k); }
+    }
+}
+const box = { outlet: (n, ...a) => sent.push([n, ...a]), notifyclients: () => {}, JitterMatrix, Date: { now: () => now } };
+box.patcher = { getnamed: () => null };
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
+const run = s => vm.runInContext(s, box);
+const frames = n => { for (let i = 0; i < n; i++) { run('jit_matrix("grid")'); now += 16; run("bang()"); } };
+const held = () => run("sim.linker.n");
+const mesh = () => sizes.filter(n => n === 500 * 12 || n === 500 * 21).map(n => n / 500);
+const out = {};
+run("dim(1280, 720); count(500); motion(0)"); frames(20); out.off = [mesh(), held()];
+sizes = []; run("link(0.05); snap(4); bonds(0)"); frames(20); out.on = [mesh(), held() > 20];
+out.opts = [run("opts.link"), run("opts.snap"), run("opts.bonds")];
+sent = []; run("timing(1)"); now += 5000; run("bang()");
+const line = sent.find(m => m[0] === 3); out.timing = line[line.indexOf("links") + 1] === held();
+run("connected(0)"); out.unpatched = held(); run("connected(1)"); frames(20);
+run("dim(720, 720)"); out.shape = held(); run("dim(1280, 720)"); frames(20);
+out.before_mode = held() > 20; run("mode(1)"); out.mode = held();
+run("mode(0)"); frames(20); sizes = []; run("link(0)"); frames(1); out.back = [mesh(), held()];
+run("link(9); snap(0); bonds(7)"); out.clamped = [run("opts.link"), run("opts.snap"), run("opts.bonds")];
+process.stdout.write(JSON.stringify(out));
+"""
+    js = Path(__file__).resolve().parents[3] / "package/javascript/f_tf_tracer.js"
+    r = subprocess.run(["node", "-e", program, str(js)], capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1500:])
+    out = json.loads(r.stdout)
+    want = dict(off=[[12, 12], 0], on=[[21, 21], True], opts=[0.05, 4, 0], timing=True, unpatched=0, shape=0,
+                before_mode=True, mode=0, back=[[12, 12], 0], clamped=[0.3, 1, 1])
     for key, value in want.items():
         note(key, out[key])
         check(f"{key} (0 = as expected)", bad(out[key] == value), 0)

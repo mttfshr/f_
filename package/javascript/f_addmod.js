@@ -68,7 +68,7 @@ var SIZES = {
     "tf_aniso_blur":  [155, 145],
     "tf_glyph":       [189, 145],
     "tf_hatch":       [190, 168],
-    "tf_tracer":      [153, 211],
+    "tf_tracer":      [153, 231],
     "convolve":       [185,  90],
     "droste":         [153,  99],
     "lens":           [231, 182],

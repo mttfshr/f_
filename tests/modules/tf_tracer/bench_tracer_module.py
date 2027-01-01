@@ -9,6 +9,9 @@ Motion reach the script; in Beads mode dots lie on the lines the offline script 
 own Count comes and goes with it; a new frame shape starts over on the edges; bypass stops the script.  The script's time in Max is noted.  Bypass
 pictures are in tests/contracts/bench_modules.py.
 
+Links (tasks_links.md T034): every check above runs at Link 0, the default.  With Link on, outlets 0 and 1 carry more than
+without, the dots stay on the edges, outlet 2 holds the same squares, and bypass is still empty.
+
 Outlet 2, the center map (tasks_map.md T028): empty at Mark 0, with a zero tensor, with nothing on inlet 0 and on bypass with Mark on;
 with Mark on, at a frame that is not square, each pixel holds a center and half width whose square covers it, the centers are where
 outlet 0 has dots, and outlets 0 and 1 stay as above.
@@ -273,6 +276,31 @@ def test_map_in_beads():
     import tf_author_mirror as am
     out = play([([["mode", 1], ["mark", .04]], 240, "a")], am.author(N, N, am.DEFAULT, 0)[0])["a"]
     check_map(out, .04, "Beads")
+
+
+def test_links():
+    """Speed 0 and a long Life, so that snapshots a few frames apart have the same dots and differ by the links."""
+    bc.reopen(ports=bc.MODULE_PORTS, patch="bench_module.maxpat")
+    pic = picture()
+    still = [["count", 100], ["speed", 0], ["life", 8], ["mark", .04]]
+    out = play([(still, 300, "off"), ([["link", .05]], 12, "any"), ([["bonds", 1]], 12, "across"), ([], 30, "bypassed", None, 1),
+                ([], 30, "back", None, 0)], tensor(), pic)
+    off, any_, across = (lit(out, s) for s in ("off", "any", "across"))
+    note("lit pixels on outlet 0: Link 0, .05 Any, .05 Across", (off, any_, across))
+    for name, n in (("any", any_), ("across", across)):
+        v = out[name][DOTS]
+        check(f"{name}: outlet 0 lights more than with no links (0 = yes)", yes(n > 1.1 * off), 0)
+        check(f"{name}: share of lit pixels away from the two edges", ((v > .25) & ~near_edges(*v.shape)).sum() / max(n, 1), .01)
+        check(f"{name}: outlet 1 is the picture with outlet 0 over it", np.abs(out[name][OVER] - (pic[..., 0] * (1 - v) + v)).max(), 3 / 255)
+        more = float((np.abs(out[name][OVER] - out["off"][OVER]) > .25).sum())
+        check(f"{name}: outlet 1 changed with the links (0 = yes)", yes(more > .1 * off), 0)
+        on, was = (np.abs(out[s][MAP] - EMPTY).max(-1) > 1e-3 for s in (name, "off"))
+        check(f"{name}: share of the map's squares changed", (on ^ was).sum() / max(was.sum(), 1), .15)
+    check_map(out["any"], .04, "Link on")
+    check("bypassed with Link on: outlet 0 is black", out["bypassed"][DOTS].max(), 0)
+    check("bypassed with Link on: outlet 1 is the picture", np.abs(out["bypassed"][OVER] - pic[..., 0]).max(), 3 / 255)
+    check("bypassed with Link on: empty map", off_empty(out["bypassed"][MAP]), 1e-4)
+    check("running again with links (0 = yes)", yes(lit(out, "back") > 1.1 * off), 0)
 
 
 def timing_lines(start):

@@ -1,0 +1,32 @@
+T032, cost of links. Test patch scratch/dots/cost_links.maxpat (build_cost_links.py), run by Matt, 2026-12-31; read by Claude.
+The shipped script in a scratch copy of the module. Figures and reading: tasks_links.md T032. The log:
+
+T032, Thu Dec 31 2026 16:07:06 GMT-0800 (Pacific Standard Time)
+1920x1080, Drift, Count 3000, Snap 3, Motion 0.5 unless said
+script phases, 60 fps asked, 25 s each (module's own timing figures)
+  link 0: fps 59.64492319968083 dots 2948 frame_ms 1.434782608695652 read_ms 0.14715719063545152 reads 299 slowest_ms 2 links 0
+  link 0: fps 59.58808238352329 dots 2937 frame_ms 1.3120805369127517 read_ms 0.18120805369127516 reads 298 slowest_ms 2 links 0
+  link 0: fps 60.019940179461614 dots 2957 frame_ms 1.089700996677741 read_ms 0.12956810631229235 reads 301 slowest_ms 2 links 0
+  link .05 any: fps 59.9880023995201 dots 2930 frame_ms 1.5133333333333334 read_ms 0.10666666666666667 reads 300 slowest_ms 2 links 2230
+  link .05 any: fps 60 dots 2914 frame_ms 1.5633333333333332 read_ms 0.11666666666666667 reads 300 slowest_ms 2 links 2498
+  link .05 any: fps 60.019940179461614 dots 2950 frame_ms 1.5614617940199336 read_ms 0.132890365448505 reads 301 slowest_ms 2 links 2144
+  link .05 across: fps 60 dots 2958 frame_ms 1.67 read_ms 0.11333333333333333 reads 300 slowest_ms 2 links 1820
+  link .05 across: fps 60 dots 2974 frame_ms 1.6933333333333334 read_ms 0.10333333333333333 reads 300 slowest_ms 2 links 1884
+  link .05 across: fps 59.98405739338382 dots 2928 frame_ms 1.7209302325581395 read_ms 0.1362126245847176 reads 301 slowest_ms 2 links 1933
+  link 0, Motion 0: fps 60 dots 2967 frame_ms 1.1366666666666667 read_ms 0.11 reads 300 slowest_ms 2 links 0
+  link 0, Motion 0: fps 60 dots 2964 frame_ms 1.1666666666666667 read_ms 0.11 reads 300 slowest_ms 2 links 0
+  link 0, Motion 0: fps 60 dots 2977 frame_ms 1.1266666666666667 read_ms 0.15333333333333332 reads 300 slowest_ms 2 links 0
+  link 0, Motion 0: fps 59.9880023995201 dots 2941 frame_ms 1.2066666666666668 read_ms 0.11 reads 300 slowest_ms 2 links 0
+  link .05 any, Motion 0: fps 60.019940179461614 dots 2932 frame_ms 1.7242524916943522 read_ms 0.132890365448505 reads 301 slowest_ms 2 links 4189
+  link .05 any, Motion 0: fps 60 dots 2943 frame_ms 1.7 read_ms 0.1 reads 300 slowest_ms 2 links 4157
+  link .05 any, Motion 0: fps 60 dots 2951 frame_ms 1.7133333333333334 read_ms 0.08666666666666667 reads 300 slowest_ms 2 links 4173
+uncapped phases, 15 s each
+  base (no tracer): 223.2 fps, 4.480 ms a frame
+  link 0: 168.2 fps, 5.946 ms a frame
+  link .05 any: 141.9 fps, 7.045 ms a frame
+  link .05 across: 132.5 fps, 7.545 ms a frame
+  link 0, Motion 0: 163.1 fps, 6.130 ms a frame
+  link .05 any, Motion 0: 133.9 fps, 7.468 ms a frame
+  link 0 again: 165.0 fps, 6.061 ms a frame
+  base again: 223.4 fps, 4.476 ms a frame
+DONE

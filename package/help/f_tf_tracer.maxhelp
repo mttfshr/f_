@@ -89,7 +89,7 @@
 						15.0,
 						150.0,
 						270.0,
-						220.0
+						270.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -104,7 +104,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\nmode [0 = Drift, 1 = Beads]\ncount [10 – 8000]\nspeed [0 – 2]\ntail [0 – 0.5]\nsize [0.001 – 0.06]\nmark [0 – 0.2]\nDrift only:\nthreshold [0.01 – 2]\nmotion [0 – 1]\nlife [0.1 – 8]\nBeads only:\nextra [0 – 32]\nfade [0 – 0.3]",
+					"text": "External Control Messages\n\nmode [0 = Drift, 1 = Beads]\ncount [10 – 8000]\nspeed [0 – 2]\ntail [0 – 0.5]\nsize [0.001 – 0.06]\nmark [0 – 0.2]\nbonds [0 = Any, 1 = Across]\nlink [0 – 0.3]\nsnap [1 – 8]\nDrift only:\nthreshold [0.01 – 2]\nmotion [0 – 1]\nlife [0.1 – 8]\nBeads only:\nextra [0 – 32]\nfade [0 – 0.3]",
 					"fontsize": 12.0
 				}
 			},
@@ -116,7 +116,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15.0,
-						390.0,
+						435.0,
 						270.0,
 						300.0
 					],
@@ -133,7 +133,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nParticles born by edge strength, winding of\na line field around a singularity, midpoint\nsteps along it: standard methods, from\nmemory, not checked.\n\nFingerprint formula for the test fields:\nSherlock and Monro (1993), through\nf_tf_author; the paper was not opened.\nhttps://doi.org/10.1016/0031-3203(93)90006-I\n\nThe motion measure, tracing rules, shaders\nand script were worked out here; no source\nconsulted that we know of.\n\nFull notes:\nhttps://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_tracer.md",
+					"text": "References\n\nParticles born by edge strength, linking near\nparticles until stretched too far, winding of\na line field around a singularity, midpoint\nsteps along it: standard methods, from\nmemory, not checked.\n\nFingerprint formula for the test fields:\nSherlock and Monro (1993), through\nf_tf_author; the paper was not opened.\nhttps://doi.org/10.1016/0031-3203(93)90006-I\n\nThe motion measure, tracing rules, shaders\nand script were worked out here; no source\nconsulted that we know of.\n\nFull notes:\nhttps://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_tracer.md",
 					"fontsize": 12.0
 				}
 			},
@@ -215,7 +215,7 @@
 						338.0,
 						290.0,
 						153.0,
-						211.0
+						231.0
 					],
 					"bgmode": 1,
 					"border": 1,
@@ -244,7 +244,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						510.0,
+						528.0,
 						236.0,
 						249.0
 					],
@@ -374,6 +374,31 @@
 						303.0,
 						782.0
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "d-lk",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600.0,
+						528.0,
+						260.0,
+						66.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bubble": 1,
+					"text": "Links: set Link to 0.05 for lines between near dots that stretch and snap. Snap sets how far; Bonds Across links only sideways.",
+					"fontsize": 12.0
 				}
 			},
 			{

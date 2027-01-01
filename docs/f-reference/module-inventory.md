@@ -107,7 +107,7 @@ The `f_tf_` family, in pipeline order: make a structure tensor, condition it, th
 | `f_tf_aniso_blur` | raw tensor + tex → tex | Coherence-enhancing smoother: integrates the source along the tensor's major axis, ellipse width from the eigenvalue ratio, isotropic fallback (Weickert rationale). Straight-axis v1 |
 | `f_tf_glyph` | raw tensor + tex → tex | Glyph-field renderer: one closed-form ellipse per grid cell, aspect from the eigenvalue ratio, axis from the tensor, gated on trace. Doubles as the family's universal debug view |
 | `f_tf_hatch` | raw tensor (+ optional stroke tex) → tex (streaks) | Streamline (LIC) renderer: marches along the decoded axis through sparse noise, so strokes form where coherence is high and grain where it is low. 3 stages plus a 2-stage stroke-texture pre-filter, 16 steps per direction. Style Lines: a feedback loop growing unbroken, evenly spaced lines |
-| `f_tf_tracer` | raw tensor (+ optional picture) → tex (dots) + tex (dots over the picture) + center map, **temporal** | Moving dots on a tensor field's lines: Drift (born on strong edges, camera outlines) or Beads (out and back on lines from a set field's singularities). A `v8` script and one mesh per outlet kind. Outlet 2 gives `f_vf_seeds` a mark per dot |
+| `f_tf_tracer` | raw tensor (+ optional picture) → tex (dots) + tex (dots over the picture) + center map, **temporal** | Moving dots on a tensor field's lines: Drift (born on strong edges, camera outlines) or Beads (out and back on lines from a set field's singularities). A `v8` script and one mesh per outlet kind. Outlet 2 gives `f_vf_seeds` a mark per dot. Optional links between near dots that stretch and snap (Bonds, Link, Snap) |
 
 ## Solvers
 

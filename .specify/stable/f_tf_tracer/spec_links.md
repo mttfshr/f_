@@ -1,7 +1,7 @@
 # Spec: f_tf_tracer links between dots
 
 2026-12-31 (Claude). Matt asked for this after playing `scratch/dots/look_links.maxpat` live the same day.
-Tasks: `tasks_links.md`. **No module change yet. L1 to L4 accepted by Matt as proposed, 2026-12-31.**
+Tasks: `tasks_links.md`. **L1 to L4 accepted by Matt as proposed, 2026-12-31. Built the same day (T031 to T036).**
 
 ## What it is for
 
@@ -43,7 +43,7 @@ so a link between two of them stretches, turns and snaps: threads pulled out by 
 | Message | Label | Widget | Range | Default | Panel rule |
 |---|---|---|---|---|---|
 | `bonds` | Bonds | menu: Any, Across | 0, 1 | Any | a choice between two named things is a menu; goes in the menu row |
-| `link` | Link | number box | 0 to 0.2 | 0 (off) | an amount that defaults to off, beside Mark |
+| `link` | Link | number box | 0 to 0.3 (raised from 0.2, Matt 2026-12-31) | 0 (off) | an amount that defaults to off, beside Mark |
 | `snap` | Snap | number box | 1 to 8 | 3 | secondary, set once |
 
 Width (0.35), the 3 links a dot and the 60 degrees are fixed in the script.

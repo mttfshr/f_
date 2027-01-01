@@ -273,6 +273,9 @@ var GLYPHS = {
     split: function (v, n) { var d = (n * 2 - 1) * 9; dot(14 - d, 3.5, 2.2); grey(0.7); dot(14 + d, 8.5, 2.2); },
     scatter: function (v, n) { var i; for (i = 0; i < 10; i++) dot(3 + (i % 5) * 5.5 + n * 2.6 * Math.sin(i * 12.9), 3 + Math.floor(i / 5) * 6 + n * 2.6 * Math.sin(i * 7.3), 1.3); },
     stretched: function (v, n) { seg(14 - n * 10, 6, 14 + n * 10, 6, 5); dot(14 - n * 10, 6, 2.5); dot(14 + n * 10, 6, 2.5); },
+    // f_tf_tracer: two linked dots, farther apart as Link rises (dim at 0, off); a link that stretches longer before it parts
+    link_reach: function (v, n) { var d = 2.5 + n * 9; ink(n > 0.005 ? 1 : 0.3); seg(14 - d, 6, 14 + d, 6, 1.2); dot(14 - d, 6, 2.2); dot(14 + d, 6, 2.2); },
+    link_snap: function (v, n) { var x = 12 + n * 13, m = (3 + x) / 2; dot(3, 6, 2.2); dot(x, 6, 2.2); seg(3, 6, m - 1.8, 6, 1.4); seg(m + 1.8, 6, x, 6, 1.4); seg(m - 1.8, 6, m - 0.6, 3, 1); seg(m + 1.8, 6, m + 0.6, 9, 1); },
     mark_radius: function (v, n) { ink(0.25); ring(14, 6, 5.5, 0.7); ink(); dot(14, 6, 0.7 + n * 4.8); },
     two_marks: function (v, n) { dot(9, 6, 3); ink(0.15 + 0.85 * n); dot(19, 6, 3); },
     sink: function (v, n) { var s = n * 2 - 1, i; ink(0.3 + 0.7 * Math.abs(s)); dot(14, 6, 1.5); for (i = 0; i < 4; i++) { var a = i * Math.PI / 2 + 0.78, c = Math.cos(a), d = Math.sin(a), tip = s >= 0 ? 2.5 : 6.5, tail = s >= 0 ? 6.5 : 2.5, x = 14 + c * tip * 1.6, y = 6 + d * tip; seg(14 + c * tail * 1.6, 6 + d * tail, x, y, 1); dot(x, y, 1); } },

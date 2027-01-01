@@ -5,7 +5,7 @@ A processor: dots that move along the lines of a raw tensor field. In Drift mode
 along them, so a camera's subject shows as moving outlines. In Beads mode they go out and back on the lines traced from
 a set field's singularities. Outlet 0 is the dots, white on
 black; outlet 1 the dots over the picture at inlet 1; outlet 2 the center map for f_vf_seeds inlet 4, while Mark is over 0
-(spec_map.md).
+(spec_map.md). While Link is over 0, lines between near dots go with them on outlets 0 and 1 (spec_links.md).
 
 One frame:
     1  field (a pix on a coarse grid; the script sets its size): the tensor averaged over each cell -> readback -> the script
@@ -75,6 +75,11 @@ patcher = {
         _dial("fade", 0, 0.3, 0.12, "Fade", "Beads: how far from a singularity the dots start to fade", widget="numbox"),
         _dial("mark", 0, 0.2, 0.0, "Mark", "Outlet 2, for f_vf_seeds: each dot's room, as a share of the frame height. 0 is off",
               widget="numbox"),
+        # links between dots (spec_links.md): lines that form between near dots and hold until stretched too far
+        {"name": "bonds", "type": "menu", "options": ["Any", "Across"], "default": 0, "label": "Bonds", "pix_wire": False,
+         "hint": "Which dots link. Any: any near dot. Across: only one lying sideways to both lines"},
+        _dial("link", 0, 0.3, 0.0, "Link", "Dots nearer than this link, as a share of the frame height. 0 is off", widget="numbox"),
+        _dial("snap", 1, 8, 3.0, "Snap", "A link breaks when stretched past Link times this", widget="numbox"),
         {"name": "timing", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -169,11 +174,11 @@ patcher["raw_boxes"][0]["box"]["varname"] = "tracer_memory"
 # Count and Extra are whole numbers on their dials
 patcher["legacy"] = {"element_valueof": {f"{n}.ctl": {"parameter_unitstyle": 0} for n in ("count", "extra")}}
 
-# Panel rows (.specify/ui_layout/): the mode, then three dials spread over four number boxes. Only the current mode's
+# Panel rows (.specify/ui_layout/): the mode and bonds menus, then three dials spread over four number boxes. Only the current mode's
 # controls show (the script hides the others), so Extra shares Threshold's place and Fade shares Motion's.
 patcher["arrange"] = {
-    "menus": ["mode"],
-    "rows": [["count", "speed", ("threshold", "extra")], ["tail", "size", ("motion", "fade"), "life"], ["mark"]],
+    "menus": ["mode", "bonds"],
+    "rows": [["count", "speed", ("threshold", "extra")], ["tail", "size", ("motion", "fade"), "life"], ["mark", "link", "snap"]],
 }
 
 # Panel glyphs: below each dial, above each number box (arrange places them).
@@ -182,5 +187,5 @@ patcher["glyph_strips"] = [
                            ("extra", "line_count", 79.5)]},
     {"y": 113.0, "glyphs": [("tail", "trail", 9.0), ("size", "dot_size", 46.0), ("motion", "push_arrows", 83.0),
                             ("fade", "feather", 83.0), ("life", "fade_tail", 120.0)]},
-    {"y": 145.0, "glyphs": [("mark", "mark_length", 9.0)]},
+    {"y": 145.0, "glyphs": [("mark", "mark_length", 9.0), ("link", "link_reach", 46.0), ("snap", "link_snap", 83.0)]},
 ]

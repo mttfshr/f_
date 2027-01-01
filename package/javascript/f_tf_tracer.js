@@ -14,8 +14,8 @@ const COH = 0.15;              // least directionality that gives a field one cl
 const CROWD = 2;               // a cell holding this many dots takes no more births
 const LO = 0.2, WIDTH = 0.2, FLOOR = 0.25;      // the change measure (T005, T006)
 const HOLD = 0.85;             // share of "has changed" kept after 1/60 s
-const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06], extra: [0, 32], fade: [0, 0.3], mark: [0, 0.2] };
-const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006, extra: 8, fade: 0.12, mark: 0 };
+const LIMITS = { threshold: [0.01, 2], motion: [0, 1], count: [10, MAXN], speed: [0, 2], life: [0.1, 8], tail: [0, 0.5], size: [0.001, 0.06], extra: [0, 32], fade: [0, 0.3], mark: [0, 0.2], bonds: [0, 1], link: [0, 0.3], snap: [1, 8] };
+const DEFAULTS = { threshold: 0.5, motion: 0.5, count: 3000, speed: 0.15, life: 1.5, tail: 0.35, size: 0.006, extra: 8, fade: 0.12, mark: 0, bonds: 0, link: 0, snap: 3 };
 // Beads keeps its own Count, Speed and Size (plan P-14, Matt 2026-12-30)
 const BEADS = { count: 100, speed: 0.25, size: 0.016 };
 
@@ -23,7 +23,7 @@ const BEADS = { count: 100, speed: 0.25, size: 0.016 };
 function control(name, v) {
     const r = LIMITS[name], x = Number(v);
     const y = isFinite(x) ? Math.max(r[0], Math.min(r[1], x)) : DEFAULTS[name];
-    return name === "count" || name === "extra" ? Math.round(y) : y;
+    return name === "count" || name === "extra" || name === "bonds" ? Math.round(y) : y;
 }
 
 // The center map (spec_map.md): a dot's square, 6 corners from corner 6 * i.  Its color names the dot for every pixel it
@@ -101,7 +101,8 @@ function makeField(gw, gh, aspect) {
 }
 
 // The dots of Drift in a frame of width / height = aspect.  rand: 0 to 1.
-// read(raw, dt) takes a field; step(o, dt) births, moves and ends dots; draw(o, dt, V, C) writes 12 corners a dot.
+// read(raw, dt) takes a field; step(o, dt) births, moves and ends dots; draw(o, dt, V, C) writes 12 corners a dot, then
+// the links', 9 a dot (arrays that hold 12 a dot are enough while Link is 0).
 function makeDrift(aspect, rand) {
     const Math = globalThis.Math, [gw, gh] = gridFor(aspect), field = makeField(gw, gh, aspect), n = gw * gh;
     const cum = new Float32Array(n), occ = new Uint16Array(n);
@@ -110,6 +111,7 @@ function makeDrift(aspect, rand) {
     const AGE = new Float32Array(MAXN), END = new Float32Array(MAXN), BORN = new Int32Array(MAXN);
     const TX = new Float32Array(MAXN * HIST), TY = new Float32Array(MAXN * HIST);
     let o = DEFAULTS, total = 0, count = 0, head = 0, births = 0, alive = 0;
+    const SHOW = new Float32Array(MAXN), linker = makeLinker(aspect);         // how much each dot shows, for the links
     let V = null, C = null, half = 0, back = 1, mid = 1, motion = 0;           // of the frame being drawn
     let SV = null, SC = null, reach = 0;                                       // the map's arrays and half width
 
@@ -166,6 +168,7 @@ function makeDrift(aspect, rand) {
         const w = 1 - motion + motion * field.moved[field.cell(X[i], Y[i])], shown = Math.min(1, 10 * (w - RANK[i]));
         if (shown <= 0) return;
         const fade = shown * Math.max(0, Math.min(1, AGE[i] / 0.15, (END[i] - AGE[i]) / 0.2));
+        SHOW[i] = fade;
         if (reach > 0 && fade > 0) square(SV, SC, i, X[i], Y[i], reach * fade, aspect);
         const m = i * HIST + (head - mid + HIST) % HIST, t = i * HIST + (head - back + HIST) % HIST;
         // the head reaches half a width ahead, so a dot that is not moving still has a length
@@ -173,7 +176,7 @@ function makeDrift(aspect, rand) {
         quad(i * 12 + 6, TX[m], TY[m], TX[t], TY[t], 0.7 * half, 0.2 * half, 0.6 * fade, 0);
     }
     return {
-        field, gw, gh, X, Y, AGE, END, BORN,
+        field, gw, gh, X, Y, AGE, END, BORN, linker,
         read(raw, dt) { field.read(raw, dt); },
         step(opts, dt) {
             o = opts;
@@ -185,14 +188,129 @@ function makeDrift(aspect, rand) {
             for (let i = 0; i < count; i++) dot(i, dt);
             return alive;
         },
-        // corners: count * 36 floats; colors: count * 48; the map's (if given): count * 18 and count * 24
+        // corners: count * 36 floats, count * 63 with links; colors: count * 48 or 84; the map's (if given): count * 18 and count * 24
         draw(opts, dt, corners, colors, mapCorners, mapColors) {
             V = corners; C = colors; half = opts.size / 2; motion = opts.motion;
             SV = mapCorners; SC = mapColors; reach = SV ? opts.mark / 2 : 0;
             if (SV) SV.fill(0);
             back = Math.max(1, Math.min(HIST - 1, Math.round(opts.tail / dt))); mid = Math.max(1, back >> 1);
-            V.fill(0);
+            V.fill(0); SHOW.fill(0);
             for (let i = 0; i < count; i++) paint(i);
+            linker.run(opts, count, X, Y, HX, HY, SHOW, BORN);
+            linker.draw(opts.size, count * 12, count, V, C);
+        }
+    };
+}
+
+// ---- links between dots (spec_links.md): lines that form between near dots and hold until stretched too far ----
+
+const PER_DOT = 3;          // most links a dot
+const SIDE = 0.5;           // Bonds Across: |cos| of the link to each dot's line at most this (60 degrees or more)
+const THIN = 0.35;          // a link's width, as a share of the dot's
+const MINCELL = 0.01;       // smallest cell of the neighbor grid, so a tiny Link does not make a huge one
+
+// The links of one sim's dots.  run() keeps and forms them, draw() writes six corners a link.
+function makeLinker(aspect) {
+    const Math = globalThis.Math, MAXL = MAXN * PER_DOT / 2;
+    const A = new Int32Array(MAXL), B = new Int32Array(MAXL), IA = new Int32Array(MAXL), IB = new Int32Array(MAXL);
+    const DEG = new Uint8Array(MAXN), MATE = new Int32Array(MAXN * PER_DOT), NEXT = new Int32Array(MAXN);
+    const PICK = new Int32Array(PER_DOT), FAR = new Float64Array(PER_DOT);
+    let HEAD = new Int32Array(1), gw = 1, gh = 1, cell = 1, n = 0, kind = 0, picks = 0, need = 0;
+    let X = null, Y = null, DX = null, DY = null, F = null, ID = null, reach = 0, limit = 0;
+    let V = null, C = null;
+
+    function column(x) { return Math.max(0, Math.min(gw - 1, Math.floor(x / cell))); }
+    function row(y) { return Math.max(0, Math.min(gh - 1, Math.floor(y / cell))); }
+    function file(i) {
+        DEG[i] = 0;
+        if (!(F[i] > 0)) return;
+        const k = row(Y[i]) * gw + column(X[i]);
+        NEXT[i] = HEAD[k]; HEAD[k] = i;
+    }
+    function join(a, b) { MATE[a * PER_DOT + DEG[a]++] = b; MATE[b * PER_DOT + DEG[b]++] = a; }
+    function joined(a, b) {
+        for (let k = 0; k < DEG[a]; k++) if (MATE[a * PER_DOT + k] === b) return true;
+        return false;
+    }
+    function keep(k) {                                  // a link lasts until a dot goes or it is stretched past the limit
+        const a = A[k], b = B[k];
+        if (!(F[a] > 0 && F[b] > 0) || ID[a] !== IA[k] || ID[b] !== IB[k]) return;
+        const dx = X[b] - X[a], dy = Y[b] - Y[a];
+        if (dx * dx + dy * dy > limit * limit) return;
+        A[n] = a; B[n] = b; IA[n] = IA[k]; IB[n] = IB[k]; n++;
+        join(a, b);
+    }
+    function sideways(i, dx, dy, d2) {
+        const c = dx * DX[i] + dy * DY[i];
+        return c * c <= SIDE * SIDE * d2;
+    }
+    function consider(i, j) {                           // keeps the nearest `need` of the dots within reach
+        if (j <= i || DEG[j] >= PER_DOT) return;
+        const dx = X[j] - X[i], dy = Y[j] - Y[i], d2 = dx * dx + dy * dy;
+        if (d2 > reach * reach || d2 < 1e-10) return;
+        if (kind === 1 && !(sideways(i, dx, dy, d2) && sideways(j, dx, dy, d2))) return;
+        if (joined(i, j)) return;
+        let k = picks < need ? picks : need - 1;
+        if (picks >= need && d2 >= FAR[k]) return;
+        while (k > 0 && FAR[k - 1] > d2) { PICK[k] = PICK[k - 1]; FAR[k] = FAR[k - 1]; k--; }
+        PICK[k] = j; FAR[k] = d2;
+        if (picks < need) picks++;
+    }
+    function scan(i, cx, cy) {
+        if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) return;
+        for (let j = HEAD[cy * gw + cx]; j >= 0; j = NEXT[j]) consider(i, j);
+    }
+    function form(i) {
+        need = PER_DOT - DEG[i];
+        if (!(F[i] > 0) || need <= 0) return;
+        const cx = column(X[i]), cy = row(Y[i]);
+        picks = 0;
+        for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) scan(i, cx + u, cy + v);
+        for (let k = 0; k < picks && n < MAXL; k++) {
+            const j = PICK[k];
+            A[n] = i; B[n] = j; IA[n] = ID[i]; IB[n] = ID[j]; n++;
+            join(i, j);
+        }
+    }
+    function grid() {
+        cell = Math.max(reach, MINCELL);
+        const w = Math.max(1, Math.ceil(aspect / cell)), h = Math.max(1, Math.ceil(1 / cell));
+        if (w !== gw || h !== gh || HEAD.length !== w * h) { gw = w; gh = h; HEAD = new Int32Array(w * h); }
+        HEAD.fill(-1);
+    }
+    function corner(v, x, y, a) {
+        V[3 * v] = 2 * x / aspect - 1; V[3 * v + 1] = 1 - 2 * y; V[3 * v + 2] = 0;
+        C[4 * v] = 1; C[4 * v + 1] = 1; C[4 * v + 2] = 1; C[4 * v + 3] = a;
+    }
+    function strand(k, v, half) {                       // one link: fainter and thinner as it nears its break length
+        const a = A[k], b = B[k], dx = X[b] - X[a], dy = Y[b] - Y[a], len = Math.sqrt(dx * dx + dy * dy);
+        if (len < 1e-9) return;
+        const s = Math.min(1, len / limit), fade = Math.min(F[a], F[b]) * (1 - 0.85 * s * s);
+        const w = half * (1 - 0.5 * s), nx = -dy / len * w, ny = dx / len * w;
+        corner(v, X[a] + nx, Y[a] + ny, fade); corner(v + 1, X[a] - nx, Y[a] - ny, fade); corner(v + 2, X[b] + nx, Y[b] + ny, fade);
+        corner(v + 3, X[b] + nx, Y[b] + ny, fade); corner(v + 4, X[a] - nx, Y[a] - ny, fade); corner(v + 5, X[b] - nx, Y[b] - ny, fade);
+    }
+    return {
+        A, B,
+        get n() { return n; },
+        // dots 0 to count - 1: places, unit directions, how much each shows, and a number that changes on rebirth
+        run(opts, count, x, y, dx, dy, f, id) {
+            X = x; Y = y; DX = dx; DY = dy; F = f; ID = id;
+            if (opts.bonds !== kind) { kind = opts.bonds; n = 0; }
+            reach = opts.link; limit = opts.link * opts.snap;
+            if (!(reach > 0)) { n = 0; return; }
+            grid();
+            for (let i = 0; i < count; i++) file(i);
+            const old = n;
+            n = 0;
+            for (let k = 0; k < old; k++) keep(k);
+            for (let i = 0; i < count; i++) form(i);
+        },
+        // six corners a link from corner `at`; size is the dot's width
+        draw(size, at, count, corners, colors) {
+            V = corners; C = colors;
+            const half = size * THIN / 2, most = Math.min(n, Math.floor(count * PER_DOT / 2));
+            for (let k = 0; k < most; k++) strand(k, at + 6 * k, half);
         }
     };
 }
@@ -401,6 +519,7 @@ function makeBeads(aspect) {
     const last = new Float32Array(gw * gh * 4);
     const PX = new Float32Array(MAXN), PY = new Float32Array(MAXN), FADE = new Float32Array(MAXN), WAY = new Int8Array(MAXN);
     const ON = new Int16Array(MAXN), U = new Float32Array(MAXN);                  // each dot's path and distance traveled on it
+    const DX = new Float32Array(MAXN), DY = new Float32Array(MAXN), linker = makeLinker(aspect);
     const H = [0, 0, 0, 0], M = [0, 0, 0, 0], E = [0, 0, 0, 0];
     let sing = [], paths = [], seen = false, dirty = false, since = 2, extra = -1, travel = 0, count = 0, retraces = 0;
     let V = null, C = null, SV = null, SC = null, wide = 0;
@@ -448,12 +567,13 @@ function makeBeads(aspect) {
         if (wide > 0 && f > 0) square(SV, SC, i, PX[i], PY[i], wide * f, aspect);
         const w = half * (0.4 + 0.6 * f);                            // smaller and fainter near a singularity
         behind(p, U[i], H); behind(p, U[i] - reach / 2, M); behind(p, U[i] - reach, E);
+        DX[i] = H[2]; DY[i] = H[3];
         quad(i * 12, PX[i] + WAY[i] * H[2] * w, PY[i] + WAY[i] * H[3] * w, M[0], M[1], w, 0.7 * w, f, 0.6 * f);
         quad(i * 12 + 6, M[0], M[1], E[0], E[1], 0.7 * w, 0.2 * w, 0.6 * f, 0);
     }
     let alive = 0;
     return {
-        field, gw, gh, PX, PY, FADE, WAY, ON,
+        field, gw, gh, PX, PY, FADE, WAY, ON, DX, DY, linker,
         get sing() { return sing; }, get paths() { return paths; }, get retraces() { return retraces; },
         read(raw, dt) {
             if (seen && !differs(raw)) return;
@@ -474,15 +594,18 @@ function makeBeads(aspect) {
             V = corners; C = colors;
             SV = mapCorners; SC = mapColors; wide = SV ? opts.mark / 2 : 0;
             if (SV) SV.fill(0);
-            V.fill(0);
+            V.fill(0); FADE.fill(0);
             for (let i = 0; i < alive; i++) paint(i, opts.speed * opts.tail, opts.fade, opts.size / 2);
+            linker.run(opts, alive, PX, PY, DX, DY, FADE, ON);
+            linker.draw(opts.size, count * 12, count, V, C);
         }
     };
 }
 
 // ---- Max side ----
 // In: bang (frame); jit_matrix (the grid read back); dim W H (render size); connected 0/1 (is a tensor patched in);
-//     mode 0/1 (Drift, Beads); threshold, motion, count, speed, life, extra, fade, tail, size, mark; timing 0/1.
+//     mode 0/1 (Drift, Beads); threshold, motion, count, speed, life, extra, fade, tail, size, mark;
+//     bonds 0/1 (Any, Across), link, snap; timing 0/1.
 // Out: 0 jit_matrix corners; 1 jit_matrix colors (sent first); 2 messages for the field pix; 3 timing figures;
 //     4 count, speed and size for the dials when the mode changes (each mode keeps its own, plan P-14);
 //     5 the center map's corners; 6 its colors (sent first), both only while Mark is over 0 and once as it reaches 0.
@@ -493,7 +616,7 @@ outlets = 7;
 const opts = {};
 for (const k in DEFAULTS) opts[k] = DEFAULTS[k];
 let sim = null, aspect = 0, wired = 1, lastFrame = 0, lastRead = 0, raw = null;
-let V = null, C = null, MV = null, MC = null, room = 0;
+let V = null, C = null, MV = null, MC = null, room = 0, linked = false;
 let SV = null, SC = null, MSV = null, MSC = null, marked = false;      // the center map's, and whether it was sent last frame
 let clocked = 0, since = 0, frames = 0, frameMs = 0, readMs = 0, reads = 0, slowest = 0;
 
@@ -550,6 +673,9 @@ function life(v) { set("life", v); }
 function tail(v) { set("tail", v); }
 function size(v) { set("size", v); }
 function mark(v) { set("mark", v); }
+function bonds(v) { set("bonds", v); }
+function link(v) { set("link", v); }
+function snap(v) { set("snap", v); }
 
 // A new shape starts over; a new size of the same shape does not
 function reshape(a) {
@@ -584,15 +710,16 @@ function jit_matrix(name) {
     reads++;
 }
 
-// The two matrices of the mesh, 12 corners a dot, remade when Count changes
-function fit(n) {
-    if (n === room) return;
-    room = n;
-    V = new Float32Array(n * 36);
-    C = new Float32Array(n * 48);
+// The two matrices of the mesh, 12 corners a dot (21 while Link is over 0), remade when Count or that changes
+function fit(n, links) {
+    if (n === room && links === linked) return;
+    room = n; linked = links;
+    const corners = n * (links ? 21 : 12);
+    V = new Float32Array(corners * 3);
+    C = new Float32Array(corners * 4);
     if (MV) { MV.freepeer(); MC.freepeer(); }
-    MV = new JitterMatrix(3, "float32", n * 12);
-    MC = new JitterMatrix(4, "float32", n * 12);
+    MV = new JitterMatrix(3, "float32", corners);
+    MC = new JitterMatrix(4, "float32", corners);
     SV = new Float32Array(n * 18);
     SC = new Float32Array(n * 24);
     if (MSV) { MSV.freepeer(); MSC.freepeer(); }
@@ -604,7 +731,7 @@ function bang() {
     const now = Date.now(), dt = lastFrame ? Math.max(0.001, Math.min(0.05, (now - lastFrame) / 1000)) : 1 / 60;
     lastFrame = now;
     if (!sim) return;                                // wait for the first dim
-    fit(opts.count);
+    fit(opts.count, opts.link > 0);
     const alive = sim.step(opts, dt);
     const on = opts.mark > 0;
     sim.draw(opts, dt, V, C, on || marked ? SV : null, SC);
@@ -622,11 +749,11 @@ function bang() {
     if (clocked) clock(now, Date.now(), alive);
 }
 
-// Every 5 s: frames a second, script time a frame (dots and grid reads), the slowest frame, dots alive
+// Every 5 s: frames a second, script time a frame (dots and grid reads), the slowest frame, dots alive, links
 function timing(v) { clocked = v ? 1 : 0; since = Date.now(); frames = frameMs = readMs = reads = slowest = 0; }
 function clock(start, end, alive) {
     frames++; frameMs += end - start; slowest = Math.max(slowest, end - start);
     if (end - since < 5000) return;
-    outlet(3, "fps", frames * 1000 / (end - since), "dots", alive, "frame_ms", frameMs / frames, "read_ms", readMs / frames, "reads", reads, "slowest_ms", slowest);
+    outlet(3, "fps", frames * 1000 / (end - since), "dots", alive, "frame_ms", frameMs / frames, "read_ms", readMs / frames, "reads", reads, "slowest_ms", slowest, "links", sim.linker.n);
     since = end; frames = frameMs = readMs = reads = slowest = 0;
 }

@@ -6,7 +6,7 @@
 
 **Dots downstream** (2026-12-31): the note is `ideas/point_readers_downstream.md` (`defect_events.md` merged in). Forces test (use 5) built in `scratch/dots/look5.maxpat` and passed Matt's look 2026-12-31: dots visibly cause the motion, every rotate setting is worth using. Next, not decided: where the blur comes from (a module, or an existing blur).
 
-**`f_tf_tracer` links** (2026-12-31): two bond rules kept by Matt live; spec and tasks written (`.specify/stable/f_tf_tracer/spec_links.md`, `tasks_links.md`, T031 to T036; L1 to L4 accepted by Matt; links in Beads look great, Matt live). No module change. Next: T031 (script and node tests, offline). Scratch: `scratch/dots/look_links.maxpat` (`build_links.py`).
+**`f_tf_tracer` links** (2026-12-31): built, T031 to T036 done (`.specify/stable/f_tf_tracer/tasks_links.md`): Bonds, Link (0 to 0.3), Snap; passed Matt's look; adds 1.0 to 1.5 ms (`P-cost-over`); preflight 10 ok, 0 RED, 1 exempt, 8 owed. Not committed. Owed: contract bench rerun (console record, Link's top changed after the benches), Matt's helpfile look.
 
 **`f_tf_tracer` center map outlet** (2026-12-31): outlet 2 and the Mark control built (`.specify/stable/f_tf_tracer/spec_map.md`, `tasks_map.md`, T025 to T030). T025 done 2026-12-31: the map adds 0.65 to 2.2 ms, so Mark is off by default. D1, D3, D4 accepted by Matt. T026 and T027 done; seen working in Max in Drift (Claude). T028 done (module bench 13/13, both modes). T029 passed (Matt, live: arrow; Mark 0.07; cuts bother a little, D4 stands). T030 done: preflight 10 ok, 0 RED, 1 exempt, 4 owed (carryover, demo stub, two live looks). Nothing left on the outlet. Scratch: `scratch/dots/` (gitignored).
 
