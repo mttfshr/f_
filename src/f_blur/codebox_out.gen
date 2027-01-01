@@ -1,0 +1,45 @@
+// f_blur: enlarge the blurred texture to render size (cubic B-spline in 4 bilinear reads; a straight read at level 0),
+// then Gain, Charge and bypass. in1 = blurred, in2 = the source. The far edges need no fold here: the blurred texture
+// reaches past the frame. The near edges fold with abs(). Mirror: tests/modules/blur/blur_mirror.py `enlarge`, `blur`.
+Param tex_w(1);
+Param tex_h(1);
+Param ren_w(1);
+Param ren_h(1);
+Param level(0);
+Param gain(1);
+Param charge(0);
+Param bypass_gate(0);
+shrink = pow(2.0, level);
+sx = norm.x * ren_w / shrink - 0.5;
+sy = norm.y * ren_h / shrink - 0.5;
+ix = floor(sx);
+iy = floor(sy);
+ax = sx - ix;
+ay = sy - iy;
+wx0 = (1.0 - ax) * (1.0 - ax) * (1.0 - ax) / 6.0;
+wx1 = (3.0 * ax * ax * ax - 6.0 * ax * ax + 4.0) / 6.0;
+wx2 = (-3.0 * ax * ax * ax + 3.0 * ax * ax + 3.0 * ax + 1.0) / 6.0;
+wx3 = ax * ax * ax / 6.0;
+wy0 = (1.0 - ay) * (1.0 - ay) * (1.0 - ay) / 6.0;
+wy1 = (3.0 * ay * ay * ay - 6.0 * ay * ay + 4.0) / 6.0;
+wy2 = (-3.0 * ay * ay * ay + 3.0 * ay * ay + 3.0 * ay + 1.0) / 6.0;
+wy3 = ay * ay * ay / 6.0;
+gx0 = wx0 + wx1;
+gx1 = wx2 + wx3;
+gy0 = wy0 + wy1;
+gy1 = wy2 + wy3;
+ua = abs(ix - 0.5 + wx1 / gx0) / tex_w;
+ub = abs(ix + 1.5 + wx3 / gx1) / tex_w;
+va = abs(iy - 0.5 + wy1 / gy0) / tex_h;
+vb = abs(iy + 1.5 + wy3 / gy1) / tex_h;
+big = gy0 * (gx0 * sample(in1, vec(ua, va), boundmode="clamp") + gx1 * sample(in1, vec(ub, va), boundmode="clamp"))
+    + gy1 * (gx0 * sample(in1, vec(ua, vb), boundmode="clamp") + gx1 * sample(in1, vec(ub, vb), boundmode="clamp"));
+flat_read = nearest(in1, vec((floor(norm.x * ren_w) + 0.5) / tex_w, (floor(norm.y * ren_h) + 0.5) / tex_h));
+soft = switch(level >= 0.5, big, flat_read);
+ridge = dot(soft, vec(1.0, -1.0, 0.0, 0.0));
+hill = 0.5 + gain * ridge;
+color = soft * gain;
+plain = color * vec(1.0, 1.0, 1.0, 0.0) + vec(0.0, 0.0, 0.0, 1.0);
+charged = vec(hill, hill, hill, 1.0);
+made = switch(charge >= 0.5, charged, plain);
+out1 = switch(bypass_gate >= 0.5, nearest(in2, norm), made);

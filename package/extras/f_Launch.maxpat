@@ -16703,15 +16703,17 @@
 							},
 							{
 								"box": {
-									"maxclass": "fpic",
+									"maxclass": "panel",
 									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
+									"numoutlets": 0,
+									"mode": 0,
+									"bgcolor": [
+										0.9,
+										0.9,
+										0.9,
+										1.0
 									],
-									"autofit": 1,
-									"pic": "f_convolve_thumb.png",
-									"hint": "f_convolve\nConvolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid)",
+									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
 									"patching_rect": [
 										140.0,
 										230.0,
@@ -16734,10 +16736,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_convolve\nConvolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid)",
+									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
 									"textjustification": 1,
-									"text": "Convolve",
-									"varname": "card_f_convolve",
+									"text": "Blur",
+									"varname": "card_f_blur",
 									"patching_rect": [
 										140.0,
 										300.0,
@@ -16751,66 +16753,7 @@
 										112.0,
 										18.0
 									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
 									"id": "obj-37"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_crossover_thumb.png",
-									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
-									"patching_rect": [
-										270.0,
-										230.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										242.0,
-										156.0,
-										84.0,
-										84.0
-									],
-									"id": "obj-38"
-								}
-							},
-							{
-								"box": {
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"fontsize": 11.0,
-									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
-									"textjustification": 1,
-									"text": "Crossover",
-									"varname": "card_f_crossover",
-									"patching_rect": [
-										270.0,
-										300.0,
-										120.0,
-										20.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										228.0,
-										242.0,
-										112.0,
-										18.0
-									],
-									"id": "obj-39"
 								}
 							},
 							{
@@ -16825,22 +16768,22 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
-									"varname": "open_f_crossover",
+									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
+									"varname": "open_f_blur",
 									"patching_rect": [
-										270.0,
+										140.0,
 										324.0,
 										64.0,
 										24.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
-										228.0,
+										116.0,
 										156.0,
 										112.0,
 										104.0
 									],
-									"id": "obj-40"
+									"id": "obj-38"
 								}
 							},
 							{
@@ -16852,12 +16795,71 @@
 										""
 									],
 									"patching_rect": [
-										270.0,
+										140.0,
 										352.0,
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_crossover.maxhelp",
+									"text": "loadunique f_blur.maxhelp",
+									"id": "obj-39"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_convolve_thumb.png",
+									"hint": "f_convolve\nConvolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid)",
+									"patching_rect": [
+										270.0,
+										230.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										242.0,
+										156.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-40"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_convolve\nConvolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid)",
+									"textjustification": 1,
+									"text": "Convolve",
+									"varname": "card_f_convolve",
+									"patching_rect": [
+										270.0,
+										300.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										228.0,
+										242.0,
+										112.0,
+										18.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"id": "obj-41"
 								}
 							},
@@ -16870,8 +16872,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_dynamics_thumb.png",
-									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
+									"pic": "f_crossover_thumb.png",
+									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
 									"patching_rect": [
 										400.0,
 										230.0,
@@ -16894,10 +16896,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
+									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
 									"textjustification": 1,
-									"text": "Dynamics",
-									"varname": "card_f_dynamics",
+									"text": "Crossover",
+									"varname": "card_f_crossover",
 									"patching_rect": [
 										400.0,
 										300.0,
@@ -16926,8 +16928,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
-									"varname": "open_f_dynamics",
+									"hint": "f_crossover\nSplits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
+									"varname": "open_f_crossover",
 									"patching_rect": [
 										400.0,
 										324.0,
@@ -16958,7 +16960,7 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_dynamics.maxhelp",
+									"text": "loadunique f_crossover.maxhelp",
 									"id": "obj-45"
 								}
 							},
@@ -16971,8 +16973,8 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_phasemag_thumb.png",
-									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
+									"pic": "f_dynamics_thumb.png",
+									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
 									"patching_rect": [
 										530.0,
 										230.0,
@@ -16995,10 +16997,10 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
+									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
 									"textjustification": 1,
-									"text": "Phase Mag",
-									"varname": "card_f_phasemag",
+									"text": "Dynamics",
+									"varname": "card_f_dynamics",
 									"patching_rect": [
 										530.0,
 										300.0,
@@ -17027,8 +17029,8 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
-									"varname": "open_f_phasemag",
+									"hint": "f_dynamics\nPer-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
+									"varname": "open_f_dynamics",
 									"patching_rect": [
 										530.0,
 										324.0,
@@ -17059,8 +17061,109 @@
 										125.0,
 										22.0
 									],
-									"text": "loadunique f_phasemag.maxhelp",
+									"text": "loadunique f_dynamics.maxhelp",
 									"id": "obj-49"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_phasemag_thumb.png",
+									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
+									"patching_rect": [
+										660.0,
+										230.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										578.0,
+										156.0,
+										84.0,
+										84.0
+									],
+									"id": "obj-50"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"fontsize": 11.0,
+									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
+									"textjustification": 1,
+									"text": "Phase Mag",
+									"varname": "card_f_phasemag",
+									"patching_rect": [
+										660.0,
+										300.0,
+										120.0,
+										20.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										242.0,
+										112.0,
+										18.0
+									],
+									"id": "obj-51"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"hint": "f_phasemag\nMagnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid)",
+									"varname": "open_f_phasemag",
+									"patching_rect": [
+										660.0,
+										324.0,
+										64.0,
+										24.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										564.0,
+										156.0,
+										112.0,
+										104.0
+									],
+									"id": "obj-52"
+								}
+							},
+							{
+								"box": {
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										660.0,
+										352.0,
+										125.0,
+										22.0
+									],
+									"text": "loadunique f_phasemag.maxhelp",
+									"id": "obj-53"
 								}
 							},
 							{
@@ -17084,7 +17187,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-50"
+									"id": "obj-54"
 								}
 							},
 							{
@@ -17111,7 +17214,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-51"
+									"id": "obj-55"
 								}
 							},
 							{
@@ -17137,7 +17240,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-52"
+									"id": "obj-56"
 								}
 							},
 							{
@@ -17167,7 +17270,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-53"
+									"id": "obj-57"
 								}
 							},
 							{
@@ -17185,7 +17288,7 @@
 										22.0
 									],
 									"text": "loadunique f_slip.maxhelp",
-									"id": "obj-54"
+									"id": "obj-58"
 								}
 							},
 							{
@@ -17212,7 +17315,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-55"
+									"id": "obj-59"
 								}
 							},
 							{
@@ -17238,7 +17341,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-56"
+									"id": "obj-60"
 								}
 							},
 							{
@@ -17268,7 +17371,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-57"
+									"id": "obj-61"
 								}
 							},
 							{
@@ -17286,7 +17389,7 @@
 										22.0
 									],
 									"text": "loadunique f_timemap.maxhelp",
-									"id": "obj-58"
+									"id": "obj-62"
 								}
 							},
 							{
@@ -17310,7 +17413,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-59"
+									"id": "obj-63"
 								}
 							},
 							{
@@ -17337,7 +17440,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-60"
+									"id": "obj-64"
 								}
 							},
 							{
@@ -17363,7 +17466,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-61"
+									"id": "obj-65"
 								}
 							},
 							{
@@ -17393,7 +17496,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-62"
+									"id": "obj-66"
 								}
 							},
 							{
@@ -17411,7 +17514,7 @@
 										22.0
 									],
 									"text": "loadunique f_channel_grader.maxhelp",
-									"id": "obj-63"
+									"id": "obj-67"
 								}
 							},
 							{
@@ -17438,7 +17541,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-64"
+									"id": "obj-68"
 								}
 							},
 							{
@@ -17464,7 +17567,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-65"
+									"id": "obj-69"
 								}
 							},
 							{
@@ -17494,7 +17597,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-66"
+									"id": "obj-70"
 								}
 							},
 							{
@@ -17512,7 +17615,7 @@
 										22.0
 									],
 									"text": "loadunique f_hue_processor.maxhelp",
-									"id": "obj-67"
+									"id": "obj-71"
 								}
 							},
 							{
@@ -17539,7 +17642,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-68"
+									"id": "obj-72"
 								}
 							},
 							{
@@ -17565,7 +17668,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-69"
+									"id": "obj-73"
 								}
 							},
 							{
@@ -17595,7 +17698,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-70"
+									"id": "obj-74"
 								}
 							},
 							{
@@ -17613,7 +17716,7 @@
 										22.0
 									],
 									"text": "loadunique f_luma_processor.maxhelp",
-									"id": "obj-71"
+									"id": "obj-75"
 								}
 							},
 							{
@@ -17640,7 +17743,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-72"
+									"id": "obj-76"
 								}
 							},
 							{
@@ -17666,7 +17769,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-73"
+									"id": "obj-77"
 								}
 							},
 							{
@@ -17696,7 +17799,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-74"
+									"id": "obj-78"
 								}
 							},
 							{
@@ -17714,7 +17817,7 @@
 										22.0
 									],
 									"text": "loadunique f_tone_curve.maxhelp",
-									"id": "obj-75"
+									"id": "obj-79"
 								}
 							},
 							{
@@ -17738,7 +17841,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-76"
+									"id": "obj-80"
 								}
 							},
 							{
@@ -17765,7 +17868,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-77"
+									"id": "obj-81"
 								}
 							},
 							{
@@ -17791,7 +17894,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-78"
+									"id": "obj-82"
 								}
 							},
 							{
@@ -17821,7 +17924,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-79"
+									"id": "obj-83"
 								}
 							},
 							{
@@ -17839,7 +17942,7 @@
 										22.0
 									],
 									"text": "loadunique f_blend.maxhelp",
-									"id": "obj-80"
+									"id": "obj-84"
 								}
 							},
 							{
@@ -17866,7 +17969,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-81"
+									"id": "obj-85"
 								}
 							},
 							{
@@ -17892,7 +17995,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-82"
+									"id": "obj-86"
 								}
 							},
 							{
@@ -17922,7 +18025,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-83"
+									"id": "obj-87"
 								}
 							},
 							{
@@ -17940,7 +18043,7 @@
 										22.0
 									],
 									"text": "loadunique f_splitscreen.maxhelp",
-									"id": "obj-84"
+									"id": "obj-88"
 								}
 							},
 							{
@@ -17964,7 +18067,7 @@
 										104.0,
 										22.0
 									],
-									"id": "obj-85"
+									"id": "obj-89"
 								}
 							},
 							{
@@ -17991,7 +18094,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-86"
+									"id": "obj-90"
 								}
 							},
 							{
@@ -18017,7 +18120,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-87"
+									"id": "obj-91"
 								}
 							},
 							{
@@ -18047,7 +18150,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-88"
+									"id": "obj-92"
 								}
 							},
 							{
@@ -18065,7 +18168,7 @@
 										22.0
 									],
 									"text": "loadunique f_engrave.maxhelp",
-									"id": "obj-89"
+									"id": "obj-93"
 								}
 							},
 							{
@@ -18092,7 +18195,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-90"
+									"id": "obj-94"
 								}
 							},
 							{
@@ -18118,7 +18221,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-91"
+									"id": "obj-95"
 								}
 							},
 							{
@@ -18148,7 +18251,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-92"
+									"id": "obj-96"
 								}
 							},
 							{
@@ -18166,7 +18269,7 @@
 										22.0
 									],
 									"text": "loadunique f_vf_erode.maxhelp",
-									"id": "obj-93"
+									"id": "obj-97"
 								}
 							},
 							{
@@ -18193,7 +18296,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-94"
+									"id": "obj-98"
 								}
 							},
 							{
@@ -18219,7 +18322,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-95"
+									"id": "obj-99"
 								}
 							},
 							{
@@ -18249,7 +18352,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-96"
+									"id": "obj-100"
 								}
 							},
 							{
@@ -18267,7 +18370,7 @@
 										22.0
 									],
 									"text": "loadunique f_halftone.maxhelp",
-									"id": "obj-97"
+									"id": "obj-101"
 								}
 							},
 							{
@@ -18294,7 +18397,7 @@
 										84.0,
 										84.0
 									],
-									"id": "obj-98"
+									"id": "obj-102"
 								}
 							},
 							{
@@ -18320,7 +18423,7 @@
 										112.0,
 										18.0
 									],
-									"id": "obj-99"
+									"id": "obj-103"
 								}
 							},
 							{
@@ -18350,7 +18453,7 @@
 										112.0,
 										104.0
 									],
-									"id": "obj-100"
+									"id": "obj-104"
 								}
 							},
 							{
@@ -18368,12 +18471,12 @@
 										22.0
 									],
 									"text": "loadunique f_separate.maxhelp",
-									"id": "obj-101"
+									"id": "obj-105"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-102",
+									"id": "obj-106",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -18402,7 +18505,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-103",
+									"id": "obj-107",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -18420,7 +18523,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-104",
+									"id": "obj-108",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -18633,11 +18736,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-40",
+										"obj-38",
 										0
 									],
 									"destination": [
-										"obj-41",
+										"obj-39",
 										0
 									]
 								}
@@ -18645,7 +18748,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-41",
+										"obj-39",
 										0
 									],
 									"destination": [
@@ -18705,11 +18808,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-53",
+										"obj-52",
 										0
 									],
 									"destination": [
-										"obj-54",
+										"obj-53",
 										0
 									]
 								}
@@ -18717,7 +18820,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-54",
+										"obj-53",
 										0
 									],
 									"destination": [
@@ -18753,11 +18856,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-62",
+										"obj-61",
 										0
 									],
 									"destination": [
-										"obj-63",
+										"obj-62",
 										0
 									]
 								}
@@ -18765,7 +18868,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-63",
+										"obj-62",
 										0
 									],
 									"destination": [
@@ -18849,11 +18952,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-79",
+										"obj-78",
 										0
 									],
 									"destination": [
-										"obj-80",
+										"obj-79",
 										0
 									]
 								}
@@ -18861,7 +18964,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-80",
+										"obj-79",
 										0
 									],
 									"destination": [
@@ -18897,11 +19000,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-88",
+										"obj-87",
 										0
 									],
 									"destination": [
-										"obj-89",
+										"obj-88",
 										0
 									]
 								}
@@ -18909,7 +19012,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-89",
+										"obj-88",
 										0
 									],
 									"destination": [
@@ -18993,11 +19096,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-102",
+										"obj-104",
 										0
 									],
 									"destination": [
-										"obj-103",
+										"obj-105",
 										0
 									]
 								}
@@ -19005,11 +19108,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-103",
+										"obj-105",
 										0
 									],
 									"destination": [
-										"obj-104",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-106",
+										0
+									],
+									"destination": [
+										"obj-107",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-107",
+										0
+									],
+									"destination": [
+										"obj-108",
 										0
 									]
 								}

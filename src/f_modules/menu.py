@@ -126,6 +126,7 @@ CATEGORIES = [
         ("Tracer", "tf_tracer", T),
     ]),
     ("Space & Optics", [
+        ("Blur", "blur", N),
         ("Convolve", "convolve", N),
         ("Droste", "droste", N),
         ("Lens", "lens", N),

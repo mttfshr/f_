@@ -216,6 +216,7 @@ Red 0, orange 4, yellow 23, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_channel_grader` | Green | Nothing found. |
 | `f_chladni` | Green | Nothing found. |
 | `f_chladni_audio` | Green | Nothing found. |
+| `f_blur` | Green | Standard methods from model memory, not checked; our code. |
 | `f_convolve` | Green | Nothing found. |
 | `f_crossover` | Green | Nothing found. |
 | `f_droste` | Green | Published method, cited. |

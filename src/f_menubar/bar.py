@@ -36,7 +36,7 @@ MENUS = [
     ]),
     ("Image", [
         ("Warp", "droste lens mobius ngon poincare rain sirds stereo"),
-        ("Filter", "convolve phasemag crossover dynamics"),
+        ("Filter", "blur convolve phasemag crossover dynamics"),
         ("Time", "slip timemap"),
         ("Color", "channel_grader hue_processor luma_processor tone_curve"),
         ("Combine", "blend splitscreen"),

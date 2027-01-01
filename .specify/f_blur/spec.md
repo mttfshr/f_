@@ -1,7 +1,7 @@
 # Spec: f_blur
 
 2026-12-31 (Claude). Matt: "let's make it general and call it blur or something like that", after asking whether the
-dot-hills module was a blur. Tasks: `tasks.md`. **No code yet. B1 to B5 accepted by Matt as proposed, 2026-12-31.**
+dot-hills module was a blur. Tasks: `tasks.md`. **B1 to B5 accepted by Matt as proposed, 2026-12-31. Built the same day (`tasks.md`).**
 
 ## What it is for
 
@@ -33,7 +33,9 @@ dots (f_tf_tracer out0, f_singularities out1) -> f_blur (Gain about 20) -> f_vf_
 - **Charge, On:** red counts up and green counts down (the two kinds from `f_singularities`). Out is gray: 0.5 plus Gain
   times the blurred difference, so flat ground is 0.5.
 - **Smooth over the whole range:** no blocks, grain or repeated copies, and a dot a few pixels wide is not lost.
-- **Bypass** passes the input. **No input:** black (0.5 gray with Charge on).
+- **Bypass** passes the input. **No input:** pulling the cable leaves black; a module never patched shows an empty
+  texture. Nothing redraws while unpatched, so Charge does not turn it gray (Matt, 2026-12-31, after T006; was:
+  black, 0.5 gray with Charge on).
 - Nothing is stored between frames.
 
 ## Controls

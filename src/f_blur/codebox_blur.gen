@@ -1,0 +1,28 @@
+// f_blur: one Gaussian pass, 25 point reads, mirrored past the edges. Across when vertical is 0, down when 1.
+// Sigma is in texels of the texture read. Mirror: tests/modules/blur/blur_mirror.py `gauss`.
+fold_index(i, n) {
+    m = mod(i, 2.0 * n);
+    return switch(m >= n, 2.0 * n - 1.0 - m, m);
+}
+Param tex_w(1);
+Param tex_h(1);
+Param sigma(0);
+Param vertical(0);
+jx = floor(norm.x * tex_w);
+jy = floor(norm.y * tex_h);
+here = switch(vertical >= 0.5, jy, jx);
+count = switch(vertical >= 0.5, tex_h, tex_w);
+across_u = (jx + 0.5) / tex_w;
+down_v = (jy + 0.5) / tex_h;
+spread = max(sigma, 0.001);
+acc = vec(0.0, 0.0, 0.0, 0.0);
+total = 0.0;
+q = 0.0;
+w = 0.0;
+for (k = -12; k <= 12; k += 1) {
+    w = exp(0.0 - 0.5 * (k / spread) * (k / spread));
+    q = (fold_index(here + k, count) + 0.5) / count;
+    acc += w * nearest(in1, vec(switch(vertical >= 0.5, across_u, q), switch(vertical >= 0.5, q, down_v)));
+    total += w;
+}
+out1 = acc / total;

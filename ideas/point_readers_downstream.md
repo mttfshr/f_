@@ -18,7 +18,7 @@ We can make dots several ways. What can they do downstream?
 
 - **Settled:** dots are interesting both to look at and as causes (Matt, live: "it's both"). A mark per dot was worth building and is shipped (`f_tf_tracer` outlet 2, the center map).
 - **Settled:** dots can visibly *cause* motion, through a force field (use 5; Matt, live: "yes defineitely"). Not yet shown for solvers as stimulus (use 2).
-- **Open:** the force chain needs a blur, and the test used a shader written for the test patch. Whether that becomes a module, or an existing blur will do, is not decided.
+- **Settled:** the force chain's blur is its own module, `f_blur`, built 2026-12-31 (Charge On for `f_singularities`' two kinds).
 - **Settled:** for lines between dots (use 11), keep the bonds and drop the webs (Matt, 2026-12-31: "Keep both bonds"). In the module since 2026-12-31 (Bonds, Link, Snap); passed Matt's look.
 
 ## What already overlaps
@@ -231,7 +231,7 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 
 ## Open questions
 
-0. **Where the blur comes from** for use 5: a small dots-to-field module, or an existing blur (Vsynth's `vs_2xblur` or `jit.fx.cf.gaussian`). Either needs to cover a width of up to about 0.1 of frame height cleanly (Matt's range). Both tried 2026-12-31 (Claude, on screen, `scratch/dots/look6.maxpat`, `build6.py`, Width 0.05, not yet Matt's look): `vs_2xblur` gives blocky squares and jagged arrows (7 taps spread too far apart); `jit.fx.cf.gaussian` is soft but grainy, and the grain shows in the warp and the arrows (its shader offsets each pixel in a random direction). The test blur is smooth there. Lean: neither replaces it. Matt, same day: the test blur is better "by a large margin", and wants a standalone module, made a general blur: spec in `.specify/f_blur/spec.md`.
+0. **Where the blur comes from** for use 5: a small dots-to-field module, or an existing blur (Vsynth's `vs_2xblur` or `jit.fx.cf.gaussian`). Either needs to cover a width of up to about 0.1 of frame height cleanly (Matt's range). Both tried 2026-12-31 (Claude, on screen, `scratch/dots/look6.maxpat`, `build6.py`, Width 0.05, not yet Matt's look): `vs_2xblur` gives blocky squares and jagged arrows (7 taps spread too far apart); `jit.fx.cf.gaussian` is soft but grainy, and the grain shows in the warp and the arrows (its shader offsets each pixel in a random direction). The test blur is smooth there. Lean: neither replaces it. Matt, same day: the test blur is better "by a large margin", and wants a standalone module, made a general blur: spec in `.specify/f_blur/spec.md`. **Built the same day: `f_blur`** (`docs/f-reference/f_blur.md`); the chain with both dot sources passed Matt's look.
 1. **Same spin or opposite spin** for plus and minus cores. Matt looked at opposite spin 2026-12-31: different, and useful too. A module would offer both; the default is not decided (Claude's lean: opposite, which falls out of P minus M).
 2. **Can a solver make the cause visible?** Untried: `f_fn` with Life on Reactive and Reset, or `f_branch` and `f_meander` led by dots.
 3. Whether the vocabulary in sections 1 and 2 should become a doc under `docs/f-reference/` (Claude's lean: stay a note until a second reader exists).

@@ -346,6 +346,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-25: f_dynamics follows the render size (render_dim) and passes the source through on all three outlets.
               "f_dynamics": RENDER_DIM_SIZE,
               "f_crossover": RENDER_DIM_SIZE,
+              "f_blur": RENDER_DIM_SIZE,     # the stages follow the render size (f_blur.js), so its bypass frame is (640, 640, 4)
               # 2026-11-01: f_weave took render_dim (T057); live run 09:53 failed its bypass frame, (640, 640, 4)
               # against the 64 x 64 input, the same shape as f_stipple.
               "f_weave": RENDER_DIM_SIZE,

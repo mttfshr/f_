@@ -47,6 +47,7 @@ Change *where* a pixel samples from: fixed transforms, lenses, frame delay, row 
 
 | Module | I/O | What it does |
 |---|---|---|
+| `f_blur` | tex + ctrl → tex | Wide smooth blur that keeps color, width as a share of frame height; Charge turns two-color dots into gray hills for `f_vf_fieldmap`; `docs/f-reference/f_blur.md` |
 | `f_convolve` | tex (source) + tex (IR, optional) → tex | Convolution with an impulse-response texture on a 256² DFT: each bright feature becomes a copy of the IR. `gain`, `mix`, Wrap/Pad, normalize. Built, benched 9/9, parked (`P-convolve`) |
 | `f_droste` | tex → tex | Log-polar spiral transform — infinite-zoom Droste/Escher recursion. `n_arms`, `twist`, continuous zoom/rotation |
 | `f_lens` | tex (+4 mod tex) → tex | Multi-effect filmic lens sim: chromatic aberration, barrel/pincushion distortion, vignette, surface-emboss displacement, ghost images, halation, all in one chain (tilt-shift was removed 2026-09-23, toward an unbuilt `f_focus`). The "physically-evocative lens" module — closest existing thing to a fresnel-style focus/distortion combo. ⚠ bypass incomplete: halation stays live |
@@ -244,6 +245,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 
 | Module | Inlets | Outlets | Driving texture | Bypass output |
 |---|---|---|---|---|
+| `f_blur` | 1: tex + ctrl | 1: tex (float32) | Required | Input passthrough (`bypass_gate`; contract bench 2/2) |
 | `f_convolve` | 2: tex (source) + ctrl; tex (IR) | 1: tex | source required (IR optional: none = no change) | Inlet 0 (`bypass_gate`; contract bench 2/2) |
 | `f_droste` | 2: tex + ctrl; `time_s` scalar (in[1], the texture is on in[0]) | 1: tex | Required | Source passthrough (convention) |
 | `f_lens` | 5: source tex + ctrl; 4 `mod` tex (aberration, distortion, transmission, surface/gradient) | 1: tex | Required (source); mods Optional (unconnected = black = no modulation) | Raw source passthrough. ⚠ Incomplete: halation stays live |

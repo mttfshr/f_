@@ -1348,6 +1348,7 @@
                         },
                         "valueof": {
                             "parameter_enum": [
+                                "Blur",
                                 "Convolve",
                                 "Droste",
                                 "Lens",
@@ -1366,7 +1367,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_disp",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1397,6 +1398,7 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
+                                "blur",
                                 "convolve",
                                 "droste",
                                 "lens",
@@ -1415,7 +1417,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_file",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

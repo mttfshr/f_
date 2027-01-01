@@ -186,6 +186,15 @@ for _n in ("wall", "0", "1", "2", "3"):
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")
 
+KNOWN_ISSUES[("f_blur", "unrouted", "width")] = (
+    "drives the script (v8 f_blur.js), which sizes the stages, not a pix (src/f_blur/definition.py); "
+    "the script is tested in tests/modules/blur/test_blur_js.py")
+_BLUR = {**{f"down{_i}": "src_w src_h dst_w dst_h" for _i in range(1, 8)},
+         "blurh": "tex_w tex_h sigma vertical", "blurv": "tex_w tex_h sigma vertical", "last": "tex_w tex_h ren_w ren_h level"}
+for _s, _names in _BLUR.items():
+    for _n in _names.split():
+        KNOWN_ISSUES[("f_blur", "undriven", f"#0_blur_{_s}.{_n}")] = (
+            "sent by the script (`param` from v8 f_blur.js) with each stage's size, not by a control; checked in test_blur_js.py")
 for _n, _d in (("hue_lower", "84.0"), ("hue_upper", "156.0")):
     KNOWN_ISSUES[("f_hue_processor", "default_mismatch", f"#0_hp_pix.{_n} (dial {_d} vs codebox 36.0)")] = (
         "the box holds an end of the band in degrees; hue_range.js turns the two ends into a center and half-widths (84 to 156 is 120 +/- 36), "

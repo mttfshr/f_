@@ -14,7 +14,8 @@ with Gain and Charge. Width is sigma as a share of the frame height.
 - **Edges mirror** (B3, Matt 2026-12-31). Top and left: a position is folded back at 0 (`at`), exact, since texel
   centers fold onto texel centers at every level. Bottom and right: `n / 2^levels` can end part way through a texel,
   where folding is only approximate (a corner dot was 54% off at 360 rows). So the small textures extend `MARGIN` small
-  texels past the frame, filled from the mirrored source by the first halving, and nothing folds there.
+  texels past the frame, filled from the mirrored source by the first halving. Every read of a texture folds at its
+  own stored edges, as the GPU stages will; on the far side the output never reaches that fold.
 - The blur the halvings and the enlarge add is taken off the Gaussian's sigma (`plan`).
 
 Sources (ideas, from model memory, no code read): [1, 3, 3, 1] halving as in "dual filtering" (M. Bjorge, SIGGRAPH
@@ -57,17 +58,17 @@ def at(a, x, edge, axis):
     return np.take(a, i, axis=axis) * (F32(1) - t) + np.take(a, j, axis=axis) * t
 
 
-def halve(a, level, height, width):
-    """From `level` to `level + 1`. height and width are the render size."""
-    for axis, n in ((0, height), (1, width)):
-        edge = n / 2 ** level
-        x = 2 * np.arange(-(-n // 2 ** (level + 1))) + 0.5
+def halve(a):
+    """Half the size on both axes, rounded up."""
+    for axis in (0, 1):
+        edge = a.shape[axis]
+        x = 2 * np.arange((edge + 1) // 2) + 0.5
         a = (at(a, x - 1, edge, axis) + F32(3) * (at(a, x, edge, axis) + at(a, x + 1, edge, axis))
              + at(a, x + 2, edge, axis)) / F32(8)
     return a
 
 
-def gauss(a, sigma, edge, axis):
+def gauss(a, sigma, axis):
     k = np.arange(-RADIUS, RADIUS + 1)
     w = np.exp(-(k / max(sigma, 1e-3)) ** 2 / 2).astype(F32)
     w /= w.sum()
@@ -75,7 +76,7 @@ def gauss(a, sigma, edge, axis):
     out = np.zeros_like(a)
     for ki, wi in zip(k, w):
         if wi:
-            out += wi * at(a, x + ki, edge, axis)
+            out += wi * at(a, x + ki, a.shape[axis], axis)
     return out
 
 
@@ -83,7 +84,7 @@ def enlarge(a, levels, height, width):
     if levels == 0:
         return a
     for axis, n in ((0, height), (1, width)):
-        edge = n / 2 ** levels
+        edge = a.shape[axis]
         x = (np.arange(n) + 0.5) / 2 ** levels - 0.5
         i = np.floor(x)
         t = x - i
@@ -102,10 +103,9 @@ def blur(src, width=0.02, gain=1.0, charge=0, bypass=0):
     extra = MARGIN * 2 ** levels if levels else 0
     a = np.pad(src[..., :3], ((0, extra), (0, extra), (0, 0)), mode="symmetric")      # the source, mirrored
     tall, wide = h + extra, w + extra
-    for level in range(levels):
-        a = halve(a, level, tall, wide)
-    for axis, n in ((1, wide), (0, tall)):
-        a = gauss(a, sigma, n / 2 ** levels, axis)
+    for _ in range(levels):
+        a = halve(a)
+    a = gauss(gauss(a, sigma, 1), sigma, 0)
     a = enlarge(a, levels, tall, wide)[:h, :w]
     if charge:
         a = np.repeat(F32(0.5) + F32(gain) * (a[..., 0:1] - a[..., 1:2]), 3, axis=2)
