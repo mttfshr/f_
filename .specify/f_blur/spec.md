@@ -44,11 +44,11 @@ dots (f_tf_tracer out0, f_singularities out1) -> f_blur (Gain about 20) -> f_vf_
 | Width | dial | 0 to 0.2 | 0.02 | primary: sets the character |
 | Gain | number box, bottom right | 0 to 200 | 1 | gain is a number box, bottom right |
 
-## Design (inferred, not tried)
+## Design (tried offline, T001; nothing run in Max)
 
-- Shrink the picture by **averaging areas** until Width is a few texels, blur there with a small separable Gaussian,
-  read back up smoothly. An offline test found a blur at quarter size accurate enough for discs, and single-pixel marks
-  only with an area sum (`ideas/point_readers_downstream.md`, T1.4).
+- Halve the picture (weights 1, 3, 3, 1, which keep every pixel's light and its center; a plain area average does
+  not) until Width is 2 to 4 small texels, blur there with a 25-tap separable Gaussian, enlarge with a cubic B-spline.
+  Numbers and the level table: `tasks.md`, T001.
 - Gain and the Charge step in the last stage.
 
 ## Done means
@@ -66,7 +66,7 @@ dots (f_tf_tracer out0, f_singularities out1) -> f_blur (Gain about 20) -> f_vf_
 |---|---|---|
 | B1 | Name and panel title | `f_blur`, "Blur" |
 | B2 | Charge as a menu here, or two inlets | Menu; one inlet |
-| B3 | Edges | Repeat the edge pixel, as the test did; look for smearing |
+| B3 | Edges | **Mirror the picture** (Matt, 2026-12-31, after T001; was: repeat the edge pixel, which stepped near the border as Width changed the shrink factor) |
 | B4 | A dry/wet control | None; `f_blend` mixes a blurred and a sharp picture |
 | B5 | `f_vf_fieldmap` Thresh must be below 0 for valleys to push | Say so in the helpfile; change nothing in fieldmap |
 
@@ -79,4 +79,8 @@ or tracking; a vecfield outlet (`f_vf_fieldmap`'s job).
 
 - Separable Gaussian blur and shrink, blur, enlarge: standard methods from model memory, not checked. License: not
   applicable. Took: idea.
+- Halving with weights 1, 3, 3, 1, as in "dual filtering" (M. Bjorge, SIGGRAPH 2015): from model memory, not checked.
+  License: not checked. Took: idea.
+- Cubic B-spline in 4 bilinear reads (C. Sigg and M. Hadwiger, GPU Gems 2, chapter 20): from model memory, not checked.
+  License: not checked. Took: idea.
 - The dots to potential to force chain: Matt and Claude, `ideas/point_readers_downstream.md` section 3. Ours.

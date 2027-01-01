@@ -6,7 +6,7 @@
 
 **Dots downstream** (2026-12-31): the note is `ideas/point_readers_downstream.md` (`defect_events.md` merged in). Forces test (use 5) built in `scratch/dots/look5.maxpat` and passed Matt's look 2026-12-31: dots visibly cause the motion, every rotate setting is worth using. Next, not decided: where the blur comes from (a module, or an existing blur).
 
-**`f_blur`** (2026-12-31): Matt wants the dots blur as a standalone, general module; spec and tasks written (`.specify/f_blur/spec.md`, `tasks.md`, T001 to T008; B1 to B5 accepted by Matt). No code. Next: T001 (NumPy mirror, offline).
+**`f_blur`** (2026-12-31): Matt wants the dots blur as a standalone, general module; spec and tasks written (`.specify/f_blur/spec.md`, `tasks.md`, T001 to T008; B1 to B5 accepted by Matt). T001 done (mirror and tests in `tests/modules/blur/`, 10/10; edges mirror, Matt, changes B3). Next: T002 (stage plan, offline). Not committed. No Max.
 
 **`f_tf_tracer` links** (2026-12-31): built, T031 to T036 done (`.specify/stable/f_tf_tracer/tasks_links.md`): Bonds, Link (0 to 0.3), Snap; passed Matt's look; adds 1.0 to 1.5 ms (`P-cost-over`); contract bench rerun on the final patcher 2/2; preflight 10 ok, 0 RED, 1 exempt, 4 owed. Committed `8a602efd`, pushed. Owed: Matt's helpfile look and a look at Link 0.3.
 
