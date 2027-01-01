@@ -54,4 +54,6 @@ Spec: `spec_links.md`. Written 2026-12-31 (Claude). Numbering follows `tasks_map
   `build/py.sh build/preflight.py f_tf_tracer --tests`: 10 ok, 0 RED, 1 exempt (contracts), 8 owed (`carryover` by eye,
   `demo` stub, `console` record older than the patcher, two `livelook`, three `bench` lines; the module bench passed at
   T034, before Link's top went to 0.3). `test_gates.py` 5/5. Helpfile seen in Max by Claude (screenshot): nothing clipped.
-  The text review (preflight 2a) and the panel check (2c) were not run. Not committed.
+  The text review (preflight 2a) and the panel check (2c) were not run. Committed as `8a602efd`.
+  Contract bench rerun after that, on the 0.3 patcher: 2/2, console clean; preflight without `--tests` 10 ok, 0 RED, 1
+  exempt, 4 owed (`carryover`, `demo`, two `livelook`).
