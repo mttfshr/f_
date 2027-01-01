@@ -1,0 +1,26 @@
+{
+  "id": "blur",
+  "title": "f_blur: a wide blur that keeps color (NumPy mirror)",
+  "module": "f_blur",
+  "class": "P",
+  "adapter": "blur.py",
+  "size": 192,
+  "params": {
+    "picture": {"label": "picture", "type": "choice", "options": ["input", "dots"], "default": "input"},
+    "width": {"label": "width", "default": 0.02, "min": 0.002, "max": 0.2, "step": 0.001, "scale": "log"},
+    "charge": {"label": "charge", "type": "choice", "options": ["off", "on"], "default": "off"},
+    "gain": {"label": "gain", "default": 1.0, "min": 0.1, "max": 40.0, "step": 0.1, "scale": "log"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "moving", "noise"], "default": "bars"},
+  "reference": "f_blur",
+  "blurb": "Blurs a picture smoothly by any amount and keeps its color. With Charge on, red counts up and green counts down around middle gray, so dots become hills and hollows that f_vf_fieldmap can read as forces.",
+  "controls": [
+    "`picture`: input blurs the picture from the input menu; dots blurs red and green dots made for this page.",
+    "`width` is the blur's size, as a share of the frame height.",
+    "`charge` on shows red minus green as gray around middle: one kind is a hill, the other a hollow.",
+    "`gain` multiplies the result. With a wide blur small dots get faint, and gain brings them back.",
+    "The input menu picks the picture. In Max anything can be patched in."
+  ],
+  "status": "seen"
+}
