@@ -51,16 +51,15 @@ SOURCES = [
 # The site lists the guides in this order with these lines; a guide not named here follows, with its first paragraph.
 GUIDES = {
     "overview": "What it is, how it started and where it's going.",
-    "newcomers": "A tour of the repository and how modules get made.",
+    "concepts": "How modules get made and checked, with a start for people new to Max.",
     "install": "Vsynth first, then f_ from GitHub.",
     "method": "How a module goes from idea to finished, working with AI and specs.",
-    "concepts": "Definitions, mirrors and the bench, for people who already patch in Max.",
     "dev-environment": "Set up to work on f_, or to start your own library.",
     "development-flow": "Build a module by hand, then see the same steps with an agent and its skills.",
     "documentation-trail": "From idea note to help patch.",
 }
 # The site groups the guides under these headings; a guide not named here goes under Development.
-GUIDE_SECTIONS = {"overview": "Overview", "newcomers": "Overview", "method": "Overview", "install": "Quickstart"}
+GUIDE_SECTIONS = {"overview": "Overview", "concepts": "Overview", "method": "Overview", "install": "Quickstart"}
 REPO_URL = "https://github.com/mttfshr/f_/blob/main/"
 RAW_URL = "https://raw.githubusercontent.com/mttfshr/f_/main/"    # images: the file itself, not its page
 

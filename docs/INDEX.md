@@ -25,8 +25,7 @@ Public-facing introductions. They repeat facts from the README, `tests/README.md
 
 | Doc | Doc dated | Last verified | Read when |
 |---|---|---|---|
-| [guides/newcomers.md](guides/newcomers.md) | 2026-12-20 | — (simplified from the concepts guide) | Changing folder layout, the build or test flow, or anything a first-time visitor would see. |
-| [guides/concepts.md](guides/concepts.md) | 2026-12-20 | 2027-01-01, Claude offline: only the script names and what each does, from the scripts' headers; nothing run | Changing definition keys, drift, verification tiers or the planning files. |
+| [guides/concepts.md](guides/concepts.md) | 2026-12-20 | 2027-01-01, Claude offline: only the script names and what each does, from the scripts' headers; nothing run | Changing folder layout, definition keys, drift, verification tiers, the planning files, or anything a first-time visitor would see. |
 | [guides/documentation-trail.md](guides/documentation-trail.md) | 2026-12-20 | 2026-12-20, Claude offline: folders and `f_splitscreen`'s files checked on disk | Changing where module documents live, or the lifecycle folders. |
 | [guides/install.md](guides/install.md) | 2026-12-20 | 2026-12-24, Claude offline: only the Max and Vsynth versions (9.2.0, 1.7.0 installed on the dev machine); a fresh install was not tried | Changing how `f_` or Vsynth is installed. |
 | [guides/dev-environment.md](guides/dev-environment.md) | 2026-12-20 | 2027-01-01, Claude offline: only the own-library copy list, by building the tutorial module in an empty folder; other commands and paths read from the scripts; not tried on a clean machine | Changing build or test tooling, or the skills' setup. |

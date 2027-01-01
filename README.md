@@ -26,10 +26,9 @@ Modules may change in ways that break your patches, and there is no changelog ye
 ## Guides
 
 - [What f_ is](docs/guides/overview.md): how it started and where it's going
-- [New to Max?](docs/guides/newcomers.md): a tour of the repository and how modules get made
 - [Install Vsynth and f_](docs/guides/install.md)
 - [How I build with AI and specs](docs/guides/method.md): from idea to finished module
-- [How f_ modules are developed](docs/guides/concepts.md): definitions, mirrors and the bench, for Max users
+- [How f_ modules are developed](docs/guides/concepts.md): the cycle, definitions and checks, with a start for people new to Max
 - [Set up a development environment](docs/guides/dev-environment.md)
 - [Build a module, from idea to finished](docs/guides/development-flow.md)
 - [Where to find a module's documentation](docs/guides/documentation-trail.md), from idea note to help patch
