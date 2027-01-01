@@ -147,7 +147,7 @@ This table is also the source of the descriptions in the launcher, `package/extr
 
 | Patch | Description |
 |---|---|
-| `f_blur` | Wide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field |
+| `f_blur` | Wide blur that keeps color; it turns dots into hills that Fieldmap makes into a field |
 | `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
 | `f_droste` | Log-polar spiral transform -- Droste / Escher-style recursive zoom |
 | `f_lens` | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation |

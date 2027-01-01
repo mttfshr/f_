@@ -1,5 +1,5 @@
 """
-bench_blur_module.py -- the built f_blur in the live module bench (.specify/f_blur/tasks.md T006): the patcher, its gates and
+bench_blur_module.py -- the built f_blur in the live module bench (.specify/stable/f_blur/tasks.md T006): the patcher, its gates and
 its script together, which the codebox bench cannot see.
 
 Checked at 641 x 359 and 1280 x 720: color (values under 0 and over 1) and Charge against the mirror; bypass by the jsui is the

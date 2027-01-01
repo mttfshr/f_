@@ -4,7 +4,7 @@ A wide, smooth blur that keeps color, set as a share of the frame height so it l
 Gain and Charge it also turns dots into soft hills, whose slopes `f_vf_fieldmap` turns into a force field.
 
 Written 2026-12-31 (Claude) from `src/f_blur/{definition.py, codebox_*.gen}`, `package/javascript/f_blur.js` and
-`.specify/f_blur/{spec,plan,tasks}.md`.
+`.specify/stable/f_blur/{spec,plan,tasks}.md`.
 
 ## Inputs and outputs
 

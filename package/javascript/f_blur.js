@@ -1,5 +1,5 @@
 // f_blur.js (v8) -- sets the stages of f_blur: how many halvings a Width needs, which gates pass the texture on, each
-// stage's size and the Params that go with it. Runs when a message arrives, not per frame. .specify/f_blur/plan.md
+// stage's size and the Params that go with it. Runs when a message arrives, not per frame. .specify/stable/f_blur/plan.md
 //
 // In:  dim W H (from `r dim`), width v (sigma as a share of the frame height).
 // Out: 0-6 the gates after the source and after halvings 1-6; 7-13 halvings 1-7; 14 blur across; 15 blur down;

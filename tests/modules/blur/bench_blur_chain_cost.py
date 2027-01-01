@@ -1,5 +1,5 @@
 """
-bench_blur_chain_cost.py -- f_blur T004: what the chain of .specify/f_blur/plan.md costs in vs_render at 1920 x 1080,
+bench_blur_chain_cost.py -- f_blur T004: what the chain of .specify/stable/f_blur/plan.md costs in vs_render at 1920 x 1080,
 before any module exists. NOT a gate.
 
 For each Width a scratch bpatcher is written into tests/bench/ holding the real chain of jit.gl.pix objects (the three

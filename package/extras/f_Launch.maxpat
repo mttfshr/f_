@@ -16713,7 +16713,7 @@
 										0.9,
 										1.0
 									],
-									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
+									"hint": "f_blur\nWide blur that keeps color; it turns dots into hills that Fieldmap makes into a field",
 									"patching_rect": [
 										140.0,
 										230.0,
@@ -16736,7 +16736,7 @@
 									"numinlets": 1,
 									"numoutlets": 0,
 									"fontsize": 11.0,
-									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
+									"hint": "f_blur\nWide blur that keeps color; it turns dots into hills that Fieldmap makes into a field",
 									"textjustification": 1,
 									"text": "Blur",
 									"varname": "card_f_blur",
@@ -16768,7 +16768,7 @@
 										"int"
 									],
 									"parameter_enable": 0,
-									"hint": "f_blur\nWide blur that keeps color; with Charge on, dots become hills that Fieldmap turns into a field",
+									"hint": "f_blur\nWide blur that keeps color; it turns dots into hills that Fieldmap makes into a field",
 									"varname": "open_f_blur",
 									"patching_rect": [
 										140.0,

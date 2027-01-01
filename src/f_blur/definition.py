@@ -1,5 +1,5 @@
 """
-f_blur -- definition.py   (spec, plan, tasks: .specify/f_blur/)
+f_blur -- definition.py   (spec, plan, tasks: .specify/stable/f_blur/)
 
 A wide, smooth blur that keeps color. With Gain and Charge, dots become soft hills whose slopes f_vf_fieldmap turns into a
 force field.

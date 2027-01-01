@@ -1,6 +1,6 @@
 """
 test_blur_js.py -- f_blur's script (package/javascript/f_blur.js, run in Node) against the mirror's plan and the sizes of
-.specify/f_blur/plan.md. Nothing here runs Max.
+.specify/stable/f_blur/plan.md. Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/blur/test_blur_js.py
 """

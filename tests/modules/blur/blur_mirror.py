@@ -1,4 +1,4 @@
-"""NumPy mirror of f_blur, written before the codebox (.specify/f_blur/tasks.md T001, 2026-12-31). float32.
+"""NumPy mirror of f_blur, written before the codebox (.specify/stable/f_blur/tasks.md T001, 2026-12-31). float32.
 
 Stages: `levels` halvings, a Gaussian across, a Gaussian down (both at the small size), one enlarge back to render size
 with Gain and Charge. Width is sigma as a share of the frame height.
@@ -19,7 +19,7 @@ with Gain and Charge. Width is sigma as a share of the frame height.
 - The blur the halvings and the enlarge add is taken off the Gaussian's sigma (`plan`).
 
 Sources (ideas, from model memory, no code read): [1, 3, 3, 1] halving as in "dual filtering" (M. Bjorge, SIGGRAPH
-2015); cubic B-spline in 4 bilinear reads (Sigg and Hadwiger, GPU Gems 2 ch. 20). See .specify/f_blur/spec.md.
+2015); cubic B-spline in 4 bilinear reads (Sigg and Hadwiger, GPU Gems 2 ch. 20). See .specify/stable/f_blur/spec.md.
 """
 import numpy as np
 

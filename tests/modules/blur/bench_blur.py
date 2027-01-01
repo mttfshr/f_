@@ -1,7 +1,7 @@
 """
-bench_blur.py -- f_blur (.specify/f_blur/tasks.md T003): the codeboxes on the GPU through the codebox bench, against the
+bench_blur.py -- f_blur (.specify/stable/f_blur/tasks.md T003): the codeboxes on the GPU through the codebox bench, against the
 NumPy mirror in blur_mirror.py, stage by stage and as a whole chain (the chain is a Python loop over jobs, wired as
-.specify/f_blur/plan.md says the patcher will be). Every Param is pinned in every job.
+.specify/stable/f_blur/plan.md says the patcher will be). Every Param is pinned in every job.
 
 Tolerances:
   TOL_READ   stages made of point reads at texel centres: float32 arithmetic only.

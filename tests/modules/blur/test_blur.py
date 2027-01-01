@@ -1,4 +1,4 @@
-"""Tier-1 checks of the f_blur mirror (.specify/f_blur/tasks.md T001): against the exact Gaussian, and against itself
+"""Tier-1 checks of the f_blur mirror (.specify/stable/f_blur/tasks.md T001): against the exact Gaussian, and against itself
 across a change of the number of halvings.
 
 Run:  tests/run.sh -q tests/modules/blur/test_blur.py

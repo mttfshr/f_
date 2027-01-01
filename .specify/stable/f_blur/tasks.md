@@ -136,3 +136,5 @@ Spec: `spec.md`. Written 2026-12-31 (Claude). Nothing built. The design is infer
   (its own drawing and the glyph while dragged, how finely a drag steps). Matt then said it was the knob, and on the
   comparison patch (`scratch/blur/knob.maxpat`): **none jitter now, live by Matt, 2026-12-31**, possibly computer load
   (not established). Closed with no change.
+  reviewed offline by Claude (fresh context), 2027-01-01: R1 pass, R2 pass, R3 pass, R4 concern (helpfile names the methods, not the two citations), R5 fail (README row says hills come with Charge on; white dots need Charge Off); advisory, Matt decides. Not covered: Max behavior, patcher contents.
+  README row reworded for R5 on Matt's ask (the review predates the fix). R4 left as is. Moved to `.specify/stable/f_blur/` on Matt's ask, 2027-01-01.
