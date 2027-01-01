@@ -231,7 +231,7 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 
 ## Open questions
 
-0. **Where the blur comes from** for use 5: a small dots-to-field module, or an existing blur (Vsynth's `vs_2xblur` or `jit.fx.cf.gaussian`, neither tried). Either needs to cover a width of up to about 0.1 of frame height cleanly (Matt's range).
+0. **Where the blur comes from** for use 5: a small dots-to-field module, or an existing blur (Vsynth's `vs_2xblur` or `jit.fx.cf.gaussian`). Either needs to cover a width of up to about 0.1 of frame height cleanly (Matt's range). Both tried 2026-12-31 (Claude, on screen, `scratch/dots/look6.maxpat`, `build6.py`, Width 0.05, not yet Matt's look): `vs_2xblur` gives blocky squares and jagged arrows (7 taps spread too far apart); `jit.fx.cf.gaussian` is soft but grainy, and the grain shows in the warp and the arrows (its shader offsets each pixel in a random direction). The test blur is smooth there. Lean: neither replaces it. Matt, same day: the test blur is better "by a large margin", and wants a standalone module, made a general blur: spec in `.specify/f_blur/spec.md`.
 1. **Same spin or opposite spin** for plus and minus cores. Matt looked at opposite spin 2026-12-31: different, and useful too. A module would offer both; the default is not decided (Claude's lean: opposite, which falls out of P minus M).
 2. **Can a solver make the cause visible?** Untried: `f_fn` with Life on Reactive and Reset, or `f_branch` and `f_meander` led by dots.
 3. Whether the vocabulary in sections 1 and 2 should become a doc under `docs/f-reference/` (Claude's lean: stay a note until a second reader exists).
