@@ -1,6 +1,6 @@
 # How I build with AI and specs
 
-I've made a lot of `f_` with Claude working as an agent: it reads the files, writes code, and runs tests. Part of the research here is figuring out a way to make modules that feels like software development, eg spec-based, testable, and repeatable. 
+I've made a lot of `f_` with Claude working as an agent: it reads the files, writes code, and runs tests. Part of the research here is figuring out a way to make modules that feels like software development, eg. spec-based, testable, and repeatable. 
 
 Here's the whole loop. The lines marked "me" are where I come in.
 
@@ -11,10 +11,13 @@ idea note            me: worth building?
 spec, plan, tasks    me: "no, not that"
     |
     v
-build  <--------+
+write  <--------+    codebox, mirror, definition
     |           |
     v           |
-checks          |    mirror, then bench
+checks          |    scripts: mirror, then bench
+    |           |
+    v           |
+build           |    a script makes the patch
     |           |
     v           |
 play with it ---+    me: ranges, feel, is it good?
@@ -35,7 +38,7 @@ This matters more with an agent than you might think. "Make a split-screen modul
 
 ## Then it gets built
 
-The agent mostly takes it from here. It writes the codebox and the definition, and a script builds the patch from them. Along the way it checks that the math is right, using a second copy of it called a mirror, and then that the graphics chip does what the mirror does. For a lot of this I invoke a set of skills, which are written instructions for particular jobs, eg writing a spec, building a Vsynth module, or wrapping up a session. One of them keeps a running list of things that quietly fail in a codebox. You can use these too, with [APM installation instructions here](dev-environment.md#the-agent-skills-optional).
+The agent mostly takes it from here. It writes the codebox and the definition, and a script builds the patch from them. Along the way it checks that the math is right, using a second copy of it called a mirror, and then that the graphics chip does what the mirror does. For a lot of this I invoke a set of skills, which are written instructions for particular jobs, eg. writing a spec, building a Vsynth module, or wrapping up a session. One of them keeps a running list of things that quietly fail in a codebox. You can use these too, with [APM installation instructions here](dev-environment.md#the-agent-skills-optional).
 
 ## Then I play with it and iterate
 
@@ -43,7 +46,7 @@ I never got past Algebra II in high school, and up until this point in the workf
 
 ## Then it gets written up
 
-A finished module gets a help patch, a reference page, a menu entry and a demo. The task list keeps a record of what got checked. When we stop partway, a handoff note says where we were.
+A finished module gets a help patch, a reference page, a menu entry, and a demo. The task list keeps a record of what got checked. When we stop partway, a handoff note says where we were.
 
 None of this is set in stone. When building shows an idea was wrong, I write that down too, and a tiny change doesn't need the whole stack. It's still changing.
 
@@ -51,7 +54,7 @@ None of this is set in stone. When building shows an idea was wrong, I write tha
 
 I've tried to do a decent job citing my sources and not violating any licenses, and working with an LLM makes that trickier. It can read somebody's shader and carry their particular constants into a spec, or produce a well-known snippet from memory with no record of where it came from. It can also write "no code was taken" when nobody has really checked.
 
-So to try to address that we write down a source and its license the first time we read it, and for each borrowing ask what came across (an idea, particular choices, or the code itself), what the author's terms allow, and whether they'd think the credit was honest. I also try to say where I asked the LLM to derive something outright and where we used a known technique. The [credits](../../package/credits.md) list what's been checked so far.
+To try to address that, we write down a source and its license the first time we read it, and for each borrowing ask what came across (an idea, particular choices, or the code itself), what the author's terms allow, and whether they'd think the credit was honest. I also try to say where I asked the LLM to derive something outright and where we used a known technique. The [credits](../../package/credits.md) list what's been checked so far.
 
 ## What it opens up
 

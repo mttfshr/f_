@@ -42,6 +42,14 @@ Run the following commands from the repository root.
 | `.specify/` | Specs, plans, task lists, open decisions |
 | `ideas/`, `docs/` | Research notes and reference docs |
 
+How the folders feed each other:
+
+```text
+src/<module>/  ──  build/  ──>  package/  ──  symlink  ──>  Max's Packages folder
+     │
+     └──  tests/  (the same codebox, checked in NumPy and in Max)
+```
+
 ## Check the setup
 
 Each command reads or tests; none of them needs Max.
@@ -132,7 +140,7 @@ cd ~/mylib && git init
 Copy the builder:
 
 ```bash
-cp ~/f_/build/{py.sh,build_patcher.py,layout.py} build/
+cp ~/f_/build/{py.sh,build_patcher.py,layout.py,arrange.py,skin.py,cords.py,check_cords.py} build/
 ```
 
 Copy the test runner, its libraries, the bench and the test template:
@@ -176,8 +184,9 @@ to the `f_` repository.
 
 What to know:
 
-- **What was tried:** in an empty folder, the builder made the tutorial's module and its mirror test
-  passed. The bench and loading the module in Max from a fresh library have not been tried.
+- **What was tried:** in an empty folder, the builder made the tutorial's module. The mirror test,
+  the bench and loading the module in Max from a fresh library have not been tried with the scripts
+  listed above.
 - **Bench files:** `tests/bench.sh` keeps a list of `f_`'s own bench files, so it isn't copied. Run a
   bench file of yours with `tests/py.sh path/to/bench_file.py`, with `bench.maxpat` open.
 - **Not copied:** the module menu, launcher, preflight and drift check are written around `f_`'s

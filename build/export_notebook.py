@@ -62,6 +62,7 @@ GUIDES = {
 # The site groups the guides under these headings; a guide not named here goes under Development.
 GUIDE_SECTIONS = {"overview": "Overview", "newcomers": "Overview", "method": "Overview", "install": "Quickstart"}
 REPO_URL = "https://github.com/mttfshr/f_/blob/main/"
+RAW_URL = "https://raw.githubusercontent.com/mttfshr/f_/main/"    # images: the file itself, not its page
 
 
 def link_to_repo(text, source):
@@ -79,7 +80,8 @@ def link_to_repo(text, source):
             return m.group(0)
         if not target.exists() or not target.is_relative_to(REPO_ROOT.resolve()):
             return m.group(0)
-        url = REPO_URL + target.relative_to(REPO_ROOT.resolve()).as_posix() + (f"#{anchor}" if anchor else "")
+        image = target.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".svg")
+        url = (RAW_URL if image else REPO_URL) + target.relative_to(REPO_ROOT.resolve()).as_posix() + (f"#{anchor}" if anchor else "")
         return f"[{m.group(1)}]({url})"
 
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, text)

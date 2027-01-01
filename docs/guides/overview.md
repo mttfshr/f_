@@ -2,6 +2,8 @@
 
 `f_` is a set of modules I'm building to add to my own [Vsynth](https://www.kevinkripper.com/vsynth) work. It's a tool for performing, and it's also a way to do research.
 
+![A Max patch routing four pictures into two f_ modules](images/demo-route.png)
+
 ## How it started
 
 I wanted more fine-grained control over color. From there it grew organically, as an investigation into what pieces I could add to the work I was already doing in Vsynth.

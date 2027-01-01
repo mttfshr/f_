@@ -118,8 +118,8 @@ What follows from this:
   `tests/build/drift_baseline.json`; for those, check the patch too.
 - **Write docs from it.** Ranges and port lists in the reference doc and help patch are copied from the
   definition. Nothing updates them automatically, so a change to the definition means updating both.
-- **It holds the what, not the why.** Comments in the file explain some choices, but reasons and
-  observations belong in the spec and tasks.
+- **Reasons live elsewhere.** Comments in the file explain some choices, but reasons and observations
+  belong in the spec and tasks.
 
 A few modules that need more than the builder offers have their own `build_*.py` script beside the
 definition. Every key is described in [build/spec.md](../../build/spec.md).

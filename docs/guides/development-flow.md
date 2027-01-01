@@ -2,8 +2,19 @@
 
 Set up the [development environment](dev-environment.md) first.
 
-Part 1 builds a tiny module by hand so you can see what the tooling does. Part 2 shows how the same
-steps run with an agent and the skills, with a paper trail that lets you stop and resume.
+You can do every step here yourself, with no AI involved, or ask an agent that has the skills to do it.
+Both routes run the same scripts and end with the same files. Part 1 builds a tiny module by hand so you
+can see what the tooling does. Part 2 runs the same steps with an agent, with a paper trail that lets you
+stop and resume.
+
+```text
+                by hand (Part 1)                      with an agent (Part 2)
+ plan           your own notes                        ask for a spec, plan, tasks
+ write          you edit src/ and tests/              ask for the next task
+ run scripts    you type the commands        <same>   the agent runs them
+ look           you, in Max                  <same>   you, in Max
+ finish         preflight, then fix the list          ask "is it ready?"
+```
 
 The rule underneath both is **numbers before eyes**, in three tiers:
 
@@ -84,7 +95,8 @@ tests/run.sh -q tests/modules/invertfade/test_invertfade.py
 ```
 
 A real module also gets a bench file, so the GPU is compared with the mirror. Start from
-`tests/templates/bench_module_template.py`.
+`tests/templates/bench_module_template.py`, open `tests/bench/bench.maxpat` in Max, and run
+`tests/bench.sh -q <your bench file>`. This tutorial skips that step.
 
 ### The definition
 
@@ -178,19 +190,19 @@ asking for the thing is usually enough. Naming one helps when the agent misses i
 
 ### The lifecycle
 
-| Stage | You ask for | Skill | Result | Your decision |
-|---|---|---|---|---|
-| Idea | "Write an ideas note about …" | `f-idea-note` | `ideas/<name>.md` | Is it worth building? Does something already do it? |
-| Specify | "Write a spec from that note" | `specify-workflow` | `.specify/<module>/spec.md` | What it is for, and what "working" means |
-| Clarify | "What's still ambiguous?" | `clarify-spec-workflow` | Answers added to the spec | Answer the questions |
-| Plan | "Plan it" | `plan-workflow` | `plan.md` | Approach and how it will be verified |
-| Tasks | "Break it into tasks" | `tasks-generator-workflow` | `tasks.md` | Order and checkpoints |
-| Check | "Check these are consistent" | `analyze-consistency-workflow` | A report | What to fix |
-| Build | "Do the next task" | `implement-workflow`, `vsynth-bpatcher`, `jit-gen-codebox`, `bench-test-authoring` | Codebox, mirror, bench, patcher | Allow bench runs; keep Max open |
-| Look | (you, in Max) | | What you saw, recorded in `tasks.md` | Ranges, defaults, whether it's any good |
-| Document | "Write the help patch" | `f-helpfile` | `.maxhelp` and `docs/f-reference/<module>.md` | Does it say what the module is for? |
-| Close | "Is it ready?" | `module-preflight` | A checklist | Fix or accept what's left |
-| Stop | "Let's stop here" | `finishing-a-session` | Updated `HANDOFF.md` and a commit | Commit |
+| Stage | You ask for | Skill | Result | Scripts | Your decision |
+|---|---|---|---|---|---|
+| Idea | "Write an ideas note about …" | `f-idea-note` | `ideas/<name>.md` |  | Is it worth building? Does something already do it? |
+| Specify | "Write a spec from that note" | `specify-workflow` | `.specify/<module>/spec.md` |  | What it is for, and what "working" means |
+| Clarify | "What's still ambiguous?" | `clarify-spec-workflow` | Answers added to the spec |  | Answer the questions |
+| Plan | "Plan it" | `plan-workflow` | `plan.md` |  | Approach and how it will be verified |
+| Tasks | "Break it into tasks" | `tasks-generator-workflow` | `tasks.md` |  | Order and checkpoints |
+| Check | "Check these are consistent" | `analyze-consistency-workflow` | A report |  | What to fix |
+| Build | "Do the next task" | `implement-workflow`, `vsynth-bpatcher`, `jit-gen-codebox`, `bench-test-authoring` | Codebox, mirror, bench, patcher | `tests/run.sh`, `tests/bench.sh`, `build/build_patcher.py` | Allow bench runs; keep Max open |
+| Look | (you, in Max) |  | What you saw, recorded in `tasks.md` | `build/capture.py`, if you moved controls | Ranges, defaults, whether it's any good |
+| Document | "Write the help patch" | `f-helpfile` | `.maxhelp` and `docs/f-reference/<module>.md` | `build/generate_refpages.py` | Does it say what the module is for? |
+| Close | "Is it ready?" | `module-preflight` | A checklist | `build/preflight.py` | Fix or accept what's left |
+| Stop | "Let's stop here" | `finishing-a-session` | Updated `HANDOFF.md` and a commit |  | Commit |
 
 The spec-workflow skills are general and assume one spec at `.specify/spec.md`. `f_` keeps one folder
 per module, so say which: "write the spec in `.specify/f_invertfade/`".

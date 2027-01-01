@@ -12,9 +12,19 @@ If you just want to play with the modules, go to the [install guide](install.md)
 
 `f_` is my set of extra pieces for Vsynth. Each one is a module, a small panel with dials that does one thing, eg. splitting the frame between pictures, adding grain, or swirling an image. You plug pictures in at the top and take the result from the bottom.
 
+![A Max patch: four pictures go through a router, then into a Splitscreen module and a Blend module](images/demo-route.png)
+
+*One of the demo patches. Pictures flow down the cords; the black panels are `f_` modules.*
+
 ## How a module works
 
 Modules work in different ways. Some make or change pictures, others work with sound or send control signals to other modules.
+
+```text
+ a picture in  ──>  [ module: a panel of dials ]  ──>  a picture out
+                              ^
+                              └── control signals from other modules
+```
 
 Many of the image-related modules start from the same idea. You write a rule that answers one question: what color should a given pixel be? The graphics chip asks that for every pixel at once, many times a second. A rule like that is called a shader.
 
@@ -24,16 +34,16 @@ For example, to fade toward the negative, you take the original pixel, work out 
 
 Normally you build a Max patch by hand, adding boxes and dragging cords. The patch layout IS the code's representation, and you can wire up UI elements like dials and switches in the same interface alongside boxes that represent functions and operators. In that respect your layout matters a lot, since it needs to be clear.
 
-Vsynth differs a little from many other areas in Max in that the creator made sure that most modules have a presentation layout that's ready to perform with, eg the dials and sliders are all well labeled and thoughtfully arranged. 
+Vsynth differs a little from many other areas in Max in that the creator made sure that most modules have a presentation layout that's ready to perform with, eg. the dials and sliders are all well labeled and thoughtfully arranged. 
 
-For `f_` I don't make each module's layout by hand. Instead I generate the layouts programmatically. The development process outputs key files that scripts refer to to build the layout:
+For `f_` I don't make each module's layout by hand. Instead I generate the layouts programmatically. The development process outputs key files that the scripts read to build the layout:
 
 - the **definition**, a list of settings: the module's name, which dials it has, and how far each one turns
 - the **codebox** (or a few), which does the work. In a shader, this is the rule for the colors
 
 The build script re-lays out the module on each run, and the dials and bypass switch land in the same places from one module to the next. When I improve the script, every module can pick up the change.
 
-I'm getting better at this kind of templated layout concept, and admit some layouts are more successful than others. 
+I'm getting better at this kind of templated layout concept, and I admit some layouts are more successful than others. 
 
 ## How I check them
 

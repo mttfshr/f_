@@ -41,6 +41,14 @@ git -C ~/f_ pull
 Without Git: on the GitHub page choose **Code**, then **Download ZIP**, unzip it, copy the `package`
 folder into the Packages folder and rename the copy to `f_`. To update, replace that folder.
 
+What ends up where:
+
+```text
+ Max's Packages folder
+ ├── Vsynth/            from the Package Manager
+ └── f_  ──symlink──>   ~/f_/package      your clone
+```
+
 ## 3. Restart Max
 
 Quit and reopen Max. A running Max does not see files added to a package.
@@ -50,6 +58,8 @@ Quit and reopen Max. A running Max does not see files added to a package.
 1. Open the **Extras** menu and choose **f_Launch**. It lists the modules by category.
 2. Click a module's name to open its help patch. A grayed name has no help patch yet.
 3. Open one of the `f_demo_` patches in the package's `examples` folder for a complete Vsynth patch.
+
+![The f_Launch window, open on its Lessons tab](images/f-launch.png)
 
 ## Using a module
 

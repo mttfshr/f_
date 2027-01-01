@@ -10,6 +10,44 @@ Many of the picture modules are built around `jit.gl.pix`, and this page mostly 
 work differently: the `f_a_` audio modules are built on `gen~` or `pfft~`, and some modules rely on
 scripts or other Max objects.
 
+## The development cycle
+
+A module moves between talking it over, running scripts, and looking at the result. Each stage hands
+something to the next.
+
+```text
+ DISCUSS and PLAN      idea note, spec, tasks
+        │              hands off: what "working" means
+        v
+ WRITE  <───────────┐  codebox, mirror, definition
+        │           │  hands off: files in src/ and tests/
+        v           │
+ CHECK the numbers  │  script: tests/run.sh      (mirror, no Max)
+        │           │  script: tests/bench.sh    (GPU against mirror, Max open)
+        v           │
+ BUILD              │  script: build/build_patcher.py
+        │           │
+        v           │
+ LOOK in Max ───────┘  you; build/capture.py keeps layout changes
+        │              (a bigger change of mind goes back to the plan)
+        v
+ FINISH                scripts: the generators, then build/preflight.py
+```
+
+The scripts are ordinary programs. You can run each one yourself, or ask an agent to run it; the
+[tutorial](development-flow.md) shows both.
+
+| When | Script | What it does |
+|---|---|---|
+| The mirror is written | `tests/run.sh -q <test file>` | Checks the math, without Max |
+| The codebox is written | `tests/bench.sh -q <bench file>` | Runs the codebox on the GPU and compares it with the mirror |
+| The definition is written | `build/py.sh build/build_patcher.py <definition>` | Generates the patch |
+| You moved or restyled a control in Max | `build/py.sh build/capture.py <definition>` | Writes it back into the definition |
+| Any time | `build/py.sh build/drift.py` | Lists patches that no longer match their definitions |
+| The module is joining the library | `build/generate_menu.py`, `generate_launch.py`, `generate_refpages.py` | Regenerate the menu, the launcher and Max's reference pages |
+| Before calling it finished | `build/py.sh build/preflight.py <module>` | Lists what is still missing |
+| Before a commit | `tests/check.sh quick` | Runs every test that doesn't need Max |
+
 ## The patch is a build product
 
 In most Max projects the `.maxpat` is the thing you edit. Here it is **generated**. A `jit.gl.pix` module
@@ -26,7 +64,9 @@ A script, `build/build_patcher.py`, reads them and writes `package/patchers/<mod
 ```
 codebox_*.gen  ─┐
                 ├─>  build_patcher.py  ─>  f_name.maxpat
-definition.py  ─┘
+definition.py  ─┘             ^                  │
+      ^                       │                  │  you move a dial in Max
+      └──── capture.py <──────┴──────────────────┘
 ```
 
 Why: thirty controls wired the same way by hand will not stay the same. A generated patch gets the
@@ -40,6 +80,10 @@ reads as a few lines of text in Git rather than a reshuffled JSON file.
 ```
 
 That line is a dial, its range, its parameter name and the message that sets it.
+
+![The Splitscreen module's panel: three menus, a position pad, two number boxes and two small controls](images/splitscreen-panel.png)
+
+*A generated panel: `f_splitscreen`. Each control on it is an entry in its definition.*
 
 ### Drift
 
@@ -62,6 +106,13 @@ running list of what we have found.
 Looking at a patch tests everything at once. If it looks wrong, is the math wrong, is the GPU doing
 something unexpected, or is it just not a good idea? `f_` asks these one at a time, cheapest first.
 The project calls them **verification tiers**, and the slogan is *numbers before eyes*.
+
+```text
+ tier 1: mirror          tier 2: bench                 tier 3: looking
+ NumPy copy of      ──>  codebox on the GPU,      ──>  the built module
+ the math                compared with the mirror      in a Vsynth patch
+ "is it right?"          "does the GPU agree?"         "is it any good?"
+```
 
 | Tier | Question | Tool | Needs Max |
 |---|---|---|---|
@@ -93,7 +144,7 @@ feed it.
 
 ### Looking
 
-Range, default, feel, whether the knob does something worth turning: no test answers these. You open
+Range, default, feel, whether a dial is worth turning: no test answers these. You open
 the built module in a Vsynth patch and judge it. Whatever you change goes back into the codebox or
 definition, and the first two tiers run again.
 
